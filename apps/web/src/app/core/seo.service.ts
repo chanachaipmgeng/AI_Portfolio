@@ -13,19 +13,21 @@ export class SeoService {
   private readonly document = inject(DOCUMENT);
 
   setHome(projects: ProjectSummary[]): void {
-    this.title.setTitle('AI Portfolio — Lead / Architect case studies');
+    this.title.setTitle('Charnachai — Front-End R&D Lead portfolio');
     this.meta.updateTag({
       name: 'description',
       content:
-        'Interactive enterprise portfolio demonstrating GraphRAG, edge computer vision, and polyglot persistence.',
+        '8+ years enterprise Front-End R&D Lead — Angular architecture, AI/vision pipelines, GraphRAG assistants, and CI/CD standards.',
     });
 
     const person = {
       '@type': 'Person',
-      name: 'AI Portfolio Architect',
-      jobTitle: 'Lead / System Architect',
+      name: 'Charnachai',
+      jobTitle: 'Front-End R&D Lead & Full-Stack Engineer',
       url: this.document.location.origin,
       knowsAbout: [...new Set(projects.flatMap((p) => p.skillNames))],
+      description:
+        '8+ years enterprise software; Front-End R&D Lead with Information Technology and Data Science background applied to AI/vector pipelines.',
     };
 
     const profilePage = {
@@ -61,8 +63,8 @@ export class SeoService {
       '@graph': [
         {
           '@type': 'Person',
-          name: 'AI Portfolio Architect',
-          jobTitle: 'Lead / System Architect',
+          name: 'Charnachai',
+          jobTitle: 'Front-End R&D Lead & Full-Stack Engineer',
         },
         {
           '@type': 'ProfilePage',

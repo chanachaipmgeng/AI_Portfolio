@@ -17,7 +17,7 @@ from app.services.embeddings.service import (
 logger = logging.getLogger(__name__)
 
 PERSON_ID = "portfolio-person"
-PERSON_NAME = "AI Portfolio Architect"
+PERSON_NAME = "Charnachai"
 
 _TECH_RE = re.compile(
     r"\b(Angular|FastAPI|Neo4j|PostgreSQL|Redis|Docker|Nginx|Gemini|Genkit|"

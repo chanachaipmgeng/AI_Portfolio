@@ -5,7 +5,7 @@ test.describe('AI Portfolio smoke', () => {
     await page.goto('/');
     await expect(page.getByRole('link', { name: /AI Portfolio home/i })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: /Front-End R&D Lead/i })).toBeVisible();
-    await expect(page.getByRole('heading', { name: /Architecture & core competencies/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Executive summary & core competencies/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Featured R&D work/i })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole('heading', { name: /Ask my AI about my experience/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /Ask AI about my experience/i })).toBeVisible();

@@ -3,8 +3,8 @@
     <p id="hero-brand" class="brand-signal animate-rise">AI Portfolio</p>
     <h1 class="animate-rise-delay">Front-End R&amp;D Lead &amp; full-stack engineer</h1>
     <p class="lede animate-rise-late">
-      High-performance Angular systems, GraphRAG Q&amp;A, and on-device computer vision — architecture
-      you can interview live.
+      8+ years building enterprise web systems — leading Front-End architecture, R&amp;D for AI/computer
+      vision, and GraphRAG assistants you can interview live on this site.
     </p>
     <div class="cta-row animate-rise-late">
       <a class="cta" href="#work">View projects</a>
@@ -24,8 +24,11 @@
 </section>
 
 <section id="architecture" class="section competencies" aria-labelledby="competencies-heading">
-  <h2 id="competencies-heading">Architecture &amp; core competencies</h2>
-  <p class="section-lede">Grouped the way an R&amp;D lead talks about systems — each block links to a live demo.</p>
+  <h2 id="competencies-heading">Executive summary &amp; core competencies</h2>
+  <p class="section-lede">
+    Professional focus: enterprise delivery leadership, Front-End architecture, and AI integration —
+    with confidential systems explained via architecture narratives and live demos where possible.
+  </p>
 
   <ul class="competency-grid">
     @for (item of competencies; track item.title) {
@@ -113,15 +116,15 @@
 </section>
 
 <section id="leadership" class="section leadership" aria-labelledby="leadership-heading">
-  <h2 id="leadership-heading">Leadership presence</h2>
+  <h2 id="leadership-heading">Leadership &amp; knowledge sharing</h2>
   <p class="section-lede">
-    This portfolio is the briefing itself: polyglot persistence, lean sync over Kafka theater, edge
-    vision that stays on-device, and docs that record the trade-offs.
+    Beyond shipping features — training teams, evaluating edge tech, and translating Data Science
+    foundations into production AI pipelines.
   </p>
   <ul class="leadership-points">
-    <li>Documented ADRs for BackgroundTasks vs CDC, Neo4j vectors vs a separate vector DB, and server-side graph layout.</li>
-    <li>Verify scripts and Playwright flows gate every push — the same bar you would ask a team to hold.</li>
-    <li>Chat, graph, and vision are runnable demos, not screenshots of someone else’s stack.</li>
+    @for (point of leadershipPoints; track point) {
+      <li>{{ point }}</li>
+    }
   </ul>
 </section>
 

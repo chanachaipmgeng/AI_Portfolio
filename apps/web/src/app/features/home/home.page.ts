@@ -40,31 +40,35 @@ export class HomePage implements OnInit {
   readonly competencies: Competency[] = [
     {
       title: 'Front-end architecture',
-      blurb: 'Zoneless Angular, Signals, and structured Six-Beat case studies built for humans and AI parsers.',
-      tags: ['Angular', 'TypeScript', 'Signals', 'Zoneless', 'Tailwind'],
+      blurb:
+        'Led enterprise Angular upgrades (v14–22) with Signals, zoneless-ready patterns, Standalone Components, Syncfusion, and Bold Reports.',
+      tags: ['Angular 14–22', 'Signals', 'Zoneless', 'TypeScript', 'Tailwind', 'Syncfusion'],
+      link: '/work/enterprise-hr-dashboard',
+      linkLabel: 'HR platform case study',
+    },
+    {
+      title: 'Backend & data integration',
+      blurb:
+        'Enterprise backends across FastAPI, Spring Boot/JBoss, Node.js, PostgreSQL, and Oracle — with clear source-of-truth boundaries.',
+      tags: ['FastAPI', 'Spring Boot', 'Node.js', 'PostgreSQL', 'Oracle'],
       link: '/work/graph-rag-portfolio-platform',
-      linkLabel: 'Read case study',
+      linkLabel: 'GraphRAG architecture',
     },
     {
-      title: 'Backend & data',
-      blurb: 'FastAPI orchestration with PostgreSQL as source of truth and Neo4j as the derived knowledge graph.',
-      tags: ['Python', 'FastAPI', 'PostgreSQL', 'Neo4j', 'Redis'],
-      link: '/graph',
-      linkLabel: 'Open graph workspace',
+      title: 'AI & vision R&D',
+      blurb:
+        'Applied Data Science background to detection pipelines, GraphRAG assistants, Gemini/Genkit integrations, and vector retrieval.',
+      tags: ['YOLOv8', 'InsightFace', 'DeepSORT', 'Gemini', 'GraphRAG', 'pgvector'],
+      link: '/work/ai-vision-detection-pipelines',
+      linkLabel: 'Vision pipeline case study',
     },
     {
-      title: 'Applied AI & vision',
-      blurb: 'Hybrid GraphRAG chat plus on-device YOLOv8 — WebGPU with WASM fallback and adaptive frame drop.',
-      tags: ['GraphRAG', 'Gemini', 'YOLOv8', 'ONNX', 'WebGPU'],
-      link: '/vision',
-      linkLabel: 'Try vision playground',
-    },
-    {
-      title: 'Infra & quality',
-      blurb: 'Compose edge with Nginx hardening, GitHub Actions verify suite, and Playwright flows.',
-      tags: ['Docker', 'Nginx', 'GitHub Actions', 'Playwright'],
-      link: '/chat',
-      linkLabel: 'Ask the GraphRAG chat',
+      title: 'DevOps & security',
+      blurb:
+        'Dockerized delivery, GitLab CI/CD in enterprise teams, Azure AD SSO, RBAC, and Playwright/Vitest quality gates.',
+      tags: ['Docker', 'GitLab CI', 'Azure AD', 'RBAC', 'Playwright', 'Vitest'],
+      link: '/work/testing-cicd-automation',
+      linkLabel: 'CI/CD & testing case study',
     },
   ];
 
@@ -72,8 +76,8 @@ export class HomePage implements OnInit {
     {
       title: 'Knowledge graph workspace',
       blurb:
-        'Server-precomputed centrality, Leiden communities, and force-directed layout rendered with sigma.js — no browser→Neo4j.',
-      tags: ['sigma.js', 'Leiden', 'layoutX/Y'],
+        'Interview-ready Neo4j workspace: server layout, Leiden communities, and sigma.js rendering — no browser→Bolt.',
+      tags: ['Neo4j', 'Leiden', 'sigma.js'],
       link: '/graph',
       linkLabel: 'Explore graph',
       visualHint: 'Interactive skill ↔ project network',
@@ -81,12 +85,19 @@ export class HomePage implements OnInit {
     {
       title: 'Edge vision playground',
       blurb:
-        'YOLOv8 ONNX in a dedicated worker. Toggle worker vs main thread to feel the jank trade-off interviewers ask about.',
-      tags: ['Web Worker', 'WebGPU', 'WASM'],
+        'On-device YOLOv8 ONNX with WebGPU→WASM and a worker toggle — the public demo companion to confidential vision R&D.',
+      tags: ['YOLOv8', 'WebGPU', 'WASM'],
       link: '/vision',
       linkLabel: 'Open playground',
       visualHint: 'On-device inference loop',
     },
+  ];
+
+  readonly leadershipPoints = [
+    'Team training: Angular structure/upgrades (incl. modern Angular patterns), Docker workflows, and GitLab CI/CD pipelines for developers.',
+    'Technology evaluation: edge computing / camera hardware assessments (including overseas vendor trips) and tool selection for enterprise adoption.',
+    'Impact framing: lead migration and architecture design for enterprise web apps with Angular Signals — better rendering performance and developer experience, not just “built screens.”',
+    'IT & Data Science foundation applied to vector retrieval, GraphRAG topology, and AI integration pipelines you can ask about live in chat.',
   ];
 
   ngOnInit(): void {

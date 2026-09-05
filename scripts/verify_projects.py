@@ -15,9 +15,15 @@ def main() -> int:
     print(f"Checking projects at {BASE}")
     status, _, listing, _ = fetch_json("/api/v1/projects")
     assert status == 200, status
-    assert listing and listing.get("total", 0) >= 1, listing
+    assert listing and listing.get("total", 0) >= 4, listing
     slugs = {item.get("slug") for item in listing.get("items", [])}
-    assert SEED in slugs, f"seed slug missing: {slugs}"
+    for expected in (
+        "graph-rag-portfolio-platform",
+        "enterprise-hr-dashboard",
+        "ai-vision-detection-pipelines",
+        "testing-cicd-automation",
+    ):
+        assert expected in slugs, f"missing project {expected}: {slugs}"
 
     status, _, detail, _ = fetch_json(f"/api/v1/projects/{SEED}")
     assert status == 200, status
