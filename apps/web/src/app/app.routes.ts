@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+import { adminAuthGuard } from './core/auth.guard';
+
 export const routes: Routes = [
   {
     path: '',
@@ -28,6 +30,29 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/placeholders/coming-soon.page').then((m) => m.ComingSoonPage),
     data: { title: 'Edge Vision', blurb: 'YOLOv8 on-device playground arrives in Phase 6.' },
+  },
+  {
+    path: 'admin/login',
+    loadComponent: () =>
+      import('./features/admin/login.page').then((m) => m.AdminLoginPage),
+  },
+  {
+    path: 'admin',
+    canActivate: [adminAuthGuard],
+    loadComponent: () =>
+      import('./features/admin/projects.page').then((m) => m.AdminProjectsPage),
+  },
+  {
+    path: 'admin/projects/new',
+    canActivate: [adminAuthGuard],
+    loadComponent: () =>
+      import('./features/admin/project-edit.page').then((m) => m.AdminProjectEditPage),
+  },
+  {
+    path: 'admin/projects/:id',
+    canActivate: [adminAuthGuard],
+    loadComponent: () =>
+      import('./features/admin/project-edit.page').then((m) => m.AdminProjectEditPage),
   },
   { path: '**', redirectTo: '' },
 ];

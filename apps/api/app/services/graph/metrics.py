@@ -1,0 +1,251 @@
+from __future__ import annotations
+
+import re
+from uuid import UUID
+
+import networkx as nx
+from networkx.algorithms.community import louvain_communities
+
+from app.persistence.neo4j.client import get_neo4j_driver
+from app.services.embeddings.local import embed_text
+
+PERSON_ID = "portfolio-person"
+PERSON_NAME = "AI Portfolio Architect"
+
+_TECH_RE = re.compile(
+    r"\b(Angular|FastAPI|Neo4j|PostgreSQL|Redis|Docker|Nginx|Gemini|Genkit|"
+    r"WebGPU|ONNX|TypeScript|Python|GraphRAG|Tailwind|sigma\.js)\b",
+    re.IGNORECASE,
+)
+
+
+def _slugify(value: str) -> str:
+    cleaned = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
+    return cleaned or "tech"
+
+
+def extract_technologies(*texts: str) -> list[tuple[str, str]]:
+    found: dict[str, str] = {}
+    canon_map = {
+        "fastapi": "FastAPI",
+        "neo4j": "Neo4j",
+        "postgresql": "PostgreSQL",
+        "redis": "Redis",
+        "docker": "Docker",
+        "nginx": "Nginx",
+        "gemini": "Gemini",
+        "genkit": "Genkit",
+        "webgpu": "WebGPU",
+        "onnx": "ONNX",
+        "typescript": "TypeScript",
+        "python": "Python",
+        "graphrag": "GraphRAG",
+        "tailwind": "Tailwind",
+        "angular": "Angular",
+        "sigma.js": "sigma.js",
+    }
+    for text in texts:
+        for match in _TECH_RE.findall(text or ""):
+            canon = canon_map.get(match.lower(), match)
+            found[_slugify(canon)] = canon
+    return [(slug, name) for slug, name in sorted(found.items())]
+
+
+async def upsert_project_graph(payload: dict) -> None:
+    driver = get_neo4j_driver()
+    project = payload["project"]
+    skills = payload["skills"]
+    technologies = payload["technologies"]
+    project_embedding = payload["project_embedding"]
+
+    async with driver.session() as session:
+        await session.execute_write(_write_person)
+        await session.execute_write(_write_project, project, project_embedding)
+        for skill in skills:
+            await session.execute_write(_write_skill, skill, project["id"])
+        for tech in technologies:
+            await session.execute_write(_write_technology, tech, project["id"])
+        await session.execute_write(_recompute_metrics)
+
+
+async def delete_project_graph(project_id: str) -> None:
+    driver = get_neo4j_driver()
+    async with driver.session() as session:
+        await session.execute_write(_delete_project, project_id)
+        await session.execute_write(_recompute_metrics)
+
+
+async def _write_person(tx) -> None:
+    await tx.run(
+        """
+        MERGE (p:Person {id: $id})
+        SET p.name = $name
+        """,
+        id=PERSON_ID,
+        name=PERSON_NAME,
+    )
+
+
+async def _write_project(tx, project: dict, embedding: list[float]) -> None:
+    await tx.run(
+        """
+        MERGE (proj:Project {id: $id})
+        SET proj.slug = $slug,
+            proj.title = $title,
+            proj.summary = $summary,
+            proj.methodology = $methodology,
+            proj.embedding = $embedding
+        WITH proj
+        OPTIONAL MATCH (proj)<-[r:APPLIED_IN]-()
+        DELETE r
+        WITH proj
+        OPTIONAL MATCH (proj)-[t:USES_TECH]->()
+        DELETE t
+        """,
+        id=project["id"],
+        slug=project["slug"],
+        title=project["title"],
+        summary=project.get("summary") or "",
+        methodology=project.get("methodology") or "",
+        embedding=embedding,
+    )
+
+
+async def _write_skill(tx, skill: dict, project_id: str) -> None:
+    embedding = embed_text(f"{skill['name']} {skill.get('category') or ''}")
+    await tx.run(
+        """
+        MERGE (s:Skill {id: $id})
+        SET s.name = $name,
+            s.slug = $slug,
+            s.category = $category,
+            s.embedding = $embedding
+        WITH s
+        MATCH (p:Person {id: $person_id})
+        MERGE (p)-[:HAS_SKILL]->(s)
+        WITH s
+        MATCH (proj:Project {id: $project_id})
+        MERGE (s)-[:APPLIED_IN]->(proj)
+        """,
+        id=skill["id"],
+        name=skill["name"],
+        slug=skill["slug"],
+        category=skill.get("category"),
+        embedding=embedding,
+        person_id=PERSON_ID,
+        project_id=project_id,
+    )
+
+
+async def _write_technology(tx, tech: dict, project_id: str) -> None:
+    await tx.run(
+        """
+        MERGE (t:Technology {id: $id})
+        SET t.name = $name,
+            t.slug = $slug
+        WITH t
+        MATCH (proj:Project {id: $project_id})
+        MERGE (proj)-[:USES_TECH]->(t)
+        """,
+        id=tech["id"],
+        name=tech["name"],
+        slug=tech["slug"],
+        project_id=project_id,
+    )
+
+
+async def _delete_project(tx, project_id: str) -> None:
+    await tx.run(
+        """
+        MATCH (proj:Project {id: $id})
+        DETACH DELETE proj
+        """,
+        id=project_id,
+    )
+
+
+async def _recompute_metrics(tx) -> None:
+    """Degree centrality + Louvain communities stored as leidenCommunity (UI contract)."""
+    edge_result = await tx.run(
+        """
+        MATCH (a)-[r]-(b)
+        WHERE (a:Person OR a:Skill OR a:Project OR a:Technology)
+          AND (b:Person OR b:Skill OR b:Project OR b:Technology)
+          AND elementId(a) < elementId(b)
+        RETURN a.id AS source, b.id AS target
+        """
+    )
+    graph = nx.Graph()
+    async for edge in edge_result:
+        graph.add_edge(edge["source"], edge["target"])
+
+    node_result = await tx.run(
+        """
+        MATCH (n)
+        WHERE n:Person OR n:Skill OR n:Project OR n:Technology
+        RETURN n.id AS id
+        """
+    )
+    async for node in node_result:
+        graph.add_node(node["id"])
+
+    if graph.number_of_nodes() == 0:
+        return
+
+    centrality = nx.degree_centrality(graph)
+    communities = (
+        louvain_communities(graph, seed=42) if graph.number_of_edges() else [{n} for n in graph.nodes]
+    )
+    community_of = {
+        str(node_id): idx for idx, community in enumerate(communities) for node_id in community
+    }
+
+    for node_id, score in centrality.items():
+        await tx.run(
+            """
+            MATCH (n {id: $id})
+            SET n.degreeCentrality = $degree,
+                n.leidenCommunity = $community
+            """,
+            id=str(node_id),
+            degree=float(score),
+            community=int(community_of.get(str(node_id), 0)),
+        )
+
+
+def build_sync_payload(
+    project_id: UUID,
+    *,
+    slug: str,
+    title: str,
+    summary: str | None,
+    methodology: str,
+    problem_context: str,
+    role_scope: str,
+    lessons_learned: str,
+    skills: list[dict],
+) -> dict:
+    text_blob = " ".join(
+        filter(
+            None,
+            [title, summary or "", problem_context, role_scope, methodology, lessons_learned],
+        )
+    )
+    technologies = [
+        {"id": f"tech:{tech_slug}", "slug": tech_slug, "name": name}
+        for tech_slug, name in extract_technologies(
+            methodology, problem_context, role_scope, summary or ""
+        )
+    ]
+    return {
+        "project": {
+            "id": str(project_id),
+            "slug": slug,
+            "title": title,
+            "summary": summary,
+            "methodology": methodology,
+        },
+        "skills": skills,
+        "technologies": technologies,
+        "project_embedding": embed_text(text_blob),
+    }

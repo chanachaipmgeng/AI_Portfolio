@@ -1,0 +1,89 @@
+from __future__ import annotations
+
+import logging
+from datetime import UTC, datetime
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+
+from app.domain.enums import Neo4jSyncStatus, SyncLogStatus
+from app.persistence.postgres.database import SessionLocal
+from app.persistence.postgres.models import Project, SyncLog
+from app.services.graph.metrics import build_sync_payload, delete_project_graph, upsert_project_graph
+
+logger = logging.getLogger(__name__)
+
+
+async def enqueue_project_sync(project_id: UUID, triggered_by: UUID | None = None) -> None:
+    """Entry point for FastAPI BackgroundTasks."""
+    await run_project_sync(project_id, triggered_by=triggered_by)
+
+
+async def run_project_sync(project_id: UUID, triggered_by: UUID | None = None) -> None:
+    async with SessionLocal() as session:
+        result = await session.execute(
+            select(Project)
+            .where(Project.id == project_id)
+            .options(selectinload(Project.skills), selectinload(Project.artifacts))
+        )
+        project = result.scalar_one_or_none()
+        if project is None:
+            logger.warning("Sync skipped; project %s not found", project_id)
+            return
+
+        log = SyncLog(
+            project_id=project.id,
+            triggered_by=triggered_by,
+            status=SyncLogStatus.PENDING.value,
+            message="Sync started",
+        )
+        session.add(log)
+        project.neo4j_sync_status = Neo4jSyncStatus.PENDING.value
+        project.sync_error = None
+        await session.commit()
+        await session.refresh(log)
+
+        try:
+            payload = build_sync_payload(
+                project.id,
+                slug=project.slug,
+                title=project.title,
+                summary=project.summary,
+                methodology=project.methodology,
+                problem_context=project.problem_context,
+                role_scope=project.role_scope,
+                lessons_learned=project.lessons_learned,
+                skills=[
+                    {
+                        "id": str(skill.id),
+                        "name": skill.name,
+                        "slug": skill.slug,
+                        "category": skill.category,
+                    }
+                    for skill in project.skills
+                ],
+            )
+            await upsert_project_graph(payload)
+
+            project.neo4j_sync_status = Neo4jSyncStatus.SYNCED.value
+            project.sync_error = None
+            log.status = SyncLogStatus.SYNCED.value
+            log.message = "Neo4j upsert and metrics complete"
+            log.finished_at = datetime.now(UTC)
+            await session.commit()
+        except Exception as exc:  # noqa: BLE001 — persist failure for admin retry
+            logger.exception("Project sync failed for %s", project_id)
+            project.neo4j_sync_status = Neo4jSyncStatus.FAILED.value
+            project.sync_error = str(exc)
+            log.status = SyncLogStatus.FAILED.value
+            log.message = str(exc)
+            log.finished_at = datetime.now(UTC)
+            await session.commit()
+
+
+async def enqueue_project_delete_sync(project_id: UUID) -> None:
+    try:
+        await delete_project_graph(str(project_id))
+    except Exception:  # noqa: BLE001
+        logger.exception("Failed to delete project %s from Neo4j", project_id)

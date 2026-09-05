@@ -1,13 +1,115 @@
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from uuid import UUID
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, status
+from sqlalchemy import func, select
+from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import get_current_admin
 from app.core.security import create_access_token, verify_password
+from app.domain.enums import Neo4jSyncStatus
 from app.persistence.postgres.database import get_db
-from app.persistence.postgres.models import User
+from app.persistence.postgres.models import Artifact, Project, Skill, SyncLog, User
+from app.schemas.admin import (
+    AdminProject,
+    AdminProjectListResponse,
+    ProjectWrite,
+    SkillListResponse,
+    SkillOut,
+    SkillWrite,
+    SyncLogOut,
+)
 from app.schemas.auth import LoginRequest, LoginResponse
+from app.schemas.projects import EvidenceItem, QuantifiedResult
+from app.services.sync.project_sync import enqueue_project_delete_sync, enqueue_project_sync
 
 router = APIRouter(prefix="/admin", tags=["admin"])
+
+
+def _to_admin_project(project: Project) -> AdminProject:
+    evidence = [
+        EvidenceItem(
+            title=a.title,
+            kind=a.kind,
+            url=a.url,
+            altText=a.alt_text,
+            caption=a.caption,
+        )
+        for a in sorted(project.artifacts, key=lambda x: x.sort_order)
+    ]
+    return AdminProject(
+        id=project.id,
+        slug=project.slug,
+        title=project.title,
+        summary=project.summary,
+        quantifiedResults=[QuantifiedResult.model_validate(item) for item in (project.quantified_results or [])],
+        skillNames=[s.name for s in project.skills],
+        problemContext=project.problem_context,
+        roleScope=project.role_scope,
+        methodology=project.methodology,
+        evidence=evidence,
+        lessonsLearned=project.lessons_learned,
+        publishedAt=project.published_at,
+        published=project.published,
+        neo4jSyncStatus=project.neo4j_sync_status,
+        syncError=project.sync_error,
+        updatedAt=project.updated_at,
+    )
+
+
+async def _load_project(db: AsyncSession, project_id: UUID) -> Project | None:
+    result = await db.execute(
+        select(Project)
+        .where(Project.id == project_id)
+        .options(selectinload(Project.skills), selectinload(Project.artifacts), selectinload(Project.sync_logs))
+    )
+    return result.scalar_one_or_none()
+
+
+async def _apply_write(db: AsyncSession, project: Project, body: ProjectWrite) -> None:
+    if body.skillIds:
+        skills_result = await db.execute(select(Skill).where(Skill.id.in_(body.skillIds)))
+        skills = list(skills_result.scalars().all())
+        if len(skills) != len(set(body.skillIds)):
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Unknown skillIds")
+    else:
+        skills = []
+
+    was_published = project.published
+    project.slug = body.slug
+    project.title = body.title
+    project.summary = body.summary
+    project.problem_context = body.problemContext
+    project.role_scope = body.roleScope
+    project.quantified_results = [item.model_dump() for item in body.quantifiedResults]
+    project.methodology = body.methodology
+    project.lessons_learned = body.lessonsLearned
+    project.published = body.published
+    project.skills = skills
+    project.neo4j_sync_status = Neo4jSyncStatus.PENDING.value
+    project.sync_error = None
+
+    if body.published and not was_published:
+        project.published_at = datetime.now(UTC)
+    if not body.published:
+        project.published_at = None
+
+    project.artifacts.clear()
+    await db.flush()
+    for index, item in enumerate(body.evidence):
+        project.artifacts.append(
+            Artifact(
+                title=item.title,
+                kind=item.kind,
+                url=item.url,
+                alt_text=item.altText,
+                caption=item.caption,
+                sort_order=index,
+            )
+        )
 
 
 @router.post("/auth/login", response_model=LoginResponse)
@@ -25,3 +127,154 @@ async def admin_login(body: LoginRequest, db: AsyncSession = Depends(get_db)) ->
         extra_claims={"email": user.email, "role": user.role},
     )
     return LoginResponse(accessToken=token, tokenType="bearer", expiresIn=expires_in)
+
+
+@router.get("/projects", response_model=AdminProjectListResponse)
+async def admin_list_projects(
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_admin),
+) -> AdminProjectListResponse:
+    total = int((await db.execute(select(func.count()).select_from(Project))).scalar_one())
+    result = await db.execute(
+        select(Project)
+        .options(selectinload(Project.skills), selectinload(Project.artifacts))
+        .order_by(Project.updated_at.desc())
+    )
+    projects = result.scalars().unique().all()
+    return AdminProjectListResponse(items=[_to_admin_project(p) for p in projects], total=total)
+
+
+@router.post("/projects", response_model=AdminProject, status_code=status.HTTP_201_CREATED)
+async def admin_create_project(
+    body: ProjectWrite,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+    admin: User = Depends(get_current_admin),
+) -> AdminProject:
+    existing = await db.execute(select(Project).where(Project.slug == body.slug))
+    if existing.scalar_one_or_none() is not None:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Slug already exists")
+
+    project = Project()
+    db.add(project)
+    await db.flush()
+    await _apply_write(db, project, body)
+    await db.commit()
+
+    project = await _load_project(db, project.id)
+    assert project is not None
+    background_tasks.add_task(enqueue_project_sync, project.id, admin.id)
+    return _to_admin_project(project)
+
+
+@router.put("/projects/{project_id}", response_model=AdminProject)
+async def admin_update_project(
+    project_id: UUID,
+    body: ProjectWrite,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+    admin: User = Depends(get_current_admin),
+) -> AdminProject:
+    project = await _load_project(db, project_id)
+    if project is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+
+    clash = await db.execute(select(Project).where(Project.slug == body.slug, Project.id != project_id))
+    if clash.scalar_one_or_none() is not None:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Slug already exists")
+
+    await _apply_write(db, project, body)
+    await db.commit()
+    project = await _load_project(db, project_id)
+    assert project is not None
+    background_tasks.add_task(enqueue_project_sync, project.id, admin.id)
+    return _to_admin_project(project)
+
+
+@router.delete("/projects/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def admin_delete_project(
+    project_id: UUID,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_admin),
+) -> Response:
+    project = await _load_project(db, project_id)
+    if project is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+    await db.delete(project)
+    await db.commit()
+    background_tasks.add_task(enqueue_project_delete_sync, project_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/skills", response_model=SkillListResponse)
+async def admin_list_skills(
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_admin),
+) -> SkillListResponse:
+    result = await db.execute(select(Skill).order_by(Skill.name))
+    skills = result.scalars().all()
+    return SkillListResponse(
+        items=[SkillOut(id=s.id, name=s.name, slug=s.slug, category=s.category) for s in skills]
+    )
+
+
+@router.post("/skills", response_model=SkillOut, status_code=status.HTTP_201_CREATED)
+async def admin_create_skill(
+    body: SkillWrite,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_admin),
+) -> SkillOut:
+    existing = await db.execute(select(Skill).where(Skill.slug == body.slug))
+    if existing.scalar_one_or_none() is not None:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Skill slug exists")
+    skill = Skill(name=body.name, slug=body.slug, category=body.category)
+    db.add(skill)
+    await db.commit()
+    await db.refresh(skill)
+    return SkillOut(id=skill.id, name=skill.name, slug=skill.slug, category=skill.category)
+
+
+@router.post("/sync/{project_id}/retry", response_model=AdminProject, status_code=status.HTTP_202_ACCEPTED)
+async def admin_retry_sync(
+    project_id: UUID,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+    admin: User = Depends(get_current_admin),
+) -> AdminProject:
+    project = await _load_project(db, project_id)
+    if project is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+    project.neo4j_sync_status = Neo4jSyncStatus.PENDING.value
+    project.sync_error = None
+    await db.commit()
+    project = await _load_project(db, project_id)
+    assert project is not None
+    background_tasks.add_task(enqueue_project_sync, project.id, admin.id)
+    return _to_admin_project(project)
+
+
+@router.get("/projects/{project_id}/sync-logs", response_model=list[SyncLogOut])
+async def admin_list_sync_logs(
+    project_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_admin),
+) -> list[SyncLogOut]:
+    project = await _load_project(db, project_id)
+    if project is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+    result = await db.execute(
+        select(SyncLog).where(SyncLog.project_id == project_id).order_by(SyncLog.started_at.desc()).limit(50)
+    )
+    logs = result.scalars().all()
+    return [
+        SyncLogOut(
+            id=log.id,
+            projectId=log.project_id,
+            status=log.status,
+            message=log.message,
+            startedAt=log.started_at,
+            finishedAt=log.finished_at,
+        )
+        for log in logs
+    ]

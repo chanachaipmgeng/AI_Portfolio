@@ -1,0 +1,125 @@
+<section class="edit">
+  <nav class="crumb">
+    <a routerLink="/admin">CMS</a>
+    <span>/</span>
+    <span>{{ isNew() ? 'New project' : 'Edit project' }}</span>
+  </nav>
+
+  <h1>{{ isNew() ? 'New project' : 'Edit project' }}</h1>
+  @if (status()) {
+    <p class="status">{{ status() }}</p>
+  }
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <label>
+      Title
+      <input formControlName="title" />
+    </label>
+    <label>
+      Slug
+      <input formControlName="slug" />
+    </label>
+    <label>
+      Summary
+      <textarea formControlName="summary" rows="2"></textarea>
+    </label>
+    <label>
+      Problem context
+      <textarea formControlName="problemContext" rows="4"></textarea>
+    </label>
+    <label>
+      Role &amp; scope
+      <textarea formControlName="roleScope" rows="3"></textarea>
+    </label>
+    <label>
+      Methodology
+      <textarea formControlName="methodology" rows="4"></textarea>
+    </label>
+    <label>
+      Lessons learned
+      <textarea formControlName="lessonsLearned" rows="3"></textarea>
+    </label>
+
+    <fieldset>
+      <legend>Quantified results</legend>
+      <div formArrayName="quantifiedResults">
+        @for (group of quantifiedResults.controls; track $index; let i = $index) {
+          <div class="row" [formGroupName]="i">
+            <input formControlName="label" placeholder="Label" />
+            <input formControlName="value" placeholder="Value" />
+            <input formControlName="unit" placeholder="Unit" />
+          </div>
+        }
+      </div>
+      <button type="button" class="ghost" (click)="addResult()">Add result</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Evidence</legend>
+      <div formArrayName="evidence">
+        @for (group of evidence.controls; track $index; let i = $index) {
+          <div class="stack" [formGroupName]="i">
+            <input formControlName="title" placeholder="Title" />
+            <select formControlName="kind">
+              <option value="diagram">diagram</option>
+              <option value="image">image</option>
+              <option value="code">code</option>
+              <option value="link">link</option>
+            </select>
+            <input formControlName="url" placeholder="URL" />
+            <input formControlName="altText" placeholder="Alt text" />
+            <input formControlName="caption" placeholder="Caption" />
+          </div>
+        }
+      </div>
+      <button type="button" class="ghost" (click)="addEvidence()">Add evidence</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Skills</legend>
+      <div class="skills">
+        @for (skill of skills(); track skill.id) {
+          <label class="check">
+            <input
+              type="checkbox"
+              [checked]="isSkillSelected(skill.id)"
+              (change)="toggleSkill(skill.id, $any($event.target).checked)"
+            />
+            {{ skill.name }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <label class="check">
+      <input type="checkbox" formControlName="published" />
+      Published
+    </label>
+
+    <div class="footer-actions">
+      <button type="submit" [disabled]="saving()">Save &amp; sync</button>
+      @if (!isNew()) {
+        <button type="button" class="ghost" (click)="retry()">Retry sync</button>
+      }
+      <a routerLink="/admin">Back</a>
+    </div>
+  </form>
+
+  @if (syncLogs().length) {
+    <section class="logs">
+      <h2>Sync logs</h2>
+      <ul>
+        @for (log of syncLogs(); track log.id) {
+          <li>
+            <strong>{{ log.status }}</strong>
+            <span>{{ log.startedAt }}</span>
+            <p>{{ log.message }}</p>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</section>
