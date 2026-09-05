@@ -27,6 +27,7 @@ docker compose up --build -d
 - Site: http://localhost:18080 (override with `NGINX_PORT` in `.env`)
 - Health: http://localhost:18080/api/v1/health
 - Featured case study: http://localhost:18080/work/graph-rag-portfolio-platform
+- Knowledge graph: http://localhost:18080/graph
 - Admin CMS: http://localhost:18080/admin/login
 - Admin login (PowerShell):
 

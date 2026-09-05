@@ -54,7 +54,12 @@
             "styles": [
               "src/styles.scss"
             ],
-            "scripts": []
+            "scripts": [],
+            "allowedCommonJsDependencies": [
+              "graphology-layout-forceatlas2",
+              "events",
+              "graphology-utils/is-graph"
+            ]
           },
           "configurations": {
             "production": {

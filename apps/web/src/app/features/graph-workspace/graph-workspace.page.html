@@ -1,0 +1,48 @@
+<section class="workspace" aria-labelledby="graph-title">
+  <header class="workspace__header">
+    <div>
+      <p class="eyebrow">Knowledge graph</p>
+      <h1 id="graph-title">Skill &amp; project network</h1>
+      <p class="lede">
+        Pre-computed centrality and communities from Neo4j — rendered in the browser via FastAPI only.
+      </p>
+    </div>
+    <dl class="meta">
+      <div>
+        <dt>Nodes</dt>
+        <dd>{{ stats().nodes }}</dd>
+      </div>
+      <div>
+        <dt>Edges</dt>
+        <dd>{{ stats().edges }}</dd>
+      </div>
+    </dl>
+  </header>
+
+  @if (loading()) {
+    <p class="status">Loading workspace…</p>
+  } @else if (error()) {
+    <p class="status status--error" role="alert">{{ error() }}</p>
+  }
+
+  <div class="stage">
+    <div #canvasHost class="canvas" role="img" aria-label="Interactive knowledge graph"></div>
+
+    <aside class="legend" aria-label="Legend">
+      <h2>Legend</h2>
+      <ul>
+        <li><span class="swatch" style="background:#15202b"></span> Person</li>
+        <li><span class="swatch" style="background:#1f6b5c"></span> Skill / community tint</li>
+        <li><span class="swatch" style="background:#b35c2a"></span> Project</li>
+        <li><span class="swatch" style="background:#3a6ea5"></span> Technology</li>
+      </ul>
+      <p class="hint">Node size follows degree centrality. Colors follow Leiden/Louvain community.</p>
+      @if (selected(); as node) {
+        <div class="selection">
+          <h3>{{ node.label }}</h3>
+          <p>{{ node.type }}@if (node.community !== null) { · community {{ node.community }} }</p>
+        </div>
+      }
+    </aside>
+  </div>
+</section>

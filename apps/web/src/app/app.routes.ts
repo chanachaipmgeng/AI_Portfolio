@@ -16,8 +16,7 @@ export const routes: Routes = [
   {
     path: 'graph',
     loadComponent: () =>
-      import('./features/placeholders/coming-soon.page').then((m) => m.ComingSoonPage),
-    data: { title: 'Knowledge Graph', blurb: 'Interactive workspace arrives in Phase 4.' },
+      import('./features/graph-workspace/graph-workspace.page').then((m) => m.GraphWorkspacePage),
   },
   {
     path: 'chat',
