@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Sora:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand: #15202b;
+  --accent: #1f6b5c;
+  --surface: #f7f4ef;
+  --ink-muted: #3a4a5a;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: theme('fontFamily.sans');
+  color: var(--brand);
+  background:
+    radial-gradient(900px 480px at 0% -10%, rgba(31, 107, 92, 0.12), transparent 55%),
+    radial-gradient(700px 420px at 100% 0%, rgba(21, 32, 43, 0.08), transparent 50%),
+    linear-gradient(180deg, #f7f4ef 0%, #eef3f7 48%, #f7f4ef 100%);
+}
+
+a {
+  color: inherit;
+}

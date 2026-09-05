@@ -1,0 +1,53 @@
+<section class="hero" aria-labelledby="hero-brand">
+  <div class="hero__copy">
+    <p id="hero-brand" class="brand-signal animate-rise">AI Portfolio</p>
+    <h1 class="animate-rise-delay">Architecture you can interview.</h1>
+    <p class="lede animate-rise-late">
+      Six-beat case studies, GraphRAG Q&amp;A, and on-device vision — built to survive Lead-level screening.
+    </p>
+    <div class="cta-row animate-rise-late">
+      @if (projects()[0]; as first) {
+        <a class="cta" [routerLink]="['/work', first.slug]">Read featured case study</a>
+      }
+      <a class="cta cta--ghost" href="#work">Browse work</a>
+    </div>
+  </div>
+  <div class="hero__visual animate-drift" aria-hidden="true">
+    <img
+      src="/assets/architecture-overview.svg"
+      alt=""
+      width="960"
+      height="640"
+    />
+  </div>
+</section>
+
+<section id="work" class="work" aria-labelledby="work-heading">
+  <h2 id="work-heading">Selected work</h2>
+  <p class="section-lede">Each engagement is structured for humans and AI parsers alike.</p>
+
+  @if (loading()) {
+    <p class="status">Loading projects…</p>
+  } @else if (error()) {
+    <p class="status status--error" role="alert">{{ error() }}</p>
+  } @else {
+    <ul class="work-list">
+      @for (project of projects(); track project.id) {
+        <li>
+          <a [routerLink]="['/work', project.slug]" class="work-link">
+            <h3>{{ project.title }}</h3>
+            <p>{{ project.summary }}</p>
+            <ul class="stats" aria-label="Key results">
+              @for (result of project.quantifiedResults.slice(0, 3); track result.label) {
+                <li>
+                  <data [value]="result.value">{{ result.value }}</data>
+                  <span>{{ result.label }}</span>
+                </li>
+              }
+            </ul>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</section>

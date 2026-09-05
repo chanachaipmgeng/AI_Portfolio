@@ -1,0 +1,24 @@
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a routerLink="/" class="brand" aria-label="AI Portfolio home">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span class="brand__name">{{ brand }}</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">Work</a>
+      <a routerLink="/graph" routerLinkActive="is-active">Graph</a>
+      <a routerLink="/chat" routerLinkActive="is-active">Chat</a>
+      <a routerLink="/vision" routerLinkActive="is-active">Vision</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <p>Built as an enterprise-grade interactive portfolio — Angular zoneless, FastAPI, GraphRAG.</p>
+</footer>

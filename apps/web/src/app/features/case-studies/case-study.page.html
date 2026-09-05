@@ -1,0 +1,23 @@
+<nav class="crumb" aria-label="Breadcrumb">
+  <a routerLink="/">Work</a>
+  <span aria-hidden="true">/</span>
+  <span>Case study</span>
+</nav>
+
+@if (loading()) {
+  <p class="status">Loading case study…</p>
+} @else if (error()) {
+  <p class="status status--error" role="alert">{{ error() }}</p>
+} @else {
+  @if (project(); as current) {
+    <app-six-beat
+      [title]="current.title"
+      [problemContext]="current.problemContext"
+      [roleScope]="current.roleScope"
+      [quantifiedResults]="current.quantifiedResults"
+      [methodology]="current.methodology"
+      [evidence]="current.evidence"
+      [lessonsLearned]="current.lessonsLearned"
+    />
+  }
+}

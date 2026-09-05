@@ -1,0 +1,81 @@
+<article class="six-beat" itemscope itemtype="https://schema.org/CreativeWork">
+  <header class="six-beat__hero">
+    <p class="eyebrow">Case study</p>
+    <h1 itemprop="name">{{ title() }}</h1>
+    <ul class="results" aria-label="Quantified results">
+      @for (result of primaryResults(); track result.label) {
+        <li class="result" itemprop="aggregateRating">
+          <data class="result__value" [value]="result.value">{{ result.value }}</data>
+          @if (result.unit) {
+            <span class="result__unit">{{ result.unit }}</span>
+          }
+          <span class="result__label">{{ result.label }}</span>
+        </li>
+      }
+    </ul>
+  </header>
+
+  <section class="beat" aria-labelledby="beat-problem">
+    <h2 id="beat-problem">1. Problem context</h2>
+    <p itemprop="abstract" class="p-summary">{{ problemContext() }}</p>
+  </section>
+
+  <section class="beat" aria-labelledby="beat-role">
+    <h2 id="beat-role">2. Role &amp; scope</h2>
+    <p class="p-role">{{ roleScope() }}</p>
+  </section>
+
+  <section class="beat" aria-labelledby="beat-results">
+    <h2 id="beat-results">3. Quantified results</h2>
+    <dl class="result-dl">
+      @for (result of quantifiedResults(); track result.label) {
+        <div>
+          <dt>{{ result.label }}</dt>
+          <dd>
+            <data [value]="result.value">{{ result.value }}</data>
+            @if (result.unit) {
+              <span> {{ result.unit }}</span>
+            }
+          </dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  <section class="beat" aria-labelledby="beat-method">
+    <h2 id="beat-method">4. Methodology</h2>
+    <p class="p-methodology">{{ methodology() }}</p>
+  </section>
+
+  <section class="beat" aria-labelledby="beat-evidence">
+    <h2 id="beat-evidence">5. Evidence</h2>
+    <ul class="evidence">
+      @for (item of evidence(); track item.title) {
+        <li>
+          @if (item.kind === 'image' || item.kind === 'diagram') {
+            <figure>
+              <img
+                [src]="item.url || '/assets/architecture-overview.svg'"
+                [alt]="item.altText || item.title"
+                loading="lazy"
+                width="960"
+                height="540"
+              />
+              <figcaption>{{ item.caption || item.title }}</figcaption>
+            </figure>
+          } @else {
+            <a [href]="item.url || '#'" rel="noopener" class="u-url">{{ item.title }}</a>
+            @if (item.caption) {
+              <p>{{ item.caption }}</p>
+            }
+          }
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="beat" aria-labelledby="beat-lessons">
+    <h2 id="beat-lessons">6. Lessons learned</h2>
+    <p>{{ lessonsLearned() }}</p>
+  </section>
+</article>

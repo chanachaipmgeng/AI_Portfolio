@@ -10,7 +10,7 @@ from app.core.settings import get_settings
 from app.persistence.neo4j.client import close_neo4j_driver
 from app.persistence.postgres.database import Base, SessionLocal, engine
 from app.persistence.postgres import models as _models  # noqa: F401
-from app.persistence.postgres.seed import ensure_admin_user
+from app.persistence.postgres.seed import seed_all
 
 
 @asynccontextmanager
@@ -19,7 +19,7 @@ async def lifespan(_app: FastAPI):
         await conn.run_sync(Base.metadata.create_all)
 
     async with SessionLocal() as session:
-        await ensure_admin_user(session)
+        await seed_all(session)
         await session.execute(text("SELECT 1"))
 
     yield

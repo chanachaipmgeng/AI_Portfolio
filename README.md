@@ -13,7 +13,7 @@ Enterprise-grade AI-powered personal portfolio monorepo.
 
 ## Stack
 
-- **Frontend:** Angular 19+ (Zoneless / Signals), Tailwind, sigma.js, ONNX WebGPU
+- **Frontend:** Angular 19 (Zoneless / Signals), Tailwind, Fraunces + Sora
 - **Backend:** FastAPI, Google Genkit / Gemini, BackgroundTasks sync
 - **Data:** PostgreSQL + Neo4j + Redis (polyglot)
 - **Edge:** Nginx + Docker Compose
@@ -24,8 +24,9 @@ Enterprise-grade AI-powered personal portfolio monorepo.
 docker compose up --build -d
 ```
 
-- Site stub: http://localhost:18080 (override with `NGINX_PORT` in `.env`; default avoided 8080 collisions)
+- Site: http://localhost:18080 (override with `NGINX_PORT` in `.env`)
 - Health: http://localhost:18080/api/v1/health
+- Featured case study: http://localhost:18080/work/graph-rag-portfolio-platform
 - Admin login (PowerShell):
 
 ```powershell
@@ -34,6 +35,15 @@ Invoke-RestMethod -Uri http://localhost:18080/api/v1/admin/auth/login -Method Po
   -Body '{"email":"admin@example.com","password":"change-me"}'
 ```
 
+### Local Angular (optional)
+
+```bash
+cd apps/web
+npm start
+```
+
+Proxies `/api` to `http://localhost:18080`.
+
 Default credentials come from `.env` (`ADMIN_EMAIL` / `ADMIN_PASSWORD`).
 
-See [docs/roadmap.md](docs/roadmap.md) for Phase 2+.
+See [docs/roadmap.md](docs/roadmap.md) for Phase 3+.
