@@ -1,0 +1,82 @@
+<section class="admin">
+  <header class="admin__header">
+    <div>
+      <h1>Public profile</h1>
+      <p>Drives home narrative, resume, and Person JSON-LD.</p>
+    </div>
+  </header>
+
+  <app-admin-nav />
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (status()) {
+    <p class="notice" role="status">{{ status() }}</p>
+  }
+
+  <form class="form-stack" [formGroup]="form" (ngSubmit)="save()">
+    <label>Name <input formControlName="name" /></label>
+    <label>Headline <input formControlName="headline" /></label>
+    <label>Job title <input formControlName="jobTitle" /></label>
+    <label>Location <input formControlName="location" /></label>
+    <label>Company <input formControlName="company" /></label>
+    <label>Email <input formControlName="email" /></label>
+    <label>LinkedIn <input formControlName="linkedIn" /></label>
+    <label>GitHub <input formControlName="github" /></label>
+
+    <fieldset>
+      <legend>About</legend>
+      <div formArrayName="about">
+        @for (ctrl of about.controls; track $index; let i = $index) {
+          <textarea [formControlName]="i" rows="2"></textarea>
+        }
+      </div>
+      <button type="button" class="ghost" (click)="addAbout()">Add paragraph</button>
+    </fieldset>
+
+    <fieldset formArrayName="experience">
+      <legend>Experience</legend>
+      @for (group of experience.controls; track $index; let i = $index) {
+        <div class="form-stack" [formGroupName]="i" style="margin-bottom: 1rem">
+          <input formControlName="title" placeholder="Title" />
+          <input formControlName="org" placeholder="Organization" />
+          <input formControlName="period" placeholder="Period" />
+          <input formControlName="location" placeholder="Location" />
+          <textarea formControlName="bulletsText" rows="3" placeholder="Bullets (one per line)"></textarea>
+        </div>
+      }
+      <button type="button" class="ghost" (click)="addExperience()">Add role</button>
+    </fieldset>
+
+    <fieldset formArrayName="education">
+      <legend>Education</legend>
+      @for (group of education.controls; track $index; let i = $index) {
+        <div class="form-stack" [formGroupName]="i" style="margin-bottom: 1rem">
+          <input formControlName="school" placeholder="School" />
+          <input formControlName="credential" placeholder="Credential" />
+          <input formControlName="period" placeholder="Period" />
+          <textarea formControlName="detail" rows="2" placeholder="Detail"></textarea>
+        </div>
+      }
+      <button type="button" class="ghost" (click)="addEducation()">Add education</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Certifications</legend>
+      <div formArrayName="certifications">
+        @for (ctrl of certifications.controls; track $index; let i = $index) {
+          <input [formControlName]="i" />
+        }
+      </div>
+      <button type="button" class="ghost" (click)="addCert()">Add certification</button>
+    </fieldset>
+
+    <div class="actions">
+      <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save profile' }}</button>
+      <a routerLink="/" class="ghost" style="display: inline-flex; align-items: center; padding: 0.55rem 0.9rem"
+        >View site</a
+      >
+    </div>
+  </form>
+</section>

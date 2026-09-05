@@ -1,9 +1,9 @@
 <section class="hero" aria-labelledby="hero-brand">
   <div class="hero__copy">
     <p id="hero-brand" class="brand-signal animate-rise">AI Portfolio</p>
-    <h1 class="animate-rise-delay">{{ profile.headline }}</h1>
+    <h1 class="animate-rise-delay">{{ profile().headline }}</h1>
     <p class="lede animate-rise-late">
-      {{ profile.about[0] }} Based in {{ profile.location }} · {{ profile.company }}.
+      {{ profile().about[0] }} Based in {{ profile().location }} · {{ profile().company }}.
     </p>
     <div class="cta-row animate-rise-late">
       <a class="cta" href="#work">View projects</a>
@@ -26,7 +26,7 @@
 <section id="architecture" class="section competencies" aria-labelledby="competencies-heading">
   <h2 id="competencies-heading">Executive summary &amp; core competencies</h2>
   <p class="section-lede">
-    Professional focus at {{ profile.company }}: enterprise delivery leadership, Front-End
+    Professional focus at {{ profile().company }}: enterprise delivery leadership, Front-End
     architecture, and AI integration — with confidential systems explained via architecture
     narratives and live demos where possible.
   </p>
@@ -65,7 +65,7 @@
             <p class="feature__kicker">Architecture · Six-Beat</p>
             <img
               class="feature__diagram"
-              [src]="diagramFor(project.slug)"
+              [src]="diagramFor(project)"
               alt=""
               width="960"
               height="640"
@@ -139,9 +139,9 @@
 
 <section id="experience" class="section experience" aria-labelledby="experience-heading">
   <h2 id="experience-heading">Experience</h2>
-  <p class="section-lede">Career path from LinkedIn · {{ profile.location }}</p>
+  <p class="section-lede">Career path · {{ profile().location }}</p>
   <ol class="experience-list">
-    @for (job of profile.experience; track job.title + job.period) {
+    @for (job of profile().experience; track job.title + job.period) {
       <li>
         <h3>{{ job.title }}</h3>
         <p class="experience-meta">{{ job.org }} · {{ job.period }} · {{ job.location }}</p>
@@ -158,7 +158,7 @@
 <section id="education" class="section education" aria-labelledby="education-heading">
   <h2 id="education-heading">Education &amp; certifications</h2>
   <ul class="education-list">
-    @for (ed of profile.education; track ed.school) {
+    @for (ed of profile().education; track ed.school) {
       <li>
         <h3>{{ ed.school }}</h3>
         <p class="experience-meta">
@@ -172,7 +172,7 @@
     }
   </ul>
   <ul class="cert-list" aria-label="Certifications">
-    @for (cert of profile.certifications; track cert) {
+    @for (cert of profile().certifications; track cert) {
       <li>{{ cert }}</li>
     }
   </ul>
@@ -197,21 +197,14 @@
   </p>
   <ul class="contact-links">
     <li>
-      <a href="mailto:chanachai.pmg.eng&#64;gmail.com">chanachai.pmg.eng&#64;gmail.com</a>
+      <a [href]="'mailto:' + profile().email">{{ profile().email }}</a>
     </li>
     <li><a href="/resume.html">Resume (print / PDF)</a></li>
     <li>
-      <a
-        href="https://www.linkedin.com/in/chanachai-otepim-715890373"
-        rel="noopener noreferrer"
-        target="_blank"
-        >LinkedIn</a
-      >
+      <a [href]="profile().linkedIn" rel="noopener noreferrer" target="_blank">LinkedIn</a>
     </li>
     <li>
-      <a href="https://github.com/chanachaipmgeng/AI_Portfolio" rel="noopener noreferrer" target="_blank"
-        >GitHub · AI_Portfolio</a
-      >
+      <a [href]="profile().github" rel="noopener noreferrer" target="_blank">GitHub · AI_Portfolio</a>
     </li>
     <li><a routerLink="/chat">Ask GraphRAG about my experience</a></li>
   </ul>

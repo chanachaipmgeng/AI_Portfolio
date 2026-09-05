@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { EvidenceItem, QuantifiedResult } from '../../data/project.models';
+import { Profile } from '../../data/profile';
 
 export interface Skill {
   id: string;
@@ -18,6 +19,7 @@ export interface AdminProject {
   summary?: string | null;
   quantifiedResults: QuantifiedResult[];
   skillNames: string[];
+  coverImageUrl?: string | null;
   problemContext: string;
   roleScope: string;
   methodology: string;
@@ -42,6 +44,7 @@ export interface ProjectWrite {
   lessonsLearned: string;
   skillIds: string[];
   published: boolean;
+  coverImageUrl?: string | null;
 }
 
 export interface SyncLog {
@@ -51,6 +54,16 @@ export interface SyncLog {
   message?: string | null;
   startedAt: string;
   finishedAt?: string | null;
+}
+
+export interface MediaAsset {
+  id: string;
+  filename: string;
+  mimeType: string;
+  sizeBytes: number;
+  url: string;
+  altText?: string | null;
+  createdAt: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -67,6 +80,10 @@ export class AdminApi {
 
   listProjects(): Observable<{ items: AdminProject[]; total: number }> {
     return this.http.get<{ items: AdminProject[]; total: number }>(`${this.base}/projects`);
+  }
+
+  getProject(id: string): Observable<AdminProject> {
+    return this.http.get<AdminProject>(`${this.base}/projects/${id}`);
   }
 
   createProject(body: ProjectWrite): Observable<AdminProject> {
@@ -87,6 +104,39 @@ export class AdminApi {
 
   createSkill(body: { name: string; slug: string; category?: string }): Observable<Skill> {
     return this.http.post<Skill>(`${this.base}/skills`, body);
+  }
+
+  updateSkill(id: string, body: { name: string; slug: string; category?: string }): Observable<Skill> {
+    return this.http.put<Skill>(`${this.base}/skills/${id}`, body);
+  }
+
+  deleteSkill(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/skills/${id}`);
+  }
+
+  listMedia(): Observable<{ items: MediaAsset[]; total: number }> {
+    return this.http.get<{ items: MediaAsset[]; total: number }>(`${this.base}/media`);
+  }
+
+  uploadMedia(file: File, altText?: string): Observable<MediaAsset> {
+    const form = new FormData();
+    form.append('file', file);
+    if (altText) {
+      form.append('altText', altText);
+    }
+    return this.http.post<MediaAsset>(`${this.base}/media`, form);
+  }
+
+  deleteMedia(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/media/${id}`);
+  }
+
+  getProfile(): Observable<Profile> {
+    return this.http.get<Profile>(`${this.base}/profile`);
+  }
+
+  saveProfile(body: Profile): Observable<Profile> {
+    return this.http.put<Profile>(`${this.base}/profile`, body);
   }
 
   retrySync(projectId: string): Observable<AdminProject> {

@@ -1,0 +1,82 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+
+import { AdminApi, Skill } from './admin.api';
+import { AdminNavComponent } from './admin-nav.component';
+
+@Component({
+  selector: 'app-admin-skills-page',
+  standalone: true,
+  imports: [FormsModule, RouterLink, AdminNavComponent],
+  templateUrl: './skills.page.html',
+  styleUrl: './admin-shared.scss',
+})
+export class AdminSkillsPage implements OnInit {
+  private readonly adminApi = inject(AdminApi);
+
+  readonly skills = signal<Skill[]>([]);
+  readonly error = signal<string | null>(null);
+  readonly editingId = signal<string | null>(null);
+  name = '';
+  slug = '';
+  category = '';
+
+  ngOnInit(): void {
+    this.reload();
+  }
+
+  reload(): void {
+    this.adminApi.listSkills().subscribe({
+      next: (res) => this.skills.set(res.items),
+      error: () => this.error.set('Failed to load skills.'),
+    });
+  }
+
+  startEdit(skill: Skill): void {
+    this.editingId.set(skill.id);
+    this.name = skill.name;
+    this.slug = skill.slug;
+    this.category = skill.category ?? '';
+  }
+
+  cancelEdit(): void {
+    this.editingId.set(null);
+    this.name = '';
+    this.slug = '';
+    this.category = '';
+  }
+
+  save(): void {
+    const body = {
+      name: this.name.trim(),
+      slug: this.slug.trim(),
+      category: this.category.trim() || undefined,
+    };
+    if (!body.name || !body.slug) {
+      return;
+    }
+    const id = this.editingId();
+    const req$ = id ? this.adminApi.updateSkill(id, body) : this.adminApi.createSkill(body);
+    req$.subscribe({
+      next: () => {
+        this.cancelEdit();
+        this.reload();
+      },
+      error: () => this.error.set('Save skill failed.'),
+    });
+  }
+
+  remove(skill: Skill): void {
+    if (!confirm(`Delete skill “${skill.name}”?`)) {
+      return;
+    }
+    this.adminApi.deleteSkill(skill.id).subscribe({
+      next: () => this.reload(),
+      error: (err) => {
+        const detail = err?.error?.detail;
+        this.error.set(typeof detail === 'string' ? detail : 'Delete failed (maybe still linked).');
+      },
+    });
+  }
+}

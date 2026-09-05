@@ -12,28 +12,48 @@ export class SeoService {
   private readonly meta = inject(Meta);
   private readonly document = inject(DOCUMENT);
 
-  setHome(projects: ProjectSummary[]): void {
-    this.title.setTitle('Chanachai Otepim — R&D Lead Developer | myHR');
+  setHome(projects: ProjectSummary[], profile?: {
+    name: string;
+    jobTitle?: string;
+    headline?: string;
+    email?: string;
+    location?: string;
+    company?: string;
+    linkedIn?: string;
+    github?: string;
+    about?: string[];
+  }): void {
+    const name = profile?.name ?? 'Chanachai Otepim';
+    const jobTitle = profile?.jobTitle || profile?.headline || 'R&D Lead Developer | Front-End R&D Lead';
+    const email = profile?.email ?? 'chanachai.pmg.eng@gmail.com';
+    const location = profile?.location ?? 'Nonthaburi, Thailand';
+    const company = profile?.company ?? 'myHR Corporation Limited';
+    const linkedIn = profile?.linkedIn ?? 'https://www.linkedin.com/in/chanachai-otepim-715890373';
+    const github = profile?.github ?? 'https://github.com/chanachaipmgeng';
+    const description =
+      profile?.about?.[0] ??
+      '8+ years enterprise software; Front-End R&D Lead at myHR with Information Technology and Data Science (DPU) applied to AI/vector pipelines.';
+
+    this.title.setTitle(`${name} — R&D Lead Developer | myHR`);
     this.meta.updateTag({
       name: 'description',
-      content:
-        'Front-End R&D Lead at myHR Thailand — Angular, FastAPI, Spring Boot, AI/vision (YOLOv8, InsightFace), Jenkins CI/CD. Based in Nonthaburi.',
+      content: `${jobTitle} at ${company} — Angular, FastAPI, Spring Boot, AI/vision. Based in ${location}.`,
     });
 
     const person = {
       '@type': 'Person',
-      name: 'Chanachai Otepim',
-      jobTitle: 'R&D Lead Developer | Front-End R&D Lead',
-      email: 'chanachai.pmg.eng@gmail.com',
+      name,
+      jobTitle,
+      email,
       url: this.document.location.origin,
       address: {
         '@type': 'PostalAddress',
-        addressLocality: 'Nonthaburi',
+        addressLocality: location.split(',')[0]?.trim() || 'Nonthaburi',
         addressCountry: 'TH',
       },
       worksFor: {
         '@type': 'Organization',
-        name: 'myHR Corporation Limited',
+        name: company,
       },
       alumniOf: [
         {
@@ -41,13 +61,9 @@ export class SeoService {
           name: 'Dhurakij Pundit University',
         },
       ],
-      sameAs: [
-        'https://www.linkedin.com/in/chanachai-otepim-715890373',
-        'https://github.com/chanachaipmgeng',
-      ],
+      sameAs: [linkedIn, github].filter(Boolean),
       knowsAbout: [...new Set(projects.flatMap((p) => p.skillNames))],
-      description:
-        '8+ years enterprise software; Front-End R&D Lead at myHR with Information Technology and Data Science (DPU) applied to AI/vector pipelines.',
+      description,
     };
 
     const profilePage = {

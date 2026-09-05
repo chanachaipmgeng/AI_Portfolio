@@ -192,3 +192,18 @@ fieldset {
     margin: 0;
   }
 }
+
+.preview {
+  display: block;
+  max-width: 20rem;
+  width: 100%;
+  height: auto;
+  margin: 0.5rem 0;
+  border: 1px solid color-mix(in srgb, var(--brand) 12%, transparent);
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

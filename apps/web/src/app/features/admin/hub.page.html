@@ -1,0 +1,51 @@
+<section class="admin">
+  <header class="admin__header">
+    <div>
+      <h1>CMS Hub</h1>
+      <p>Manage portfolio content, media uploads, and Neo4j sync.</p>
+    </div>
+    <div class="actions">
+      <a routerLink="/admin/projects/new">New project</a>
+      <button type="button" (click)="logout()">Log out</button>
+    </div>
+  </header>
+
+  <app-admin-nav />
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  <ul class="stat-grid">
+    <li>
+      <a routerLink="/admin/projects">
+        <data [value]="projectCount()">{{ projectCount() }}</data>
+        <span>Projects</span>
+      </a>
+    </li>
+    <li>
+      <a routerLink="/admin/skills">
+        <data [value]="skillCount()">{{ skillCount() }}</data>
+        <span>Skills</span>
+      </a>
+    </li>
+    <li>
+      <a routerLink="/admin/media">
+        <data [value]="mediaCount()">{{ mediaCount() }}</data>
+        <span>Media</span>
+      </a>
+    </li>
+    <li>
+      <a routerLink="/admin/projects">
+        <data [value]="pendingSync()">{{ pendingSync() }}</data>
+        <span>Sync pending / failed</span>
+      </a>
+    </li>
+  </ul>
+
+  <p class="hint">
+    <a routerLink="/admin/profile">Edit public profile</a>
+    ·
+    <a routerLink="/">View site</a>
+  </p>
+</section>

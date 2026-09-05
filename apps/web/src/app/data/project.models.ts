@@ -19,6 +19,7 @@ export interface ProjectSummary {
   summary?: string | null;
   quantifiedResults: QuantifiedResult[];
   skillNames: string[];
+  coverImageUrl?: string | null;
 }
 
 export interface ProjectDetail extends ProjectSummary {

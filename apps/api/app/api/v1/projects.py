@@ -30,6 +30,7 @@ def _to_summary(project: Project) -> ProjectSummary:
         summary=project.summary,
         quantifiedResults=_quantified_results(project.quantified_results),
         skillNames=[skill.name for skill in project.skills],
+        coverImageUrl=project.cover_image_url,
     )
 
 

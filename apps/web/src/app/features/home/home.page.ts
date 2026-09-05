@@ -1,9 +1,11 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 
+import { ProfileApi } from '../../core/profile.api';
 import { ProjectsApi } from '../../core/projects.api';
 import { SeoService } from '../../core/seo.service';
-import { PROFILE } from '../../data/profile';
+import { PROFILE_FALLBACK, Profile } from '../../data/profile';
 import { ProjectSummary } from '../../data/project.models';
 
 export interface Competency {
@@ -32,9 +34,10 @@ export interface LiveDemo {
 })
 export class HomePage implements OnInit {
   private readonly projectsApi = inject(ProjectsApi);
+  private readonly profileApi = inject(ProfileApi);
   private readonly seo = inject(SeoService);
 
-  readonly profile = PROFILE;
+  readonly profile = signal<Profile>(PROFILE_FALLBACK);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly projects = signal<ProjectSummary[]>([]);
@@ -102,7 +105,6 @@ export class HomePage implements OnInit {
     'DPU Information Technology and Data Science (GPA 3.97) applied to vector retrieval, GraphRAG topology, and AI integration pipelines you can ask about live in chat.',
   ];
 
-  /** High-level diagrams for confidential / enterprise narratives (no proprietary source). */
   readonly projectDiagrams: Record<string, string> = {
     'enterprise-hr-dashboard': '/assets/architecture-hr.svg',
     'ai-vision-detection-pipelines': '/assets/architecture-vision.svg',
@@ -110,15 +112,23 @@ export class HomePage implements OnInit {
     'testing-cicd-automation': '/assets/architecture-cicd.svg',
   };
 
-  diagramFor(slug: string): string {
-    return this.projectDiagrams[slug] ?? '/assets/architecture-overview.svg';
+  diagramFor(project: ProjectSummary): string {
+    return (
+      project.coverImageUrl ||
+      this.projectDiagrams[project.slug] ||
+      '/assets/architecture-overview.svg'
+    );
   }
 
   ngOnInit(): void {
-    this.projectsApi.list().subscribe({
-      next: (response) => {
-        this.projects.set(response.items);
-        this.seo.setHome(response.items);
+    forkJoin({
+      projects: this.projectsApi.list(),
+      profile: this.profileApi.get(),
+    }).subscribe({
+      next: ({ projects, profile }) => {
+        this.projects.set(projects.items);
+        this.profile.set(profile);
+        this.seo.setHome(projects.items, profile);
         this.loading.set(false);
       },
       error: () => {

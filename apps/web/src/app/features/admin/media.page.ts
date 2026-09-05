@@ -1,0 +1,72 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+
+import { AdminApi, MediaAsset } from './admin.api';
+import { AdminNavComponent } from './admin-nav.component';
+
+@Component({
+  selector: 'app-admin-media-page',
+  standalone: true,
+  imports: [AdminNavComponent],
+  templateUrl: './media.page.html',
+  styleUrl: './admin-shared.scss',
+})
+export class AdminMediaPage implements OnInit {
+  private readonly adminApi = inject(AdminApi);
+
+  readonly items = signal<MediaAsset[]>([]);
+  readonly error = signal<string | null>(null);
+  readonly notice = signal<string | null>(null);
+  readonly uploading = signal(false);
+
+  ngOnInit(): void {
+    this.reload();
+  }
+
+  reload(): void {
+    this.adminApi.listMedia().subscribe({
+      next: (res) => this.items.set(res.items),
+      error: () => this.error.set('Failed to load media.'),
+    });
+  }
+
+  onFile(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) {
+      return;
+    }
+    this.uploading.set(true);
+    this.error.set(null);
+    this.adminApi.uploadMedia(file).subscribe({
+      next: (asset) => {
+        this.notice.set(`Uploaded ${asset.filename}`);
+        this.uploading.set(false);
+        input.value = '';
+        this.reload();
+      },
+      error: (err) => {
+        this.uploading.set(false);
+        const detail = err?.error?.detail;
+        this.error.set(typeof detail === 'string' ? detail : 'Upload failed.');
+      },
+    });
+  }
+
+  remove(asset: MediaAsset): void {
+    if (!confirm(`Delete “${asset.filename}”?`)) {
+      return;
+    }
+    this.adminApi.deleteMedia(asset.id).subscribe({
+      next: () => this.reload(),
+      error: (err) => {
+        const detail = err?.error?.detail;
+        this.error.set(typeof detail === 'string' ? detail : 'Delete failed (still referenced?).');
+      },
+    });
+  }
+
+  copyUrl(url: string): void {
+    navigator.clipboard?.writeText(url);
+    this.notice.set(`Copied ${url}`);
+  }
+}

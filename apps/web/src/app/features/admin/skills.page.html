@@ -1,0 +1,62 @@
+<section class="admin">
+  <header class="admin__header">
+    <div>
+      <h1>Skills</h1>
+      <p>Tags linked to case studies. Cannot delete while projects still reference a skill.</p>
+    </div>
+    <div class="actions">
+      <a routerLink="/admin">Hub</a>
+    </div>
+  </header>
+
+  <app-admin-nav />
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  <form class="form-stack" (ngSubmit)="save()">
+    <label>
+      Name
+      <input [(ngModel)]="name" name="name" required />
+    </label>
+    <label>
+      Slug
+      <input [(ngModel)]="slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" />
+    </label>
+    <label>
+      Category
+      <input [(ngModel)]="category" name="category" />
+    </label>
+    <div class="actions">
+      <button type="submit">{{ editingId() ? 'Update skill' : 'Create skill' }}</button>
+      @if (editingId()) {
+        <button type="button" class="ghost" (click)="cancelEdit()">Cancel</button>
+      }
+    </div>
+  </form>
+
+  <table style="margin-top: 2rem">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Slug</th>
+        <th>Category</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (skill of skills(); track skill.id) {
+        <tr>
+          <td>{{ skill.name }}</td>
+          <td class="slug">{{ skill.slug }}</td>
+          <td>{{ skill.category || '—' }}</td>
+          <td class="row-actions">
+            <button type="button" (click)="startEdit(skill)">Edit</button>
+            <button type="button" class="danger" (click)="remove(skill)">Delete</button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>

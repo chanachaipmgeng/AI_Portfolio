@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -40,6 +41,10 @@ class Settings(BaseSettings):
     embedding_provider: str = "auto"  # auto | google | local
     embedding_model: str = "text-embedding-004"
 
+    media_root: str = "/app/media"
+    media_url_prefix: str = "/media"
+    media_max_bytes: int = 5 * 1024 * 1024
+
     @property
     def database_url(self) -> str:
         return (
@@ -50,6 +55,10 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def media_root_path(self) -> Path:
+        return Path(self.media_root)
 
 
 @lru_cache

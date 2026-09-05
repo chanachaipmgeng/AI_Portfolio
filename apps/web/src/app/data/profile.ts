@@ -1,5 +1,35 @@
-/** Public profile facts aligned with LinkedIn (imported Sep 2026). */
-export const PROFILE = {
+/** Public profile facts — fallback when API is unavailable; CMS source of truth is Postgres. */
+export interface ProfileExperience {
+  title: string;
+  org: string;
+  period: string;
+  location: string;
+  bullets: string[];
+}
+
+export interface ProfileEducation {
+  school: string;
+  credential: string;
+  period: string;
+  detail: string;
+}
+
+export interface Profile {
+  name: string;
+  headline: string;
+  jobTitle: string;
+  location: string;
+  email: string;
+  linkedIn: string;
+  github: string;
+  company: string;
+  about: string[];
+  experience: ProfileExperience[];
+  education: ProfileEducation[];
+  certifications: string[];
+}
+
+export const PROFILE_FALLBACK: Profile = {
   name: 'Chanachai Otepim',
   headline:
     'R&D Lead Developer | Full-Stack (Angular, FastAPI, Spring Boot) | AI Integration',
@@ -66,4 +96,7 @@ export const PROFILE = {
     'Information Technology Passport Examination (IP) — THIP23A0023 (Dec 2023)',
     'Gemini Certified Educator — Google for Education (Sep 2023 – Sep 2028)',
   ],
-} as const;
+};
+
+/** @deprecated use PROFILE_FALLBACK — kept for import compatibility during migration */
+export const PROFILE = PROFILE_FALLBACK;

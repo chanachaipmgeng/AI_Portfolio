@@ -3,19 +3,33 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Response,
+    UploadFile,
+    status,
+)
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_admin
 from app.core.security import create_access_token, verify_password
+from app.core.settings import get_settings
 from app.domain.enums import Neo4jSyncStatus
 from app.persistence.postgres.database import get_db
-from app.persistence.postgres.models import Artifact, Project, Skill, SyncLog, User
+from app.persistence.postgres.models import Artifact, MediaAsset, ProfileSettings, Project, Skill, SyncLog, User
 from app.schemas.admin import (
     AdminProject,
     AdminProjectListResponse,
+    MediaAssetOut,
+    MediaListResponse,
+    ProfilePayload,
     ProjectWrite,
     SkillListResponse,
     SkillOut,
@@ -24,9 +38,12 @@ from app.schemas.admin import (
 )
 from app.schemas.auth import LoginRequest, LoginResponse
 from app.schemas.projects import EvidenceItem, QuantifiedResult
+from app.services.media.storage import delete_stored_file, public_url, store_upload
 from app.services.sync.project_sync import enqueue_project_delete_sync, enqueue_project_sync
 
 router = APIRouter(prefix="/admin", tags=["admin"])
+
+PROFILE_KEY = "default"
 
 
 def _to_admin_project(project: Project) -> AdminProject:
@@ -47,6 +64,7 @@ def _to_admin_project(project: Project) -> AdminProject:
         summary=project.summary,
         quantifiedResults=[QuantifiedResult.model_validate(item) for item in (project.quantified_results or [])],
         skillNames=[s.name for s in project.skills],
+        coverImageUrl=project.cover_image_url,
         problemContext=project.problem_context,
         roleScope=project.role_scope,
         methodology=project.methodology,
@@ -57,6 +75,22 @@ def _to_admin_project(project: Project) -> AdminProject:
         neo4jSyncStatus=project.neo4j_sync_status,
         syncError=project.sync_error,
         updatedAt=project.updated_at,
+    )
+
+
+def _skill_out(skill: Skill) -> SkillOut:
+    return SkillOut(id=skill.id, name=skill.name, slug=skill.slug, category=skill.category)
+
+
+def _media_out(asset: MediaAsset) -> MediaAssetOut:
+    return MediaAssetOut(
+        id=asset.id,
+        filename=asset.filename,
+        mimeType=asset.mime_type,
+        sizeBytes=asset.size_bytes,
+        url=asset.url_path,
+        altText=asset.alt_text,
+        createdAt=asset.created_at,
     )
 
 
@@ -87,6 +121,7 @@ async def _apply_write(db: AsyncSession, project: Project, body: ProjectWrite) -
     project.quantified_results = [item.model_dump() for item in body.quantifiedResults]
     project.methodology = body.methodology
     project.lessons_learned = body.lessonsLearned
+    project.cover_image_url = body.coverImageUrl
     project.published = body.published
     project.skills = skills
     project.neo4j_sync_status = Neo4jSyncStatus.PENDING.value
@@ -142,6 +177,18 @@ async def admin_list_projects(
     )
     projects = result.scalars().unique().all()
     return AdminProjectListResponse(items=[_to_admin_project(p) for p in projects], total=total)
+
+
+@router.get("/projects/{project_id}", response_model=AdminProject)
+async def admin_get_project(
+    project_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_admin),
+) -> AdminProject:
+    project = await _load_project(db, project_id)
+    if project is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+    return _to_admin_project(project)
 
 
 @router.post("/projects", response_model=AdminProject, status_code=status.HTTP_201_CREATED)
@@ -214,9 +261,7 @@ async def admin_list_skills(
 ) -> SkillListResponse:
     result = await db.execute(select(Skill).order_by(Skill.name))
     skills = result.scalars().all()
-    return SkillListResponse(
-        items=[SkillOut(id=s.id, name=s.name, slug=s.slug, category=s.category) for s in skills]
-    )
+    return SkillListResponse(items=[_skill_out(s) for s in skills])
 
 
 @router.post("/skills", response_model=SkillOut, status_code=status.HTTP_201_CREATED)
@@ -232,7 +277,154 @@ async def admin_create_skill(
     db.add(skill)
     await db.commit()
     await db.refresh(skill)
-    return SkillOut(id=skill.id, name=skill.name, slug=skill.slug, category=skill.category)
+    return _skill_out(skill)
+
+
+@router.put("/skills/{skill_id}", response_model=SkillOut)
+async def admin_update_skill(
+    skill_id: UUID,
+    body: SkillWrite,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_admin),
+) -> SkillOut:
+    result = await db.execute(select(Skill).where(Skill.id == skill_id))
+    skill = result.scalar_one_or_none()
+    if skill is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Skill not found")
+    clash = await db.execute(select(Skill).where(Skill.slug == body.slug, Skill.id != skill_id))
+    if clash.scalar_one_or_none() is not None:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Skill slug exists")
+    skill.name = body.name
+    skill.slug = body.slug
+    skill.category = body.category
+    await db.commit()
+    await db.refresh(skill)
+    return _skill_out(skill)
+
+
+@router.delete("/skills/{skill_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def admin_delete_skill(
+    skill_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_admin),
+) -> Response:
+    result = await db.execute(
+        select(Skill).where(Skill.id == skill_id).options(selectinload(Skill.projects))
+    )
+    skill = result.scalar_one_or_none()
+    if skill is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Skill not found")
+    if skill.projects:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Skill is linked to {len(skill.projects)} project(s)",
+        )
+    await db.delete(skill)
+    await db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/media", response_model=MediaListResponse)
+async def admin_list_media(
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_admin),
+) -> MediaListResponse:
+    total = int((await db.execute(select(func.count()).select_from(MediaAsset))).scalar_one())
+    result = await db.execute(select(MediaAsset).order_by(MediaAsset.created_at.desc()))
+    items = result.scalars().all()
+    return MediaListResponse(items=[_media_out(a) for a in items], total=total)
+
+
+@router.post("/media", response_model=MediaAssetOut, status_code=status.HTTP_201_CREATED)
+async def admin_upload_media(
+    file: UploadFile = File(...),
+    altText: str | None = Form(default=None),
+    db: AsyncSession = Depends(get_db),
+    admin: User = Depends(get_current_admin),
+) -> MediaAssetOut:
+    settings = get_settings()
+    try:
+        original, stored, mime, size = await store_upload(file, settings)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+
+    asset = MediaAsset(
+        filename=original,
+        stored_name=stored,
+        mime_type=mime,
+        size_bytes=size,
+        url_path=public_url(stored, settings),
+        alt_text=altText,
+        uploaded_by=admin.id,
+    )
+    db.add(asset)
+    await db.commit()
+    await db.refresh(asset)
+    return _media_out(asset)
+
+
+@router.delete("/media/{media_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def admin_delete_media(
+    media_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_admin),
+) -> Response:
+    settings = get_settings()
+    result = await db.execute(select(MediaAsset).where(MediaAsset.id == media_id))
+    asset = result.scalar_one_or_none()
+    if asset is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Media not found")
+
+    refs = await db.execute(
+        select(func.count())
+        .select_from(Artifact)
+        .where(Artifact.url == asset.url_path)
+    )
+    cover_refs = await db.execute(
+        select(func.count()).select_from(Project).where(Project.cover_image_url == asset.url_path)
+    )
+    in_use = int(refs.scalar_one()) + int(cover_refs.scalar_one())
+    if in_use:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Media is referenced by {in_use} project field(s)",
+        )
+
+    stored = asset.stored_name
+    await db.delete(asset)
+    await db.commit()
+    delete_stored_file(stored, settings)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/profile", response_model=ProfilePayload)
+async def admin_get_profile(
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_admin),
+) -> ProfilePayload:
+    result = await db.execute(select(ProfileSettings).where(ProfileSettings.key == PROFILE_KEY))
+    row = result.scalar_one_or_none()
+    if row is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Profile not seeded")
+    return ProfilePayload.model_validate(row.payload)
+
+
+@router.put("/profile", response_model=ProfilePayload)
+async def admin_put_profile(
+    body: ProfilePayload,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_admin),
+) -> ProfilePayload:
+    result = await db.execute(select(ProfileSettings).where(ProfileSettings.key == PROFILE_KEY))
+    row = result.scalar_one_or_none()
+    payload = body.model_dump()
+    if row is None:
+        row = ProfileSettings(key=PROFILE_KEY, payload=payload)
+        db.add(row)
+    else:
+        row.payload = payload
+    await db.commit()
+    return body
 
 
 @router.post("/sync/{project_id}/retry", response_model=AdminProject, status_code=status.HTTP_202_ACCEPTED)

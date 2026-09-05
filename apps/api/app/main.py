@@ -19,8 +19,10 @@ from app.persistence.neo4j.indexes import ensure_vector_indexes
 from app.persistence.postgres.database import Base, SessionLocal, engine
 from app.persistence.postgres import models as _models  # noqa: F401
 from app.persistence.postgres.models import Project
+from app.persistence.postgres.schema_patches import ensure_schema_patches
 from app.persistence.postgres.seed import seed_all
 from app.services.graph.metrics import recompute_graph_metrics
+from app.services.media.storage import ensure_media_root
 from app.services.sync.project_sync import run_project_sync
 
 logger = logging.getLogger(__name__)
@@ -46,8 +48,12 @@ async def _sync_pending_projects() -> None:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    settings = get_settings()
+    ensure_media_root(settings)
+
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        await ensure_schema_patches(conn)
 
     async with SessionLocal() as session:
         await seed_all(session)

@@ -25,6 +25,7 @@ class ProjectSummary(BaseModel):
     summary: str | None = None
     quantifiedResults: list[QuantifiedResult] = Field(default_factory=list)
     skillNames: list[str] = Field(default_factory=list)
+    coverImageUrl: str | None = None
 
 
 class ProjectDetail(ProjectSummary):

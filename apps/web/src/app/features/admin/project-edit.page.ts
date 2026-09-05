@@ -3,11 +3,12 @@ import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { AdminApi, AdminProject, ProjectWrite, Skill, SyncLog } from './admin.api';
+import { AdminNavComponent } from './admin-nav.component';
 
 @Component({
   selector: 'app-admin-project-edit-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AdminNavComponent],
   templateUrl: './project-edit.page.html',
   styleUrl: './project-edit.page.scss',
 })
@@ -26,12 +27,14 @@ export class AdminProjectEditPage implements OnInit {
   readonly status = signal<string | null>(null);
   readonly error = signal<string | null>(null);
   readonly saving = signal(false);
+  readonly uploading = signal(false);
   private skillNamesToSelect: string[] = [];
 
   readonly form = this.fb.nonNullable.group({
     slug: ['', [Validators.required, Validators.pattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)]],
     title: ['', Validators.required],
     summary: [''],
+    coverImageUrl: [''],
     problemContext: ['', Validators.required],
     roleScope: ['', Validators.required],
     methodology: ['', Validators.required],
@@ -65,13 +68,8 @@ export class AdminProjectEditPage implements OnInit {
 
     this.isNew.set(false);
     this.projectId.set(id);
-    this.adminApi.listProjects().subscribe({
-      next: (res) => {
-        const project = res.items.find((p) => p.id === id);
-        if (!project) {
-          this.error.set('Project not found.');
-          return;
-        }
+    this.adminApi.getProject(id).subscribe({
+      next: (project) => {
         this.patchProject(project);
         this.refreshLogs();
       },
@@ -131,6 +129,71 @@ export class AdminProjectEditPage implements OnInit {
     this.evidence.push(this.evidenceGroup());
   }
 
+  moveEvidence(index: number, delta: number): void {
+    const target = index + delta;
+    if (target < 0 || target >= this.evidence.length) {
+      return;
+    }
+    const ctrl = this.evidence.at(index);
+    this.evidence.removeAt(index);
+    this.evidence.insert(target, ctrl);
+  }
+
+  removeEvidence(index: number): void {
+    this.evidence.removeAt(index);
+    if (!this.evidence.length) {
+      this.addEvidence();
+    }
+  }
+
+  uploadCover(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) {
+      return;
+    }
+    this.uploading.set(true);
+    this.adminApi.uploadMedia(file, 'Project cover').subscribe({
+      next: (asset) => {
+        this.form.patchValue({ coverImageUrl: asset.url });
+        this.uploading.set(false);
+        this.status.set('Cover uploaded.');
+      },
+      error: () => {
+        this.uploading.set(false);
+        this.error.set('Cover upload failed.');
+      },
+    });
+  }
+
+  uploadEvidence(index: number, event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) {
+      return;
+    }
+    this.uploading.set(true);
+    this.adminApi.uploadMedia(file).subscribe({
+      next: (asset) => {
+        const group = this.evidence.at(index);
+        group.patchValue({
+          url: asset.url,
+          altText: group.value.altText || asset.filename,
+          kind: group.value.kind === 'link' || group.value.kind === 'code' ? 'image' : group.value.kind,
+          title: group.value.title || asset.filename,
+        });
+        this.uploading.set(false);
+        this.status.set('Evidence image uploaded.');
+      },
+      error: () => {
+        this.uploading.set(false);
+        this.error.set('Evidence upload failed.');
+      },
+    });
+  }
+
+  isImageEvidence(kind: string, url: string): boolean {
+    return (kind === 'image' || kind === 'diagram') && !!url;
+  }
+
   toggleSkill(id: string, checked: boolean): void {
     this.selectedSkillIds.update((ids) =>
       checked ? Array.from(new Set([...ids, id])) : ids.filter((x) => x !== id),
@@ -153,6 +216,7 @@ export class AdminProjectEditPage implements OnInit {
       slug: raw.slug,
       title: raw.title,
       summary: raw.summary || null,
+      coverImageUrl: raw.coverImageUrl || null,
       problemContext: raw.problemContext,
       roleScope: raw.roleScope,
       methodology: raw.methodology,
@@ -214,13 +278,10 @@ export class AdminProjectEditPage implements OnInit {
   }
 
   private refreshStatus(id: string): void {
-    this.adminApi.listProjects().subscribe({
-      next: (res) => {
-        const project = res.items.find((p) => p.id === id);
-        if (project) {
-          this.status.set(`Sync ${project.neo4jSyncStatus}`);
-          this.patchProject(project);
-        }
+    this.adminApi.getProject(id).subscribe({
+      next: (project) => {
+        this.status.set(`Sync ${project.neo4jSyncStatus}`);
+        this.patchProject(project);
         this.refreshLogs();
       },
     });
@@ -264,6 +325,7 @@ export class AdminProjectEditPage implements OnInit {
       slug: project.slug,
       title: project.title,
       summary: project.summary ?? '',
+      coverImageUrl: project.coverImageUrl ?? '',
       problemContext: project.problemContext,
       roleScope: project.roleScope,
       methodology: project.methodology,

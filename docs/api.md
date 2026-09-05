@@ -15,6 +15,7 @@ All responses include **`X-Request-ID`** (generated if the client does not send 
 | `GET` | `/health` | Liveness + dependency probes (Postgres / Redis / Neo4j) |
 | `GET` | `/projects` | Published projects (`limit`, `offset`) |
 | `GET` | `/projects/{slug}` | Six-Beat case study detail |
+| `GET` | `/profile` | Public profile CMS payload |
 | `GET` | `/graph/workspace` | Pre-computed nodes/edges for WebGL graph |
 | `POST` | `/chat/stream` | GraphRAG answer as SSE |
 
@@ -62,15 +63,22 @@ Then: `Authorization: Bearer <access_token>`.
 |---|---|---|
 | `POST` | `/admin/auth/login` | Issue JWT |
 | `GET` | `/admin/projects` | All projects + sync status |
+| `GET` | `/admin/projects/{projectId}` | Single project |
 | `POST` | `/admin/projects` | Create → enqueue Neo4j sync |
 | `PUT` | `/admin/projects/{projectId}` | Update → enqueue sync |
 | `DELETE` | `/admin/projects/{projectId}` | Delete PG + graph cleanup task |
 | `GET` | `/admin/skills` | List skills |
 | `POST` | `/admin/skills` | Create skill |
+| `PUT` | `/admin/skills/{skillId}` | Update skill |
+| `DELETE` | `/admin/skills/{skillId}` | Delete (409 if linked) |
+| `GET` | `/admin/media` | List uploads |
+| `POST` | `/admin/media` | Multipart upload (`file`, optional `altText`) |
+| `DELETE` | `/admin/media/{mediaId}` | Delete file + row (409 if referenced) |
+| `GET`/`PUT` | `/admin/profile` | Public profile CMS payload |
 | `POST` | `/admin/sync/{projectId}/retry` | Re-enqueue sync (`202`) |
 | `GET` | `/admin/projects/{projectId}/sync-logs` | Sync audit rows |
 
-Nginx applies a tighter limit on login (`auth_limit`).
+Uploaded files live on Docker volume `media_data` and are served at **`/media/...`** by Nginx (`client_max_body_size 6m`).
 
 ---
 

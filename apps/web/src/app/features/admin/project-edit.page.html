@@ -2,8 +2,12 @@
   <nav class="crumb">
     <a routerLink="/admin">CMS</a>
     <span>/</span>
-    <span>{{ isNew() ? 'New project' : 'Edit project' }}</span>
+    <a routerLink="/admin/projects">Projects</a>
+    <span>/</span>
+    <span>{{ isNew() ? 'New' : 'Edit' }}</span>
   </nav>
+
+  <app-admin-nav />
 
   <h1>{{ isNew() ? 'New project' : 'Edit project' }}</h1>
   @if (status()) {
@@ -11,6 +15,9 @@
   }
   @if (error()) {
     <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (uploading()) {
+    <p class="status">Uploading…</p>
   }
 
   <form [formGroup]="form" (ngSubmit)="save()">
@@ -26,6 +33,22 @@
       Summary
       <textarea formControlName="summary" rows="2"></textarea>
     </label>
+
+    <fieldset>
+      <legend>Cover image</legend>
+      <label>
+        Cover URL
+        <input formControlName="coverImageUrl" placeholder="/media/… or /assets/…" />
+      </label>
+      <label>
+        Upload cover
+        <input type="file" accept="image/*" (change)="uploadCover($event)" />
+      </label>
+      @if (form.controls.coverImageUrl.value) {
+        <img class="preview" [src]="form.controls.coverImageUrl.value" alt="" width="320" height="180" />
+      }
+    </fieldset>
+
     <label>
       Problem context
       <textarea formControlName="problemContext" rows="4"></textarea>
@@ -72,6 +95,25 @@
             <input formControlName="url" placeholder="URL" />
             <input formControlName="altText" placeholder="Alt text" />
             <input formControlName="caption" placeholder="Caption" />
+            <label>
+              Upload image
+              <input type="file" accept="image/*" (change)="uploadEvidence(i, $event)" />
+            </label>
+            @if (isImageEvidence(group.value.kind, group.value.url || '')) {
+              <img class="preview" [src]="group.value.url" [alt]="group.value.altText || ''" width="320" height="180" />
+            }
+            <div class="row-actions">
+              <button type="button" class="ghost" (click)="moveEvidence(i, -1)" [disabled]="i === 0">Up</button>
+              <button
+                type="button"
+                class="ghost"
+                (click)="moveEvidence(i, 1)"
+                [disabled]="i === evidence.length - 1"
+              >
+                Down
+              </button>
+              <button type="button" class="danger" (click)="removeEvidence(i)">Remove</button>
+            </div>
           </div>
         }
       </div>
@@ -104,7 +146,7 @@
       @if (!isNew()) {
         <button type="button" class="ghost" (click)="retry()">Retry sync</button>
       }
-      <a routerLink="/admin">Back</a>
+      <a routerLink="/admin/projects">Back</a>
     </div>
   </form>
 
@@ -116,12 +158,8 @@
           {{ logsLoading() ? 'Refreshing…' : 'Refresh logs' }}
         </button>
       </div>
-      <p class="logs__lede">
-        Background Neo4j sync attempts for this project (newest first). Use Retry sync if status is
-        FAILED.
-      </p>
       @if (!syncLogs().length && !logsLoading()) {
-        <p class="logs__empty">No sync attempts recorded yet. Save the project to enqueue the first sync.</p>
+        <p class="logs__empty">No sync attempts yet.</p>
       } @else {
         <ul>
           @for (log of syncLogs(); track log.id) {
@@ -129,9 +167,6 @@
               <div class="logs__meta">
                 <span class="badge" [attr.data-status]="log.status">{{ log.status }}</span>
                 <time [attr.datetime]="log.startedAt">{{ formatWhen(log.startedAt) }}</time>
-                @if (log.finishedAt) {
-                  <span class="duration">→ {{ formatWhen(log.finishedAt) }}</span>
-                }
               </div>
               <p>{{ log.message || 'No message' }}</p>
             </li>

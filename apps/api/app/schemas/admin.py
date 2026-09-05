@@ -18,6 +18,7 @@ class ProjectWrite(BaseModel):
     lessonsLearned: str
     skillIds: list[UUID] = Field(default_factory=list)
     published: bool = False
+    coverImageUrl: str | None = None
 
 
 class AdminProject(ProjectDetail):
@@ -56,3 +57,48 @@ class SyncLogOut(BaseModel):
     message: str | None = None
     startedAt: datetime
     finishedAt: datetime | None = None
+
+
+class MediaAssetOut(BaseModel):
+    id: UUID
+    filename: str
+    mimeType: str
+    sizeBytes: int
+    url: str
+    altText: str | None = None
+    createdAt: datetime
+
+
+class MediaListResponse(BaseModel):
+    items: list[MediaAssetOut]
+    total: int
+
+
+class ExperienceItem(BaseModel):
+    title: str
+    org: str
+    period: str
+    location: str = ""
+    bullets: list[str] = Field(default_factory=list)
+
+
+class EducationItem(BaseModel):
+    school: str
+    credential: str
+    period: str = ""
+    detail: str = ""
+
+
+class ProfilePayload(BaseModel):
+    name: str
+    headline: str
+    jobTitle: str = ""
+    location: str = ""
+    email: str = ""
+    linkedIn: str = ""
+    github: str = ""
+    company: str = ""
+    about: list[str] = Field(default_factory=list)
+    experience: list[ExperienceItem] = Field(default_factory=list)
+    education: list[EducationItem] = Field(default_factory=list)
+    certifications: list[str] = Field(default_factory=list)

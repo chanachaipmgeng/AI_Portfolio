@@ -1,0 +1,47 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import { AuthService } from '../../core/auth.service';
+import { AdminApi } from './admin.api';
+import { AdminNavComponent } from './admin-nav.component';
+
+@Component({
+  selector: 'app-admin-hub-page',
+  standalone: true,
+  imports: [RouterLink, AdminNavComponent],
+  templateUrl: './hub.page.html',
+  styleUrl: './admin-shared.scss',
+})
+export class AdminHubPage implements OnInit {
+  private readonly adminApi = inject(AdminApi);
+  private readonly auth = inject(AuthService);
+
+  readonly projectCount = signal(0);
+  readonly skillCount = signal(0);
+  readonly mediaCount = signal(0);
+  readonly pendingSync = signal(0);
+  readonly error = signal<string | null>(null);
+
+  ngOnInit(): void {
+    this.adminApi.listProjects().subscribe({
+      next: (res) => {
+        this.projectCount.set(res.total);
+        this.pendingSync.set(res.items.filter((p) => p.neo4jSyncStatus !== 'SYNCED').length);
+      },
+      error: () => this.error.set('Failed to load projects.'),
+    });
+    this.adminApi.listSkills().subscribe({
+      next: (res) => this.skillCount.set(res.items.length),
+      error: () => this.error.set('Failed to load skills.'),
+    });
+    this.adminApi.listMedia().subscribe({
+      next: (res) => this.mediaCount.set(res.total),
+      error: () => this.error.set('Failed to load media.'),
+    });
+  }
+
+  logout(): void {
+    this.auth.clear();
+    location.href = '/admin/login';
+  }
+}

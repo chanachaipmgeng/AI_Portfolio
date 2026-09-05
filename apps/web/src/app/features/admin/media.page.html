@@ -1,0 +1,41 @@
+<section class="admin">
+  <header class="admin__header">
+    <div>
+      <h1>Media library</h1>
+      <p>Upload JPEG, PNG, WebP, GIF, or SVG (max 5&nbsp;MB). Served at <code>/media/…</code>.</p>
+    </div>
+  </header>
+
+  <app-admin-nav />
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p class="notice" role="status">{{ notice() }}</p>
+  }
+
+  <div class="upload-bar">
+    <label>
+      <span class="sr-only">Upload image</span>
+      <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml" (change)="onFile($event)" [disabled]="uploading()" />
+    </label>
+    @if (uploading()) {
+      <span>Uploading…</span>
+    }
+  </div>
+
+  <ul class="media-grid">
+    @for (asset of items(); track asset.id) {
+      <li>
+        <img [src]="asset.url" [alt]="asset.altText || asset.filename" width="180" height="128" loading="lazy" />
+        <p>{{ asset.filename }}</p>
+        <p>{{ asset.url }}</p>
+        <div class="row-actions">
+          <button type="button" (click)="copyUrl(asset.url)">Copy URL</button>
+          <button type="button" class="danger" (click)="remove(asset)">Delete</button>
+        </div>
+      </li>
+    }
+  </ul>
+</section>

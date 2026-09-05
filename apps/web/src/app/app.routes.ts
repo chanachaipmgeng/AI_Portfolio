@@ -37,6 +37,12 @@ export const routes: Routes = [
     path: 'admin',
     canActivate: [adminAuthGuard],
     loadComponent: () =>
+      import('./features/admin/hub.page').then((m) => m.AdminHubPage),
+  },
+  {
+    path: 'admin/projects',
+    canActivate: [adminAuthGuard],
+    loadComponent: () =>
       import('./features/admin/projects.page').then((m) => m.AdminProjectsPage),
   },
   {
@@ -50,6 +56,24 @@ export const routes: Routes = [
     canActivate: [adminAuthGuard],
     loadComponent: () =>
       import('./features/admin/project-edit.page').then((m) => m.AdminProjectEditPage),
+  },
+  {
+    path: 'admin/skills',
+    canActivate: [adminAuthGuard],
+    loadComponent: () =>
+      import('./features/admin/skills.page').then((m) => m.AdminSkillsPage),
+  },
+  {
+    path: 'admin/media',
+    canActivate: [adminAuthGuard],
+    loadComponent: () =>
+      import('./features/admin/media.page').then((m) => m.AdminMediaPage),
+  },
+  {
+    path: 'admin/profile',
+    canActivate: [adminAuthGuard],
+    loadComponent: () =>
+      import('./features/admin/profile.page').then((m) => m.AdminProfilePage),
   },
   { path: '**', redirectTo: '' },
 ];

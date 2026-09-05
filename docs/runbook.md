@@ -26,6 +26,8 @@ For a public deployment, put TLS (HTTPS) on the host load balancer or reverse pr
 | `/chat` | GraphRAG |
 | `/vision` | On-device YOLO |
 | `/admin/login` | CMS |
+| `/admin` | CMS hub (projects, skills, media, profile) |
+| `/media/...` | Uploaded CMS images (volume `media_data`) |
 | `/api/v1/health` | Dependency health |
 
 Default admin: `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env` (example: `admin@example.com` / `change-me`).
@@ -103,6 +105,16 @@ Before public deploy, rotate:
 
 Production overlay disables FastAPI `/docs` and OpenAPI HTTP routes.
 
+## Volumes
+
+| Volume | Contents |
+|---|---|
+| `postgres_data` | Source-of-truth CMS DB |
+| `neo4j_data` | Derived graph |
+| `media_data` | Admin-uploaded images (`/media/…`) |
+
+Back up `media_data` with Postgres dumps when migrating hosts (`docker run --rm -v ai_portfolio_media_data:/data -v ${PWD}:/backup alpine tar czf /backup/media.tgz -C /data .`).
+
 ## Verify
 
 ```bash
@@ -133,6 +145,7 @@ On every push/PR to `master`, GitHub Actions runs web build, API compile, Compos
 | Graph empty | Admin project `neo4j_sync_status`; retry sync; Neo4j healthy |
 | Chat always 429 | Wait 60s; Redis key `ratelimit:chat:*`; reduce probe scripts |
 | Vision model 404 | Rebuild `web` image or run `fetch-model` / `sync-ort` |
+| Media 404 after upload | Confirm `media_data` mounted on both `api` and `nginx`; check `/media/` location |
 | SharedArrayBuffer / ORT threads fail | Confirm COOP/COEP on HTML (Compose URL, not bare `ng serve`) |
 | Gemini not used | Empty `GOOGLE_API_KEY` → grounded fallback is expected |
 

@@ -1,14 +1,16 @@
 <section class="admin">
   <header class="admin__header">
     <div>
-      <h1>CMS</h1>
-      <p>Projects write to PostgreSQL, then sync to Neo4j in the background.</p>
+      <h1>Projects</h1>
+      <p>Six-Beat case studies — PostgreSQL source of truth, Neo4j sync in background.</p>
     </div>
     <div class="actions">
       <a routerLink="/admin/projects/new">New project</a>
       <button type="button" (click)="logout()">Log out</button>
     </div>
   </header>
+
+  <app-admin-nav />
 
   @if (error()) {
     <p class="error" role="alert">{{ error() }}</p>
@@ -17,92 +19,54 @@
     <p class="notice" role="status">{{ notice() }}</p>
   }
 
-  <section aria-labelledby="projects-heading">
-    <h2 id="projects-heading">Projects</h2>
-    @if (loading()) {
-      <p>Loading…</p>
-    } @else {
-      <table>
-        <thead>
+  @if (loading()) {
+    <p>Loading…</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Cover</th>
+          <th>Title</th>
+          <th>Published</th>
+          <th>Sync</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (project of projects(); track project.id) {
           <tr>
-            <th>Title</th>
-            <th>Published</th>
-            <th>Sync</th>
-            <th></th>
+            <td>
+              @if (project.coverImageUrl) {
+                <img class="thumb" [src]="project.coverImageUrl" alt="" width="56" height="56" />
+              } @else {
+                —
+              }
+            </td>
+            <td>
+              <a [routerLink]="['/admin/projects', project.id]">{{ project.title }}</a>
+              <div class="slug">{{ project.slug }}</div>
+            </td>
+            <td>{{ project.published ? 'Yes' : 'Draft' }}</td>
+            <td>
+              <span class="badge" [attr.data-status]="project.neo4jSyncStatus">{{
+                project.neo4jSyncStatus
+              }}</span>
+              @if (project.syncError) {
+                <div class="error">{{ project.syncError }}</div>
+              }
+            </td>
+            <td class="row-actions">
+              <a [routerLink]="['/admin/projects', project.id]">Edit</a>
+              @if (project.neo4jSyncStatus !== 'SYNCED') {
+                <button type="button" (click)="retry(project)" [disabled]="retryingId() === project.id">
+                  {{ retryingId() === project.id ? 'Retrying…' : 'Retry' }}
+                </button>
+              }
+              <button type="button" class="danger" (click)="remove(project)">Delete</button>
+            </td>
           </tr>
-        </thead>
-        <tbody>
-          @for (project of projects(); track project.id) {
-            <tr>
-              <td>
-                <a [routerLink]="['/admin/projects', project.id]">{{ project.title }}</a>
-                <div class="slug">{{ project.slug }}</div>
-              </td>
-              <td>{{ project.published ? 'Yes' : 'Draft' }}</td>
-              <td>
-                <span class="badge" [attr.data-status]="project.neo4jSyncStatus">{{
-                  project.neo4jSyncStatus
-                }}</span>
-                @if (project.neo4jSyncStatus === 'PENDING') {
-                  <div class="sync-hint">Background sync in progress…</div>
-                }
-                @if (project.syncError) {
-                  <div class="sync-error">{{ project.syncError }}</div>
-                }
-              </td>
-              <td class="row-actions">
-                <a [routerLink]="['/admin/projects', project.id]" class="link-btn">Edit / logs</a>
-                @if (project.neo4jSyncStatus !== 'SYNCED') {
-                  <button
-                    type="button"
-                    (click)="retry(project)"
-                    [disabled]="retryingId() === project.id"
-                  >
-                    {{ retryingId() === project.id ? 'Retrying…' : 'Retry' }}
-                  </button>
-                }
-                <button type="button" class="danger" (click)="remove(project)">Delete</button>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    }
-  </section>
-
-  <section class="skills" aria-labelledby="skills-heading">
-    <h2 id="skills-heading">Skills</h2>
-    <ul>
-      @for (skill of skills(); track skill.id) {
-        <li>
-          <strong>{{ skill.name }}</strong>
-          <span>{{ skill.slug }}</span>
-          @if (skill.category) {
-            <span class="cat">{{ skill.category }}</span>
-          }
-        </li>
-      }
-    </ul>
-    <div class="skill-form">
-      <input
-        type="text"
-        placeholder="Name"
-        [value]="skillName()"
-        (input)="skillName.set($any($event.target).value)"
-      />
-      <input
-        type="text"
-        placeholder="slug"
-        [value]="skillSlug()"
-        (input)="skillSlug.set($any($event.target).value)"
-      />
-      <input
-        type="text"
-        placeholder="Category"
-        [value]="skillCategory()"
-        (input)="skillCategory.set($any($event.target).value)"
-      />
-      <button type="button" (click)="createSkill()">Add skill</button>
-    </div>
-  </section>
+        }
+      </tbody>
+    </table>
+  }
 </section>

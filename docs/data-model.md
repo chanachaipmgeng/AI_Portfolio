@@ -7,6 +7,7 @@ Polyglot persistence: **PostgreSQL** (source of truth), **Neo4j** (derived knowl
 ```mermaid
 erDiagram
   users ||--o{ sync_logs : audits
+  users ||--o{ media_assets : uploads
   projects ||--o{ project_skills : tagged
   skills ||--o{ project_skills : tagged
   projects ||--o{ artifacts : has
@@ -31,6 +32,7 @@ erDiagram
     jsonb quantified_results
     text methodology
     text lessons_learned
+    string cover_image_url
     boolean published
     string neo4j_sync_status
     text sync_error
@@ -61,6 +63,25 @@ erDiagram
     text alt_text
     text caption
     int sort_order
+  }
+
+  media_assets {
+    uuid id PK
+    string filename
+    string stored_name UK
+    string mime_type
+    int size_bytes
+    string url_path
+    text alt_text
+    uuid uploaded_by FK
+    timestamptz created_at
+  }
+
+  profile_settings {
+    uuid id PK
+    string key UK
+    jsonb payload
+    timestamptz updated_at
   }
 
   sync_logs {

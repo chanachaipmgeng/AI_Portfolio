@@ -18,6 +18,8 @@ e2e/test-results/
 e2e/playwright-report/
 e2e/blob-report/
 .tmp-linkedin/
+apps/api/media/
+**/media_uploads/
 
 # Large binary assets — fetch via scripts/fetch-yolo-model.js or Docker build
 apps/web/public/models/*.onnx
