@@ -95,7 +95,7 @@ export class HomePage implements OnInit {
 
   readonly leadershipPoints = [
     'Team training: Angular structure/upgrades (incl. modern Angular patterns), Docker workflows, and GitLab CI/CD pipelines for developers.',
-    'Technology evaluation: edge computing / camera hardware assessments (including overseas vendor trips) and tool selection for enterprise adoption.',
+    'Technology evaluation: edge computing / camera hardware assessments (including overseas trips such as Shenzhen/Wuhan vendor evaluations) and tool selection for enterprise adoption.',
     'Impact framing: lead migration and architecture design for enterprise web apps with Angular Signals — better rendering performance and developer experience, not just “built screens.”',
     'IT & Data Science foundation applied to vector retrieval, GraphRAG topology, and AI integration pipelines you can ask about live in chat.',
   ];

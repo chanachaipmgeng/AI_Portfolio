@@ -24,6 +24,7 @@ export class SeoService {
       '@type': 'Person',
       name: 'Chanachai Otepim',
       jobTitle: 'Front-End R&D Lead & Full-Stack Engineer',
+      email: 'chanachai.pmg.eng@gmail.com',
       url: this.document.location.origin,
       sameAs: [
         'https://www.linkedin.com/in/chanachai-otepim-715890373',
@@ -69,6 +70,7 @@ export class SeoService {
           '@type': 'Person',
           name: 'Chanachai Otepim',
           jobTitle: 'Front-End R&D Lead & Full-Stack Engineer',
+          email: 'chanachai.pmg.eng@gmail.com',
           sameAs: [
             'https://www.linkedin.com/in/chanachai-otepim-715890373',
             'https://github.com/chanachaipmgeng',
