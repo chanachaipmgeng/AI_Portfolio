@@ -1,0 +1,77 @@
+# Security
+
+## Trust boundaries
+
+```mermaid
+flowchart TB
+  internet[Internet / Browser]
+  nginx[Nginx edge]
+  web[Angular static]
+  api[FastAPI]
+  pg[(PostgreSQL)]
+  redis[(Redis)]
+  neo[(Neo4j)]
+
+  internet --> nginx
+  nginx --> web
+  nginx --> api
+  api --> pg
+  api --> redis
+  api --> neo
+```
+
+- Only **Nginx** publishes a host port (`NGINX_PORT`, default 18080 locally).
+- `postgres`, `redis`, `neo4j` sit on Docker network **`data`** with `internal: true`.
+- **`web` never joins `data`** — no DB credentials in the browser bundle.
+- Neo4j Bolt is **API-only** (ADR-005).
+
+## Authentication
+
+| Surface | Mechanism |
+|---|---|
+| Admin CMS | JWT bearer (`JWT_SECRET`, expiry `JWT_EXPIRES_SECONDS`) |
+| Public APIs | Unauthenticated (published content + rate limits) |
+
+Rotate secrets before any public deploy (see [runbook.md](./runbook.md)).
+
+## HTTP hardening (Nginx)
+
+Shared snippet: [`infra/nginx/security-headers.conf`](../infra/nginx/security-headers.conf)
+
+| Header | Value |
+|---|---|
+| COOP | `same-origin` |
+| COEP | `credentialless` |
+| X-Content-Type-Options | `nosniff` |
+| X-Frame-Options | `SAMEORIGIN` |
+| Referrer-Policy | `strict-origin-when-cross-origin` |
+| Permissions-Policy | `camera=(self), microphone=(), geolocation=()` |
+
+`server_tokens off`; gzip enabled for text assets.
+
+## Rate limiting
+
+| Zone / layer | Target | Limit |
+|---|---|---|
+| Nginx `chat_limit` + Redis | `POST /api/v1/chat/stream` | 5/min/IP |
+| Nginx `auth_limit` | `POST /api/v1/admin/auth/login` | 10/min/IP |
+| Nginx `api_limit` | `/api/*` | 60/min/IP |
+| Nginx `limit_conn` | all | 40 concurrent/IP |
+
+Redis chat limiter is a **sliding-window counter** (`ratelimit:chat:{ip}`, 60s TTL), not a classic token bucket.
+
+## Vision privacy
+
+- YOLOv8 runs entirely client-side (Web Worker / WASM / WebGPU).
+- Frames are not uploaded to the API.
+- Camera permission is required only in the browser; Permissions-Policy allows `camera=(self)`.
+
+## Production posture
+
+`docker-compose.prod.yml` sets `APP_ENV=production` which:
+
+- Disables FastAPI `/docs`, `/redoc`, `/openapi.json`
+- Switches API logs to JSON lines
+- Adds restart policies, log rotation, and memory caps
+
+Verify with `python scripts/verify_hardening.py`.

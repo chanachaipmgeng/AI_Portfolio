@@ -3,8 +3,11 @@ info:
   title: AI_Portfolio API
   version: 0.1.0
   description: |
-    Contract for the AI-Powered Personal Portfolio backend.
+    Contract for the AI-Powered Personal Portfolio backend (Phases 1–7).
     PostgreSQL is the source of truth; Neo4j and Redis are accessed only via this API.
+    Chat uses a Redis sliding-window limit (default 5/min/IP) plus Nginx outer shields.
+    Dense retrieval and semantic cache use local hashing-trick embeddings in v1.
+    Narrative API guide: docs/api.md
 servers:
   - url: /api/v1
     description: Versioned API behind Nginx reverse proxy
@@ -81,7 +84,8 @@ paths:
       summary: Pre-computed knowledge graph for WebGL rendering
       description: |
         Returns nodes and edges with degreeCentrality and leidenCommunity
-        already computed on the backend. Browser must not connect to Neo4j.
+        already computed on the backend (Louvain communities are stored in
+        the leidenCommunity field for the UI contract). Browser must not connect to Neo4j.
       responses:
         "200":
           description: Graph workspace payload
@@ -96,9 +100,9 @@ paths:
       operationId: streamChat
       summary: GraphRAG answer as Server-Sent Events
       description: |
-        Hybrid search (dense + sparse + Cypher) fused with WRRF, then Gemini via Genkit.
-        Rate limited to 5 requests per minute per IP (Redis token bucket).
-        Semantic cache hit (cosine >= 0.92) may short-circuit the LLM call.
+        Hybrid search (dense + sparse + Cypher) fused with WRRF, then Gemini when configured
+        (otherwise a grounded template stream). Rate limited to 5 requests per minute per IP
+        (Redis sliding window + Nginx). Semantic cache hit (cosine >= 0.92) may short-circuit generation.
       parameters: []
       requestBody:
         required: true

@@ -104,12 +104,12 @@ Authoritative content always originates in PostgreSQL. Neo4j holds embeddings, r
 
 ### Node labels
 
-| Label | Key properties | Indexes |
+| Label | Key properties | Indexes / usage |
 |---|---|---|
-| `Person` | `id`, `name` | unique `id` |
-| `Skill` | `id`, `name`, `slug`, `category`, `embedding`, `degreeCentrality`, `leidenCommunity` | unique `id`; full-text; vector |
-| `Project` | `id`, `slug`, `title`, `summary`, `embedding`, `degreeCentrality`, `leidenCommunity` | unique `id`; full-text; vector |
-| `Technology` | `id`, `name`, `slug` | unique `id` |
+| `Person` | `id`, `name` | Portfolio person singleton (`portfolio-person`) |
+| `Skill` | `id`, `name`, `slug`, `category`, `embedding`, `degreeCentrality`, `leidenCommunity` | Dense retrieve + workspace |
+| `Project` | `id`, `slug`, `title`, `summary`, `embedding`, `degreeCentrality`, `leidenCommunity` | Dense retrieve + workspace |
+| `Technology` | `id`, `name`, `slug` | Extracted from methodology/text on sync |
 
 ### Relationship types
 
@@ -119,51 +119,53 @@ Authoritative content always originates in PostgreSQL. Neo4j holds embeddings, r
 (:Project)-[:USES_TECH]->(:Technology)
 ```
 
-### Example pattern
+### Embeddings
 
-```cypher
-MATCH (p:Person {id: $personId})-[:HAS_SKILL]->(s:Skill)-[:APPLIED_IN]->(proj:Project)
-OPTIONAL MATCH (proj)-[:USES_TECH]->(t:Technology)
-RETURN p, s, proj, t
-```
+- Produced by `app.services.embeddings.local.embed_text` (64-dimensional hashing trick)
+- Stored on `Project` and `Skill` nodes as `embedding` lists
+- Used for dense retrieval and semantic chat cache — not a production embedding model
 
 ### Pre-computed metrics (written on sync)
 
-| Property | Algorithm | Consumer |
+| Property | Algorithm (implementation) | Consumer |
 |---|---|---|
-| `degreeCentrality` | Degree centrality | Node size in graph workspace |
-| `leidenCommunity` | Leiden community detection | Node color communities |
+| `degreeCentrality` | NetworkX degree centrality | Node size in graph workspace |
+| `leidenCommunity` | **Louvain** communities (NetworkX), stored under this UI contract name | Node color communities |
 
-Frontend must **not** recompute these; it only maps size/color from attributes returned by `GET /api/v1/graph/workspace`.
+Frontend must **not** recompute these; it maps size/color from `GET /api/v1/graph/workspace`.
 
-### Hybrid retrieval indexes
+### Hybrid retrieval
 
-1. **Dense:** vector index on `Project.embedding` and `Skill.embedding`
-2. **Sparse:** full-text index on project title/summary/methodology and skill name
-3. **Graph:** Cypher multi-hop along `HAS_SKILL` / `APPLIED_IN` / `USES_TECH`
+1. **Dense:** cosine similarity of query embedding vs node embeddings
+2. **Sparse:** keyword / full-text style Cypher matches
+3. **Graph:** multi-hop along `HAS_SKILL` / `APPLIED_IN` / `USES_TECH`
 
-Results are fused with **Weighted Reciprocal Rank Fusion (WRRF)** before LLM generation.
+Results fused with **Weighted Reciprocal Rank Fusion (WRRF)** before answer generation.
 
 ---
 
 ## Redis keys (ephemeral)
 
-| Purpose | Key pattern | Value | TTL |
+| Purpose | Key | Value | TTL / retention |
 |---|---|---|---|
-| Chat rate limit | `ratelimit:chat:{ip}` | token-bucket state | ~60s window |
-| Semantic cache | `semcache:chat:{hash}` | `{embedding, answer}` | configurable (e.g. 24h) |
+| Chat rate limit | `ratelimit:chat:{ip}` | integer counter (INCR) | 60s window |
+| Semantic cache | `semcache:chat:entries` | Redis list of JSON `{question, answer, sources, embedding}` | max 100 entries; key TTL 24h |
 
-Semantic cache hit rule: cosine similarity of query embedding vs stored embedding **≥ 0.92** → return cached answer without calling Gemini.
+Rate limiter: **sliding-window counter** — allow if `count <= CHAT_RATE_LIMIT_PER_MINUTE` (default 5).
+
+Semantic cache hit: best cosine similarity of query embedding vs entry embeddings **≥ `SEMANTIC_CACHE_SIMILARITY_THRESHOLD`** (default **0.92**).
 
 ---
 
 ## Mapping PG → Neo4j (sync job)
 
-On each successful project write:
+On each successful project write (`app.services.sync.project_sync` → `upsert_project_graph`):
 
-1. Upsert `(:Project {id})` with text fields + new embedding
+1. Upsert `(:Project {id})` with text fields + embedding
 2. Upsert linked `(:Skill)` nodes; recreate `[:APPLIED_IN]` edges
-3. Upsert `(:Technology)` from methodology/tech tags; recreate `[:USES_TECH]`
+3. Upsert `(:Technology)` extracted from text; recreate `[:USES_TECH]`
 4. Ensure portfolio `(:Person)` and `[:HAS_SKILL]` edges exist
-5. Recompute `degreeCentrality` and `leidenCommunity` for affected subgraph (or full graph at small scale)
+5. Recompute `degreeCentrality` and Louvain → `leidenCommunity`
 6. Set `projects.neo4j_sync_status = SYNCED` (or `FAILED` + `sync_error` + `sync_logs` row)
+
+Delete path: admin delete enqueues Neo4j project subgraph cleanup.

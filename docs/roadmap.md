@@ -1,6 +1,6 @@
 # AI_Portfolio — Implementation Roadmap
 
-Seven phases aligned with the architecture blueprint. Complete each phase’s exit criteria before starting the next unless noted as parallelizable.
+Seven phases aligned with the architecture blueprint. **All phases are complete for v1.**
 
 ```mermaid
 flowchart LR
@@ -22,6 +22,16 @@ flowchart LR
   p1 --> p6
 ```
 
+| Phase | Status | Highlights |
+|---|---|---|
+| 1 Foundation | Done | Compose, PG models, JWT admin, health |
+| 2 Public portfolio | Done | Zoneless SPA, Six-Beat, JSON-LD, public projects API |
+| 3 CMS + Neo4j sync | Done | Admin CRUD, BackgroundTasks sync, retry + logs |
+| 4 Graph workspace | Done | `/graph` + `GET /graph/workspace` |
+| 5 GraphRAG | Done | Hybrid WRRF, SSE chat, Redis limit + cache |
+| 6 Vision | Done | YOLO worker, WebGPU→WASM, frame drop |
+| 7 Hardening | Done | Headers, rate zones, prod overlay, CWV, runbook |
+
 ---
 
 ## Phase 1 — Foundation
@@ -31,17 +41,13 @@ flowchart LR
 | Deliverable | Detail |
 |---|---|
 | Repo layout | Folders per [architecture.md](./architecture.md) |
-| OpenAPI | [contracts/openapi.yaml](../contracts/openapi.yaml) as API source of truth |
-| Docker Compose | `api`, `postgres`, `redis`, `neo4j`, `nginx` (web stub OK) |
+| OpenAPI | [contracts/openapi.yaml](../contracts/openapi.yaml) |
+| Docker Compose | `api`, `web`, `postgres`, `redis`, `neo4j`, `nginx` |
 | PostgreSQL models | `users`, `projects`, `skills`, `project_skills`, `artifacts`, `sync_logs` |
 | Admin auth | `POST /admin/auth/login` + JWT bearer |
 | Health | `GET /health` |
 
-**Exit criteria**
-
-- Compose brings up dependencies; health reports DB connectivity
-- Admin can obtain a token against a seed user
-- No public UI polish required yet
+**Exit criteria:** Compose healthy; admin can obtain a token.
 
 ---
 
@@ -51,16 +57,13 @@ flowchart LR
 
 | Deliverable | Detail |
 |---|---|
-| Angular zoneless | Signals; Tailwind |
+| Angular zoneless | Signals; Tailwind; Fraunces + Sora |
 | Routes | `/`, `/work/:slug` |
-| Six-Beat pages | Semantic HTML + microformats |
+| Six-Beat pages | Semantic HTML |
 | JSON-LD | `Person`, `ProfilePage`, `SoftwareSourceCode` |
 | Public API | `GET /projects`, `GET /projects/{slug}` |
 
-**Exit criteria**
-
-- Case study renders all six beats with quantified results above the fold
-- View-source / Lighthouse shows JSON-LD and solid Core Web Vitals baseline
+**Exit criteria:** Featured case study renders six beats with quantified results.
 
 ---
 
@@ -70,15 +73,12 @@ flowchart LR
 
 | Deliverable | Detail |
 |---|---|
-| Admin UI | `/admin/**` CRUD for projects & skills |
-| Write path | PG transaction → `neo4j_sync_status = PENDING` |
-| BackgroundTasks | Embeddings, Neo4j upsert, centrality + Leiden |
-| Retry | `POST /admin/sync/{projectId}/retry` + sync logs UI |
+| Admin UI | `/admin/**` CRUD |
+| Write path | PG → `neo4j_sync_status = PENDING` |
+| BackgroundTasks | Embeddings, Neo4j upsert, centrality + Louvain→`leidenCommunity` |
+| Retry | `POST /admin/sync/{projectId}/retry` + sync logs |
 
-**Exit criteria**
-
-- Create/update project ends in `SYNCED` (or visible `FAILED` with retry)
-- Neo4j contains expected nodes/edges for a sample project
+**Exit criteria:** Create/update ends in `SYNCED` (or visible `FAILED` with retry).
 
 ---
 
@@ -88,13 +88,10 @@ flowchart LR
 
 | Deliverable | Detail |
 |---|---|
-| API | `GET /graph/workspace` with size/color from pre-computed metrics |
-| UI | `/graph` with sigma.js + graphology + ForceAtlas2 / WebGL |
+| API | `GET /graph/workspace` |
+| UI | `/graph` — sigma.js + graphology + ForceAtlas2 |
 
-**Exit criteria**
-
-- Graph renders at interactive FPS for portfolio-scale node counts
-- Network tab shows only FastAPI calls (no Neo4j bolt from browser)
+**Exit criteria:** Interactive FPS; no Bolt from browser.
 
 ---
 
@@ -105,14 +102,11 @@ flowchart LR
 | Deliverable | Detail |
 |---|---|
 | Hybrid search | Dense + sparse + Cypher → WRRF |
-| Streaming | `POST /chat/stream` SSE; Nginx buffering disabled |
-| Redis | Token bucket **5/min/IP**; semantic cache **≥ 0.92** |
-| UI | `/chat` token-by-token display |
+| Streaming | `POST /chat/stream` SSE |
+| Redis | 5/min/IP; semantic cache ≥ 0.92 |
+| UI | `/chat` |
 
-**Exit criteria**
-
-- Multi-hop questions return grounded answers with streaming UX
-- Rate limit returns 429; repeated near-duplicate questions hit cache
+**Exit criteria:** Grounded streaming answers; 429 on abuse; near-dupes hit cache.
 
 ---
 
@@ -122,17 +116,12 @@ flowchart LR
 
 | Deliverable | Detail |
 |---|---|
-| Worker | `yolo.worker.ts`; ONNX WebGPU → WASM SIMD fallback |
+| Worker | `yolo.worker.ts`; WebGPU → WASM |
 | Adaptive drop | No new frame until worker free |
-| Concurrency switch | Main-thread vs worker comparison toggle |
-| Headers | COOP/COEP for SharedArrayBuffer |
+| Concurrency switch | Main-thread vs worker |
+| Headers | COOP/COEP |
 
-**Exit criteria**
-
-- Detection runs without uploading frames
-- Worker mode stays smooth; main-thread mode visibly janks (demo intent)
-
-*Note:* Can start after Phase 1 in parallel with Phases 2–5 (mostly frontend + Nginx headers).
+**Exit criteria:** Detection without uploading frames; worker mode stays smooth.
 
 ---
 
@@ -142,29 +131,24 @@ flowchart LR
 
 | Deliverable | Detail |
 |---|---|
-| Nginx | COOP/COEP, `limit_req_zone`, static cache, SSE no-buffer |
-| Network isolation | DB/Redis/Neo4j private; only `api` reaches them |
+| Nginx | Headers, multi-zone `limit_req`, cache, SSE |
+| Network isolation | DB/Redis/Neo4j private |
 | Compose prod | `docker-compose.prod.yml` |
-| Observability | Structured logs; basic error reporting on sync/chat |
-| CWV pass | Tune INP/LCP on portfolio routes |
+| Observability | JSON logs, `X-Request-ID`, sync/chat error events |
+| CWV | Font loading, hero priority, reduced motion |
+| Docs | [runbook.md](./runbook.md), [security.md](./security.md), verify scripts |
 
-**Exit criteria**
-
-- Full stack runs behind Nginx with headers verified
-- Chat and vision paths survive abuse/rate-limit checks
-- Documented `.env.example` and runbook notes in docs ([runbook.md](./runbook.md))
-
-**Status:** Implemented — security headers snippet, multi-zone rate limits, prod compose overlay, structured logs / request IDs, CWV font & motion tuning, `scripts/verify_hardening.py`.
+**Exit criteria:** Headers verified; chat rate-limit checks pass; secrets documented in `.env.example`.
 
 ---
 
-## Suggested sequencing for a solo builder
+## Suggested sequencing (historical)
 
-1. Phase 1 → Phase 2 (visible portfolio early)
-2. Phase 3 (unlocks graph + chat data)
-3. Phase 4 and Phase 5 (can overlap once sync is stable)
-4. Phase 6 anytime after Phase 1
-5. Phase 7 continuously, finalize last
+1. Phase 1 → Phase 2  
+2. Phase 3 (unlocks graph + chat data)  
+3. Phase 4 and Phase 5  
+4. Phase 6 anytime after Phase 1  
+5. Phase 7 finalize  
 
 ## Out of scope for v1
 
@@ -172,3 +156,4 @@ flowchart LR
 - Separate admin SPA
 - Direct browser → Neo4j
 - Multi-tenant CMS
+- Hosted embedding / vector DB productization

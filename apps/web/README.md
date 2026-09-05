@@ -1,59 +1,22 @@
-# Web
+# apps/web — Angular portfolio SPA
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.27.
+Zoneless Angular 19 app for AI_Portfolio. See [docs/frontend.md](../../docs/frontend.md) for product docs.
 
-## Development server
+## Scripts
 
-To start a local development server, run:
+| Command | Purpose |
+|---|---|
+| `npm start` | Dev server + `/api` proxy to Compose Nginx |
+| `npm run build` | Production build → `dist/web` |
+| `npm run sync-ort` | Copy onnxruntime-web WASM into `public/ort` |
+| `npm run fetch-model` | Download `yolov8n.onnx` into `public/models` |
 
-```bash
-ng serve
-```
+## Features
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- `/` home, `/work/:slug` Six-Beat case studies, JSON-LD
+- `/graph` WebGL knowledge graph (sigma.js)
+- `/chat` GraphRAG SSE client
+- `/vision` YOLOv8 worker playground (needs COOP/COEP — prefer Compose URL)
+- `/admin/**` CMS
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Large ONNX/WASM binaries are **not** committed; Docker build or the scripts above fetch them.

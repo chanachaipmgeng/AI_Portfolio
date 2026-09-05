@@ -1,47 +1,62 @@
 # AI_Portfolio
 
-Enterprise-grade AI-powered personal portfolio monorepo.
+Enterprise-grade AI-powered personal portfolio monorepo — **Phases 1–7 complete**.
 
-## Docs
+GraphRAG chat, interactive knowledge graph, on-device YOLOv8 vision, and admin CMS behind a hardened Nginx edge.
+
+## Documentation
 
 | Document | Purpose |
 |---|---|
-| [docs/architecture.md](docs/architecture.md) | System overview, monorepo layout, ADRs |
-| [docs/data-model.md](docs/data-model.md) | PostgreSQL ER, Neo4j schema, Redis keys |
-| [docs/roadmap.md](docs/roadmap.md) | Seven-phase implementation plan |
-| [docs/runbook.md](docs/runbook.md) | Production hardening, headers, rate limits |
-| [contracts/openapi.yaml](contracts/openapi.yaml) | HTTP API contract |
+| [docs/README.md](docs/README.md) | **Docs index** |
+| [docs/architecture.md](docs/architecture.md) | System topology, pillars, ADRs |
+| [docs/data-model.md](docs/data-model.md) | PostgreSQL / Neo4j / Redis |
+| [docs/api.md](docs/api.md) | HTTP + SSE API guide |
+| [docs/frontend.md](docs/frontend.md) | Angular routes, vision, CWV |
+| [docs/security.md](docs/security.md) | Isolation, headers, rate limits |
+| [docs/runbook.md](docs/runbook.md) | Bring-up, verify, troubleshooting |
+| [docs/roadmap.md](docs/roadmap.md) | Phase history (all done) |
+| [contracts/openapi.yaml](contracts/openapi.yaml) | OpenAPI 3.1 contract |
 
 ## Stack
 
-- **Frontend:** Angular 19 (Zoneless / Signals), Tailwind, Fraunces + Sora
-- **Backend:** FastAPI, Google Genkit / Gemini, BackgroundTasks sync
-- **Data:** PostgreSQL + Neo4j + Redis (polyglot)
-- **Edge:** Nginx + Docker Compose
+| Layer | Choice |
+|---|---|
+| Frontend | Angular 19 (zoneless / Signals), Tailwind, Fraunces + Sora, sigma.js |
+| Backend | FastAPI, BackgroundTasks sync, optional Gemini |
+| Data | PostgreSQL (SoT) + Neo4j (derived) + Redis (cache / limits) |
+| Edge ML | YOLOv8 ONNX via onnxruntime-web (WebGPU → WASM) |
+| Edge | Nginx + Docker Compose |
 
-## Phase 1 — run locally
+## Quick start
 
 ```bash
+cp .env.example .env
 docker compose up --build -d
 
-# Production overlay
+# Optional production overlay
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
 ```
 
-- Site: http://localhost:18080 (override with `NGINX_PORT` in `.env`)
-- Health: http://localhost:18080/api/v1/health
-- Featured case study: http://localhost:18080/work/graph-rag-portfolio-platform
-- Knowledge graph: http://localhost:18080/graph
-- Chat (GraphRAG): http://localhost:18080/chat
-- Vision playground: http://localhost:18080/vision
-- Admin CMS: http://localhost:18080/admin/login
-- Admin login (PowerShell):
+| Link | Notes |
+|---|---|
+| http://localhost:18080 | Site (`NGINX_PORT`) |
+| http://localhost:18080/api/v1/health | Health |
+| http://localhost:18080/work/graph-rag-portfolio-platform | Seeded case study |
+| http://localhost:18080/graph | Knowledge graph |
+| http://localhost:18080/chat | GraphRAG |
+| http://localhost:18080/vision | Edge vision |
+| http://localhost:18080/admin/login | CMS |
+
+Admin login (PowerShell):
 
 ```powershell
 Invoke-RestMethod -Uri http://localhost:18080/api/v1/admin/auth/login -Method Post `
   -ContentType "application/json" `
   -Body '{"email":"admin@example.com","password":"change-me"}'
 ```
+
+Credentials come from `.env` (`ADMIN_EMAIL` / `ADMIN_PASSWORD`).
 
 ### Local Angular (optional)
 
@@ -52,8 +67,12 @@ npm run fetch-model
 npm start
 ```
 
-Proxies `/api` to `http://localhost:18080`. Vision needs COOP/COEP (use the Compose site at `/vision` for SharedArrayBuffer / multi-thread WASM).
+Proxies `/api` → `http://localhost:18080`. Use the Compose site for Vision (COOP/COEP).
 
-Default credentials come from `.env` (`ADMIN_EMAIL` / `ADMIN_PASSWORD`).
+### Verify
 
-See [docs/roadmap.md](docs/roadmap.md) for phases and [docs/runbook.md](docs/runbook.md) for hardening checks (`python scripts/verify_hardening.py`).
+```bash
+python scripts/verify_hardening.py
+python scripts/verify_chat.py
+python scripts/verify_redis_limit.py
+```

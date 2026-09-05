@@ -1,18 +1,42 @@
 # Operations runbook
 
-Production hardening notes for AI_Portfolio (Phase 7).
+Day-2 operations for AI_Portfolio (Phases 1–7). Related: [security.md](./security.md), [api.md](./api.md).
 
 ## Bring-up
 
 ```bash
+cp .env.example .env   # first time; rotate secrets for any public host
+
 # Dev / local demo
 docker compose up --build -d
 
-# Production overlay (restart policy, log rotation, memory caps, APP_ENV=production)
+# Production overlay (restart, log rotation, memory caps, APP_ENV=production)
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
 ```
 
 Site: `http://localhost:${NGINX_PORT:-18080}`
+
+| URL | Purpose |
+|---|---|
+| `/` | Portfolio home |
+| `/work/graph-rag-portfolio-platform` | Seeded Six-Beat case study |
+| `/graph` | Knowledge graph |
+| `/chat` | GraphRAG |
+| `/vision` | On-device YOLO |
+| `/admin/login` | CMS |
+| `/api/v1/health` | Dependency health |
+
+Default admin: `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env` (example: `admin@example.com` / `change-me`).
+
+### Vision assets (if developing web outside Docker)
+
+```bash
+cd apps/web
+npm run sync-ort
+npm run fetch-model
+```
+
+Docker web image fetches/copies these during build when missing.
 
 ## Network isolation
 
@@ -21,11 +45,9 @@ Site: `http://localhost:${NGINX_PORT:-18080}`
 | `edge` | `nginx`, `web`, `api` | Published via Nginx only |
 | `data` (`internal: true`) | `postgres`, `redis`, `neo4j`, `api` | Not reachable from host or `web` |
 
-Postgres / Redis / Neo4j publish **no** host ports. The browser never talks to Neo4j.
+Postgres / Redis / Neo4j publish **no** host ports.
 
 ## Security headers (edge Nginx)
-
-Verified on HTML and proxied assets:
 
 - `Cross-Origin-Opener-Policy: same-origin`
 - `Cross-Origin-Embedder-Policy: credentialless`
@@ -34,7 +56,7 @@ Verified on HTML and proxied assets:
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `Permissions-Policy: camera=(self), microphone=(), geolocation=()`
 
-Shared snippet: [`infra/nginx/security-headers.conf`](../infra/nginx/security-headers.conf)
+Snippet: [`infra/nginx/security-headers.conf`](../infra/nginx/security-headers.conf)
 
 ## Rate limits
 
@@ -43,51 +65,66 @@ Shared snippet: [`infra/nginx/security-headers.conf`](../infra/nginx/security-he
 | `POST /api/v1/chat/stream` | Nginx `chat_limit` + Redis | 5 req/min/IP (burst 2) |
 | `POST /api/v1/admin/auth/login` | Nginx `auth_limit` | 10 req/min/IP (burst 3) |
 | `/api/*` | Nginx `api_limit` | 60 req/min/IP (burst 30) |
-| Any client | Nginx `limit_conn` | 40 concurrent connections/IP |
+| Any client | Nginx `limit_conn` | 40 concurrent/IP |
 
-Expect HTTP **429** with `Retry-After` on chat when exceeded.
+Expect HTTP **429** on chat when exceeded (`Retry-After: 60`).
 
 ## Caching & SSE
 
-- Hashed static assets / WASM / ONNX: `Cache-Control: public, max-age=604800, immutable`
+- Hashed static / WASM / ONNX: `Cache-Control: public, max-age=604800, immutable`
 - HTML / SPA shell: `no-cache`
-- Chat SSE: `proxy_buffering off`, `X-Accel-Buffering: no`, long `proxy_read_timeout`
+- Chat SSE: `proxy_buffering off`, `X-Accel-Buffering: no`, long read timeout
 
 ## Observability
 
-- API emits structured JSON logs when `APP_ENV=production`
-- Every response includes `X-Request-ID`
-- Sync failures persist to `sync_logs` + `projects.sync_error` and log `event=sync_failed`
-- Chat stream failures emit SSE `{type:"error"}` and log `event=chat_stream_error`
+- `APP_ENV=production` → JSON stdout logs
+- Every response: `X-Request-ID`
+- Sync: `event=sync_failed` / `sync_synced`; failures also in `sync_logs` + `projects.sync_error`
+- Chat: `event=chat_rate_limited` / `chat_stream_error`; SSE `{type:"error"}` on stream failure
 
 ```bash
 docker compose logs -f api
 docker compose logs -f nginx
+docker compose ps
 ```
 
 ## Secrets checklist
 
-Copy `.env.example` → `.env` and rotate before any public deploy:
+Before public deploy, rotate:
 
 - `JWT_SECRET`
 - `ADMIN_PASSWORD`
 - `POSTGRES_PASSWORD`
 - `NEO4J_PASSWORD` (≥ 8 chars)
-- `GOOGLE_API_KEY` (optional; chat falls back to grounded template without it)
-- `CORS_ORIGINS` must list the public origin only
+- `GOOGLE_API_KEY` (optional)
+- `CORS_ORIGINS` → public origin only
 
-In production overlay, FastAPI `/docs` and `/openapi.json` are disabled.
+Production overlay disables FastAPI `/docs` and OpenAPI HTTP routes.
 
 ## Verify
 
 ```bash
-python scripts/verify_hardening.py
-python scripts/verify_redis_limit.py
+python scripts/verify_hardening.py   # headers, model cache, chat 429
+python scripts/verify_chat.py        # SSE happy path
+python scripts/verify_redis_limit.py # Redis limiter behavior
 ```
+
+Set `BASE_URL` if not using `http://localhost:18080`.
+
+## Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| `nginx` exits / 502 | `docker compose logs nginx api web`; wait for `api` healthy |
+| Graph empty | Admin project `neo4j_sync_status`; retry sync; Neo4j healthy |
+| Chat always 429 | Wait 60s; Redis key `ratelimit:chat:*`; reduce probe scripts |
+| Vision model 404 | Rebuild `web` image or run `fetch-model` / `sync-ort` |
+| SharedArrayBuffer / ORT threads fail | Confirm COOP/COEP on HTML (Compose URL, not bare `ng serve`) |
+| Gemini not used | Empty `GOOGLE_API_KEY` → grounded fallback is expected |
 
 ## Core Web Vitals notes
 
-- Fonts load non-blocking (`display=swap` + preload + print media swap)
-- Hero architecture SVG uses explicit dimensions + `fetchpriority="high"`
-- Animations respect `prefers-reduced-motion`
-- Zoneless Angular + lazy routes keep INP/TBT lower on portfolio pages
+- Fonts: non-blocking load in `apps/web/src/index.html`
+- Hero: `fetchpriority="high"` on architecture SVG
+- Motion: `prefers-reduced-motion` respected
+- See [frontend.md](./frontend.md)
