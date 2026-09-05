@@ -55,6 +55,11 @@ paths:
             type: integer
             minimum: 0
             default: 0
+        - name: featured
+          in: query
+          description: When true, only featured projects (capped at 5)
+          schema:
+            type: boolean
       responses:
         "200":
           description: Paginated project summaries
@@ -153,6 +158,60 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+
+  /chat/feedback:
+    post:
+      tags: [chat]
+      operationId: submitChatFeedback
+      summary: Store-only thumbs on a chat answer (no MLOps consumer)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [messageId, rating]
+              properties:
+                messageId:
+                  type: string
+                rating:
+                  type: string
+                  enum: [up, down]
+                question:
+                  type: string
+                answerSnippet:
+                  type: string
+                sources:
+                  type: array
+                  items:
+                    type: object
+                comment:
+                  type: string
+      responses:
+        "201":
+          description: Stored
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  id:
+                    type: string
+
+  /admin/chat-feedback:
+    get:
+      tags: [admin]
+      operationId: adminListChatFeedback
+      summary: Recent chat feedback rows
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Feedback list
+        "401":
+          $ref: "#/components/responses/Unauthorized"
 
   /admin/projects:
     get:
@@ -670,6 +729,12 @@ components:
           type: string
           nullable: true
           description: Public path or URL for featured thumbnail
+        featured:
+          type: boolean
+          default: false
+        featuredRank:
+          type: integer
+          nullable: true
 
     ProjectDetail:
       allOf:
@@ -758,6 +823,12 @@ components:
           default: false
         coverImageUrl:
           type: string
+          nullable: true
+        featured:
+          type: boolean
+          default: false
+        featuredRank:
+          type: integer
           nullable: true
 
     AdminProject:

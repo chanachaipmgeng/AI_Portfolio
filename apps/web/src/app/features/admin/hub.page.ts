@@ -20,6 +20,10 @@ export class AdminHubPage implements OnInit {
   readonly skillCount = signal(0);
   readonly mediaCount = signal(0);
   readonly pendingSync = signal(0);
+  readonly feedbackCount = signal(0);
+  readonly recentFeedback = signal<
+    { rating: string; question: string; createdAt: string }[]
+  >([]);
   readonly error = signal<string | null>(null);
 
   ngOnInit(): void {
@@ -37,6 +41,18 @@ export class AdminHubPage implements OnInit {
     this.adminApi.listMedia().subscribe({
       next: (res) => this.mediaCount.set(res.total),
       error: () => this.error.set('Failed to load media.'),
+    });
+    this.adminApi.listChatFeedback().subscribe({
+      next: (res) => {
+        this.feedbackCount.set(res.total);
+        this.recentFeedback.set(
+          res.items.slice(0, 5).map((f) => ({
+            rating: f.rating,
+            question: f.question || '(no question)',
+            createdAt: f.createdAt,
+          })),
+        );
+      },
     });
   }
 

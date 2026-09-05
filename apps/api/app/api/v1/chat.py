@@ -1,15 +1,23 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 from collections.abc import AsyncIterator
+from datetime import datetime
+from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.deps import get_current_admin
 from app.core.rate_limit import allow_chat_request
 from app.core.semantic_cache import lookup_semantic_cache, store_semantic_cache
+from app.persistence.postgres.database import get_db
+from app.persistence.postgres.models import ChatFeedback, User
 from app.services.rag.generator import stream_answer
 from app.services.rag.hybrid import hybrid_retrieve
 
@@ -21,6 +29,29 @@ class ChatRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
 
 
+class ChatFeedbackRequest(BaseModel):
+    messageId: str = Field(min_length=8, max_length=64)
+    rating: str = Field(pattern="^(up|down)$")
+    question: str = Field(default="", max_length=2000)
+    answerSnippet: str = Field(default="", max_length=4000)
+    sources: list = Field(default_factory=list)
+    comment: str | None = Field(default=None, max_length=1000)
+
+
+class ChatFeedbackOut(BaseModel):
+    id: UUID
+    messageId: str
+    rating: str
+    question: str
+    answerSnippet: str
+    createdAt: datetime
+
+
+class ChatFeedbackListResponse(BaseModel):
+    items: list[ChatFeedbackOut]
+    total: int
+
+
 def _client_ip(request: Request) -> str:
     forwarded = request.headers.get("x-forwarded-for")
     if forwarded:
@@ -30,8 +61,55 @@ def _client_ip(request: Request) -> str:
     return "unknown"
 
 
+def _ip_hash(ip: str) -> str:
+    return hashlib.sha256(ip.encode("utf-8")).hexdigest()[:32]
+
+
 def _sse(data: dict) -> str:
     return f"data: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+
+@router.post("/chat/feedback", status_code=status.HTTP_201_CREATED)
+async def submit_chat_feedback(
+    body: ChatFeedbackRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    row = ChatFeedback(
+        message_id=body.messageId,
+        rating=body.rating,
+        question=body.question.strip()[:2000],
+        answer_snippet=body.answerSnippet.strip()[:4000],
+        sources=body.sources[:20],
+        comment=(body.comment or "").strip()[:1000] or None,
+        client_ip_hash=_ip_hash(_client_ip(request)),
+    )
+    db.add(row)
+    await db.commit()
+    return {"ok": True, "id": str(row.id)}
+
+
+@router.get("/admin/chat-feedback", response_model=ChatFeedbackListResponse)
+async def list_chat_feedback(
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_admin),
+) -> ChatFeedbackListResponse:
+    result = await db.execute(select(ChatFeedback).order_by(ChatFeedback.created_at.desc()).limit(50))
+    rows = list(result.scalars().all())
+    return ChatFeedbackListResponse(
+        items=[
+            ChatFeedbackOut(
+                id=r.id,
+                messageId=r.message_id,
+                rating=r.rating,
+                question=r.question,
+                answerSnippet=r.answer_snippet,
+                createdAt=r.created_at,
+            )
+            for r in rows
+        ],
+        total=len(rows),
+    )
 
 
 @router.post("/chat/stream")

@@ -122,7 +122,7 @@ export class HomePage implements OnInit {
 
   ngOnInit(): void {
     forkJoin({
-      projects: this.projectsApi.list(),
+      projects: this.projectsApi.list(5, 0, true),
       profile: this.profileApi.get(),
     }).subscribe({
       next: ({ projects, profile }) => {

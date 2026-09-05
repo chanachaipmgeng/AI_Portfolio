@@ -30,6 +30,10 @@ test.describe('Chat GraphRAG flow', () => {
         await chip.focus();
         await expect(page.locator('.source__preview').first()).toBeVisible();
       }
+      const helpful = page.getByRole('button', { name: 'Helpful' }).first();
+      await expect(helpful).toBeVisible({ timeout: 10_000 });
+      await helpful.click();
+      await expect(page.getByText(/Thanks — stored for review/i).first()).toBeVisible();
     } else {
       await expect(rateOrError).toContainText(/429|rate|limit|try again|too many/i);
     }

@@ -202,3 +202,44 @@ h1 {
     opacity: 0;
   }
 }
+
+.feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+}
+
+.feedback__label {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin-right: 0.25rem;
+}
+
+.feedback__btn {
+  border: 1px solid color-mix(in srgb, var(--brand) 18%, transparent);
+  background: transparent;
+  color: var(--brand);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.25rem 0.55rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.feedback__btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.feedback__btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.feedback__thanks {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}

@@ -13,11 +13,12 @@ All responses include **`X-Request-ID`** (generated if the client does not send 
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/health` | Liveness + dependency probes (Postgres / Redis / Neo4j) |
-| `GET` | `/projects` | Published projects (`limit`, `offset`) |
+| `GET` | `/projects` | Published projects (`limit`, `offset`, optional `featured=true` caps at 5) |
 | `GET` | `/projects/{slug}` | Six-Beat case study detail |
 | `GET` | `/profile` | Public profile CMS payload |
 | `GET` | `/graph/workspace` | Pre-computed nodes/edges for WebGL graph |
 | `POST` | `/chat/stream` | GraphRAG answer as SSE |
+| `POST` | `/chat/feedback` | Store-only thumbs (`up`/`down`) on an answer |
 
 ### Chat SSE (`POST /chat/stream`)
 
@@ -75,6 +76,7 @@ Then: `Authorization: Bearer <access_token>`.
 | `POST` | `/admin/media` | Multipart upload (`file`, optional `altText`) |
 | `DELETE` | `/admin/media/{mediaId}` | Delete file + row (409 if referenced) |
 | `GET`/`PUT` | `/admin/profile` | Public profile CMS payload |
+| `GET` | `/admin/chat-feedback` | Recent store-only chat thumbs |
 | `POST` | `/admin/sync/{projectId}/retry` | Re-enqueue sync (`202`) |
 | `GET` | `/admin/projects/{projectId}/sync-logs` | Sync audit rows |
 

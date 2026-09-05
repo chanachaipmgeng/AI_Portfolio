@@ -13,6 +13,8 @@ logger = logging.getLogger(__name__)
 async def ensure_schema_patches(conn: AsyncConnection) -> None:
     statements = [
         "ALTER TABLE projects ADD COLUMN IF NOT EXISTS cover_image_url VARCHAR(1024)",
+        "ALTER TABLE projects ADD COLUMN IF NOT EXISTS featured BOOLEAN NOT NULL DEFAULT FALSE",
+        "ALTER TABLE projects ADD COLUMN IF NOT EXISTS featured_rank INTEGER",
     ]
     for sql in statements:
         try:

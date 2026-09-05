@@ -20,6 +20,8 @@ export interface AdminProject {
   quantifiedResults: QuantifiedResult[];
   skillNames: string[];
   coverImageUrl?: string | null;
+  featured?: boolean;
+  featuredRank?: number | null;
   problemContext: string;
   roleScope: string;
   methodology: string;
@@ -45,6 +47,8 @@ export interface ProjectWrite {
   skillIds: string[];
   published: boolean;
   coverImageUrl?: string | null;
+  featured?: boolean;
+  featuredRank?: number | null;
 }
 
 export interface SyncLog {
@@ -145,5 +149,29 @@ export class AdminApi {
 
   syncLogs(projectId: string): Observable<SyncLog[]> {
     return this.http.get<SyncLog[]>(`${this.base}/projects/${projectId}/sync-logs`);
+  }
+
+  listChatFeedback(): Observable<{
+    items: {
+      id: string;
+      messageId: string;
+      rating: string;
+      question: string;
+      answerSnippet: string;
+      createdAt: string;
+    }[];
+    total: number;
+  }> {
+    return this.http.get<{
+      items: {
+        id: string;
+        messageId: string;
+        rating: string;
+        question: string;
+        answerSnippet: string;
+        createdAt: string;
+      }[];
+      total: number;
+    }>(`${this.base}/chat-feedback`);
   }
 }

@@ -7,6 +7,7 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.getByRole('heading', { level: 1, name: /R&D Lead Developer/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Executive summary & core competencies/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Featured R&D work/i })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(/selectable copy|30–60s|30-60s|AI resume/i).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: /^Experience$/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Education & certifications/i })).toBeVisible();
     await expect(page.getByText(/myHR Corporation Limited/i).first()).toBeVisible();

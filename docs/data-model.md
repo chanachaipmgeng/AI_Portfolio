@@ -102,12 +102,14 @@ erDiagram
 | `users` | Admin CMS accounts; `role` initially `admin` |
 | `projects` | Six-Beat fields; `quantified_results` is JSON array of `{label, value, unit?}` |
 | `projects.cover_image_url` | Optional public path/URL for home featured + admin list thumbs; seed fills `/assets/architecture-*.svg` when empty or still an `/assets/` path |
+| `projects.featured` / `featured_rank` | Home recruiter-scan gate; public `?featured=true` returns at most 5 ordered by rank |
 | `projects.neo4j_sync_status` | Enum: `PENDING` \| `SYNCED` \| `FAILED` |
 | `artifacts` | Evidence beat; `kind` ∈ `image`, `diagram`, `code`, `link`; `url` may be `/media/...` or external |
 | `media_assets` | Uploaded files metadata; `url_path` like `/media/{uuid}.webp`; reusable across evidence/covers |
 | `profile_settings` | Singleton CMS profile (`key=default`); JSON payload matches public `ProfilePayload` |
 | `project_skills` | Many-to-many join |
 | `sync_logs` | Audit trail for BackgroundTasks sync attempts |
+| `chat_feedback` | Store-only chat thumbs (no MLOps consumer) |
 
 ### Sync state machine
 

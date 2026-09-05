@@ -59,6 +59,32 @@
             }
           </ul>
         }
+        @if (message.role === 'assistant' && message.done && message.text.trim()) {
+          <div class="feedback" role="group" aria-label="Answer feedback">
+            <span class="feedback__label">Was this useful?</span>
+            <button
+              type="button"
+              class="feedback__btn"
+              [disabled]="!!message.feedback"
+              [attr.aria-pressed]="message.feedback === 'up'"
+              (click)="sendFeedback(message, 'up')"
+            >
+              Helpful
+            </button>
+            <button
+              type="button"
+              class="feedback__btn"
+              [disabled]="!!message.feedback"
+              [attr.aria-pressed]="message.feedback === 'down'"
+              (click)="sendFeedback(message, 'down')"
+            >
+              Not helpful
+            </button>
+            @if (message.feedback) {
+              <span class="feedback__thanks">Thanks — stored for review (no MLOps loop).</span>
+            }
+          </div>
+        }
       </article>
     }
   </div>

@@ -132,6 +132,8 @@ async def _ensure_project(
     skills: dict[str, Skill],
     artifacts: list[dict[str, Any]],
     cover_image_url: str | None = None,
+    featured: bool = True,
+    featured_rank: int | None = None,
 ) -> None:
     existing = await session.execute(
         select(Project)
@@ -152,6 +154,8 @@ async def _ensure_project(
             methodology=methodology,
             lessons_learned=lessons_learned,
             cover_image_url=cover_image_url,
+            featured=featured,
+            featured_rank=featured_rank,
             published=True,
             neo4j_sync_status=Neo4jSyncStatus.PENDING.value,
             published_at=datetime.now(UTC),
@@ -192,6 +196,8 @@ async def _ensure_project(
     project.methodology = methodology
     project.lessons_learned = lessons_learned
     project.published = True
+    project.featured = featured
+    project.featured_rank = featured_rank if featured else None
     project.skills = linked
     # Seed architecture covers when empty or still the previous seeded /assets path;
     # preserve admin uploads under /media/.
@@ -280,6 +286,8 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         skill_slugs=["angular", "typescript", "syncfusion", "azure-ad", "docker"],
         skills=skills,
         cover_image_url="/assets/architecture-hr.svg",
+        featured=True,
+        featured_rank=1,
         artifacts=[
             {
                 "title": "High-level HR platform topology",
@@ -331,6 +339,8 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         skill_slugs=["yolov8", "insightface", "fastapi", "postgresql", "docker"],
         skills=skills,
         cover_image_url="/assets/architecture-vision.svg",
+        featured=True,
+        featured_rank=2,
         artifacts=[
             {
                 "title": "Vision pipeline schematic",
@@ -381,6 +391,8 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         skill_slugs=["angular", "fastapi", "neo4j", "graphrag", "gemini", "postgresql"],
         skills=skills,
         cover_image_url="/assets/architecture-overview.svg",
+        featured=True,
+        featured_rank=3,
         artifacts=[
             {
                 "title": "Balanced distributed architecture",
@@ -435,6 +447,8 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         skill_slugs=["playwright", "docker", "angular", "fastapi"],
         skills=skills,
         cover_image_url="/assets/architecture-cicd.svg",
+        featured=True,
+        featured_rank=4,
         artifacts=[
             {
                 "title": "CI / quality-gate topology",

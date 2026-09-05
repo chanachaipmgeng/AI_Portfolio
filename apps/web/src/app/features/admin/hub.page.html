@@ -41,7 +41,26 @@
         <span>Sync pending / failed</span>
       </a>
     </li>
+    <li>
+      <span>
+        <data [value]="feedbackCount()">{{ feedbackCount() }}</data>
+        <span>Chat feedback (stored)</span>
+      </span>
+    </li>
   </ul>
+
+  @if (recentFeedback().length) {
+    <section class="feedback-preview" aria-labelledby="feedback-heading">
+      <h2 id="feedback-heading">Recent chat feedback</h2>
+      <ul>
+        @for (item of recentFeedback(); track item.createdAt + item.question) {
+          <li>
+            <strong>{{ item.rating }}</strong> — {{ item.question }}
+          </li>
+        }
+      </ul>
+    </section>
+  }
 
   <p class="hint">
     <a routerLink="/admin/profile">Edit public profile</a>

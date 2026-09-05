@@ -11,10 +11,14 @@ interface ChatSource {
 }
 
 interface ChatMessage {
+  id?: string;
   role: 'user' | 'assistant';
   text: string;
+  question?: string;
   cached?: boolean;
   sources?: ChatSource[];
+  feedback?: 'up' | 'down' | null;
+  done?: boolean;
 }
 
 @Component({
@@ -43,7 +47,19 @@ export class ChatPage {
     this.rateLimited.set(false);
     this.previewSourceId.set(null);
     this.messages.update((items) => [...items, { role: 'user', text: q }]);
-    this.messages.update((items) => [...items, { role: 'assistant', text: '', sources: [] }]);
+    const assistantId = crypto.randomUUID();
+    this.messages.update((items) => [
+      ...items,
+      {
+        id: assistantId,
+        role: 'assistant',
+        text: '',
+        question: q,
+        sources: [],
+        feedback: null,
+        done: false,
+      },
+    ]);
     this.streaming.set(true);
 
     try {
@@ -116,9 +132,9 @@ export class ChatPage {
             cached = !!payload.cached || cached;
             sources = payload.sources ?? sources;
             if (payload.answer) {
-              this.patchAssistant({ text: payload.answer, cached, sources });
+              this.patchAssistant({ text: payload.answer, cached, sources, done: true });
             } else {
-              this.patchAssistant({ cached, sources });
+              this.patchAssistant({ cached, sources, done: true });
             }
           } else if (payload.type === 'error') {
             sawError = true;
@@ -135,6 +151,8 @@ export class ChatPage {
         if (last?.role === 'assistant' && !last.text.trim()) {
           this.error.set('No answer was returned. Please try again.');
           this.dropEmptyAssistant();
+        } else if (last?.role === 'assistant') {
+          this.patchAssistant({ done: true });
         }
       }
     } catch {
@@ -142,6 +160,28 @@ export class ChatPage {
       this.dropEmptyAssistant();
     } finally {
       this.streaming.set(false);
+    }
+  }
+
+  async sendFeedback(message: ChatMessage, rating: 'up' | 'down'): Promise<void> {
+    if (!message.id || message.feedback || !message.done) {
+      return;
+    }
+    this.patchMessage(message.id, { feedback: rating });
+    try {
+      await fetch('/api/v1/chat/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messageId: message.id,
+          rating,
+          question: message.question ?? '',
+          answerSnippet: message.text.slice(0, 1500),
+          sources: (message.sources ?? []).slice(0, 12),
+        }),
+      });
+    } catch {
+      this.patchMessage(message.id, { feedback: null });
     }
   }
 
@@ -207,5 +247,11 @@ export class ChatPage {
       copy[copy.length - 1] = { ...last, ...patch };
       return copy;
     });
+  }
+
+  private patchMessage(id: string, patch: Partial<ChatMessage>): void {
+    this.messages.update((items) =>
+      items.map((m) => (m.id === id ? { ...m, ...patch } : m)),
+    );
   }
 }

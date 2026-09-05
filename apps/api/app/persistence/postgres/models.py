@@ -38,6 +38,8 @@ class Project(Base):
     lessons_learned: Mapped[str] = mapped_column(Text, nullable=False, default="")
     cover_image_url: Mapped[str | None] = mapped_column(String(1024))
     published: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    featured: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    featured_rank: Mapped[int | None] = mapped_column(Integer)
     neo4j_sync_status: Mapped[str] = mapped_column(
         String(16), nullable=False, default=Neo4jSyncStatus.PENDING.value
     )
@@ -144,3 +146,19 @@ class SyncLog(Base):
 
     project: Mapped[Project] = relationship(back_populates="sync_logs")
     triggered_by_user: Mapped[User | None] = relationship(back_populates="sync_logs")
+
+
+class ChatFeedback(Base):
+    """Store-only thumbs on chat answers — no MLOps consumer."""
+
+    __tablename__ = "chat_feedback"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    message_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    rating: Mapped[str] = mapped_column(String(8), nullable=False)
+    question: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    answer_snippet: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    sources: Mapped[list | dict] = mapped_column(JSONB, nullable=False, default=list)
+    comment: Mapped[str | None] = mapped_column(Text)
+    client_ip_hash: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

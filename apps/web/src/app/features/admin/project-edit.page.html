@@ -140,6 +140,14 @@
       <input type="checkbox" formControlName="published" />
       Published
     </label>
+    <label class="check">
+      <input type="checkbox" formControlName="featured" />
+      Featured on home (max 5)
+    </label>
+    <label>
+      Featured rank
+      <input type="number" formControlName="featuredRank" min="1" max="5" step="1" />
+    </label>
 
     <div class="footer-actions">
       <button type="submit" [disabled]="saving()">Save &amp; sync</button>

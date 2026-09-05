@@ -40,6 +40,8 @@ export class AdminProjectEditPage implements OnInit {
     methodology: ['', Validators.required],
     lessonsLearned: ['', Validators.required],
     published: [false],
+    featured: [false],
+    featuredRank: [null as number | null],
     quantifiedResults: this.fb.array([this.resultGroup()]),
     evidence: this.fb.array([this.evidenceGroup()]),
   });
@@ -222,6 +224,8 @@ export class AdminProjectEditPage implements OnInit {
       methodology: raw.methodology,
       lessonsLearned: raw.lessonsLearned,
       published: raw.published,
+      featured: raw.featured,
+      featuredRank: raw.featured ? (raw.featuredRank ?? null) : null,
       quantifiedResults: raw.quantifiedResults.map((r) => ({
         label: r.label,
         value: r.value,
@@ -252,7 +256,7 @@ export class AdminProjectEditPage implements OnInit {
         } else {
           this.patchProject(project);
           this.refreshLogs();
-          setTimeout(() => this.refreshStatus(project.id), 1500);
+          this.pollSyncStatus(project.id);
         }
       },
       error: () => {
@@ -271,20 +275,30 @@ export class AdminProjectEditPage implements OnInit {
       next: (project) => {
         this.status.set(`Retry queued — ${project.neo4jSyncStatus}`);
         this.refreshLogs();
-        setTimeout(() => this.refreshStatus(id), 1500);
+        this.pollSyncStatus(id);
       },
       error: () => this.error.set('Retry failed.'),
     });
   }
 
-  private refreshStatus(id: string): void {
+  private pollSyncStatus(id: string, attempt = 0): void {
+    const maxAttempts = 20;
     this.adminApi.getProject(id).subscribe({
       next: (project) => {
         this.status.set(`Sync ${project.neo4jSyncStatus}`);
         this.patchProject(project);
         this.refreshLogs();
+        const done =
+          project.neo4jSyncStatus === 'SYNCED' || project.neo4jSyncStatus === 'FAILED';
+        if (!done && attempt < maxAttempts) {
+          window.setTimeout(() => this.pollSyncStatus(id, attempt + 1), 2000);
+        }
       },
     });
+  }
+
+  private refreshStatus(id: string): void {
+    this.pollSyncStatus(id);
   }
 
   private patchProject(project: AdminProject): void {
@@ -331,6 +345,8 @@ export class AdminProjectEditPage implements OnInit {
       methodology: project.methodology,
       lessonsLearned: project.lessonsLearned,
       published: project.published,
+      featured: project.featured ?? false,
+      featuredRank: project.featuredRank ?? null,
     });
 
     this.skillNamesToSelect = project.skillNames;

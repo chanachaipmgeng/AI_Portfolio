@@ -65,6 +65,8 @@ def _to_admin_project(project: Project) -> AdminProject:
         quantifiedResults=[QuantifiedResult.model_validate(item) for item in (project.quantified_results or [])],
         skillNames=[s.name for s in project.skills],
         coverImageUrl=project.cover_image_url,
+        featured=bool(project.featured),
+        featuredRank=project.featured_rank,
         problemContext=project.problem_context,
         roleScope=project.role_scope,
         methodology=project.methodology,
@@ -123,6 +125,8 @@ async def _apply_write(db: AsyncSession, project: Project, body: ProjectWrite) -
     project.lessons_learned = body.lessonsLearned
     project.cover_image_url = body.coverImageUrl
     project.published = body.published
+    project.featured = body.featured
+    project.featured_rank = body.featuredRank if body.featured else None
     project.skills = skills
     project.neo4j_sync_status = Neo4jSyncStatus.PENDING.value
     project.sync_error = None
@@ -131,6 +135,8 @@ async def _apply_write(db: AsyncSession, project: Project, body: ProjectWrite) -
         project.published_at = datetime.now(UTC)
     if not body.published:
         project.published_at = None
+        project.featured = False
+        project.featured_rank = None
 
     project.artifacts.clear()
     await db.flush()

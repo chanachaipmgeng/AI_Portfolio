@@ -43,14 +43,18 @@ Nginx terminates HTTP at the Compose edge for local demo. For public hosts, term
 
 ## Skipped on purpose
 
-- Chat feedback → MLOps loop (no consumer)
+- Chat feedback → **MLOps training loop** (thumbs are store-only; no consumer)
 - SharedArrayBuffer / OffscreenCanvas ultra path
 - `rxResource` rewrite (Signals + fetch already cover chat)
 - Migrating CI to GitLab or embeddings to pgvector
+- Literal ForceAtlas2 server port (NetworkX `spring_layout` is ForceAtlas2-class)
 
 ## Polish applied
 
 - Citation hover/focus preview on chat sources
 - Home landing IA from the R&D Lead UI blueprint (light editorial theme; real stack; Ask AI → `/chat`)
+- Featured 3–5 gate (`featured` / `featured_rank`) for recruiter-scan IA
+- Chat helpful / not-helpful feedback persisted without pretending MLOps exists
+- Admin sync short-poll after save for live PENDING→SYNCED feel
 
 Use this page to explain trade-offs (Neo4j vectors vs pgvector; sync_logs vs RabbitMQ) — that critical-thinking story is what the blueprints reward.

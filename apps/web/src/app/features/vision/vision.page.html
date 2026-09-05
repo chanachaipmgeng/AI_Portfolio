@@ -3,7 +3,9 @@
     <p class="eyebrow">Edge computer vision</p>
     <h1 id="vision-title">YOLOv8 on-device playground</h1>
     <p class="lede">
-      Proxy-worker pattern with adaptive frame dropping. Prefer WebGPU, fall back to WASM SIMD.
+      Proxy Worker offloads inference so the UI thread stays responsive — toggle to main thread to
+      feel jank. Adaptive frame dropping while the worker is busy. Prefer WebGPU, fall back to WASM
+      SIMD.
       Camera frames never leave this browser.
     </p>
   </header>

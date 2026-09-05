@@ -31,6 +31,8 @@ def _to_summary(project: Project) -> ProjectSummary:
         quantifiedResults=_quantified_results(project.quantified_results),
         skillNames=[skill.name for skill in project.skills],
         coverImageUrl=project.cover_image_url,
+        featured=bool(project.featured),
+        featuredRank=project.featured_rank,
     )
 
 
@@ -61,18 +63,30 @@ def _to_detail(project: Project) -> ProjectDetail:
 async def list_projects(
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
+    featured: bool | None = Query(None, description="When true, only featured projects (max useful for home)"),
     db: AsyncSession = Depends(get_db),
 ) -> ProjectListResponse:
-    total_result = await db.execute(
-        select(func.count()).select_from(Project).where(Project.published.is_(True))
-    )
+    filters = [Project.published.is_(True)]
+    if featured is True:
+        filters.append(Project.featured.is_(True))
+        limit = min(limit, 5)
+
+    total_result = await db.execute(select(func.count()).select_from(Project).where(*filters))
     total = int(total_result.scalar_one())
+
+    order = (
+        Project.featured_rank.asc().nullslast(),
+        Project.published_at.desc().nullslast(),
+        Project.created_at.desc(),
+    )
+    if featured is not True:
+        order = (Project.published_at.desc().nullslast(), Project.created_at.desc())
 
     result = await db.execute(
         select(Project)
-        .where(Project.published.is_(True))
+        .where(*filters)
         .options(selectinload(Project.skills))
-        .order_by(Project.published_at.desc().nullslast(), Project.created_at.desc())
+        .order_by(*order)
         .offset(offset)
         .limit(limit)
     )

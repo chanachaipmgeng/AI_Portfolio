@@ -4,7 +4,8 @@
       <p class="eyebrow">Knowledge graph</p>
       <h1 id="graph-title">Skill &amp; project network</h1>
       <p class="lede">
-        Pre-computed centrality and communities from Neo4j — rendered in the browser via FastAPI only.
+        Pre-computed centrality, Leiden communities, and force-directed layout (ForceAtlas2-class)
+        from Neo4j — rendered via FastAPI only (no browser Bolt).
       </p>
     </div>
     <dl class="meta">
@@ -41,7 +42,10 @@
         <li><span class="swatch" style="background:#b35c2a"></span> Project</li>
         <li><span class="swatch" style="background:#3a6ea5"></span> Technology</li>
       </ul>
-      <p class="hint">Node size follows degree centrality. Colors follow Leiden communities.</p>
+      <p class="hint">
+        Layout is pre-computed on the server (force-directed / ForceAtlas2-class). Node size follows
+        degree centrality; colors follow Leiden communities. Browser never opens Neo4j Bolt.
+      </p>
       @if (selected(); as node) {
         <div class="selection">
           <h3>{{ node.label }}</h3>
