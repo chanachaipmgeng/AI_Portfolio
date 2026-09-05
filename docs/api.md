@@ -93,7 +93,7 @@ Nginx applies a tighter limit on login (`auth_limit`).
 }
 ```
 
-`leidenCommunity` is the **UI contract field name**. The sync job currently writes **Louvain** communities into that property (see [data-model.md](./data-model.md)).
+`leidenCommunity` is the **UI contract field name**. Sync computes **Leiden** communities into that property (Louvain only if `leidenalg` is unavailable). See [data-model.md](./data-model.md).
 
 ---
 
@@ -138,4 +138,4 @@ Master index: [testing.md](./testing.md)
 | P0 | Readable chat 429 / SSE error UX | Done — friendly copy in chat page |
 | P0 | Health status consistency | Done — JSON `status`; HTTP 503 when overall `error` |
 | P1 | Admin sync feedback | Done — notice banner + PENDING hint + retry busy state |
-| P2 | Hosted embeddings | Dense retrieve quality beyond hashing trick (ADR-008) |
+| P2 | Hosted embeddings | Done — Google embeddings via `EMBEDDING_PROVIDER=auto` |

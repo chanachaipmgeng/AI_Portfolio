@@ -156,4 +156,4 @@ flowchart LR
 - Separate admin SPA
 - Direct browser → Neo4j
 - Multi-tenant CMS
-- Hosted embedding / vector DB productization
+- Hosted embedding / vector DB productization beyond Google API + local fallback

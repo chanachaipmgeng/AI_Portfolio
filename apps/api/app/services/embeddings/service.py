@@ -1,0 +1,91 @@
+"""Embedding providers: Google text-embedding-004 when keyed, else local hashing."""
+
+from __future__ import annotations
+
+import logging
+
+import httpx
+
+from app.core.settings import get_settings
+from app.services.embeddings.local import cosine_similarity, embed_text as embed_text_local
+
+logger = logging.getLogger(__name__)
+
+GOOGLE_EMBEDDING_MODEL = "text-embedding-004"
+GOOGLE_EMBEDDING_DIM = 768
+
+
+def embedding_provider() -> str:
+    settings = get_settings()
+    provider = (settings.embedding_provider or "auto").strip().lower()
+    if provider == "google":
+        return "google" if settings.google_api_key else "local"
+    if provider == "local":
+        return "local"
+    # auto
+    return "google" if settings.google_api_key else "local"
+
+
+async def embed_text(text: str) -> list[float]:
+    """Embed a single string with the configured provider."""
+    vectors = await embed_texts([text])
+    return vectors[0]
+
+
+async def embed_texts(texts: list[str]) -> list[list[float]]:
+    if not texts:
+        return []
+    provider = embedding_provider()
+    if provider == "google":
+        try:
+            return await _embed_google(texts)
+        except Exception:  # noqa: BLE001
+            logger.exception("Google embeddings failed; falling back to local hashing")
+    return [embed_text_local(t) for t in texts]
+
+
+async def _embed_google(texts: list[str]) -> list[list[float]]:
+    settings = get_settings()
+    api_key = settings.google_api_key
+    model = settings.embedding_model or GOOGLE_EMBEDDING_MODEL
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}"
+        f":batchEmbedContents?key={api_key}"
+    )
+    # batchEmbedContents expects requests[] each with model + content
+    payload = {
+        "requests": [
+            {
+                "model": f"models/{model}",
+                "content": {"parts": [{"text": text or " "}]},
+                "taskType": "RETRIEVAL_DOCUMENT",
+            }
+            for text in texts
+        ]
+    }
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        response = await client.post(url, json=payload)
+        response.raise_for_status()
+        data = response.json()
+
+    embeddings = data.get("embeddings") or []
+    if len(embeddings) != len(texts):
+        raise RuntimeError(f"Expected {len(texts)} embeddings, got {len(embeddings)}")
+
+    vectors: list[list[float]] = []
+    for item in embeddings:
+        values = item.get("values") or []
+        if not values:
+            raise RuntimeError("Empty embedding vector from Google API")
+        vectors.append([float(v) for v in values])
+    return vectors
+
+
+__all__ = [
+    "cosine_similarity",
+    "embed_text",
+    "embed_texts",
+    "embed_text_local",
+    "embedding_provider",
+    "GOOGLE_EMBEDDING_MODEL",
+]

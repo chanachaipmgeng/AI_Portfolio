@@ -20,10 +20,11 @@ Enterprise-grade interactive portfolio that serves three goals:
 | Source of truth | PostgreSQL (ACID) |
 | Derived graph | Neo4j, synced eventually via FastAPI `BackgroundTasks` |
 | Cache / rate limit | Redis (semantic cache list + sliding-window chat limit) |
-| Embeddings (v1) | Deterministic local hashing-trick vectors (64-d) — offline, no GPU required |
+| Embeddings | `auto`: Google `text-embedding-004` when `GOOGLE_API_KEY` set, else local hashing (64-d) |
 | Browser ↔ Neo4j | Never direct; all graph access via FastAPI |
 | Admin surface | Same Angular SPA under `/admin` (JWT) |
 | Edge ML | YOLOv8 ONNX in-browser; frames never leave the device |
+| Graph communities | Leiden (`leidenCommunity`); Louvain fallback only if packages missing |
 
 ## High-level topology
 
@@ -133,7 +134,7 @@ Routers under `apps/api/app/api/v1/` — full table in [api.md](./api.md).
 ### Sync pipeline
 
 1. Admin write → PostgreSQL; `neo4j_sync_status = PENDING`
-2. `BackgroundTasks`: local embeddings, Neo4j upsert, degree centrality + Louvain (stored as `leidenCommunity`)
+2. `BackgroundTasks`: embeddings (Google or local), Neo4j upsert, degree centrality + **Leiden** → `leidenCommunity`
 3. Status → `SYNCED` or `FAILED` (+ `sync_error` / `sync_logs`); Admin Retry
 
 ### Cost & safety controls
@@ -193,9 +194,16 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 - **Status:** Accepted
 - **Decision:** YOLOv8 ONNX in Worker; WebGPU → WASM; adaptive frame drop; COOP/COEP required.
 
-### ADR-008: Local embeddings for v1 GraphRAG plumbing
+### ADR-008: Embeddings for GraphRAG
+
+- **Status:** Accepted (updated)
+- **Context:** Need dense retrieval and semantic cache without hard offline failures.
+- **Decision:** `EMBEDDING_PROVIDER=auto` uses Google `text-embedding-004` when `GOOGLE_API_KEY` is set; otherwise deterministic local hashing (64-d). Re-sync projects after switching providers so Neo4j vectors match.
+- **Consequences:** Mixed-dimension vectors score 0 in cosine; semantic cache entries are tagged by provider.
+
+### ADR-009: Leiden communities for graph workspace
 
 - **Status:** Accepted
-- **Context:** Avoid hard dependency on paid embedding APIs for portfolio demo reliability.
-- **Decision:** 64-d hashing-trick embeddings for sync, dense retrieve, and semantic cache.
-- **Consequences:** Retrieval quality is demo-grade; swap for a hosted embedding model later without changing the PG/Neo4j write path.
+- **Context:** UI contract field is `leidenCommunity`; v1 temporarily used Louvain.
+- **Decision:** Compute communities with **Leiden** (`igraph` + `leidenalg`); fall back to Louvain only if those packages are unavailable.
+- **Consequences:** API image installs igraph/leidenalg (and build deps); community IDs may differ from prior Louvain runs after re-sync.

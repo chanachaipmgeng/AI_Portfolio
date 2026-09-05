@@ -37,6 +37,8 @@ class Settings(BaseSettings):
 
     google_api_key: str = ""
     gemini_model: str = "gemini-2.0-flash"
+    embedding_provider: str = "auto"  # auto | google | local
+    embedding_model: str = "text-embedding-004"
 
     @property
     def database_url(self) -> str:

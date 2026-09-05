@@ -121,16 +121,18 @@ Authoritative content always originates in PostgreSQL. Neo4j holds embeddings, r
 
 ### Embeddings
 
-- Produced by `app.services.embeddings.local.embed_text` (64-dimensional hashing trick)
+- Provider: `EMBEDDING_PROVIDER` = `auto` | `google` | `local`
+- **Google:** `text-embedding-004` (768-d) when `GOOGLE_API_KEY` is set (`auto`/`google`)
+- **Local fallback:** hashing-trick 64-d (`app.services.embeddings.local`)
 - Stored on `Project` and `Skill` nodes as `embedding` lists
-- Used for dense retrieval and semantic chat cache — not a production embedding model
+- Re-sync projects after switching providers so dense retrieve stays consistent
 
 ### Pre-computed metrics (written on sync)
 
 | Property | Algorithm (implementation) | Consumer |
 |---|---|---|
 | `degreeCentrality` | NetworkX degree centrality | Node size in graph workspace |
-| `leidenCommunity` | **Louvain** communities (NetworkX), stored under this UI contract name | Node color communities |
+| `leidenCommunity` | **Leiden** (`igraph` + `leidenalg`); Louvain only if packages missing | Node color communities |
 
 Frontend must **not** recompute these; it maps size/color from `GET /api/v1/graph/workspace`.
 
@@ -165,7 +167,7 @@ On each successful project write (`app.services.sync.project_sync` → `upsert_p
 2. Upsert linked `(:Skill)` nodes; recreate `[:APPLIED_IN]` edges
 3. Upsert `(:Technology)` extracted from text; recreate `[:USES_TECH]`
 4. Ensure portfolio `(:Person)` and `[:HAS_SKILL]` edges exist
-5. Recompute `degreeCentrality` and Louvain → `leidenCommunity`
+5. Recompute `degreeCentrality` and **Leiden** → `leidenCommunity`
 6. Set `projects.neo4j_sync_status = SYNCED` (or `FAILED` + `sync_error` + `sync_logs` row)
 
 Delete path: admin delete enqueues Neo4j project subgraph cleanup.
@@ -181,7 +183,7 @@ Master index: [testing.md](./testing.md)
 | Case | Script / check | Pass when |
 |---|---|---|
 | Sync statuses | `verify_admin_sync.py` | Listed projects use PENDING / SYNCED / FAILED only |
-| Graph metrics | `verify_graph.py` | Nodes expose `degreeCentrality` and `leidenCommunity` (Louvain-backed) |
+| Graph metrics | `verify_graph.py` | Nodes expose `degreeCentrality` and `leidenCommunity` (Leiden-backed) |
 | Redis chat key | `verify_chat.py` / `verify_redis_limit.py` | 429 after window exceeded |
 
 ### Manual checklist
@@ -195,5 +197,5 @@ Master index: [testing.md](./testing.md)
 | Pri | Item | Done when |
 |---|---|---|
 | P1 | Sync log UI depth | Done — edit page always shows logs + refresh; CMS list links to Edit / logs |
-| P2 | Real vector index / embeddings | Replace hashing embeddings (ADR-008) |
-| P2 | True Leiden | Replace Louvain if product requires Leiden algorithm |
+| P2 | Real vector index / embeddings | Done — Google `text-embedding-004` when keyed; local hashing fallback |
+| P2 | True Leiden | Done — `leidenalg` Leiden; Louvain fallback only if import fails |

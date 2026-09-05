@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from app.persistence.neo4j.client import get_neo4j_driver
-from app.services.embeddings.local import cosine_similarity, embed_text
+from app.services.embeddings.service import cosine_similarity, embed_text
 
 
 @dataclass
@@ -56,7 +56,7 @@ def weighted_rrf(
 
 
 async def dense_retrieve(question: str, limit: int = 8) -> list[RetrievalHit]:
-    query_vec = embed_text(question)
+    query_vec = await embed_text(question)
     driver = get_neo4j_driver()
     hits: list[RetrievalHit] = []
     async with driver.session() as session:

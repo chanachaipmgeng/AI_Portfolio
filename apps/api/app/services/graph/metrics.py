@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+import logging
 import re
 from uuid import UUID
 
 import networkx as nx
-from networkx.algorithms.community import louvain_communities
 
 from app.persistence.neo4j.client import get_neo4j_driver
-from app.services.embeddings.local import embed_text
+from app.services.embeddings.service import embed_text, embed_texts
+
+logger = logging.getLogger(__name__)
 
 PERSON_ID = "portfolio-person"
 PERSON_NAME = "AI Portfolio Architect"
@@ -112,7 +114,7 @@ async def _write_project(tx, project: dict, embedding: list[float]) -> None:
 
 
 async def _write_skill(tx, skill: dict, project_id: str) -> None:
-    embedding = embed_text(f"{skill['name']} {skill.get('category') or ''}")
+    embedding = skill.get("embedding") or []
     await tx.run(
         """
         MERGE (s:Skill {id: $id})
@@ -164,8 +166,30 @@ async def _delete_project(tx, project_id: str) -> None:
     )
 
 
+def _leiden_communities(graph: nx.Graph) -> list[set]:
+    """True Leiden via igraph/leidenalg; Louvain fallback if unavailable."""
+    if graph.number_of_edges() == 0:
+        return [{n} for n in graph.nodes]
+
+    try:
+        import igraph as ig
+        import leidenalg as la
+    except ImportError:
+        logger.warning("leidenalg/igraph unavailable; falling back to Louvain")
+        from networkx.algorithms.community import louvain_communities
+
+        return list(louvain_communities(graph, seed=42))
+
+    nodes = list(graph.nodes())
+    index = {node: i for i, node in enumerate(nodes)}
+    edges = [(index[u], index[v]) for u, v in graph.edges()]
+    g = ig.Graph(n=len(nodes), edges=edges, directed=False)
+    partition = la.find_partition(g, la.RBConfigurationVertexPartition, seed=42)
+    return [{nodes[i] for i in community} for community in partition]
+
+
 async def _recompute_metrics(tx) -> None:
-    """Degree centrality + Louvain communities stored as leidenCommunity (UI contract)."""
+    """Degree centrality + Leiden communities → leidenCommunity."""
     edge_result = await tx.run(
         """
         MATCH (a)-[r]-(b)
@@ -193,9 +217,7 @@ async def _recompute_metrics(tx) -> None:
         return
 
     centrality = nx.degree_centrality(graph)
-    communities = (
-        louvain_communities(graph, seed=42) if graph.number_of_edges() else [{n} for n in graph.nodes]
-    )
+    communities = _leiden_communities(graph)
     community_of = {
         str(node_id): idx for idx, community in enumerate(communities) for node_id in community
     }
@@ -213,7 +235,7 @@ async def _recompute_metrics(tx) -> None:
         )
 
 
-def build_sync_payload(
+async def build_sync_payload(
     project_id: UUID,
     *,
     slug: str,
@@ -231,6 +253,15 @@ def build_sync_payload(
             [title, summary or "", problem_context, role_scope, methodology, lessons_learned],
         )
     )
+    skill_texts = [f"{s['name']} {s.get('category') or ''}" for s in skills]
+    vectors = await embed_texts([text_blob, *skill_texts])
+    project_embedding = vectors[0]
+    skill_embeddings = vectors[1:]
+
+    enriched_skills = []
+    for skill, embedding in zip(skills, skill_embeddings, strict=True):
+        enriched_skills.append({**skill, "embedding": embedding})
+
     technologies = [
         {"id": f"tech:{tech_slug}", "slug": tech_slug, "name": name}
         for tech_slug, name in extract_technologies(
@@ -245,7 +276,7 @@ def build_sync_payload(
             "summary": summary,
             "methodology": methodology,
         },
-        "skills": skills,
+        "skills": enriched_skills,
         "technologies": technologies,
-        "project_embedding": embed_text(text_blob),
+        "project_embedding": project_embedding,
     }

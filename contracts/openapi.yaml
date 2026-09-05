@@ -6,7 +6,8 @@ info:
     Contract for the AI-Powered Personal Portfolio backend (Phases 1–7).
     PostgreSQL is the source of truth; Neo4j and Redis are accessed only via this API.
     Chat uses a Redis sliding-window limit (default 5/min/IP) plus Nginx outer shields.
-    Dense retrieval and semantic cache use local hashing-trick embeddings in v1.
+    Dense retrieval and semantic cache use Google text-embedding-004 when GOOGLE_API_KEY
+    is set (EMBEDDING_PROVIDER=auto), otherwise local hashing embeddings.
     Narrative API guide: docs/api.md
 servers:
   - url: /api/v1
@@ -84,8 +85,8 @@ paths:
       summary: Pre-computed knowledge graph for WebGL rendering
       description: |
         Returns nodes and edges with degreeCentrality and leidenCommunity
-        already computed on the backend (Louvain communities are stored in
-        the leidenCommunity field for the UI contract). Browser must not connect to Neo4j.
+        already computed on the backend (Leiden communities; Louvain fallback
+        only if leidenalg is unavailable). Browser must not connect to Neo4j.
       responses:
         "200":
           description: Graph workspace payload

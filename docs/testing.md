@@ -23,6 +23,24 @@ Individual scripts:
 
 Pass criteria: `verify_all.py` exits **0**.
 
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) on `push` / `pull_request` to `master`:
+
+1. **Angular production build** (`apps/web`)
+2. **API compile + import** (`apps/api`)
+3. **Compose smoke** — `docker compose up --build` then `python scripts/verify_all.py`
+4. **Playwright e2e** — `e2e/` Chromium smoke against the same stack
+
+Local equivalent:
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+python scripts/verify_all.py
+cd e2e && npm ci && npx playwright install chromium && BASE_URL=http://localhost:18080 npm test
+```
+
 ## Section indexes
 
 | Section | Detail matrix |
@@ -44,6 +62,6 @@ Pass criteria: `verify_all.py` exits **0**.
 
 ## Deferred (P2)
 
-- Hosted embeddings / vector DB (ADR-008)
-- Playwright e2e suite + CI
+- Dedicated vector DB / Neo4j vector index productization
 - Kafka / Debezium CDC (ADR-003)
+- Broader Playwright coverage beyond smoke routes

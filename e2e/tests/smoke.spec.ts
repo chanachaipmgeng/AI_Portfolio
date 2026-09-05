@@ -1,0 +1,42 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('AI Portfolio smoke', () => {
+  test('home shows brand and selected work', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('link', { name: /AI Portfolio home/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Architecture you can interview/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Selected work' })).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('case study page loads featured slug', async ({ page }) => {
+    await page.goto('/work/graph-rag-portfolio-platform');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('#main')).toContainText(/GraphRAG|portfolio|Neo4j|Background|sync/i);
+  });
+
+  test('graph workspace loads', async ({ page }) => {
+    await page.goto('/graph');
+    await expect(page.getByRole('heading', { name: /Skill & project network|Skill/i })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText('Nodes')).toBeVisible();
+  });
+
+  test('chat page composer is ready', async ({ page }) => {
+    await page.goto('/chat');
+    await expect(page.getByRole('heading', { name: /Chat with my experience/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Ask' })).toBeVisible();
+  });
+
+  test('vision playground shows controls', async ({ page }) => {
+    await page.goto('/vision');
+    await expect(page.getByRole('heading', { name: /YOLOv8 on-device playground/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Start camera' })).toBeVisible();
+  });
+
+  test('admin login form is reachable', async ({ page }) => {
+    await page.goto('/admin/login');
+    await expect(page.getByRole('heading', { name: 'Admin CMS' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  });
+});

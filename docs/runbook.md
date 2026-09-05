@@ -119,6 +119,10 @@ Set `BASE_URL` if not using `http://localhost:18080`.
 
 Full matrices: [testing.md](./testing.md).
 
+## CI
+
+On every push/PR to `master`, GitHub Actions runs web build, API compile, Compose `verify_all`, and Playwright e2e (see `.github/workflows/ci.yml`).
+
 ## Troubleshooting
 
 | Symptom | Check |

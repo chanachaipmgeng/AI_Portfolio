@@ -6,7 +6,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app
 
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      curl \
+      build-essential \
+      pkg-config \
+      libxml2-dev \
+      zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
 
 COPY apps/api/requirements.txt .

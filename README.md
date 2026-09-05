@@ -15,7 +15,7 @@ GraphRAG chat, interactive knowledge graph, on-device YOLOv8 vision, and admin C
 | [docs/frontend.md](docs/frontend.md) | Angular routes, vision, CWV |
 | [docs/security.md](docs/security.md) | Isolation, headers, rate limits |
 | [docs/runbook.md](docs/runbook.md) | Bring-up, verify, troubleshooting |
-| [docs/testing.md](docs/testing.md) | Smoke matrix & improve backlog |
+| [docs/testing.md](docs/testing.md) | Smoke matrix, Playwright, CI, improve backlog |
 | [docs/roadmap.md](docs/roadmap.md) | Phase history (all done) |
 | [contracts/openapi.yaml](contracts/openapi.yaml) | OpenAPI 3.1 contract |
 
@@ -75,3 +75,5 @@ Proxies `/api` → `http://localhost:18080`. Use the Compose site for Vision (CO
 ```bash
 python scripts/verify_all.py
 ```
+
+CI runs the same smoke suite on GitHub Actions (plus web/API build checks and Playwright e2e).

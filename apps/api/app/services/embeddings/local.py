@@ -1,4 +1,4 @@
-"""Deterministic local embeddings for sync, RAG dense retrieval, and semantic cache."""
+"""Deterministic local embeddings for offline / fallback use."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ _TOKEN_RE = re.compile(r"[a-z0-9]+", re.IGNORECASE)
 
 
 def embed_text(text: str, dimensions: int = 64) -> list[float]:
-    """Hashing trick embedding — stable, offline, good enough for sync/cache plumbing."""
+    """Hashing trick embedding — stable, offline fallback."""
     vector = [0.0] * dimensions
     tokens = _TOKEN_RE.findall(text.lower())
     if not tokens:

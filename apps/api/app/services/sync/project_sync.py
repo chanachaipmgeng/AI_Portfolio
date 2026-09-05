@@ -45,7 +45,7 @@ async def run_project_sync(project_id: UUID, triggered_by: UUID | None = None) -
         await session.refresh(log)
 
         try:
-            payload = build_sync_payload(
+            payload = await build_sync_payload(
                 project.id,
                 slug=project.slug,
                 title=project.title,

@@ -105,4 +105,4 @@ Master index: [testing.md](./testing.md)
 |---|---|---|
 | P0 | Hardening script covers Permissions-Policy + auth_limit | Done — asserted in `verify_hardening.py` |
 | P1 | api_limit / limit_conn probes | Done — soft `api_limit` 429 probe via rapid `/health` |
-| P2 | CI security gate | Headers verified on every PR |
+| P2 | CI security gate | Done — GitHub Actions `smoke` job runs `verify_hardening` via `verify_all` |

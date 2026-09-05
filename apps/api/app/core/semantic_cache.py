@@ -5,7 +5,7 @@ from typing import Any
 
 from app.core.redis_client import get_redis
 from app.core.settings import get_settings
-from app.services.embeddings.local import cosine_similarity, embed_text
+from app.services.embeddings.service import cosine_similarity, embed_text, embedding_provider
 
 _CACHE_KEY = "semcache:chat:entries"
 _MAX_ENTRIES = 100
@@ -14,7 +14,8 @@ _MAX_ENTRIES = 100
 async def lookup_semantic_cache(question: str) -> dict[str, Any] | None:
     settings = get_settings()
     threshold = settings.semantic_cache_similarity_threshold
-    query_vec = embed_text(question)
+    query_vec = await embed_text(question)
+    provider = embedding_provider()
     redis = get_redis()
     raw_entries = await redis.lrange(_CACHE_KEY, 0, _MAX_ENTRIES - 1)
 
@@ -24,6 +25,8 @@ async def lookup_semantic_cache(question: str) -> dict[str, Any] | None:
         try:
             entry = json.loads(raw)
         except json.JSONDecodeError:
+            continue
+        if entry.get("provider") and entry.get("provider") != provider:
             continue
         embedding = entry.get("embedding")
         if not isinstance(embedding, list):
@@ -47,7 +50,8 @@ async def store_semantic_cache(question: str, answer: str, sources: list[dict[st
             "question": question,
             "answer": answer,
             "sources": sources,
-            "embedding": embed_text(question),
+            "embedding": await embed_text(question),
+            "provider": embedding_provider(),
         }
     )
     await redis.lpush(_CACHE_KEY, payload)
