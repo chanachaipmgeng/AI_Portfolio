@@ -8,15 +8,26 @@ App root: `apps/web/`.
 
 | Route | Feature folder | Notes |
 |---|---|---|
-| `/` | `features/home` | R&D Lead landing: hero, competencies, featured work, Ask AI |
-| `/work/:slug` | `features/case-studies` | Six-Beat case study + JSON-LD |
+| `/` | `features/home` | Profile from `GET /profile` (fallback seed); featured covers prefer `coverImageUrl` |
+| `/work/:slug` | `features/case-studies` | Six-Beat case study + JSON-LD; evidence may be `/media/...` |
 | `/graph` | `features/graph-workspace` | sigma.js + graphology; server `x`/`y` layout |
 | `/chat` | `features/chat` | SSE GraphRAG client |
 | `/vision` | `features/vision` | On-device YOLOv8 playground |
 | `/admin/login` | `features/admin` | JWT login |
-| `/admin/**` | `features/admin` | CMS CRUD + sync status / retry |
+| `/admin` | `features/admin` | CMS hub — counts + sync status |
+| `/admin/projects` | `features/admin` | Project table + cover thumbs |
+| `/admin/projects/new\|:id` | `features/admin` | Six-Beat form, cover upload, evidence gallery + reorder |
+| `/admin/skills` | `features/admin` | Skills full CRUD |
+| `/admin/media` | `features/admin` | Media library (grid, upload, delete) |
+| `/admin/profile` | `features/admin` | Profile / experience / education / certs |
 
-Lazy-loaded feature chunks keep the initial bundle small (~250 KB raw JS/CSS).
+Lazy-loaded feature chunks keep the initial bundle small (~250 KB raw JS/CSS). Admin uses the same Fraunces/Sora light editorial theme (not a dark dashboard).
+
+### Admin CMS notes
+
+- JWT interceptor on `/api/v1/admin/**`; `FormData` multipart for media upload
+- Evidence rows: preview for `image`/`diagram`; **Upload** fills `url` from media API; external/`/assets/...` URLs still allowed
+- Public home/resume SEO Person JSON-LD reads profile API when available
 
 ## Home landing (R&D narrative)
 
@@ -120,6 +131,7 @@ Master index: [testing.md](./testing.md)
 - [ ] Graph: load → interact; legend + selection panel
 - [ ] Chat: stream tokens; cache badge when hit; citation hover preview
 - [ ] Vision (Compose): worker smooth; dropped counter rises when busy; main-thread janks
+- [ ] Admin hub → media upload → cover/evidence attach; profile edit reflects on home
 - [ ] `prefers-reduced-motion` reduces hero animations
 
 ### Improve backlog
@@ -129,5 +141,5 @@ Master index: [testing.md](./testing.md)
 | P0 | Graph empty / loading states | Done — empty copy when 0 nodes; Sigma skipped |
 | P0 | Chat error UX | Done — readable 429 / SSE / HTTP errors |
 | P1 | Admin sync clarity | Done — notice + PENDING hint + Retrying state |
-| P2 | Playwright e2e | Done — smoke + chat Ask, admin login, vision isolation (`e2e/`) |
+| P2 | Playwright e2e | Done — smoke, chat, admin-flow, **admin-media** upload, vision isolation (`e2e/`) |
 | P3 | Citation previews | Done — hover/focus tooltip from SSE `snippet` |

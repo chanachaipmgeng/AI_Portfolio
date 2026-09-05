@@ -1,6 +1,6 @@
 # Operations runbook
 
-Day-2 operations for AI_Portfolio (Phases 1–7). Related: [security.md](./security.md), [api.md](./api.md).
+Day-2 operations for AI_Portfolio (Phases 1–8). Related: [security.md](./security.md), [api.md](./api.md).
 
 ## Bring-up
 

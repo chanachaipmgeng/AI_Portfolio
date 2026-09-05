@@ -101,8 +101,11 @@ erDiagram
 |---|---|
 | `users` | Admin CMS accounts; `role` initially `admin` |
 | `projects` | Six-Beat fields; `quantified_results` is JSON array of `{label, value, unit?}` |
+| `projects.cover_image_url` | Optional public path/URL for home featured + admin list thumbs |
 | `projects.neo4j_sync_status` | Enum: `PENDING` \| `SYNCED` \| `FAILED` |
-| `artifacts` | Evidence beat; `kind` ∈ `image`, `diagram`, `code`, `link` |
+| `artifacts` | Evidence beat; `kind` ∈ `image`, `diagram`, `code`, `link`; `url` may be `/media/...` or external |
+| `media_assets` | Uploaded files metadata; `url_path` like `/media/{uuid}.webp`; reusable across evidence/covers |
+| `profile_settings` | Singleton CMS profile (`key=default`); JSON payload matches public `ProfilePayload` |
 | `project_skills` | Many-to-many join |
 | `sync_logs` | Audit trail for BackgroundTasks sync attempts |
 
@@ -216,6 +219,7 @@ Master index: [testing.md](./testing.md)
 - [ ] Create/update project → PENDING → SYNCED (or FAILED + sync_error)
 - [ ] Retry from FAILED returns to PENDING then SYNCED
 - [ ] Delete removes project from graph workspace after refresh
+- [ ] Upload media → row + file on volume; delete blocked while referenced
 
 ### Improve backlog
 
@@ -224,3 +228,4 @@ Master index: [testing.md](./testing.md)
 | P1 | Sync log UI depth | Done — edit page always shows logs + refresh; CMS list links to Edit / logs |
 | P2 | Real vector index / embeddings | Done — Google/local embeddings + Neo4j vector indexes (`queryNodes`) |
 | P2 | True Leiden | Done — `leidenalg` Leiden; Louvain fallback only if import fails |
+| P2 | Media + profile tables | Done — `media_assets`, `profile_settings`, `cover_image_url` |

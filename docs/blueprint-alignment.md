@@ -23,6 +23,7 @@ Ship what you have. Close the real gap from the production blueprint (**server-s
 | Force-directed layout on backend → JSON | `layoutX`/`layoutY` → workspace `x`/`y` (ADR-010) |
 | Citation explainability | Hover/focus snippet previews |
 | CI/CD for web + API | GitHub Actions (Compose `verify_all` + Playwright) |
+| Full CMS + local media | Admin hub, `media_assets`, profile API, volume `media_data` (ADR-011) |
 
 ## Intentionally better / equivalent divergences
 

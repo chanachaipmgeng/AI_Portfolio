@@ -29,10 +29,21 @@ flowchart TB
 
 | Surface | Mechanism |
 |---|---|
-| Admin CMS | JWT bearer (`JWT_SECRET`, expiry `JWT_EXPIRES_SECONDS`) |
+| Admin CMS (projects, skills, media, profile, sync) | JWT bearer (`JWT_SECRET`, expiry `JWT_EXPIRES_SECONDS`) |
 | Public APIs | Unauthenticated (published content + rate limits) |
+| `/media/*` | Public read of uploaded files; **no** directory listing; mutations only via admin API |
 
 Rotate secrets before any public deploy (see [runbook.md](./runbook.md)).
+
+## Media uploads
+
+| Control | Detail |
+|---|---|
+| Auth | JWT required on `POST`/`DELETE /admin/media` |
+| Types | `image/jpeg`, `png`, `webp`, `gif`, `svg+xml` (sniffed; extension not trusted alone) |
+| Size | `MEDIA_MAX_BYTES` (default 5 MiB); Nginx `client_max_body_size 6m` |
+| Names | UUID + safe extension under `MEDIA_ROOT` (volume-only; not in git) |
+| Delete | **409** if URL still referenced as project cover or artifact evidence |
 
 ## HTTP hardening (Nginx)
 

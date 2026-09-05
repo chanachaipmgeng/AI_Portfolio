@@ -78,7 +78,29 @@ Then: `Authorization: Bearer <access_token>`.
 | `POST` | `/admin/sync/{projectId}/retry` | Re-enqueue sync (`202`) |
 | `GET` | `/admin/projects/{projectId}/sync-logs` | Sync audit rows |
 
-Uploaded files live on Docker volume `media_data` and are served at **`/media/...`** by Nginx (`client_max_body_size 6m`).
+Uploaded files live on Docker volume `media_data` and are served at **`/media/...`** by Nginx (`client_max_body_size 6m`).  
+Allowed types: jpeg/png/webp/gif/svg+xml; max size `MEDIA_MAX_BYTES` (default 5 MiB). Settings: `MEDIA_ROOT`, `MEDIA_URL_PREFIX`.
+
+### Profile payload (`GET /profile`)
+
+```json
+{
+  "name": "…",
+  "headline": "…",
+  "jobTitle": "…",
+  "location": "…",
+  "email": "…",
+  "linkedIn": "…",
+  "github": "…",
+  "company": "…",
+  "about": ["…"],
+  "experience": [{ "title": "…", "org": "…", "period": "…", "location": "…", "bullets": ["…"] }],
+  "education": [{ "school": "…", "credential": "…", "period": "…", "detail": "…" }],
+  "certifications": ["…"]
+}
+```
+
+Project list/detail include optional **`coverImageUrl`**. Evidence `url` may be `/media/...` or any external/`/assets/...` URL.
 
 ---
 
@@ -131,6 +153,8 @@ Master index: [testing.md](./testing.md)
 | Graph workspace | `verify_graph.py` | nodes/edges; centrality + community + layout `x`/`y` |
 | Chat SSE | `verify_chat.py` | `meta`/`token`/`done`; near-dup may cache; 429 within burst |
 | Admin + sync | `verify_admin_sync.py` | JWT login; projects list; sync status in PENDING/SYNCED/FAILED |
+| Profile | Manual / e2e | `GET /profile` returns seeded CMS payload |
+| Media upload | Playwright `admin-media` | Login → upload fixture → listed; URL reachable |
 
 ### Manual checklist
 
@@ -138,6 +162,7 @@ Master index: [testing.md](./testing.md)
 - [ ] Chat SSE `{type:"error"}` shows user-safe message
 - [ ] Admin Retry on FAILED re-queues and badge updates
 - [ ] Health returns `degraded`/`error` when a dependency is down (JSON `status`)
+- [ ] Media delete returns 409 while cover/evidence still references the URL
 
 ### Improve backlog
 
@@ -147,3 +172,4 @@ Master index: [testing.md](./testing.md)
 | P0 | Health status consistency | Done — JSON `status`; HTTP 503 when overall `error` |
 | P1 | Admin sync feedback | Done — notice banner + PENDING hint + retry busy state |
 | P2 | Hosted embeddings | Done — Google embeddings via `EMBEDDING_PROVIDER=auto` |
+| P2 | Media + profile APIs | Done — `/admin/media`, `/profile`, skills PUT/DELETE |

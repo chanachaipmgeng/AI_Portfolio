@@ -1,6 +1,6 @@
 # AI_Portfolio — Implementation Roadmap
 
-Seven phases aligned with the architecture blueprint. **All phases are complete for v1.**
+Eight phases aligned with the architecture blueprint. **Phases 1–8 are complete.**
 
 ```mermaid
 flowchart LR
@@ -11,6 +11,7 @@ flowchart LR
   p5[5_GraphRAG]
   p6[6_Vision]
   p7[7_Hardening]
+  p8[8_FullCMS_Media]
   p1 --> p2
   p1 --> p3
   p3 --> p4
@@ -20,6 +21,8 @@ flowchart LR
   p5 --> p7
   p6 --> p7
   p1 --> p6
+  p3 --> p8
+  p7 --> p8
 ```
 
 | Phase | Status | Highlights |
@@ -31,6 +34,7 @@ flowchart LR
 | 5 GraphRAG | Done | Hybrid WRRF, SSE chat, Redis limit + cache |
 | 6 Vision | Done | YOLO worker, WebGPU→WASM, frame drop |
 | 7 Hardening | Done | Headers, rate zones, prod overlay, CWV, runbook |
+| 8 Full CMS + media | Done | Media volume, profile CMS, skills CRUD, admin hub |
 
 ---
 
@@ -142,6 +146,24 @@ flowchart LR
 
 ---
 
+## Phase 8 — Full CMS + image attachments
+
+**Goal:** Operate portfolio content end-to-end without hardcoding profile or evidence URLs.
+
+| Deliverable | Detail |
+|---|---|
+| Schema | `cover_image_url`, `media_assets`, `profile_settings` |
+| Upload API | `POST/GET/DELETE /admin/media`; volume `media_data`; Nginx `/media/` |
+| Skills | `PUT` / `DELETE` (409 if still linked to projects) |
+| Profile | Public `GET /profile`; admin `GET`/`PUT /admin/profile`; seeded from LinkedIn-derived payload |
+| Admin UI | Hub + projects/skills/media/profile; cover + evidence upload + reorder |
+| Public | Home/SEO use profile API + `coverImageUrl` |
+| E2E | Playwright `admin-media` upload fixture |
+
+**Exit criteria:** Login → upload PNG → appears in media library and can attach as evidence; profile edits survive restart.
+
+---
+
 ## Suggested sequencing (historical)
 
 1. Phase 1 → Phase 2  
@@ -149,11 +171,14 @@ flowchart LR
 3. Phase 4 and Phase 5  
 4. Phase 6 anytime after Phase 1  
 5. Phase 7 finalize  
+6. Phase 8 CMS media / profile  
 
-## Out of scope for v1
+## Out of scope for v1 / Phase 8
 
 - Kafka / Debezium CDC (explicitly not a follow-on P2 item — sync stays BackgroundTasks + Retry)
 - Separate admin SPA
 - Direct browser → Neo4j
-- Multi-tenant CMS
+- Multi-tenant CMS / multi-admin roles
+- Soft-delete / version history
+- S3/CDN, image transforms, cropper, WYSIWYG rich text
 - Separate hosted vector DB product (v1 uses Neo4j native vector indexes + Google/local embeddings)

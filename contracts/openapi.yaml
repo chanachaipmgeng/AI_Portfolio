@@ -3,8 +3,9 @@ info:
   title: AI_Portfolio API
   version: 0.1.0
   description: |
-    Contract for the AI-Powered Personal Portfolio backend (Phases 1–7).
+    Contract for the AI-Powered Personal Portfolio backend (Phases 1–8).
     PostgreSQL is the source of truth; Neo4j and Redis are accessed only via this API.
+    Media files live on Docker volume media_data and are served at /media/ by Nginx.
     Chat uses a Redis sliding-window limit (default 5/min/IP) plus Nginx outer shields.
     Dense retrieval and semantic cache use Google text-embedding-004 when GOOGLE_API_KEY
     is set (EMBEDDING_PROVIDER=auto), otherwise local hashing embeddings.
@@ -16,6 +17,7 @@ servers:
 tags:
   - name: health
   - name: projects
+  - name: profile
   - name: graph
   - name: chat
   - name: admin
@@ -75,6 +77,21 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProjectDetail"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /profile:
+    get:
+      tags: [profile]
+      operationId: getPublicProfile
+      summary: Public profile CMS payload (singleton)
+      responses:
+        "200":
+          description: Profile settings payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfilePayload"
         "404":
           $ref: "#/components/responses/NotFound"
 
@@ -178,6 +195,25 @@ paths:
           $ref: "#/components/responses/ValidationError"
 
   /admin/projects/{projectId}:
+    get:
+      tags: [admin]
+      operationId: adminGetProject
+      summary: Get a single project for CMS edit
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+      responses:
+        "200":
+          description: Admin project detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminProject"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
     put:
       tags: [admin]
       operationId: adminUpdateProject
@@ -263,6 +299,196 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /admin/skills/{skillId}:
+    put:
+      tags: [admin]
+      operationId: adminUpdateSkill
+      summary: Update a skill
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/SkillId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SkillWrite"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Skill"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [admin]
+      operationId: adminDeleteSkill
+      summary: Delete a skill (409 if still linked to projects)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/SkillId"
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Skill is linked to one or more projects
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/media:
+    get:
+      tags: [admin]
+      operationId: adminListMedia
+      summary: List uploaded media assets
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Media library
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [admin]
+      operationId: adminUploadMedia
+      summary: Upload an image (multipart)
+      description: |
+        Accepts jpeg/png/webp/gif/svg+xml up to MEDIA_MAX_BYTES (default 5 MiB).
+        Stores on media_data volume; returns public /media/... URL.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                altText:
+                  type: string
+      responses:
+        "201":
+          description: Uploaded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaAsset"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "413":
+          description: File too large
+        "415":
+          description: Unsupported media type
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /admin/media/{mediaId}:
+    delete:
+      tags: [admin]
+      operationId: adminDeleteMedia
+      summary: Delete media file and row (409 if referenced)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/MediaId"
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: Still referenced as cover or evidence
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/profile:
+    get:
+      tags: [admin]
+      operationId: adminGetProfile
+      summary: Get editable profile CMS payload
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Profile payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfilePayload"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [admin]
+      operationId: adminPutProfile
+      summary: Replace profile CMS payload
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfilePayload"
+      responses:
+        "200":
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfilePayload"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /admin/projects/{projectId}/sync-logs:
+    get:
+      tags: [admin]
+      operationId: adminListSyncLogs
+      summary: Sync audit rows for a project
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+      responses:
+        "200":
+          description: Sync log list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SyncLog"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
   /admin/sync/{projectId}/retry:
     post:
       tags: [admin]
@@ -322,6 +548,20 @@ components:
         pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
     ProjectId:
       name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SkillId:
+      name: skillId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    MediaId:
+      name: mediaId
       in: path
       required: true
       schema:
@@ -426,6 +666,10 @@ components:
           type: array
           items:
             type: string
+        coverImageUrl:
+          type: string
+          nullable: true
+          description: Public path or URL for featured thumbnail
 
     ProjectDetail:
       allOf:
@@ -512,6 +756,9 @@ components:
         published:
           type: boolean
           default: false
+        coverImageUrl:
+          type: string
+          nullable: true
 
     AdminProject:
       allOf:
@@ -567,6 +814,131 @@ components:
           pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
         category:
           type: string
+
+    MediaAsset:
+      type: object
+      required: [id, filename, mimeType, sizeBytes, url, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        filename:
+          type: string
+        mimeType:
+          type: string
+        sizeBytes:
+          type: integer
+        url:
+          type: string
+          description: Public path e.g. /media/{uuid}.webp
+        altText:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    MediaListResponse:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/MediaAsset"
+        total:
+          type: integer
+          minimum: 0
+
+    ExperienceItem:
+      type: object
+      required: [title, org, period]
+      properties:
+        title:
+          type: string
+        org:
+          type: string
+        period:
+          type: string
+        location:
+          type: string
+        bullets:
+          type: array
+          items:
+            type: string
+
+    EducationItem:
+      type: object
+      required: [school, credential]
+      properties:
+        school:
+          type: string
+        credential:
+          type: string
+        period:
+          type: string
+        detail:
+          type: string
+
+    ProfilePayload:
+      type: object
+      required: [name, headline]
+      properties:
+        name:
+          type: string
+        headline:
+          type: string
+        jobTitle:
+          type: string
+        location:
+          type: string
+        email:
+          type: string
+        linkedIn:
+          type: string
+        github:
+          type: string
+        company:
+          type: string
+        about:
+          type: array
+          items:
+            type: string
+        experience:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExperienceItem"
+        education:
+          type: array
+          items:
+            $ref: "#/components/schemas/EducationItem"
+        certifications:
+          type: array
+          items:
+            type: string
+
+    SyncLog:
+      type: object
+      required: [id, projectId, status, startedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        projectId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        message:
+          type: string
+          nullable: true
+        startedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type: string
+          format: date-time
+          nullable: true
 
     GraphNode:
       type: object

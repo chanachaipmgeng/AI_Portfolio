@@ -1,17 +1,17 @@
 # Documentation index
 
-Current system docs for **AI_Portfolio** (Phases 1–7 complete).
+Current system docs for **AI_Portfolio** (Phases 1–7 + **Phase 8 Full CMS / media**).
 
 | Document | Audience | Contents |
 |---|---|---|
-| [architecture.md](./architecture.md) | Architects / reviewers | Topology, pillars, monorepo, ADRs |
-| [data-model.md](./data-model.md) | Backend | PostgreSQL ER, Neo4j schema, Redis keys, sync |
-| [api.md](./api.md) | Frontend / integrators | HTTP endpoints, auth, SSE events |
-| [frontend.md](./frontend.md) | Frontend | Routes, Six-Beat, Graph, Chat, Vision, CWV |
-| [security.md](./security.md) | Ops / security | Isolation, headers, rate limits, secrets |
-| [runbook.md](./runbook.md) | Ops | Bring-up, verify scripts, troubleshooting |
-| [testing.md](./testing.md) | QA | Smoke matrix, CI, checklists, improve backlog |
-| [roadmap.md](./roadmap.md) | Planning | Phase history and status |
+| [architecture.md](./architecture.md) | Architects / reviewers | Topology, pillars, media volume, monorepo, ADRs |
+| [data-model.md](./data-model.md) | Backend | PostgreSQL ER (incl. media/profile), Neo4j, Redis, sync |
+| [api.md](./api.md) | Frontend / integrators | HTTP endpoints, profile, media upload, SSE |
+| [frontend.md](./frontend.md) | Frontend | Public routes + Admin CMS hub, Six-Beat, Graph, Chat, Vision |
+| [security.md](./security.md) | Ops / security | Isolation, headers, rate limits, media upload rules |
+| [runbook.md](./runbook.md) | Ops | Bring-up, volumes (`media_data`), verify, troubleshooting |
+| [testing.md](./testing.md) | QA | Smoke matrix, Playwright (incl. admin-media), CI |
+| [roadmap.md](./roadmap.md) | Planning | Phase history (1–8) |
 | [blueprint-alignment.md](./blueprint-alignment.md) | Reviewers | Vision-doc vs shipped stack (keep / skip / polish) |
 | [../contracts/openapi.yaml](../contracts/openapi.yaml) | Contract | OpenAPI 3.1 source of truth |
 

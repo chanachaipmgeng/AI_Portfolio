@@ -1,6 +1,6 @@
 # AI_Portfolio — System Architecture
 
-**Status:** Phases 1–7 implemented (see [roadmap.md](./roadmap.md)).  
+**Status:** Phases 1–8 implemented (see [roadmap.md](./roadmap.md)).  
 Reference blueprint: [Full System Architecture Blueprint](https://docs.google.com/document/d/12p8x1f-M_MW1JYF2Y2xIJlv0Fjjmnlwi/edit)
 
 Docs index: [README.md](./README.md)
@@ -20,9 +20,11 @@ Enterprise-grade interactive portfolio that serves three goals:
 | Source of truth | PostgreSQL (ACID) |
 | Derived graph | Neo4j, synced eventually via FastAPI `BackgroundTasks` |
 | Cache / rate limit | Redis (semantic cache list + sliding-window chat limit) |
+| Media files | Docker volume `media_data` (no S3); Nginx serves `/media/` |
+| Profile CMS | Singleton `profile_settings` row; public `GET /profile` |
 | Embeddings | `auto`: Google `text-embedding-004` when `GOOGLE_API_KEY` set, else local hashing (64-d) |
 | Browser ↔ Neo4j | Never direct; all graph access via FastAPI |
-| Admin surface | Same Angular SPA under `/admin` (JWT) |
+| Admin surface | Same Angular SPA under `/admin` (JWT); hub + projects/skills/media/profile |
 | Edge ML | YOLOv8 ONNX in-browser; frames never leave the device |
 | Graph communities | Leiden (`leidenCommunity`); Louvain fallback only if packages missing |
 
@@ -37,14 +39,17 @@ flowchart LR
   pg[(PostgreSQL)]
   neo[(Neo4j)]
   redis[(Redis)]
+  vol[media_data]
   gemini[Gemini optional]
 
   browser --> nginx
   nginx --> web
-  nginx --> api
+  nginx -->|/api| api
+  nginx -->|/media| vol
   api --> pg
   api --> neo
   api --> redis
+  api -->|write files| vol
   api -.->|if GOOGLE_API_KEY| gemini
   web -.->|ONNX WebGPU / WASM Worker| browser
 ```
@@ -57,7 +62,7 @@ flowchart LR
 | GraphRAG Chatbot | FastAPI, hybrid retrieval, optional Gemini, Redis | WRRF fusion + SSE + semantic cache |
 | Knowledge Graph Workspace | sigma.js, graphology, WebGL | Pre-computed metrics + layout; interactive render only |
 | Edge Computer Vision | YOLOv8 ONNX, WebGPU / WASM SIMD, Web Worker | On-device detection; adaptive frame dropping |
-| Admin CMS & Persistence | PostgreSQL, Neo4j, BackgroundTasks | Polyglot write path with sync status |
+| Admin CMS & Persistence | PostgreSQL, Neo4j, BackgroundTasks, `media_data` volume | Polyglot write path + image library + profile CMS |
 
 ## Monorepo layout
 
@@ -73,16 +78,17 @@ AI_Portfolio/
           graph-workspace/
           chat/
           vision/                 # worker + ORT session
-          admin/
+          admin/                  # hub, projects, skills, media, profile
       public/
         models/                   # yolov8n.onnx (fetched; not in git)
         ort/                      # ORT WASM (synced from node_modules)
     api/                          # FastAPI
       app/
         main.py                   # lifespan, middleware, exception handlers
-        api/v1/                   # health, projects, graph, chat, admin
-        core/                     # settings, security, redis, rate_limit, logging
+        api/v1/                   # health, projects, profile, graph, chat, admin
+        core/                     # settings (incl. MEDIA_*), security, redis, …
         services/
+          media/                  # disk store + MIME sniff
           rag/                    # hybrid retrieve + generator
           graph/                  # workspace + metrics/sync writes
           sync/                   # BackgroundTasks project sync
@@ -93,7 +99,7 @@ AI_Portfolio/
   contracts/openapi.yaml
   infra/
     nginx/
-      nginx.conf                  # edge: headers, limits, cache, SSE
+      nginx.conf                  # edge: headers, limits, cache, SSE, /media/
       web.conf                    # static SPA container
       security-headers.conf
     docker/
@@ -112,12 +118,17 @@ See [frontend.md](./frontend.md) for detail.
 
 | Route | Responsibility |
 |---|---|
-| `/` | Brand hero + selected work |
+| `/` | Brand hero + selected work (profile API + cover images) |
 | `/work/:slug` | Six-Beat case study |
 | `/graph` | Knowledge graph workspace |
 | `/chat` | GraphRAG SSE client |
 | `/vision` | Edge YOLO playground |
-| `/admin/**` | CMS + sync retry |
+| `/admin` | CMS hub |
+| `/admin/projects/**` | Project CRUD + cover/evidence upload |
+| `/admin/skills` | Skills CRUD |
+| `/admin/media` | Media library |
+| `/admin/profile` | Profile CMS |
+| `/media/*` | Uploaded images (Nginx → volume) |
 
 ## Backend API surface
 
@@ -139,19 +150,27 @@ Routers under `apps/api/app/api/v1/` — full table in [api.md](./api.md).
 
 API startup also runs `recompute_graph_metrics()` so existing graphs pick up layout without a manual Retry.
 
+### Media pipeline
+
+1. Admin `POST /admin/media` (multipart, JWT) → MIME sniff + size cap → UUID filename under `MEDIA_ROOT`
+2. Row in `media_assets`; public URL `/media/{stored}`
+3. Nginx serves volume; evidence/cover may reference that path or external URLs
+4. Delete refuses with **409** when URL is still used as project cover or artifact evidence
+
 ### Cost & safety controls
 
 - Redis sliding window: **5 / min / IP** on chat (+ Nginx zone)
 - Semantic cache: cosine ≥ **0.92** over last 100 entries (24h TTL)
-- Nginx: chat / auth / api rate zones, connection limit, COOP/COEP + security headers  
+- Nginx: chat / auth / api rate zones, connection limit, COOP/COEP + security headers, `client_max_body_size 6m`  
   Details: [security.md](./security.md), [runbook.md](./runbook.md)
 
 ## Deployment
 
 | Component | Configuration |
 |---|---|
-| Nginx | Headers, gzip, SSE no-buffer, immutable static cache, multi-zone `limit_req` |
+| Nginx | Headers, gzip, SSE no-buffer, immutable static cache, multi-zone `limit_req`, `/media/` |
 | Docker networks | `edge` (nginx/web/api); `data` internal (postgres/redis/neo4j + api) |
+| Volumes | `postgres_data`, `neo4j_data`, `media_data` (api + nginx) |
 | Compose | `docker-compose.yml` + optional `docker-compose.prod.yml` |
 | Verify | `scripts/verify_hardening.py`, `verify_chat.py`, `verify_redis_limit.py`, `verify_vector_index.py` |
 
@@ -218,3 +237,10 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 - **Context:** Production blueprints ask to pre-compute ForceAtlas2-class physics on the backend so the browser only renders.
 - **Decision:** On sync (and API startup), NetworkX `spring_layout` (seed=42; requires `numpy`) writes `layoutX` / `layoutY` on Neo4j nodes; `GET /graph/workspace` returns `x`/`y`. The Angular client uses those coordinates and runs client ForceAtlas2 only if some nodes lack layout (legacy data).
 - **Consequences:** Layout is stable across reloads; small graphs stay cheap to serve; not bit-identical to graphology ForceAtlas2.
+
+### ADR-011: Local media volume (no S3)
+
+- **Status:** Accepted
+- **Context:** Admin needs image attachments for covers and Six-Beat evidence without introducing cloud object storage ops for a personal portfolio.
+- **Decision:** Store uploads on named Docker volume `media_data` (`MEDIA_ROOT`); metadata in `media_assets`; Nginx `location /media/` serves the same mount. MIME sniffing + size limit (`MEDIA_MAX_BYTES`, default 5 MiB); JWT required for mutations.
+- **Consequences:** Backups must include the volume with Postgres; no CDN transforms/cropper; scale is single-host Compose-friendly.

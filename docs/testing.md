@@ -31,7 +31,7 @@ GitHub Actions (`.github/workflows/ci.yml`) on `push` / `pull_request` to `maste
 1. **Angular production build** (`apps/web`)
 2. **API compile + import** (`apps/api`)
 3. **Compose smoke** — `docker compose up --build` then `python scripts/verify_all.py`
-4. **Playwright e2e** — `e2e/` Chromium: smoke routes + chat Ask flow, admin login, vision COOP/COEP
+4. **Playwright e2e** — `e2e/` Chromium: smoke routes, chat Ask, admin hub/login, **admin-media** upload, vision COOP/COEP
 
 Local equivalent:
 
@@ -60,7 +60,9 @@ cd e2e && npm ci && npx playwright install chromium && \
 - [ ] `/graph` interactive; empty state if no nodes
 - [ ] `/chat` streams tokens; 429 message readable; SSE error readable
 - [ ] `/vision` (Compose URL): camera, worker mode smooth, dropped frames rise under load
-- [ ] `/admin`: login, sync badge PENDING→SYNCED, Retry on FAILED
+- [ ] `/admin`: login → hub; projects sync badge PENDING→SYNCED; Retry on FAILED
+- [ ] `/admin/media`: upload PNG fixture; list shows asset; `/media/...` returns 200
+- [ ] `/admin/profile`: edit headline; public `GET /api/v1/profile` reflects change
 
 ## Explicitly out of v1
 
@@ -68,8 +70,10 @@ These are **not** deferred backlog — they stay out of scope (see [roadmap.md](
 
 - Kafka / Debezium CDC (ADR-003 — lean BackgroundTasks)
 - Separate hosted vector DB product (Neo4j native vector indexes cover dense retrieve)
+- S3/CDN transforms, multi-admin roles, WYSIWYG
 
 ## Closed (was P2)
 
 - Neo4j vector indexes + `queryNodes` dense retrieve (scan fallback)
-- Broader Playwright coverage (`chat-flow`, `admin-flow`, `vision-isolation`)
+- Broader Playwright coverage (`chat-flow`, `admin-flow`, `admin-media`, `vision-isolation`)
+- Full CMS media + profile (Phase 8)
