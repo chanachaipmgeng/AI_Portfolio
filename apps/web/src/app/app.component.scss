@@ -109,6 +109,30 @@
   }
 }
 
+.lang-toggle {
+  display: inline-flex;
+  gap: 0.15rem;
+  margin: 0;
+}
+
+.lang-toggle__btn {
+  margin: 0;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid color-mix(in srgb, var(--brand) 22%, transparent);
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    color: var(--brand);
+    border-color: var(--brand);
+  }
+}
+
 .site-footer {
   max-width: 72rem;
   margin: 0 auto;

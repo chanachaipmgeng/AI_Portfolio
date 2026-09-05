@@ -7,6 +7,8 @@ from collections.abc import AsyncIterator
 from datetime import datetime
 from uuid import UUID
 
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
@@ -27,6 +29,10 @@ logger = logging.getLogger(__name__)
 
 class ChatRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
+    locale: Literal["en", "th"] | None = Field(
+        default=None,
+        description="UI locale — guides reply language (en|th). Defaults to English.",
+    )
 
 
 class ChatFeedbackRequest(BaseModel):
@@ -176,7 +182,7 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
             hits = await hybrid_retrieve(question)
             final_answer = ""
             final_sources: list = []
-            async for event in stream_answer(question, hits):
+            async for event in stream_answer(question, hits, body.locale):
                 if event.get("type") == "done":
                     final_answer = str(event.get("answer") or "")
                     final_sources = list(event.get("sources") or [])

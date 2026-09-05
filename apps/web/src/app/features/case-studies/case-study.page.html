@@ -1,11 +1,11 @@
-<nav class="crumb" aria-label="Breadcrumb">
-  <a routerLink="/">Work</a>
+<nav class="crumb" [attr.aria-label]="'caseStudy.crumb' | translate:locale.locale()">
+  <a routerLink="/">{{ 'caseStudy.work' | translate:locale.locale() }}</a>
   <span aria-hidden="true">/</span>
-  <span>Case study</span>
+  <span>{{ 'caseStudy.caseStudy' | translate:locale.locale() }}</span>
 </nav>
 
 @if (loading()) {
-  <p class="status">Loading case study…</p>
+  <p class="status">{{ 'caseStudy.loading' | translate:locale.locale() }}</p>
 } @else if (error()) {
   <p class="status status--error" role="alert">{{ error() }}</p>
 } @else {

@@ -251,3 +251,10 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 - **Context:** Thumbs need a closed product loop without a fake fine-tuning cluster.
 - **Decision:** Aggregate **down** votes per cited source id into Redis `feedback:penalties`; `hybrid_retrieve` soft-multiplies WRRF scores. Admin `POST /admin/chat-feedback/apply` refreshes the policy.
 - **Consequences:** Honest “MLOps-lite” story for interviews; no model weights change.
+
+### ADR-013: Public UI bilingual EN/TH (chrome + chat)
+
+- **Status:** Accepted
+- **Context:** Portfolio owner and Thai recruiters need Thai chrome and chat replies without duplicating CMS content.
+- **Decision:** Runtime `LocaleService` + static `assets/i18n/{en,th}.json`; header EN|TH toggle; `ChatRequest.locale` steers Gemini/fallback language and client Voice/TTS (`en-US`/`th-TH`). Profile/project SoT and Admin CMS stay English.
+- **Consequences:** No bilingual DB columns; translating CMS would be a separate schema wave.

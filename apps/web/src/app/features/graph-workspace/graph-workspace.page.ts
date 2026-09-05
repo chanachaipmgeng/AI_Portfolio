@@ -13,6 +13,8 @@ import FA2Layout from 'graphology-layout-forceatlas2/worker';
 import Sigma from 'sigma';
 
 import { GraphApi } from '../../core/graph.api';
+import { LocaleService } from '../../core/locale.service';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { GraphWorkspaceDto } from '../../data/graph.models';
 
 type ColorMode = 'leiden' | 'type';
@@ -66,6 +68,7 @@ function mixHex(from: string, to: string, t: number): string {
 @Component({
   selector: 'app-graph-workspace-page',
   standalone: true,
+  imports: [TranslatePipe],
   templateUrl: './graph-workspace.page.html',
   styleUrl: './graph-workspace.page.scss',
 })
@@ -73,6 +76,7 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
   @ViewChild('canvasHost', { static: true }) canvasHost!: ElementRef<HTMLDivElement>;
 
   private readonly graphApi = inject(GraphApi);
+  readonly locale = inject(LocaleService);
   private sigma: Sigma | null = null;
   private graph: Graph | null = null;
   private layout: FA2Layout | null = null;

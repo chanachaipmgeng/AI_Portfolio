@@ -2,15 +2,17 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
 
+import { LocaleService } from '../../core/locale.service';
 import { ProjectsApi } from '../../core/projects.api';
 import { SeoService } from '../../core/seo.service';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { ProjectDetail } from '../../data/project.models';
 import { SixBeatComponent } from '../../shared/six-beat.component';
 
 @Component({
   selector: 'app-case-study-page',
   standalone: true,
-  imports: [SixBeatComponent, RouterLink],
+  imports: [SixBeatComponent, RouterLink, TranslatePipe],
   templateUrl: './case-study.page.html',
   styleUrl: './case-study.page.scss',
 })
@@ -18,6 +20,7 @@ export class CaseStudyPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly projectsApi = inject(ProjectsApi);
   private readonly seo = inject(SeoService);
+  readonly locale = inject(LocaleService);
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -35,7 +38,9 @@ export class CaseStudyPage implements OnInit {
         },
         error: () => {
           this.project.set(null);
-          this.error.set('Case study not found.');
+          this.error.set(
+            this.locale.locale() === 'th' ? 'ไม่พบเคสสตั๊ด' : 'Case study not found.',
+          );
           this.loading.set(false);
         },
       });

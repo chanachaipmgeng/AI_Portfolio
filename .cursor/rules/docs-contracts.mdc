@@ -1,0 +1,13 @@
+---
+description: Keep docs and OpenAPI aligned with shipped behavior
+globs: "{docs/**,contracts/**}"
+alwaysApply: false
+---
+
+# Docs & contracts
+
+- OpenAPI (`contracts/openapi.yaml`) is the machine contract; `docs/api.md` is the narrative guide.
+- When adding public endpoints or request fields, update OpenAPI + api.md; touch `docs/frontend.md` for UI-facing behavior.
+- Roadmap / blueprint-alignment / architecture ADRs: mark waves Done; do not reopen intentional skips without user ask.
+- Test claims in `docs/testing.md` must match real Playwright/scripts (e.g. lang toggle, Auto-Cluster, SAB meters).
+- Validate YAML after OpenAPI edits: `python -c "import yaml; yaml.safe_load(open('contracts/openapi.yaml', encoding='utf-8'))"`.

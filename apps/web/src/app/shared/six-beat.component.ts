@@ -1,14 +1,18 @@
 import { Component, computed, inject, input } from '@angular/core';
 
+import { LocaleService } from '../core/locale.service';
+import { TranslatePipe } from '../core/translate.pipe';
 import { QuantifiedResult } from '../data/project.models';
 
 @Component({
   selector: 'app-six-beat',
   standalone: true,
+  imports: [TranslatePipe],
   templateUrl: './six-beat.component.html',
   styleUrl: './six-beat.component.scss',
 })
 export class SixBeatComponent {
+  readonly locale = inject(LocaleService);
   readonly title = input.required<string>();
   readonly problemContext = input.required<string>();
   readonly roleScope = input.required<string>();

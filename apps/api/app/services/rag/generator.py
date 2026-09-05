@@ -2,12 +2,29 @@ from __future__ import annotations
 
 import json
 from collections.abc import AsyncIterator
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 
 from app.core.settings import get_settings
 from app.services.rag.hybrid import RetrievalHit
+
+ChatLocale = Literal["en", "th"]
+
+
+def _normalize_locale(locale: str | None) -> ChatLocale:
+    if locale and locale.lower().startswith("th"):
+        return "th"
+    return "en"
+
+
+def _language_instruction(locale: ChatLocale) -> str:
+    if locale == "th":
+        return (
+            "Reply in Thai (ภาษาไทย). Keep technical terms (GraphRAG, Neo4j, Angular) "
+            "in their common English form when clearer."
+        )
+    return "Reply in English."
 
 
 def _sources_payload(hits: list[RetrievalHit]) -> list[dict[str, Any]]:
@@ -31,12 +48,39 @@ def _preview_snippet(text: str, limit: int = 160) -> str:
     return cleaned[: limit - 1].rstrip() + "…"
 
 
-def build_grounded_fallback(question: str, hits: list[RetrievalHit]) -> str:
+def build_grounded_fallback(
+    question: str,
+    hits: list[RetrievalHit],
+    locale: str | None = None,
+) -> str:
+    lang = _normalize_locale(locale)
     if not hits:
+        if lang == "th":
+            return (
+                "ไม่พบโหนดประสบการณ์ที่ตรงกับคำถามในกราฟความรู้ "
+                "ลองถามเกี่ยวกับทักษะ โปรเจกต์ การตัดสินใจสถาปัตยกรรม หรือเทคโนโลยีในพอร์ตโฟลิโอ"
+            )
         return (
             "I could not find matching experience nodes in the knowledge graph for that question. "
             "Try asking about skills, projects, architecture trade-offs, or technologies in the portfolio."
         )
+    if lang == "th":
+        lines = [
+            "จากกราฟความรู้ของพอร์ตโฟลิโอ (dense + sparse + multi-hop):",
+            "",
+        ]
+        for hit in hits:
+            lines.append(f"- ({hit.kind}) {hit.label}: {hit.text[:280]}")
+        lines.extend(
+            [
+                "",
+                f"คำตอบโดยตรงต่อ “{question.strip()}”:",
+                "ทักษะและโปรเจกต์ที่เชื่อมกันนี้แสดง GraphRAG, polyglot persistence "
+                "และการตัดสินใจสถาปัตยกรรมระดับ lead โดยไม่อ้างข้อเท็จจริงนอกบริบทที่ดึงมา",
+            ]
+        )
+        return "\n".join(lines)
+
     lines = [
         "Based on the portfolio knowledge graph (dense + sparse + multi-hop retrieval):",
         "",
@@ -58,17 +102,25 @@ def build_grounded_fallback(question: str, hits: list[RetrievalHit]) -> str:
 async def stream_answer(
     question: str,
     hits: list[RetrievalHit],
+    locale: str | None = None,
 ) -> AsyncIterator[dict[str, Any]]:
+    lang = _normalize_locale(locale)
     sources = _sources_payload(hits)
     yield {"type": "meta", "cached": False, "sources": sources}
 
     settings = get_settings()
     if settings.google_api_key:
-        async for event in _stream_gemini(question, hits, settings.google_api_key, settings.gemini_model):
+        async for event in _stream_gemini(
+            question,
+            hits,
+            settings.google_api_key,
+            settings.gemini_model,
+            lang,
+        ):
             yield event
         return
 
-    answer = build_grounded_fallback(question, hits)
+    answer = build_grounded_fallback(question, hits, lang)
     # Simulate token streaming for UX without an API key
     chunk_size = 24
     for i in range(0, len(answer), chunk_size):
@@ -81,11 +133,13 @@ async def _stream_gemini(
     hits: list[RetrievalHit],
     api_key: str,
     model: str,
+    locale: ChatLocale = "en",
 ) -> AsyncIterator[dict[str, Any]]:
     context = "\n\n".join(f"[{h.kind}] {h.label}: {h.text}" for h in hits) or "No graph context."
     prompt = (
         "You are the portfolio owner's GraphRAG assistant. Answer ONLY from the context. "
-        "If context is insufficient, say what is missing. Be concise and technical.\n\n"
+        "If context is insufficient, say what is missing. Be concise and technical. "
+        f"{_language_instruction(locale)}\n\n"
         f"Context:\n{context}\n\nQuestion: {question}"
     )
     url = (
@@ -101,7 +155,7 @@ async def _stream_gemini(
         async with client.stream("POST", url, json=body) as response:
             if response.status_code >= 400:
                 # Fall back to grounded local answer
-                fallback = build_grounded_fallback(question, hits)
+                fallback = build_grounded_fallback(question, hits, locale)
                 for i in range(0, len(fallback), 24):
                     yield {"type": "token", "text": fallback[i : i + 24]}
                 yield {
@@ -130,5 +184,5 @@ async def _stream_gemini(
                             answer_parts.append(text)
                             yield {"type": "token", "text": text}
 
-    answer = "".join(answer_parts).strip() or build_grounded_fallback(question, hits)
+    answer = "".join(answer_parts).strip() or build_grounded_fallback(question, hits, locale)
     yield {"type": "done", "answer": answer, "cached": False, "sources": _sources_payload(hits)}

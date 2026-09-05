@@ -17,7 +17,7 @@ All responses include **`X-Request-ID`** (generated if the client does not send 
 | `GET` | `/projects/{slug}` | Six-Beat case study detail |
 | `GET` | `/profile` | Public profile CMS payload |
 | `GET` | `/graph/workspace` | Pre-computed nodes/edges for WebGL graph |
-| `POST` | `/chat/stream` | GraphRAG answer as SSE |
+| `POST` | `/chat/stream` | GraphRAG answer as SSE (`locale` optional: `en`\|`th`) |
 | `POST` | `/chat/feedback` | Thumbs (`up`/`down`); downs feed retrieval reweight after apply |
 
 ### Chat SSE (`POST /chat/stream`)
@@ -25,8 +25,10 @@ All responses include **`X-Request-ID`** (generated if the client does not send 
 Request body:
 
 ```json
-{ "question": "How do you sync PostgreSQL to Neo4j?" }
+{ "question": "How do you sync PostgreSQL to Neo4j?", "locale": "en" }
 ```
+
+Optional `locale`: `en` (default) or `th` — guides Gemini/fallback reply language. Client Voice/TTS use matching BCP-47 tags (no server TTS).
 
 Event payload shapes (`data: {...}`):
 

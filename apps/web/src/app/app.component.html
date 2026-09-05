@@ -1,26 +1,48 @@
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main">{{ 'nav.skip' | translate:locale.locale() }}</a>
 
 <header class="site-header">
   <div class="site-header__inner">
-    <a routerLink="/" class="brand" aria-label="AI Portfolio home">
+    <a routerLink="/" class="brand" [attr.aria-label]="'nav.homeAria' | translate:locale.locale()">
       <span class="brand__mark" aria-hidden="true"></span>
       <span class="brand__name">{{ brand }}</span>
     </a>
-    <nav class="nav" aria-label="Primary">
-      <a routerLink="/" fragment="architecture">Architecture</a>
-      <a routerLink="/" fragment="work">Work</a>
-      <a routerLink="/" fragment="contact">Contact</a>
-      <a routerLink="/graph" routerLinkActive="is-active">Graph</a>
-      <a routerLink="/chat" routerLinkActive="is-active">Chat</a>
-      <a routerLink="/vision" routerLinkActive="is-active">Vision</a>
-      <a routerLink="/admin" routerLinkActive="is-active">Admin</a>
+    <nav class="nav" [attr.aria-label]="'nav.primary' | translate:locale.locale()">
+      <a routerLink="/" fragment="architecture">{{ 'nav.architecture' | translate:locale.locale() }}</a>
+      <a routerLink="/" fragment="work">{{ 'nav.work' | translate:locale.locale() }}</a>
+      <a routerLink="/" fragment="contact">{{ 'nav.contact' | translate:locale.locale() }}</a>
+      <a routerLink="/graph" routerLinkActive="is-active">{{ 'nav.graph' | translate:locale.locale() }}</a>
+      <a routerLink="/chat" routerLinkActive="is-active">{{ 'nav.chat' | translate:locale.locale() }}</a>
+      <a routerLink="/vision" routerLinkActive="is-active">{{ 'nav.vision' | translate:locale.locale() }}</a>
+      <a routerLink="/admin" routerLinkActive="is-active">{{ 'nav.admin' | translate:locale.locale() }}</a>
+      <div class="lang-toggle" role="group" [attr.aria-label]="'nav.langGroup' | translate:locale.locale()">
+        <button
+          type="button"
+          class="lang-toggle__btn"
+          [attr.aria-pressed]="locale.locale() === 'en'"
+          (click)="setLocale('en')"
+        >
+          {{ 'nav.langEn' | translate:locale.locale() }}
+        </button>
+        <button
+          type="button"
+          class="lang-toggle__btn"
+          [attr.aria-pressed]="locale.locale() === 'th'"
+          (click)="setLocale('th')"
+        >
+          {{ 'nav.langTh' | translate:locale.locale() }}
+        </button>
+      </div>
       <button
         type="button"
         class="contrast-toggle"
         [attr.aria-pressed]="highContrast()"
         (click)="toggleContrast()"
       >
-        {{ highContrast() ? 'Contrast: high' : 'Contrast' }}
+        {{
+          highContrast()
+            ? ('nav.contrastHigh' | translate:locale.locale())
+            : ('nav.contrast' | translate:locale.locale())
+        }}
       </button>
     </nav>
   </div>
@@ -32,23 +54,20 @@
 
 @if (showAskAi()) {
   <a class="ask-ai-launch" routerLink="/chat">
-    <span class="ask-ai-launch__label">Ask AI about my experience</span>
+    <span class="ask-ai-launch__label">{{ 'shell.askAiFab' | translate:locale.locale() }}</span>
   </a>
 }
 
 <footer class="site-footer" id="contact">
   <div class="site-footer__grid">
-    <p>
-      Chanachai Otepim · myHR Corporation Limited · Nonthaburi. Interactive portfolio: Angular
-      zoneless, FastAPI, Neo4j GraphRAG, edge YOLO.
-    </p>
+    <p>{{ 'shell.footerBlurb' | translate:locale.locale() }}</p>
     <ul class="site-footer__links">
       <li>
-        <a href="mailto:chanachai.pmg.eng&#64;gmail.com">Email</a>
+        <a href="mailto:chanachai.pmg.eng&#64;gmail.com">{{ 'common.email' | translate:locale.locale() }}</a>
       </li>
       <li>
         <a href="https://github.com/chanachaipmgeng/AI_Portfolio" rel="noopener noreferrer" target="_blank"
-          >GitHub</a
+          >{{ 'common.github' | translate:locale.locale() }}</a
         >
       </li>
       <li>
@@ -56,12 +75,12 @@
           href="https://www.linkedin.com/in/chanachai-otepim-715890373"
           rel="noopener noreferrer"
           target="_blank"
-          >LinkedIn</a
+          >{{ 'common.linkedin' | translate:locale.locale() }}</a
         >
       </li>
-      <li><a href="/resume.html">Resume</a></li>
-      <li><a routerLink="/chat">Ask AI</a></li>
-      <li><a routerLink="/admin/login">Admin</a></li>
+      <li><a href="/resume.html">{{ 'common.resume' | translate:locale.locale() }}</a></li>
+      <li><a routerLink="/chat">{{ 'common.askAi' | translate:locale.locale() }}</a></li>
+      <li><a routerLink="/admin/login">{{ 'nav.admin' | translate:locale.locale() }}</a></li>
     </ul>
   </div>
 </footer>

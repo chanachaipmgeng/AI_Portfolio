@@ -71,10 +71,10 @@ cd e2e && npm ci && npx playwright install chromium && \
 ## Manual checklist (cross-cutting)
 
 - [ ] `/` hero brand + featured CTA; Lighthouse CWV spot-check
-- [ ] `/` featured hover plays muted `previewVideoUrl` when present; high-contrast toggle sets `html[data-contrast=high]`
+- [ ] `/` EN|TH toggle sets `html[lang]` and flips nav chrome; featured hover plays muted `previewVideoUrl` when present; high-contrast toggle sets `html[data-contrast=high]`
 - [ ] `/work/graph-rag-portfolio-platform` six beats visible; View-source has JSON-LD
 - [ ] `/graph` interactive; **Auto-Cluster** button visible; empty state if no nodes
-- [ ] `/chat` streams tokens; Voice + Speak controls present; 429 message readable; SSE error readable
+- [ ] `/chat` streams tokens; Voice + Speak controls present; `locale` sent with Ask; 429 message readable; SSE error readable
 - [ ] `/vision` (Compose URL): camera, worker mode smooth, dropped frames rise under load; meters show COOP/COEP / SAB path; pose/both overlay modes available
 - [ ] `/admin`: login → hub; projects sync badge PENDING→SYNCED; Retry on FAILED
 - [ ] `/admin`: chat feedback list; **Apply feedback policy** refreshes penalties (soft-reweight, not training)
@@ -99,3 +99,4 @@ These are **not** deferred backlog — they stay out of scope (see [roadmap.md](
 - Broader Playwright coverage (`chat-flow`, `admin-flow`, `admin-media`, `vision-isolation`)
 - Full CMS media + profile (Phase 8)
 - Micro-interactions + deferred wow (pose/SAB/TTS/server FA2/hover video/feedback loop)
+- Public EN/TH locale toggle + chat `locale` (ADR-013)

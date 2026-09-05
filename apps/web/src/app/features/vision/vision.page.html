@@ -1,42 +1,40 @@
 <section class="vision" aria-labelledby="vision-title">
   <header>
-    <p class="eyebrow">Edge computer vision</p>
-    <h1 id="vision-title">YOLOv8 on-device playground</h1>
-    <p class="lede">
-      Proxy Worker offloads inference so the UI thread stays responsive — toggle to main thread to
-      feel jank. Pose mode draws COCO-17 skeleton keypoints. When cross-origin isolated, frames use a
-      SharedArrayBuffer ring. Camera frames never leave this browser.
-    </p>
+    <p class="eyebrow">{{ 'vision.eyebrow' | translate:locale.locale() }}</p>
+    <h1 id="vision-title">{{ 'vision.title' | translate:locale.locale() }}</h1>
+    <p class="lede">{{ 'vision.lede' | translate:locale.locale() }}</p>
   </header>
 
   <div class="controls">
     <label class="mode">
-      Concurrency
+      {{ 'vision.concurrency' | translate:locale.locale() }}
       <select
         [ngModel]="mode()"
         (ngModelChange)="onModeChange($event)"
         [disabled]="backend() === 'starting'"
       >
-        <option value="worker">Web Worker (smooth)</option>
-        <option value="main">Main thread (intentionally janky)</option>
+        <option value="worker">{{ 'vision.worker' | translate:locale.locale() }}</option>
+        <option value="main">{{ 'vision.main' | translate:locale.locale() }}</option>
       </select>
     </label>
     <label class="mode">
-      Overlay
+      {{ 'vision.overlay' | translate:locale.locale() }}
       <select
         [ngModel]="overlay()"
         (ngModelChange)="onOverlayChange($event)"
         [disabled]="backend() === 'starting'"
       >
-        <option value="detect">Bounding boxes</option>
-        <option value="pose">Skeleton / keypoints</option>
-        <option value="both">Boxes + skeleton</option>
+        <option value="detect">{{ 'vision.detect' | translate:locale.locale() }}</option>
+        <option value="pose">{{ 'vision.pose' | translate:locale.locale() }}</option>
+        <option value="both">{{ 'vision.both' | translate:locale.locale() }}</option>
       </select>
     </label>
     @if (!running()) {
-      <button type="button" (click)="start()">Start camera</button>
+      <button type="button" (click)="start()">{{ 'vision.start' | translate:locale.locale() }}</button>
     } @else {
-      <button type="button" class="ghost" (click)="stop()">Stop</button>
+      <button type="button" class="ghost" (click)="stop()">{{
+        'vision.stop' | translate:locale.locale()
+      }}</button>
     }
   </div>
 
@@ -47,58 +45,70 @@
 
   <div class="stage">
     <video #videoEl playsinline muted class="sr-only"></video>
-    <canvas #canvasEl aria-label="Live detection canvas"></canvas>
-    <aside class="meters" aria-label="Runtime metrics">
+    <canvas
+      #canvasEl
+      [attr.aria-label]="'vision.canvasAria' | translate:locale.locale()"
+    ></canvas>
+    <aside class="meters" [attr.aria-label]="'vision.meters' | translate:locale.locale()">
       <dl>
         <div>
-          <dt>Backend</dt>
+          <dt>{{ 'vision.backend' | translate:locale.locale() }}</dt>
           <dd>{{ backend() }}</dd>
         </div>
         <div>
-          <dt>UI FPS</dt>
+          <dt>{{ 'vision.uiFps' | translate:locale.locale() }}</dt>
           <dd>{{ fps() }}</dd>
         </div>
         <div class="spark">
-          <dt>FPS trend</dt>
+          <dt>{{ 'vision.fpsTrend' | translate:locale.locale() }}</dt>
           <dd>
             <canvas
               #fpsSpark
               class="sparkline"
               width="160"
               height="40"
-              aria-label="UI FPS sparkline over recent seconds"
+              [attr.aria-label]="'vision.sparkAria' | translate:locale.locale()"
             ></canvas>
           </dd>
         </div>
         <div>
-          <dt>Infer</dt>
+          <dt>{{ 'vision.infer' | translate:locale.locale() }}</dt>
           <dd>{{ inferMs() }} ms</dd>
         </div>
         <div>
-          <dt>Detections</dt>
+          <dt>{{ 'vision.detections' | translate:locale.locale() }}</dt>
           <dd>{{ detections() }}</dd>
         </div>
         <div>
-          <dt>Dropped</dt>
+          <dt>{{ 'vision.dropped' | translate:locale.locale() }}</dt>
           <dd>{{ dropped() }}</dd>
         </div>
         <div>
-          <dt>Worker busy</dt>
-          <dd>{{ busy() ? 'yes' : 'no' }}</dd>
+          <dt>{{ 'vision.workerBusy' | translate:locale.locale() }}</dt>
+          <dd>{{
+            busy()
+              ? ('vision.yes' | translate:locale.locale())
+              : ('vision.no' | translate:locale.locale())
+          }}</dd>
         </div>
         <div>
-          <dt>COOP/COEP</dt>
-          <dd>{{ isolated() ? 'isolated' : 'no' }}</dd>
+          <dt>{{ 'vision.coop' | translate:locale.locale() }}</dt>
+          <dd>{{
+            isolated()
+              ? ('vision.isolated' | translate:locale.locale())
+              : ('vision.notIsolated' | translate:locale.locale())
+          }}</dd>
         </div>
         <div>
-          <dt>SAB path</dt>
-          <dd>{{ sabPath() ? 'on' : 'fallback' }}</dd>
+          <dt>{{ 'vision.sab' | translate:locale.locale() }}</dt>
+          <dd>{{
+            sabPath()
+              ? ('vision.sabOn' | translate:locale.locale())
+              : ('vision.sabFallback' | translate:locale.locale())
+          }}</dd>
         </div>
       </dl>
-      <p class="hint">
-        Dropped frames mean the previous inference is still running — adaptive drop prevents memory
-        pile-up. SAB needs Compose COOP/COEP (not bare ng serve).
-      </p>
+      <p class="hint">{{ 'vision.hint' | translate:locale.locale() }}</p>
     </aside>
   </div>
 </section>

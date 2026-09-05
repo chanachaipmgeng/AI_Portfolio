@@ -1,0 +1,14 @@
+---
+description: FastAPI and GraphRAG conventions for AI_Portfolio API
+globs: apps/api/**/*.py
+alwaysApply: false
+---
+
+# FastAPI API (`apps/api`)
+
+- Routes under `app/api/v1/`; Pydantic schemas camelCase in JSON where OpenAPI already uses camelCase.
+- Chat: optional `locale` (`en`|`th`) on `ChatRequest` → `stream_answer` / `build_grounded_fallback` (Thai reply instruction + Thai fallback copy).
+- Graph layout: prefer `networkx.forceatlas2_layout` (ADR-010); keep spring/circular fallbacks.
+- Feedback: Redis `feedback:penalties` soft-reweight after WRRF — never claim model fine-tuning.
+- Media: sniff MIME; allow images + mp4/webm; respect `MEDIA_MAX_BYTES` (default 20 MiB).
+- After contract changes, update `contracts/openapi.yaml` and `docs/api.md` in the same change set.

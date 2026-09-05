@@ -4,10 +4,13 @@ import {
   ElementRef,
   OnDestroy,
   ViewChild,
+  inject,
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
+import { LocaleService } from '../../core/locale.service';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { Detection, OrtBackend, POSE_EDGES, PoseDetection } from './yolo-core';
 import { YoloSession, YoloTask } from './yolo-session';
 import type { WorkerInMessage, WorkerOutMessage } from './yolo.worker';
@@ -20,7 +23,7 @@ const HEADER_INTS = 2;
 @Component({
   selector: 'app-vision-page',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, TranslatePipe],
   templateUrl: './vision.page.html',
   styleUrl: './vision.page.scss',
 })
@@ -29,6 +32,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   @ViewChild('canvasEl', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
   @ViewChild('fpsSpark', { static: false }) fpsSparkRef?: ElementRef<HTMLCanvasElement>;
 
+  readonly locale = inject(LocaleService);
   readonly mode = signal<ConcurrencyMode>('worker');
   readonly overlay = signal<OverlayMode>('pose');
   readonly running = signal(false);

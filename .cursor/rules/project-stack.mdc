@@ -1,0 +1,14 @@
+---
+description: AI_Portfolio monorepo stack, ADRs, and out-of-scope defaults
+alwaysApply: true
+---
+
+# AI_Portfolio project
+
+- Monorepo: `apps/web` (Angular 19 zoneless), `apps/api` (FastAPI), `contracts/openapi.yaml`, `docs/`, Compose + Nginx.
+- Demo URL: `http://localhost:18080`. Media volume `media_data`; Nginx `client_max_body_size 22m`.
+- Do **not** introduce Kafka, Genkit-as-RAG-core, pgvector migration, GitLab CI, S3, or fine-tune training unless the user explicitly asks.
+- Keep OpenAPI + `docs/api.md` / `docs/frontend.md` in sync with shipped public APIs and UI chrome.
+- Public EN/TH via `LocaleService` + `assets/i18n/{en,th}.json`; Admin CMS stays English; chat sends `locale`.
+- Prefer Signals / zoneless patterns on the web; do not add NgZone or heavy i18n libraries without request.
+- Commit only when asked; push only when asked (this chat may request both).

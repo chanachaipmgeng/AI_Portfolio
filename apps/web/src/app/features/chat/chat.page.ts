@@ -1,5 +1,8 @@
-import { Component, OnDestroy, signal } from '@angular/core';
+import { Component, OnDestroy, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+
+import { LocaleService } from '../../core/locale.service';
+import { TranslatePipe } from '../../core/translate.pipe';
 
 interface ChatSource {
   id: string;
@@ -52,12 +55,14 @@ function createSpeechRecognition(): SpeechRecognitionLike | null {
 @Component({
   selector: 'app-chat-page',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, TranslatePipe],
   templateUrl: './chat.page.html',
   styleUrl: './chat.page.scss',
 })
 export class ChatPage implements OnDestroy {
-  readonly question = signal('How does GraphRAG connect skills to projects?');
+  readonly locale = inject(LocaleService);
+
+  readonly question = signal(this.locale.t('chat.defaultQuestion'));
   readonly messages = signal<ChatMessage[]>([]);
   readonly streaming = signal(false);
   readonly error = signal<string | null>(null);
@@ -68,8 +73,30 @@ export class ChatPage implements OnDestroy {
   readonly speakingId = signal<string | null>(null);
   readonly ttsSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
+  readonly micAriaLabel = computed(() => {
+    const state = this.micState();
+    this.locale.locale();
+    if (state === 'listening') {
+      return this.locale.t('chat.stopVoice');
+    }
+    if (state === 'unsupported') {
+      return this.locale.t('chat.voiceUnsupported');
+    }
+    if (state === 'denied') {
+      return this.locale.t('chat.micDeniedAria');
+    }
+    return this.locale.t('chat.startVoice');
+  });
+
   private recognition: SpeechRecognitionLike | null = null;
   private baseQuestionBeforeListen = '';
+
+  constructor() {
+    effect(() => {
+      this.locale.locale();
+      this.stopSpeaking();
+    });
+  }
 
   ngOnDestroy(): void {
     this.stopListening(true);
@@ -118,14 +145,12 @@ export class ChatPage implements OnDestroy {
       const response = await fetch('/api/v1/chat/stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-        body: JSON.stringify({ question: q }),
+        body: JSON.stringify({ question: q, locale: this.locale.locale() }),
       });
 
       if (response.status === 429) {
         this.rateLimited.set(true);
-        this.error.set(
-          'Too many questions from this network — limit is 5 per minute. Wait about a minute and try again.',
-        );
+        this.error.set(this.locale.t('chat.rateLimit'));
         this.messages.update((items) => items.slice(0, -1));
         return;
       }
@@ -190,9 +215,7 @@ export class ChatPage implements OnDestroy {
             }
           } else if (payload.type === 'error') {
             sawError = true;
-            this.error.set(
-              'The assistant could not finish that answer. Please try a shorter question in a moment.',
-            );
+            this.error.set(this.locale.t('chat.streamError'));
             this.dropEmptyAssistant();
           }
         }
@@ -201,14 +224,14 @@ export class ChatPage implements OnDestroy {
       if (!sawError) {
         const last = this.messages().at(-1);
         if (last?.role === 'assistant' && !last.text.trim()) {
-          this.error.set('No answer was returned. Please try again.');
+          this.error.set(this.locale.t('chat.noAnswer'));
           this.dropEmptyAssistant();
         } else if (last?.role === 'assistant') {
           this.patchAssistant({ done: true });
         }
       }
     } catch {
-      this.error.set('Unable to reach the chat service. Check that the site API is running, then retry.');
+      this.error.set(this.locale.t('chat.unreachable'));
       this.dropEmptyAssistant();
     } finally {
       this.streaming.set(false);
@@ -230,7 +253,7 @@ export class ChatPage implements OnDestroy {
       return;
     }
     const utter = new SpeechSynthesisUtterance(message.text.slice(0, 1200));
-    utter.lang = 'en-US';
+    utter.lang = this.locale.speechLang();
     utter.rate = 1.02;
     utter.onend = () => {
       if (this.speakingId() === message.id) {
@@ -303,7 +326,7 @@ export class ChatPage implements OnDestroy {
     this.baseQuestionBeforeListen = this.question().trim();
     recognition.continuous = false;
     recognition.interimResults = true;
-    recognition.lang = 'en-US';
+    recognition.lang = this.locale.speechLang();
 
     recognition.onresult = (event) => {
       let interim = '';
@@ -324,9 +347,9 @@ export class ChatPage implements OnDestroy {
     recognition.onerror = (event) => {
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
         this.micState.set('denied');
-        this.error.set('Microphone permission was denied. Allow mic access to ask by voice.');
+        this.error.set(this.locale.t('chat.micDenied'));
       } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
-        this.error.set('Voice input failed. You can still type your question.');
+        this.error.set(this.locale.t('chat.voiceFailed'));
       }
       this.micState.set(this.micState() === 'denied' ? 'denied' : 'idle');
       this.recognition = null;
@@ -374,12 +397,12 @@ export class ChatPage implements OnDestroy {
 
   private async friendlyHttpError(response: Response): Promise<string> {
     if (response.status >= 500) {
-      return 'Chat is temporarily unavailable. Please try again shortly.';
+      return this.locale.t('chat.unavailable');
     }
     if (response.status === 422) {
-      return 'That question could not be accepted. Try rephrasing it.';
+      return this.locale.t('chat.invalidQuestion');
     }
-    return `Chat request failed (${response.status}). Please try again.`;
+    return this.locale.t('chat.requestFailed', { status: response.status });
   }
 
   private dropEmptyAssistant(): void {

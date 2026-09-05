@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('AI Portfolio smoke', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('ai_portfolio_locale', 'en');
+    });
+  });
+
   test('home shows brand and R&D landing sections', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('link', { name: /AI Portfolio home/i })).toBeVisible();
@@ -18,6 +24,19 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.getByRole('link', { name: /Resume \(print/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /^LinkedIn$/i }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: /Ask AI about my experience/i })).toBeVisible();
+  });
+
+  test('language toggle switches html lang and nav copy', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    const th = page.getByRole('button', { name: 'TH', exact: true });
+    await expect(th).toBeVisible();
+    await th.click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'th');
+    await expect(page.getByRole('navigation', { name: /เมนูหลัก/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'แชท', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'EN', exact: true }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 
   test('case study page loads featured slug', async ({ page }) => {

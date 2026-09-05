@@ -1,17 +1,13 @@
 <section class="chat" aria-labelledby="chat-title">
   <header>
-    <p class="eyebrow">GraphRAG</p>
-    <h1 id="chat-title">Chat with my experience</h1>
-    <p class="lede">
-      Hybrid retrieval (dense + sparse + Cypher) fused with WRRF, streamed over SSE. Redis caps
-      traffic and reuses near-duplicate answers. Hover or focus a citation to preview the retrieved
-      node. Use Voice for browser SpeechRecognition — mic stays same-origin via Permissions-Policy.
-    </p>
+    <p class="eyebrow">{{ 'chat.eyebrow' | translate:locale.locale() }}</p>
+    <h1 id="chat-title">{{ 'chat.title' | translate:locale.locale() }}</h1>
+    <p class="lede">{{ 'chat.lede' | translate:locale.locale() }}</p>
   </header>
 
   <div class="transcript" aria-live="polite">
     @if (!messages().length) {
-      <p class="empty">Ask about architecture decisions, skills, or project trade-offs.</p>
+      <p class="empty">{{ 'chat.empty' | translate:locale.locale() }}</p>
     }
     @for (message of messages(); track $index) {
       <article class="bubble" [attr.data-role]="message.role">
@@ -19,7 +15,7 @@
           <span class="caret" aria-hidden="true"></span>
         }</p>
         @if (message.role === 'assistant' && message.cached) {
-          <p class="badge">semantic cache hit</p>
+          <p class="badge">{{ 'chat.cacheHit' | translate:locale.locale() }}</p>
         }
         @if (message.role === 'assistant' && message.sources?.length) {
           <ul class="sources">
@@ -60,8 +56,12 @@
           </ul>
         }
         @if (message.role === 'assistant' && message.done && message.text.trim()) {
-          <div class="feedback" role="group" aria-label="Answer feedback">
-            <span class="feedback__label">Was this useful?</span>
+          <div
+            class="feedback"
+            role="group"
+            [attr.aria-label]="'chat.feedbackGroup' | translate:locale.locale()"
+          >
+            <span class="feedback__label">{{ 'chat.feedbackLabel' | translate:locale.locale() }}</span>
             <button
               type="button"
               class="feedback__btn"
@@ -69,7 +69,7 @@
               [attr.aria-pressed]="message.feedback === 'up'"
               (click)="sendFeedback(message, 'up')"
             >
-              Helpful
+              {{ 'chat.helpful' | translate:locale.locale() }}
             </button>
             <button
               type="button"
@@ -78,7 +78,7 @@
               [attr.aria-pressed]="message.feedback === 'down'"
               (click)="sendFeedback(message, 'down')"
             >
-              Not helpful
+              {{ 'chat.notHelpful' | translate:locale.locale() }}
             </button>
             @if (ttsSupported) {
               <button
@@ -87,11 +87,15 @@
                 [attr.aria-pressed]="speakingId() === message.id"
                 (click)="toggleSpeak(message)"
               >
-                {{ speakingId() === message.id ? 'Stop' : 'Speak' }}
+                {{
+                  speakingId() === message.id
+                    ? ('chat.stop' | translate:locale.locale())
+                    : ('chat.speak' | translate:locale.locale())
+                }}
               </button>
             }
             @if (message.feedback) {
-              <span class="feedback__thanks">Thanks — feeds retrieval reweight (not model training).</span>
+              <span class="feedback__thanks">{{ 'chat.thanks' | translate:locale.locale() }}</span>
             }
           </div>
         }
@@ -104,14 +108,14 @@
   }
 
   <form class="composer" (ngSubmit)="ask()">
-    <label class="sr-only" for="question">Question</label>
+    <label class="sr-only" for="question">{{ 'chat.question' | translate:locale.locale() }}</label>
     <textarea
       id="question"
       rows="3"
       [ngModel]="question()"
       (ngModelChange)="question.set($event)"
       [disabled]="streaming() || micState() === 'listening'"
-      placeholder="e.g. Which skills were applied in the GraphRAG portfolio platform?"
+      [placeholder]="'chat.placeholder' | translate:locale.locale()"
     ></textarea>
     <div class="composer__actions">
       <button
@@ -120,33 +124,29 @@
         [class.mic--listening]="micState() === 'listening'"
         [disabled]="streaming() || micState() === 'unsupported' || micState() === 'denied'"
         [attr.aria-pressed]="micState() === 'listening'"
-        [attr.aria-label]="
-          micState() === 'listening'
-            ? 'Stop voice input'
-            : micState() === 'unsupported'
-              ? 'Voice input not supported in this browser'
-              : micState() === 'denied'
-                ? 'Microphone permission denied'
-                : 'Start voice input'
-        "
+        [attr.aria-label]="micAriaLabel()"
         (click)="toggleVoice()"
       >
         @if (micState() === 'listening') {
-          Listening…
+          {{ 'chat.listening' | translate:locale.locale() }}
         } @else if (micState() === 'unsupported') {
-          Mic unavailable
+          {{ 'chat.micUnavailable' | translate:locale.locale() }}
         } @else if (micState() === 'denied') {
-          Mic blocked
+          {{ 'chat.micBlocked' | translate:locale.locale() }}
         } @else {
-          Voice
+          {{ 'chat.voice' | translate:locale.locale() }}
         }
       </button>
       <button type="submit" [disabled]="streaming() || !question().trim() || micState() === 'listening'">
-        {{ streaming() ? 'Streaming…' : 'Ask' }}
+        {{
+          streaming()
+            ? ('chat.streaming' | translate:locale.locale())
+            : ('chat.ask' | translate:locale.locale())
+        }}
       </button>
     </div>
     @if (micState() === 'listening') {
-      <p class="mic-hint" role="status">Speak your question — transcript fills the box; press Ask when ready.</p>
+      <p class="mic-hint" role="status">{{ 'chat.micHint' | translate:locale.locale() }}</p>
     }
   </form>
 </section>

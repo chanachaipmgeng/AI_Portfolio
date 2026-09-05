@@ -1,34 +1,34 @@
 <section class="workspace" aria-labelledby="graph-title">
   <header class="workspace__header">
     <div>
-      <p class="eyebrow">Knowledge graph</p>
-      <h1 id="graph-title">Skill &amp; project network</h1>
-      <p class="lede">
-        Pre-computed centrality, Leiden communities, and server ForceAtlas2
-        (`networkx.forceatlas2_layout`) from Neo4j — live client physics for drag. Browser never
-        opens Neo4j Bolt.
-      </p>
+      <p class="eyebrow">{{ 'graph.eyebrow' | translate:locale.locale() }}</p>
+      <h1 id="graph-title">{{ 'graph.title' | translate:locale.locale() }}</h1>
+      <p class="lede">{{ 'graph.lede' | translate:locale.locale() }}</p>
     </div>
     <dl class="meta">
       <div>
-        <dt>Nodes</dt>
+        <dt>{{ 'graph.nodes' | translate:locale.locale() }}</dt>
         <dd>{{ stats().nodes }}</dd>
       </div>
       <div>
-        <dt>Edges</dt>
+        <dt>{{ 'graph.edges' | translate:locale.locale() }}</dt>
         <dd>{{ stats().edges }}</dd>
       </div>
     </dl>
   </header>
 
-  <div class="toolbar" role="toolbar" aria-label="Graph interactions">
+  <div class="toolbar" role="toolbar" [attr.aria-label]="'graph.toolbar' | translate:locale.locale()">
     <button
       type="button"
       class="tool"
       [attr.aria-pressed]="physicsOn()"
       (click)="togglePhysics()"
     >
-      {{ physicsOn() ? 'Physics on' : 'Physics off' }}
+      {{
+        physicsOn()
+          ? ('graph.physicsOn' | translate:locale.locale())
+          : ('graph.physicsOff' | translate:locale.locale())
+      }}
     </button>
     <button
       type="button"
@@ -36,49 +36,80 @@
       [attr.aria-pressed]="colorMode() === 'leiden'"
       (click)="toggleCluster()"
     >
-      {{ colorMode() === 'leiden' ? 'Auto-Cluster: Leiden' : 'Auto-Cluster: by type' }}
+      {{
+        colorMode() === 'leiden'
+          ? ('graph.clusterLeiden' | translate:locale.locale())
+          : ('graph.clusterType' | translate:locale.locale())
+      }}
     </button>
   </div>
 
   @if (loading()) {
-    <p class="status">Loading workspace…</p>
+    <p class="status">{{ 'graph.loading' | translate:locale.locale() }}</p>
   } @else if (error()) {
     <p class="status status--error" role="alert">{{ error() }}</p>
   } @else if (empty()) {
-    <p class="status" role="status">
-      No graph nodes yet. Publish a project in Admin and wait for Neo4j sync to reach
-      <strong>SYNCED</strong>, then refresh this page.
-    </p>
+    <p class="status" role="status">{{ 'graph.empty' | translate:locale.locale() }}</p>
   }
 
   <div class="stage" [class.stage--empty]="empty() && !loading() && !error()">
-    <div #canvasHost class="canvas" role="img" aria-label="Interactive knowledge graph"></div>
+    <div
+      #canvasHost
+      class="canvas"
+      role="img"
+      [attr.aria-label]="'graph.canvasAria' | translate:locale.locale()"
+    ></div>
 
-    <aside class="legend" aria-label="Legend">
-      <h2>Legend</h2>
+    <aside class="legend" [attr.aria-label]="'graph.legend' | translate:locale.locale()">
+      <h2>{{ 'graph.legend' | translate:locale.locale() }}</h2>
       @if (colorMode() === 'leiden') {
         <ul>
-          <li><span class="swatch" style="background:#1f6b5c"></span> Community A</li>
-          <li><span class="swatch" style="background:#15202b"></span> Community B</li>
-          <li><span class="swatch" style="background:#b35c2a"></span> Community C</li>
-          <li><span class="swatch" style="background:#3a6ea5"></span> Community D</li>
+          <li>
+            <span class="swatch" style="background:#1f6b5c"></span>
+            {{ 'graph.communityA' | translate:locale.locale() }}
+          </li>
+          <li>
+            <span class="swatch" style="background:#15202b"></span>
+            {{ 'graph.communityB' | translate:locale.locale() }}
+          </li>
+          <li>
+            <span class="swatch" style="background:#b35c2a"></span>
+            {{ 'graph.communityC' | translate:locale.locale() }}
+          </li>
+          <li>
+            <span class="swatch" style="background:#3a6ea5"></span>
+            {{ 'graph.communityD' | translate:locale.locale() }}
+          </li>
         </ul>
       } @else {
         <ul>
-          <li><span class="swatch" style="background:#15202b"></span> Person</li>
-          <li><span class="swatch" style="background:#1f6b5c"></span> Skill</li>
-          <li><span class="swatch" style="background:#b35c2a"></span> Project</li>
-          <li><span class="swatch" style="background:#3a6ea5"></span> Technology</li>
+          <li>
+            <span class="swatch" style="background:#15202b"></span>
+            {{ 'graph.person' | translate:locale.locale() }}
+          </li>
+          <li>
+            <span class="swatch" style="background:#1f6b5c"></span>
+            {{ 'graph.skill' | translate:locale.locale() }}
+          </li>
+          <li>
+            <span class="swatch" style="background:#b35c2a"></span>
+            {{ 'graph.project' | translate:locale.locale() }}
+          </li>
+          <li>
+            <span class="swatch" style="background:#3a6ea5"></span>
+            {{ 'graph.technology' | translate:locale.locale() }}
+          </li>
         </ul>
       }
-      <p class="hint">
-        Drag a node — neighbors spring via live ForceAtlas2. Size = degree centrality. Auto-Cluster
-        tweens Leiden communities vs type colors.
-      </p>
+      <p class="hint">{{ 'graph.hint' | translate:locale.locale() }}</p>
       @if (selected(); as node) {
         <div class="selection">
           <h3>{{ node.label }}</h3>
-          <p>{{ node.type }}@if (node.community !== null) { · community {{ node.community }} }</p>
+          <p>
+            {{ node.type }}@if (node.community !== null) {
+              · {{ 'graph.community' | translate:locale.locale():{ id: node.community } }}
+            }
+          </p>
         </div>
       }
     </aside>

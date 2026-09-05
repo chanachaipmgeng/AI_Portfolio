@@ -4,18 +4,22 @@ import { DOCUMENT } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 
+import { AppLocale, LocaleService } from './core/locale.service';
+import { TranslatePipe } from './core/translate.pipe';
+
 const CONTRAST_KEY = 'ai-portfolio-contrast';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
 export class AppComponent implements OnInit {
   readonly brand = 'AI Portfolio';
   readonly highContrast = signal(false);
+  readonly locale = inject(LocaleService);
 
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
@@ -37,6 +41,10 @@ export class AppComponent implements OnInit {
     } catch {
       this.applyContrast(false);
     }
+  }
+
+  setLocale(next: AppLocale): void {
+    this.locale.setLocale(next);
   }
 
   toggleContrast(): void {

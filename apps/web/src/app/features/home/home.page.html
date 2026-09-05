@@ -3,12 +3,18 @@
     <p id="hero-brand" class="brand-signal animate-rise">AI Portfolio</p>
     <h1 class="animate-rise-delay">{{ profile().headline }}</h1>
     <p class="lede animate-rise-late">
-      {{ profile().about[0] }} Based in {{ profile().location }} · {{ profile().company }}.
+      {{ profile().about[0] }}
+      {{
+        'home.basedIn'
+          | translate
+            : locale.locale()
+            : { location: profile().location, company: profile().company }
+      }}
     </p>
     <div class="cta-row animate-rise-late">
-      <a class="cta" href="#work">View projects</a>
-      <a class="cta cta--ghost" routerLink="/chat">Ask my AI</a>
-      <a class="cta cta--ghost" href="/resume.html">Resume</a>
+      <a class="cta" href="#work">{{ 'home.viewProjects' | translate:locale.locale() }}</a>
+      <a class="cta cta--ghost" routerLink="/chat">{{ 'home.askMyAi' | translate:locale.locale() }}</a>
+      <a class="cta cta--ghost" href="/resume.html">{{ 'common.resume' | translate:locale.locale() }}</a>
     </div>
   </div>
   <div class="hero__visual animate-drift" aria-hidden="true">
@@ -24,25 +30,23 @@
 </section>
 
 <section id="architecture" class="section competencies" aria-labelledby="competencies-heading">
-  <h2 id="competencies-heading">Executive summary &amp; core competencies</h2>
+  <h2 id="competencies-heading">{{ 'home.competenciesHeading' | translate:locale.locale() }}</h2>
   <p class="section-lede">
-    Professional focus at {{ profile().company }}: enterprise delivery leadership, Front-End
-    architecture, and AI integration — with confidential systems explained via architecture
-    narratives and live demos where possible.
+    {{ 'home.competenciesLede' | translate:locale.locale():{ company: profile().company } }}
   </p>
 
   <ul class="competency-grid">
-    @for (item of competencies; track item.title) {
+    @for (item of competencies; track item.titleKey) {
       <li>
         <a class="competency" [routerLink]="item.link">
-          <h3>{{ item.title }}</h3>
-          <p>{{ item.blurb }}</p>
-          <ul class="tags" aria-label="Technologies">
+          <h3>{{ item.titleKey | translate:locale.locale() }}</h3>
+          <p>{{ item.blurbKey | translate:locale.locale() }}</p>
+          <ul class="tags" [attr.aria-label]="'common.technologies' | translate:locale.locale()">
             @for (tag of item.tags; track tag) {
               <li>{{ tag }}</li>
             }
           </ul>
-          <span class="competency__go">{{ item.linkLabel }}</span>
+          <span class="competency__go">{{ item.linkLabelKey | translate:locale.locale() }}</span>
         </a>
       </li>
     }
@@ -50,14 +54,11 @@
 </section>
 
 <section id="work" class="section work" aria-labelledby="work-heading">
-  <h2 id="work-heading">Featured R&amp;D work</h2>
-  <p class="section-lede">
-    Up to five case studies for a 30–60s scan — selectable copy for AI resume screeners, not image-only
-    metrics. Interactive demos live in this monorepo.
-  </p>
+  <h2 id="work-heading">{{ 'home.workHeading' | translate:locale.locale() }}</h2>
+  <p class="section-lede">{{ 'home.workLede' | translate:locale.locale() }}</p>
 
   @if (loading()) {
-    <p class="status">Loading projects…</p>
+    <p class="status">{{ 'home.loadingProjects' | translate:locale.locale() }}</p>
   } @else if (error()) {
     <p class="status status--error" role="alert">{{ error() }}</p>
   } @else {
@@ -65,7 +66,7 @@
       @for (project of projects(); track project.id; let i = $index) {
         <article class="feature" [class.feature--flip]="i % 2 === 1">
           <div class="feature__visual" aria-hidden="true">
-            <p class="feature__kicker">Architecture · Six-Beat</p>
+            <p class="feature__kicker">{{ 'home.featureKicker' | translate:locale.locale() }}</p>
             <div class="feature__media">
               <img
                 class="feature__diagram"
@@ -105,34 +106,38 @@
             </h3>
             <p>{{ project.summary }}</p>
             @if (project.skillNames.length) {
-              <ul class="tags" aria-label="Tech">
+              <ul class="tags" [attr.aria-label]="'common.tech' | translate:locale.locale()">
                 @for (skill of project.skillNames.slice(0, 6); track skill) {
                   <li>{{ skill }}</li>
                 }
               </ul>
             }
-            <a class="text-link" [routerLink]="['/work', project.slug]">Open case study</a>
+            <a class="text-link" [routerLink]="['/work', project.slug]">{{
+              'home.openCaseStudy' | translate:locale.locale()
+            }}</a>
           </div>
         </article>
       }
 
-      @for (demo of liveDemos; track demo.title; let i = $index) {
+      @for (demo of liveDemos; track demo.titleKey; let i = $index) {
         <article class="feature" [class.feature--flip]="(projects().length + i) % 2 === 1">
           <div class="feature__visual feature__visual--demo" aria-hidden="true">
-            <p class="feature__kicker">Live demo</p>
-            <p class="feature__visual-title">{{ demo.visualHint }}</p>
+            <p class="feature__kicker">{{ 'home.liveDemo' | translate:locale.locale() }}</p>
+            <p class="feature__visual-title">{{ demo.visualHintKey | translate:locale.locale() }}</p>
           </div>
           <div class="feature__body">
             <h3>
-              <a [routerLink]="demo.link">{{ demo.title }}</a>
+              <a [routerLink]="demo.link">{{ demo.titleKey | translate:locale.locale() }}</a>
             </h3>
-            <p>{{ demo.blurb }}</p>
-            <ul class="tags" aria-label="Tech">
+            <p>{{ demo.blurbKey | translate:locale.locale() }}</p>
+            <ul class="tags" [attr.aria-label]="'common.tech' | translate:locale.locale()">
               @for (tag of demo.tags; track tag) {
                 <li>{{ tag }}</li>
               }
             </ul>
-            <a class="text-link" [routerLink]="demo.link">{{ demo.linkLabel }}</a>
+            <a class="text-link" [routerLink]="demo.link">{{
+              demo.linkLabelKey | translate:locale.locale()
+            }}</a>
           </div>
         </article>
       }
@@ -141,21 +146,20 @@
 </section>
 
 <section id="leadership" class="section leadership" aria-labelledby="leadership-heading">
-  <h2 id="leadership-heading">Leadership &amp; knowledge sharing</h2>
-  <p class="section-lede">
-    Beyond shipping features — training teams, evaluating edge tech, and translating Data Science
-    foundations into production AI pipelines.
-  </p>
+  <h2 id="leadership-heading">{{ 'home.leadershipHeading' | translate:locale.locale() }}</h2>
+  <p class="section-lede">{{ 'home.leadershipLede' | translate:locale.locale() }}</p>
   <ul class="leadership-points">
-    @for (point of leadershipPoints; track point) {
-      <li>{{ point }}</li>
+    @for (key of leadershipKeys; track key) {
+      <li>{{ key | translate:locale.locale() }}</li>
     }
   </ul>
 </section>
 
 <section id="experience" class="section experience" aria-labelledby="experience-heading">
-  <h2 id="experience-heading">Experience</h2>
-  <p class="section-lede">Career path · {{ profile().location }}</p>
+  <h2 id="experience-heading">{{ 'home.experienceHeading' | translate:locale.locale() }}</h2>
+  <p class="section-lede">
+    {{ 'home.experienceLede' | translate:locale.locale():{ location: profile().location } }}
+  </p>
   <ol class="experience-list">
     @for (job of profile().experience; track job.title + job.period) {
       <li>
@@ -172,7 +176,7 @@
 </section>
 
 <section id="education" class="section education" aria-labelledby="education-heading">
-  <h2 id="education-heading">Education &amp; certifications</h2>
+  <h2 id="education-heading">{{ 'home.educationHeading' | translate:locale.locale() }}</h2>
   <ul class="education-list">
     @for (ed of profile().education; track ed.school) {
       <li>
@@ -187,7 +191,7 @@
       </li>
     }
   </ul>
-  <ul class="cert-list" aria-label="Certifications">
+  <ul class="cert-list" [attr.aria-label]="'home.educationHeading' | translate:locale.locale()">
     @for (cert of profile().certifications; track cert) {
       <li>{{ cert }}</li>
     }
@@ -196,32 +200,32 @@
 
 <section id="ask-ai" class="section ask-ai" aria-labelledby="ask-ai-heading">
   <div class="ask-ai__panel">
-    <h2 id="ask-ai-heading">Ask my AI about my experience</h2>
-    <p>
-      Hybrid dense + sparse + graph retrieval fused with WRRF, streamed over SSE. Rate-limited and
-      semantically cached — the real GraphRAG path, not a scripted widget.
-    </p>
-    <a class="cta" routerLink="/chat">Open GraphRAG chat</a>
+    <h2 id="ask-ai-heading">{{ 'home.askAiHeading' | translate:locale.locale() }}</h2>
+    <p>{{ 'home.askAiBody' | translate:locale.locale() }}</p>
+    <a class="cta" routerLink="/chat">{{ 'home.openChat' | translate:locale.locale() }}</a>
   </div>
 </section>
 
 <section id="contact" class="section contact" aria-labelledby="contact-heading">
-  <h2 id="contact-heading">Contact</h2>
-  <p class="section-lede">
-    Prefer interactive proof over a static CV — or download a one-page resume and open the public
-    repo.
-  </p>
+  <h2 id="contact-heading">{{ 'home.contactHeading' | translate:locale.locale() }}</h2>
+  <p class="section-lede">{{ 'home.contactLede' | translate:locale.locale() }}</p>
   <ul class="contact-links">
     <li>
       <a [href]="'mailto:' + profile().email">{{ profile().email }}</a>
     </li>
-    <li><a href="/resume.html">Resume (print / PDF)</a></li>
+    <li><a href="/resume.html">{{ 'home.resumePrint' | translate:locale.locale() }}</a></li>
     <li>
-      <a [href]="profile().linkedIn" rel="noopener noreferrer" target="_blank">LinkedIn</a>
+      <a [href]="profile().linkedIn" rel="noopener noreferrer" target="_blank">{{
+        'common.linkedin' | translate:locale.locale()
+      }}</a>
     </li>
     <li>
-      <a [href]="profile().github" rel="noopener noreferrer" target="_blank">GitHub · AI_Portfolio</a>
+      <a [href]="profile().github" rel="noopener noreferrer" target="_blank">{{
+        'home.githubPortfolio' | translate:locale.locale()
+      }}</a>
     </li>
-    <li><a routerLink="/chat">Ask GraphRAG about my experience</a></li>
+    <li>
+      <a routerLink="/chat">{{ 'home.askGraphRag' | translate:locale.locale() }}</a>
+    </li>
   </ul>
 </section>

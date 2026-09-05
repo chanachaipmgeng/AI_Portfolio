@@ -1,34 +1,36 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
+import { LocaleService } from '../../core/locale.service';
 import { ProfileApi } from '../../core/profile.api';
 import { ProjectsApi } from '../../core/projects.api';
 import { SeoService } from '../../core/seo.service';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { PROFILE_FALLBACK, Profile } from '../../data/profile';
 import { ProjectSummary } from '../../data/project.models';
 
 export interface Competency {
-  title: string;
-  blurb: string;
+  titleKey: string;
+  blurbKey: string;
   tags: string[];
   link: string;
-  linkLabel: string;
+  linkLabelKey: string;
 }
 
 export interface LiveDemo {
-  title: string;
-  blurb: string;
+  titleKey: string;
+  blurbKey: string;
   tags: string[];
   link: string;
-  linkLabel: string;
-  visualHint: string;
+  linkLabelKey: string;
+  visualHintKey: string;
 }
 
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss',
 })
@@ -36,6 +38,7 @@ export class HomePage implements OnInit {
   private readonly projectsApi = inject(ProjectsApi);
   private readonly profileApi = inject(ProfileApi);
   private readonly seo = inject(SeoService);
+  readonly locale = inject(LocaleService);
 
   readonly profile = signal<Profile>(PROFILE_FALLBACK);
   readonly loading = signal(true);
@@ -44,66 +47,55 @@ export class HomePage implements OnInit {
 
   readonly competencies: Competency[] = [
     {
-      title: 'Front-end architecture',
-      blurb:
-        'Led enterprise Angular upgrades (v14–22) with Signals, zoneless-ready patterns, Standalone Components, Syncfusion, and Bold Reports at myHR.',
+      titleKey: 'home.compFeTitle',
+      blurbKey: 'home.compFeBlurb',
       tags: ['Angular 14–22', 'Signals', 'Zoneless', 'TypeScript', 'Tailwind', 'Syncfusion'],
       link: '/work/enterprise-hr-dashboard',
-      linkLabel: 'HR platform case study',
+      linkLabelKey: 'home.compFeLink',
     },
     {
-      title: 'Backend & data integration',
-      blurb:
-        'Full-stack delivery across FastAPI, Spring Boot, Node.js, PostgreSQL/pgvector, and Oracle — clear source-of-truth boundaries.',
+      titleKey: 'home.compBeTitle',
+      blurbKey: 'home.compBeBlurb',
       tags: ['FastAPI', 'Spring Boot', 'Node.js', 'PostgreSQL', 'Oracle', 'pgvector'],
       link: '/work/graph-rag-portfolio-platform',
-      linkLabel: 'GraphRAG architecture',
+      linkLabelKey: 'home.compBeLink',
     },
     {
-      title: 'AI & vision R&D',
-      blurb:
-        'DPU Data Science foundations applied to IVAP-style pipelines — InsightFace, YOLOv8, face-api.js, multi-tenant RBAC, and GPU workers.',
+      titleKey: 'home.compAiTitle',
+      blurbKey: 'home.compAiBlurb',
       tags: ['YOLOv8', 'InsightFace', 'face-api.js', 'Gemini', 'GraphRAG', 'pgvector'],
       link: '/work/ai-vision-detection-pipelines',
-      linkLabel: 'Vision pipeline case study',
+      linkLabelKey: 'home.compAiLink',
     },
     {
-      title: 'DevOps & security',
-      blurb:
-        'Jenkins CI/CD (incl. automated pipeline cloning), Docker, Azure AD SSO, RBAC, and Playwright/Vitest quality gates.',
+      titleKey: 'home.compOpsTitle',
+      blurbKey: 'home.compOpsBlurb',
       tags: ['Jenkins', 'Docker', 'Azure AD', 'RBAC', 'Playwright', 'Vitest'],
       link: '/work/testing-cicd-automation',
-      linkLabel: 'CI/CD & testing case study',
+      linkLabelKey: 'home.compOpsLink',
     },
   ];
 
   readonly liveDemos: LiveDemo[] = [
     {
-      title: 'Knowledge graph workspace',
-      blurb:
-        'Interview-ready Neo4j workspace: server layout, Leiden communities, and sigma.js rendering — no browser→Bolt.',
+      titleKey: 'home.demoGraphTitle',
+      blurbKey: 'home.demoGraphBlurb',
       tags: ['Neo4j', 'Leiden', 'sigma.js'],
       link: '/graph',
-      linkLabel: 'Explore graph',
-      visualHint: 'Interactive skill ↔ project network',
+      linkLabelKey: 'home.demoGraphLink',
+      visualHintKey: 'home.demoGraphHint',
     },
     {
-      title: 'Edge vision playground',
-      blurb:
-        'On-device YOLOv8 ONNX with WebGPU→WASM and a worker toggle — public demo companion to confidential IVAP R&D.',
+      titleKey: 'home.demoVisionTitle',
+      blurbKey: 'home.demoVisionBlurb',
       tags: ['YOLOv8', 'WebGPU', 'WASM'],
       link: '/vision',
-      linkLabel: 'Open playground',
-      visualHint: 'On-device inference loop',
+      linkLabelKey: 'home.demoVisionLink',
+      visualHintKey: 'home.demoVisionHint',
     },
   ];
 
-  readonly leadershipPoints = [
-    'Mentorship at myHR: design technical assessments, standardize Git workflows, and run CI/CD training for the development team.',
-    'Technology evaluation: edge computing / camera hardware assessments (including overseas trips such as Shenzhen/Wuhan) and tool selection for enterprise adoption.',
-    'Impact framing: lead migration and architecture design for enterprise Angular apps with Signals — better rendering performance and developer experience.',
-    'DPU Information Technology and Data Science (GPA 3.97) applied to vector retrieval, GraphRAG topology, and AI integration pipelines you can ask about live in chat.',
-  ];
+  readonly leadershipKeys = ['home.lead1', 'home.lead2', 'home.lead3', 'home.lead4'] as const;
 
   readonly projectDiagrams: Record<string, string> = {
     'enterprise-hr-dashboard': '/assets/architecture-hr.svg',
@@ -111,6 +103,16 @@ export class HomePage implements OnInit {
     'graph-rag-portfolio-platform': '/assets/architecture-overview.svg',
     'testing-cicd-automation': '/assets/architecture-cicd.svg',
   };
+
+  constructor() {
+    effect(() => {
+      this.locale.locale();
+      if (this.loading()) {
+        return;
+      }
+      this.seo.setHome(this.projects(), this.profile());
+    });
+  }
 
   diagramFor(project: ProjectSummary): string {
     return (
@@ -133,7 +135,7 @@ export class HomePage implements OnInit {
         queueMicrotask(() => this.bindPreviewVideos());
       },
       error: () => {
-        this.error.set('Unable to load projects from the API.');
+        this.error.set(this.locale.t('home.loadError'));
         this.loading.set(false);
       },
     });

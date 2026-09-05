@@ -1161,6 +1161,12 @@ components:
           type: string
           minLength: 1
           maxLength: 2000
+        locale:
+          type: string
+          enum: [en, th]
+          description: >
+            UI locale for reply language. When `th`, the assistant answers in Thai;
+            otherwise English. Client-only TTS/Voice use matching BCP-47 tags.
 
     LoginRequest:
       type: object

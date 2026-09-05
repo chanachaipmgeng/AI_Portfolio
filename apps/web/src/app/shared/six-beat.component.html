@@ -1,8 +1,8 @@
 <article class="six-beat" itemscope itemtype="https://schema.org/CreativeWork">
   <header class="six-beat__hero">
-    <p class="eyebrow">Case study</p>
+    <p class="eyebrow">{{ 'sixBeat.eyebrow' | translate:locale.locale() }}</p>
     <h1 itemprop="name">{{ title() }}</h1>
-    <ul class="results" aria-label="Quantified results">
+    <ul class="results" [attr.aria-label]="'sixBeat.resultsAria' | translate:locale.locale()">
       @for (result of primaryResults(); track result.label) {
         <li class="result" itemprop="aggregateRating">
           <data class="result__value" [value]="result.value">{{ result.value }}</data>
@@ -16,17 +16,17 @@
   </header>
 
   <section class="beat" aria-labelledby="beat-problem">
-    <h2 id="beat-problem">1. Problem context</h2>
+    <h2 id="beat-problem">{{ 'sixBeat.problem' | translate:locale.locale() }}</h2>
     <p itemprop="abstract" class="p-summary">{{ problemContext() }}</p>
   </section>
 
   <section class="beat" aria-labelledby="beat-role">
-    <h2 id="beat-role">2. Role &amp; scope</h2>
+    <h2 id="beat-role">{{ 'sixBeat.role' | translate:locale.locale() }}</h2>
     <p class="p-role">{{ roleScope() }}</p>
   </section>
 
   <section class="beat" aria-labelledby="beat-results">
-    <h2 id="beat-results">3. Quantified results</h2>
+    <h2 id="beat-results">{{ 'sixBeat.results' | translate:locale.locale() }}</h2>
     <dl class="result-dl">
       @for (result of quantifiedResults(); track result.label) {
         <div>
@@ -43,12 +43,12 @@
   </section>
 
   <section class="beat" aria-labelledby="beat-method">
-    <h2 id="beat-method">4. Methodology</h2>
+    <h2 id="beat-method">{{ 'sixBeat.method' | translate:locale.locale() }}</h2>
     <p class="p-methodology">{{ methodology() }}</p>
   </section>
 
   <section class="beat" aria-labelledby="beat-evidence">
-    <h2 id="beat-evidence">5. Evidence</h2>
+    <h2 id="beat-evidence">{{ 'sixBeat.evidence' | translate:locale.locale() }}</h2>
     <ul class="evidence">
       @for (item of evidence(); track item.title) {
         <li>
@@ -75,7 +75,7 @@
   </section>
 
   <section class="beat" aria-labelledby="beat-lessons">
-    <h2 id="beat-lessons">6. Lessons learned</h2>
+    <h2 id="beat-lessons">{{ 'sixBeat.lessons' | translate:locale.locale() }}</h2>
     <p>{{ lessonsLearned() }}</p>
   </section>
 </article>

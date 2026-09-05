@@ -173,8 +173,9 @@ Not new numbered phases — polish on top of the Phase 1–8 stack (`c18d297` an
 | Blueprint gaps | Done | Featured projects gate, chat feedback store, admin sync poll |
 | Micro-interactions | Done | Chat Voice, graph Auto-Cluster + live FA2 drag, FPS sparkline, home high-contrast |
 | Deferred wow | Done | Pose overlay, SAB ring, Speak TTS, server FA2, hover `preview_video_url`, feedback→Redis soft-reweight |
+| Bilingual EN/TH | Done | Public chrome + chat `locale` (ADR-013); Admin/CMS body stay English |
 
-**Still intentional skips:** full fine-tune MLOps cluster, `rxResource`, GitLab CI, pgvector migration, Genkit, Kafka/Debezium, S3/WYSIWYG.
+**Still intentional skips:** full fine-tune MLOps cluster, `rxResource`, GitLab CI, pgvector migration, Genkit, Kafka/Debezium, S3/WYSIWYG, bilingual CMS schema.
 
 ---
 
@@ -187,6 +188,7 @@ Not new numbered phases — polish on top of the Phase 1–8 stack (`c18d297` an
 5. Phase 7 finalize  
 6. Phase 8 CMS media / profile  
 7. Post–Phase-8 polish (micro + deferred) — done  
+8. Bilingual EN/TH public UI + chat locale — done  
 
 ## Out of scope for v1 / Phase 8
 

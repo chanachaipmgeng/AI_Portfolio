@@ -24,6 +24,10 @@ App root: `apps/web/`.
 
 Lazy-loaded feature chunks keep the initial bundle small (~250 KB raw JS/CSS). Admin uses the same Fraunces/Sora light editorial theme (not a dark dashboard).
 
+### Locale (EN / TH)
+
+Public chrome is bilingual via `LocaleService` + `assets/i18n/{en,th}.json` (header **EN | TH** toggle; persists `ai_portfolio_locale`). CMS profile/project body text and Admin UI stay English. Chat POSTs `locale` with the stream request; Voice/Speak use `en-US` / `th-TH`.
+
 ### Admin CMS notes
 
 - JWT interceptor on `/api/v1/admin/**`; `FormData` multipart for media upload
@@ -68,11 +72,11 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 
 ## Chat UI
 
-- `POST /api/v1/chat/stream` via `fetch` + `ReadableStream` (not `EventSource`)
+- `POST /api/v1/chat/stream` via `fetch` + `ReadableStream` (not `EventSource`); body includes `locale` from the UI toggle
 - Angular Signals for transcript / streaming / errors
 - Citation chips: hover or keyboard focus shows a preview tooltip (`snippet` + kind/channel/score)
-- Voice button: browser `SpeechRecognition` / `webkitSpeechRecognition` (no backend STT); Permissions-Policy allows `microphone=(self)`
-- Speak / Stop: browser `speechSynthesis` after an assistant turn completes (client-only TTS)
+- Voice button: browser `SpeechRecognition` / `webkitSpeechRecognition` (no backend STT); lang follows UI locale; Permissions-Policy allows `microphone=(self)`
+- Speak / Stop: browser `speechSynthesis` after an assistant turn completes (client-only TTS; lang follows UI locale)
 - Thumbs feedback → admin can **Apply feedback policy** to soft-reweight retrieval (not training)
 - Surfaces rate-limit errors (429), cache-hit badge, and readable SSE failures
 

@@ -1,0 +1,14 @@
+---
+description: Angular web conventions for AI_Portfolio SPA
+globs: apps/web/**/*.{ts,html,scss}
+alwaysApply: false
+---
+
+# Angular web (`apps/web`)
+
+- Standalone components, Signals, zoneless CD. Use `inject()`; avoid NgModules.
+- User-facing public strings: add keys to **both** `src/assets/i18n/en.json` and `th.json`; templates use `{{ 'key' | translate:locale.locale() }}` and inject `LocaleService`.
+- Do not translate Admin CMS or YOLO COCO class names. Keep brand / proper nouns as-is.
+- Chat stream body must include `locale: this.locale.locale()`. Voice/TTS langs: `locale.speechLang()` (`en-US`|`th-TH`).
+- Feature folders under `src/app/features/`; shared under `src/app/shared/`; APIs under `src/app/core/`.
+- Prefer existing Fraunces/Sora light editorial theme; no purple-on-white / dark cyan dashboard look.

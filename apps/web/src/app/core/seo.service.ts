@@ -3,6 +3,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { DOCUMENT } from '@angular/common';
 
 import { ProjectDetail, ProjectSummary } from '../data/project.models';
+import { LocaleService } from './locale.service';
 
 const JSON_LD_ID = 'ai-portfolio-jsonld';
 
@@ -11,6 +12,7 @@ export class SeoService {
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
   private readonly document = inject(DOCUMENT);
+  private readonly locale = inject(LocaleService);
 
   setHome(projects: ProjectSummary[], profile?: {
     name: string;
@@ -34,10 +36,10 @@ export class SeoService {
       profile?.about?.[0] ??
       '8+ years enterprise software; Front-End R&D Lead at myHR with Information Technology and Data Science (DPU) applied to AI/vector pipelines.';
 
-    this.title.setTitle(`${name} — R&D Lead Developer | myHR`);
+    this.title.setTitle(this.locale.t('seo.homeTitle', { name }));
     this.meta.updateTag({
       name: 'description',
-      content: `${jobTitle} at ${company} — Angular, FastAPI, Spring Boot, AI/vision. Based in ${location}.`,
+      content: this.locale.t('seo.homeDescription', { jobTitle, company, location }),
     });
 
     const person = {
@@ -88,7 +90,7 @@ export class SeoService {
   }
 
   setCaseStudy(project: ProjectDetail): void {
-    this.title.setTitle(`${project.title} — AI Portfolio`);
+    this.title.setTitle(this.locale.t('seo.caseTitle', { title: project.title }));
     this.meta.updateTag({
       name: 'description',
       content: project.summary ?? project.problemContext.slice(0, 160),
