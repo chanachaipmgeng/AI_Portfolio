@@ -131,6 +131,7 @@ async def _ensure_project(
     skill_slugs: list[str],
     skills: dict[str, Skill],
     artifacts: list[dict[str, Any]],
+    cover_image_url: str | None = None,
 ) -> None:
     existing = await session.execute(
         select(Project)
@@ -150,6 +151,7 @@ async def _ensure_project(
             quantified_results=quantified_results,
             methodology=methodology,
             lessons_learned=lessons_learned,
+            cover_image_url=cover_image_url,
             published=True,
             neo4j_sync_status=Neo4jSyncStatus.PENDING.value,
             published_at=datetime.now(UTC),
@@ -172,6 +174,16 @@ async def _ensure_project(
         return
 
     # Refresh narrative on existing seed so content stays current across redeploys.
+    skills_changed = {s.id for s in project.skills} != {s.id for s in linked}
+    graph_dirty = (
+        project.title != title
+        or (project.summary or "") != summary
+        or project.problem_context != problem_context
+        or project.role_scope != role_scope
+        or project.methodology != methodology
+        or project.lessons_learned != lessons_learned
+        or skills_changed
+    )
     project.title = title
     project.summary = summary
     project.problem_context = problem_context
@@ -181,7 +193,14 @@ async def _ensure_project(
     project.lessons_learned = lessons_learned
     project.published = True
     project.skills = linked
-    if project.neo4j_sync_status == Neo4jSyncStatus.SYNCED.value:
+    # Seed architecture covers when empty or still the previous seeded /assets path;
+    # preserve admin uploads under /media/.
+    if cover_image_url and (
+        not project.cover_image_url or project.cover_image_url.startswith("/assets/")
+    ):
+        project.cover_image_url = cover_image_url
+    # Cover/metrics-only updates do not need a Neo4j resync.
+    if graph_dirty and project.neo4j_sync_status == Neo4jSyncStatus.SYNCED.value:
         project.neo4j_sync_status = Neo4jSyncStatus.PENDING.value
 
     existing_artifacts = await session.execute(
@@ -260,6 +279,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         ),
         skill_slugs=["angular", "typescript", "syncfusion", "azure-ad", "docker"],
         skills=skills,
+        cover_image_url="/assets/architecture-hr.svg",
         artifacts=[
             {
                 "title": "High-level HR platform topology",
@@ -310,6 +330,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         ),
         skill_slugs=["yolov8", "insightface", "fastapi", "postgresql", "docker"],
         skills=skills,
+        cover_image_url="/assets/architecture-vision.svg",
         artifacts=[
             {
                 "title": "Vision pipeline schematic",
@@ -359,6 +380,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         ),
         skill_slugs=["angular", "fastapi", "neo4j", "graphrag", "gemini", "postgresql"],
         skills=skills,
+        cover_image_url="/assets/architecture-overview.svg",
         artifacts=[
             {
                 "title": "Balanced distributed architecture",
@@ -412,6 +434,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         ),
         skill_slugs=["playwright", "docker", "angular", "fastapi"],
         skills=skills,
+        cover_image_url="/assets/architecture-cicd.svg",
         artifacts=[
             {
                 "title": "CI / quality-gate topology",

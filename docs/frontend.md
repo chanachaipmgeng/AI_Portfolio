@@ -8,7 +8,7 @@ App root: `apps/web/`.
 
 | Route | Feature folder | Notes |
 |---|---|---|
-| `/` | `features/home` | Profile from `GET /profile` (fallback seed); featured covers prefer `coverImageUrl` |
+| `/` | `features/home` | Profile from `GET /profile` (fallback seed); featured covers use `coverImageUrl` (seeded architecture SVGs; admin `/media` uploads override) |
 | `/work/:slug` | `features/case-studies` | Six-Beat case study + JSON-LD; evidence may be `/media/...` |
 | `/graph` | `features/graph-workspace` | sigma.js + graphology; server `x`/`y` layout |
 | `/chat` | `features/chat` | SSE GraphRAG client |

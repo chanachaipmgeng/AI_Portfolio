@@ -1,5 +1,4 @@
 from contextlib import asynccontextmanager
-import asyncio
 import logging
 
 from fastapi import FastAPI, Request
@@ -64,13 +63,13 @@ async def lifespan(_app: FastAPI):
     except Exception:  # noqa: BLE001
         logger.exception("Failed to ensure Neo4j vector indexes on startup")
 
+    # Await pending sync before serving so graph metrics are ready for smoke/CI.
+    await _sync_pending_projects()
+
     try:
         await recompute_graph_metrics()
     except Exception:  # noqa: BLE001
         logger.exception("Failed to recompute graph metrics/layout on startup")
-
-    # Fire-and-forget so API becomes healthy quickly
-    asyncio.create_task(_sync_pending_projects())
 
     yield
 

@@ -4,15 +4,12 @@
 from __future__ import annotations
 
 import sys
+import time
 
 from verify_lib import BASE, fetch_json
 
 
-def main() -> int:
-    print(f"Checking graph workspace at {BASE}")
-    status, _, data, _ = fetch_json("/api/v1/graph/workspace")
-    assert status == 200, status
-    assert data is not None
+def _check_workspace(data: dict) -> tuple[int, int, int, int]:
     nodes = data.get("nodes") or []
     edges = data.get("edges") or []
     assert isinstance(nodes, list) and isinstance(edges, list)
@@ -20,7 +17,6 @@ def main() -> int:
     sample = nodes[0]
     for key in ("id", "label", "size", "color"):
         assert key in sample, f"node missing {key}: {sample}"
-    # Metrics may be null on some node types; at least one node should carry them.
     with_metrics = [
         n
         for n in nodes
@@ -33,11 +29,30 @@ def main() -> int:
         if isinstance(n.get("x"), (int, float)) and isinstance(n.get("y"), (int, float))
     ]
     assert with_layout, "expected server layout x/y on some nodes"
-    print(
-        f"OK graph nodes={len(nodes)} edges={len(edges)} "
-        f"metrics_nodes={len(with_metrics)} layout_nodes={len(with_layout)}"
-    )
-    return 0
+    return len(nodes), len(edges), len(with_metrics), len(with_layout)
+
+
+def main() -> int:
+    print(f"Checking graph workspace at {BASE}")
+    last_error: Exception | None = None
+    # Seed sync can still finish shortly after health becomes ok in CI.
+    for attempt in range(1, 13):
+        status, _, data, _ = fetch_json("/api/v1/graph/workspace")
+        assert status == 200, status
+        assert data is not None
+        try:
+            nodes, edges, metrics_nodes, layout_nodes = _check_workspace(data)
+            print(
+                f"OK graph nodes={nodes} edges={edges} "
+                f"metrics_nodes={metrics_nodes} layout_nodes={layout_nodes}"
+            )
+            return 0
+        except AssertionError as exc:
+            last_error = exc
+            print(f"  attempt {attempt}: {exc}; waiting for sync/metrics…")
+            time.sleep(5)
+    assert last_error is not None
+    raise last_error
 
 
 if __name__ == "__main__":

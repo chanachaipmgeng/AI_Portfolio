@@ -101,7 +101,7 @@ erDiagram
 |---|---|
 | `users` | Admin CMS accounts; `role` initially `admin` |
 | `projects` | Six-Beat fields; `quantified_results` is JSON array of `{label, value, unit?}` |
-| `projects.cover_image_url` | Optional public path/URL for home featured + admin list thumbs |
+| `projects.cover_image_url` | Optional public path/URL for home featured + admin list thumbs; seed fills `/assets/architecture-*.svg` when empty or still an `/assets/` path |
 | `projects.neo4j_sync_status` | Enum: `PENDING` \| `SYNCED` \| `FAILED` |
 | `artifacts` | Evidence beat; `kind` ∈ `image`, `diagram`, `code`, `link`; `url` may be `/media/...` or external |
 | `media_assets` | Uploaded files metadata; `url_path` like `/media/{uuid}.webp`; reusable across evidence/covers |
@@ -211,7 +211,7 @@ Master index: [testing.md](./testing.md)
 | Case | Script / check | Pass when |
 |---|---|---|
 | Sync statuses | `verify_admin_sync.py` | Listed projects use PENDING / SYNCED / FAILED only |
-| Graph metrics | `verify_graph.py` | Nodes expose `degreeCentrality` and `leidenCommunity` (Leiden-backed) |
+| Graph metrics | `verify_graph.py` | Nodes expose `degreeCentrality` and `leidenCommunity` (retries while startup sync finishes) |
 | Redis chat key | `verify_chat.py` / `verify_redis_limit.py` | 429 after window exceeded |
 
 ### Manual checklist
