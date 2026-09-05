@@ -16,6 +16,8 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
 
 Site: `http://localhost:${NGINX_PORT:-18080}`
 
+For a public deployment, put TLS (HTTPS) on the host load balancer or reverse proxy in front of the Compose `nginx` service. Local Compose intentionally serves plain HTTP on the published port.
+
 | URL | Purpose |
 |---|---|
 | `/` | Portfolio home |
@@ -121,7 +123,7 @@ Full matrices: [testing.md](./testing.md).
 
 ## CI
 
-On every push/PR to `master`, GitHub Actions runs web build, API compile, Compose `verify_all`, and Playwright e2e (see `.github/workflows/ci.yml`).
+On every push/PR to `master`, GitHub Actions runs web build, API compile, Compose `verify_all`, and Playwright e2e (see `.github/workflows/ci.yml`). This fulfills the blueprint’s unified CI/CD intent without a GitLab migration.
 
 ## Troubleshooting
 

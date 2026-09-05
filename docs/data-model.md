@@ -109,9 +109,9 @@ Authoritative content always originates in PostgreSQL. Neo4j holds embeddings, r
 | Label | Key properties | Indexes / usage |
 |---|---|---|
 | `Person` | `id`, `name` | Portfolio person singleton (`portfolio-person`) |
-| `Skill` | `id`, `name`, `slug`, `category`, `embedding`, `embeddingProvider`, `embeddingDim`, `degreeCentrality`, `leidenCommunity` | Dense retrieve (vector index) + workspace |
-| `Project` | `id`, `slug`, `title`, `summary`, `embedding`, `embeddingProvider`, `embeddingDim`, `degreeCentrality`, `leidenCommunity` | Dense retrieve (vector index) + workspace |
-| `Technology` | `id`, `name`, `slug` | Extracted from methodology/text on sync |
+| `Skill` | `id`, `name`, `slug`, `category`, `embedding`, `embeddingProvider`, `embeddingDim`, `degreeCentrality`, `leidenCommunity`, `layoutX`, `layoutY` | Dense retrieve (vector index) + workspace |
+| `Project` | `id`, `slug`, `title`, `summary`, `embedding`, `embeddingProvider`, `embeddingDim`, `degreeCentrality`, `leidenCommunity`, `layoutX`, `layoutY` | Dense retrieve (vector index) + workspace |
+| `Technology` | `id`, `name`, `slug`, `degreeCentrality`, `leidenCommunity`, `layoutX`, `layoutY` | Extracted from methodology/text on sync |
 
 ### Relationship types
 
@@ -136,8 +136,9 @@ Authoritative content always originates in PostgreSQL. Neo4j holds embeddings, r
 |---|---|---|
 | `degreeCentrality` | NetworkX degree centrality | Node size in graph workspace |
 | `leidenCommunity` | **Leiden** (`igraph` + `leidenalg`); Louvain only if packages missing | Node color communities |
+| `layoutX` / `layoutY` | NetworkX `spring_layout` (seed=42; ForceAtlas2-class) | Node `x`/`y` in workspace JSON |
 
-Frontend must **not** recompute these; it maps size/color from `GET /api/v1/graph/workspace`.
+Frontend must **not** recompute centrality/communities; it maps size/color/`x`/`y` from `GET /api/v1/graph/workspace` (client ForceAtlas2 only if layout coords are missing).
 
 ### Hybrid retrieval
 

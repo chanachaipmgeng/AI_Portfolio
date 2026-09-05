@@ -57,16 +57,30 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
     this.teardown();
     const container = this.canvasHost.nativeElement;
     const graph = new Graph({ type: 'directed' });
+    const nodes = payload.nodes ?? [];
+    let withServerLayout = 0;
 
-    for (const node of payload.nodes ?? []) {
+    for (const node of nodes) {
+      const hasLayout =
+        typeof node.x === 'number' &&
+        Number.isFinite(node.x) &&
+        typeof node.y === 'number' &&
+        Number.isFinite(node.y);
+      if (hasLayout) {
+        withServerLayout += 1;
+      }
       graph.addNode(node.id, {
         label: node.label,
         size: node.size,
         color: node.color,
         nodeType: node.type,
         community: node.leidenCommunity ?? null,
-        x: Math.cos(Math.random() * Math.PI * 2) * (40 + Math.random() * 120),
-        y: Math.sin(Math.random() * Math.PI * 2) * (40 + Math.random() * 120),
+        x: hasLayout
+          ? (node.x as number)
+          : Math.cos(Math.random() * Math.PI * 2) * (40 + Math.random() * 120),
+        y: hasLayout
+          ? (node.y as number)
+          : Math.sin(Math.random() * Math.PI * 2) * (40 + Math.random() * 120),
       });
     }
 
@@ -92,15 +106,18 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
       return;
     }
 
-    forceAtlas2.assign(graph, {
-      iterations: Math.min(180, 40 + graph.order * 4),
-      settings: {
-        gravity: 0.8,
-        scalingRatio: 12,
-        slowDown: 2.5,
-        barnesHutOptimize: graph.order > 40,
-      },
-    });
+    // Prefer server layout; FA2 only when nodes predate layoutX/layoutY sync.
+    if (withServerLayout < graph.order) {
+      forceAtlas2.assign(graph, {
+        iterations: Math.min(180, 40 + graph.order * 4),
+        settings: {
+          gravity: 0.8,
+          scalingRatio: 12,
+          slowDown: 2.5,
+          barnesHutOptimize: graph.order > 40,
+        },
+      });
+    }
 
     const sigma = new Sigma(graph, container, {
       allowInvalidContainer: true,

@@ -48,6 +48,15 @@ def _display_label(props: dict, node_type: str) -> str:
     )
 
 
+def _optional_float(value) -> float | None:
+    if value is None:
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
 async def fetch_workspace() -> GraphWorkspace:
     driver = get_neo4j_driver()
     async with driver.session() as session:
@@ -75,6 +84,9 @@ async def fetch_workspace() -> GraphWorkspace:
             except (TypeError, ValueError):
                 degree_f = None
 
+            x = _optional_float(props.get("layoutX"))
+            y = _optional_float(props.get("layoutY"))
+
             nodes.append(
                 GraphNode(
                     id=str(record["id"]),
@@ -84,6 +96,8 @@ async def fetch_workspace() -> GraphWorkspace:
                     leidenCommunity=community_int,
                     size=_node_size(degree_f),
                     color=_node_color(str(node_type), community_int),
+                    x=x,
+                    y=y,
                 )
             )
 

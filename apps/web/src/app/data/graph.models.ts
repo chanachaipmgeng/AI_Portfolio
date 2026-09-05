@@ -6,6 +6,9 @@ export interface GraphNodeDto {
   leidenCommunity?: number | null;
   size: number;
   color: string;
+  /** Pre-computed server layout (force-directed). */
+  x?: number | null;
+  y?: number | null;
 }
 
 export interface GraphEdgeDto {

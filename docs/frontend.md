@@ -10,7 +10,7 @@ App root: `apps/web/`.
 |---|---|---|
 | `/` | `features/home` | Brand-first hero + selected work |
 | `/work/:slug` | `features/case-studies` | Six-Beat case study + JSON-LD |
-| `/graph` | `features/graph-workspace` | sigma.js + graphology + ForceAtlas2 |
+| `/graph` | `features/graph-workspace` | sigma.js + graphology; server `x`/`y` layout |
 | `/chat` | `features/chat` | SSE GraphRAG client |
 | `/vision` | `features/vision` | On-device YOLOv8 playground |
 | `/admin/login` | `features/admin` | JWT login |
@@ -35,7 +35,7 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 
 - Fetches only `GET /api/v1/graph/workspace`
 - Node **size** ← `degreeCentrality`; **color community** ← `leidenCommunity`
-- Layout: ForceAtlas2 in the browser (does not recompute centrality)
+- Layout: server `x`/`y` (`layoutX`/`layoutY`); client ForceAtlas2 only if coords missing
 
 ## Chat UI
 

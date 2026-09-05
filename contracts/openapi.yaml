@@ -84,7 +84,7 @@ paths:
       operationId: getGraphWorkspace
       summary: Pre-computed knowledge graph for WebGL rendering
       description: |
-        Returns nodes and edges with degreeCentrality and leidenCommunity
+        Returns nodes and edges with degreeCentrality, leidenCommunity, and layout x/y
         already computed on the backend (Leiden communities; Louvain fallback
         only if leidenalg is unavailable). Browser must not connect to Neo4j.
       responses:
@@ -591,6 +591,16 @@ components:
         color:
           type: string
           description: Hex color derived from leidenCommunity
+        x:
+          type: number
+          format: float
+          nullable: true
+          description: Pre-computed layoutX from server force-directed layout
+        y:
+          type: number
+          format: float
+          nullable: true
+          description: Pre-computed layoutY from server force-directed layout
 
     GraphEdge:
       type: object

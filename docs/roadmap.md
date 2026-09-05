@@ -75,7 +75,7 @@ flowchart LR
 |---|---|
 | Admin UI | `/admin/**` CRUD |
 | Write path | PG → `neo4j_sync_status = PENDING` |
-| BackgroundTasks | Embeddings, Neo4j upsert, centrality + Louvain→`leidenCommunity` |
+| BackgroundTasks | Embeddings, Neo4j upsert, centrality + Leiden + layoutX/Y |
 | Retry | `POST /admin/sync/{projectId}/retry` + sync logs |
 
 **Exit criteria:** Create/update ends in `SYNCED` (or visible `FAILED` with retry).
@@ -89,7 +89,7 @@ flowchart LR
 | Deliverable | Detail |
 |---|---|
 | API | `GET /graph/workspace` |
-| UI | `/graph` — sigma.js + graphology + ForceAtlas2 |
+| UI | `/graph` — sigma.js; server layout `x`/`y` + pre-computed metrics |
 
 **Exit criteria:** Interactive FPS; no Bolt from browser.
 

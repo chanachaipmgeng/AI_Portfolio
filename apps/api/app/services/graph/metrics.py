@@ -211,7 +211,7 @@ def _leiden_communities(graph: nx.Graph) -> list[set]:
 
 
 async def _recompute_metrics(tx) -> None:
-    """Degree centrality + Leiden communities → leidenCommunity."""
+    """Degree centrality + Leiden + force-directed layout → layoutX/layoutY."""
     edge_result = await tx.run(
         """
         MATCH (a)-[r]-(b)
@@ -243,18 +243,41 @@ async def _recompute_metrics(tx) -> None:
     community_of = {
         str(node_id): idx for idx, community in enumerate(communities) for node_id in community
     }
+    # Server-side force-directed layout (ForceAtlas2-class); scale for sigma viewport.
+    try:
+        positions = nx.spring_layout(graph, seed=42, iterations=50)
+    except Exception:  # noqa: BLE001
+        logger.exception("spring_layout failed; using circular fallback")
+        positions = nx.circular_layout(graph)
+    scale = 120.0
 
     for node_id, score in centrality.items():
+        pos = positions.get(node_id)
+        if pos is None:
+            pos = positions.get(str(node_id))
+        if pos is None:
+            pos = (0.0, 0.0)
         await tx.run(
             """
             MATCH (n {id: $id})
             SET n.degreeCentrality = $degree,
-                n.leidenCommunity = $community
+                n.leidenCommunity = $community,
+                n.layoutX = $x,
+                n.layoutY = $y
             """,
             id=str(node_id),
             degree=float(score),
             community=int(community_of.get(str(node_id), 0)),
+            x=float(pos[0]) * scale,
+            y=float(pos[1]) * scale,
         )
+
+
+async def recompute_graph_metrics() -> None:
+    """Run metrics + layout write outside a project sync (e.g. API startup)."""
+    driver = get_neo4j_driver()
+    async with driver.session() as session:
+        await session.execute_write(_recompute_metrics)
 
 
 async def build_sync_payload(

@@ -27,7 +27,16 @@ def main() -> int:
         if n.get("degreeCentrality") is not None or n.get("leidenCommunity") is not None
     ]
     assert with_metrics, "expected degreeCentrality/leidenCommunity on some nodes"
-    print(f"OK graph nodes={len(nodes)} edges={len(edges)} metrics_nodes={len(with_metrics)}")
+    with_layout = [
+        n
+        for n in nodes
+        if isinstance(n.get("x"), (int, float)) and isinstance(n.get("y"), (int, float))
+    ]
+    assert with_layout, "expected server layout x/y on some nodes"
+    print(
+        f"OK graph nodes={len(nodes)} edges={len(edges)} "
+        f"metrics_nodes={len(with_metrics)} layout_nodes={len(with_layout)}"
+    )
     return 0
 
 

@@ -11,6 +11,8 @@ class GraphNode(BaseModel):
     leidenCommunity: int | None = None
     size: float = 8.0
     color: str = "#6b7c8f"
+    x: float | None = None
+    y: float | None = None
 
 
 class GraphEdge(BaseModel):

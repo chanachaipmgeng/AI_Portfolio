@@ -55,7 +55,7 @@ flowchart LR
 |---|---|---|
 | AI-Optimized Frontend | Angular 19 Zoneless, Signals, Tailwind, JSON-LD | Six-Beat case studies; scraper-friendly markup |
 | GraphRAG Chatbot | FastAPI, hybrid retrieval, optional Gemini, Redis | WRRF fusion + SSE + semantic cache |
-| Knowledge Graph Workspace | sigma.js, graphology, WebGL | Pre-computed metrics; interactive force layout |
+| Knowledge Graph Workspace | sigma.js, graphology, WebGL | Pre-computed metrics + layout; interactive render only |
 | Edge Computer Vision | YOLOv8 ONNX, WebGPU / WASM SIMD, Web Worker | On-device detection; adaptive frame dropping |
 | Admin CMS & Persistence | PostgreSQL, Neo4j, BackgroundTasks | Polyglot write path with sync status |
 
@@ -134,8 +134,10 @@ Routers under `apps/api/app/api/v1/` — full table in [api.md](./api.md).
 ### Sync pipeline
 
 1. Admin write → PostgreSQL; `neo4j_sync_status = PENDING`
-2. `BackgroundTasks`: embeddings (Google or local), Neo4j upsert, degree centrality + **Leiden** → `leidenCommunity`
+2. `BackgroundTasks`: embeddings (Google or local), Neo4j upsert, degree centrality + **Leiden** + force-directed `layoutX`/`layoutY`
 3. Status → `SYNCED` or `FAILED` (+ `sync_error` / `sync_logs`); Admin Retry
+
+API startup also runs `recompute_graph_metrics()` so existing graphs pick up layout without a manual Retry.
 
 ### Cost & safety controls
 
@@ -209,3 +211,10 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 - **Context:** UI contract field is `leidenCommunity`; v1 temporarily used Louvain.
 - **Decision:** Compute communities with **Leiden** (`igraph` + `leidenalg`); fall back to Louvain only if those packages are unavailable.
 - **Consequences:** API image installs igraph/leidenalg (and build deps); community IDs may differ from prior Louvain runs after re-sync.
+
+### ADR-010: Server-side graph layout
+
+- **Status:** Accepted
+- **Context:** Production blueprints ask to pre-compute ForceAtlas2-class physics on the backend so the browser only renders.
+- **Decision:** On sync (and API startup), NetworkX `spring_layout` (seed=42; requires `numpy`) writes `layoutX` / `layoutY` on Neo4j nodes; `GET /graph/workspace` returns `x`/`y`. The Angular client uses those coordinates and runs client ForceAtlas2 only if some nodes lack layout (legacy data).
+- **Consequences:** Layout is stable across reloads; small graphs stay cheap to serve; not bit-identical to graphology ForceAtlas2.

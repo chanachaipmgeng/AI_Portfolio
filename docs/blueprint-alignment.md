@@ -1,40 +1,50 @@
-# Blueprint alignment (vision doc vs shipped)
+# Blueprint alignment (vision docs vs shipped)
 
-Reference narrative: the AI-Powered Personal Portfolio architecture write-up (Six-Beat, GraphRAG, graph workspace, edge YOLO, polyglot CMS). That document is a **vision / interview narrative**, not a gap list for this repo.
+Reference narratives:
+
+1. Earlier AI portfolio architecture write-up (Six-Beat, GraphRAG, Outbox/Kafka vision)
+2. [Production-Optimized Architecture Blueprint](https://docs.google.com/document/d/193cQEiWkugwcyFmr_FoGH4spSLj1RVWRZGxU7-vDKt4/edit) — semantic cache, frame drop, lean BackgroundTasks, server graph pre-compute
+
+Those documents are **interview / vision narratives**, not gap lists that must be copied literally.
 
 ## Verdict
 
-Ship what you have. Do **not** chase Kafka/Outbox/CDC, a separate vector DB, or Genkit-as-the-RAG-core. Those are intentionally out of v1. Optional polish from the narrative (citation previews) is enough.
+Ship what you have. Close the real gap from the production blueprint (**server-side graph layout**). Do **not** chase pgvector, Genkit-as-RAG-core, RabbitMQ DLQ, or GitLab CI migration.
 
-## Already shipped (matches or exceeds the doc)
+## Already shipped (matches or exceeds)
 
 | Blueprint claim | In this repo |
 |---|---|
-| Six-Beat + semantic HTML / JSON-LD | Case studies + SEO JSON-LD |
-| GraphRAG dense + sparse + graph + WRRF | `hybrid.py` + Neo4j vector indexes |
-| SSE chat + Signals | `/chat` fetch stream |
-| sigma + ForceAtlas2 + centrality + Leiden | Graph workspace |
-| YOLOv8 ONNX WebGPU→WASM + worker toggle | Vision playground |
-| Postgres SoT + Neo4j derived | ADR-002 |
+| Angular Signals / Zoneless + Tailwind + JSON-LD + Six-Beat | Web app |
+| GraphRAG hybrid + SSE + Redis rate limit + semantic cache | Chat + Redis |
+| YOLOv8 WebGPU→WASM + worker + frame drop | Vision playground |
+| BackgroundTasks eventual consistency | ADR-003 |
+| Degree centrality + Leiden on backend | Sync metrics |
+| Force-directed layout on backend → JSON | `layoutX`/`layoutY` → workspace `x`/`y` (ADR-010) |
+| Citation explainability | Hover/focus snippet previews |
+| CI/CD for web + API | GitHub Actions (Compose `verify_all` + Playwright) |
 
-## Intentionally better than the doc
+## Intentionally better / equivalent divergences
 
 | Doc proposal | Shipped choice | Why |
 |---|---|---|
-| Transactional Outbox + Debezium/Kafka | BackgroundTasks + status + Retry (ADR-003) | Portfolio scale; same eventual-consistency story with far less ops |
-| Genkit as embed/RAG hub | Gemini HTTP + grounded fallback | Direct SSE, rate limit, and semantic cache control |
-| Generic “vector search” | Neo4j `queryNodes` + scan fallback | Measurable via `verify_vector_index` |
+| pgvector in PostgreSQL for dense retrieve | Neo4j vector indexes + `queryNodes` (ADR-008) | Graph + vectors in one store; measured by `verify_vector_index` |
+| Genkit as Gemini/RAG hub | Gemini HTTP + grounded fallback | Direct SSE, rate limit, and semantic cache control |
+| Redis/RabbitMQ DLQ on sync failure | `FAILED` + `sync_logs` + Admin Retry | Same recovery story; no extra broker |
+| GitLab CI/CD | GitHub Actions | Same gates; already wired to this remote |
+| Kafka / Debezium CDC | Lean BackgroundTasks (ADR-003) | Portfolio scale |
 
-Also ahead of the doc: Redis rate limit, semantic cache, Nginx hardening, CI + Playwright.
+Also ahead of many blueprint drafts: Nginx hardening zones, Playwright flows, COOP/COEP for vision.
+
+## TLS note
+
+Nginx terminates HTTP at the Compose edge for local demo. For public hosts, terminate **TLS at the platform load balancer / reverse proxy** in front of the `nginx` service (or mount certs into Nginx). See [runbook.md](./runbook.md).
 
 ## Skipped on purpose
 
 - Chat feedback → MLOps loop (no consumer)
-- SharedArrayBuffer / OffscreenCanvas ultra path (ImageBitmap + COOP/COEP is enough)
+- SharedArrayBuffer / OffscreenCanvas ultra path
 - `rxResource` rewrite (Signals + fetch already cover chat)
+- Migrating CI to GitLab or embeddings to pgvector
 
-## Polish taken from the doc
-
-- Citation hover/focus preview on chat sources (`snippet` in SSE payloads)
-
-Use this page in interviews to explain **why** BackgroundTasks beat a full outbox stack — that critical-thinking story is what the blueprint’s conclusion actually rewards.
+Use this page to explain trade-offs (Neo4j vectors vs pgvector; sync_logs vs RabbitMQ) — that critical-thinking story is what the blueprints reward.
