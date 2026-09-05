@@ -13,7 +13,7 @@ export class SeoService {
   private readonly document = inject(DOCUMENT);
 
   setHome(projects: ProjectSummary[]): void {
-    this.title.setTitle('Chanachai — Front-End R&D Lead portfolio');
+    this.title.setTitle('Chanachai Otepim — Front-End R&D Lead portfolio');
     this.meta.updateTag({
       name: 'description',
       content:
@@ -22,9 +22,13 @@ export class SeoService {
 
     const person = {
       '@type': 'Person',
-      name: 'Chanachai',
+      name: 'Chanachai Otepim',
       jobTitle: 'Front-End R&D Lead & Full-Stack Engineer',
       url: this.document.location.origin,
+      sameAs: [
+        'https://www.linkedin.com/in/chanachai-otepim-715890373',
+        'https://github.com/chanachaipmgeng',
+      ],
       knowsAbout: [...new Set(projects.flatMap((p) => p.skillNames))],
       description:
         '8+ years enterprise software; Front-End R&D Lead with Information Technology and Data Science background applied to AI/vector pipelines.',
@@ -63,8 +67,12 @@ export class SeoService {
       '@graph': [
         {
           '@type': 'Person',
-          name: 'Chanachai',
+          name: 'Chanachai Otepim',
           jobTitle: 'Front-End R&D Lead & Full-Stack Engineer',
+          sameAs: [
+            'https://www.linkedin.com/in/chanachai-otepim-715890373',
+            'https://github.com/chanachaipmgeng',
+          ],
         },
         {
           '@type': 'ProfilePage',
