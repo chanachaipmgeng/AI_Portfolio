@@ -1,0 +1,651 @@
+openapi: 3.1.0
+info:
+  title: AI_Portfolio API
+  version: 0.1.0
+  description: |
+    Contract for the AI-Powered Personal Portfolio backend.
+    PostgreSQL is the source of truth; Neo4j and Redis are accessed only via this API.
+servers:
+  - url: /api/v1
+    description: Versioned API behind Nginx reverse proxy
+
+tags:
+  - name: health
+  - name: projects
+  - name: graph
+  - name: chat
+  - name: admin
+
+paths:
+  /health:
+    get:
+      tags: [health]
+      operationId: getHealth
+      summary: Liveness and dependency checks
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /projects:
+    get:
+      tags: [projects]
+      operationId: listProjects
+      summary: List published portfolio projects
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: Paginated project summaries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectListResponse"
+
+  /projects/{slug}:
+    get:
+      tags: [projects]
+      operationId: getProjectBySlug
+      summary: Get a Six-Beat case study by slug
+      parameters:
+        - $ref: "#/components/parameters/ProjectSlug"
+      responses:
+        "200":
+          description: Full project detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectDetail"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /graph/workspace:
+    get:
+      tags: [graph]
+      operationId: getGraphWorkspace
+      summary: Pre-computed knowledge graph for WebGL rendering
+      description: |
+        Returns nodes and edges with degreeCentrality and leidenCommunity
+        already computed on the backend. Browser must not connect to Neo4j.
+      responses:
+        "200":
+          description: Graph workspace payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GraphWorkspace"
+
+  /chat/stream:
+    post:
+      tags: [chat]
+      operationId: streamChat
+      summary: GraphRAG answer as Server-Sent Events
+      description: |
+        Hybrid search (dense + sparse + Cypher) fused with WRRF, then Gemini via Genkit.
+        Rate limited to 5 requests per minute per IP (Redis token bucket).
+        Semantic cache hit (cosine >= 0.92) may short-circuit the LLM call.
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+      responses:
+        "200":
+          description: SSE stream of answer tokens
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: no-cache
+            Content-Type:
+              schema:
+                type: string
+                example: text/event-stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                description: |
+                  SSE events, e.g. `data: {"type":"token","text":"..."}`
+                  and a final `data: {"type":"done"}`.
+        "429":
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/projects:
+    get:
+      tags: [admin]
+      operationId: adminListProjects
+      summary: List all projects including draft and sync status
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Admin project list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminProjectListResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [admin]
+      operationId: adminCreateProject
+      summary: Create project (writes PostgreSQL, enqueues Neo4j sync)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectWrite"
+      responses:
+        "201":
+          description: Created; sync status PENDING
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminProject"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /admin/projects/{projectId}:
+    put:
+      tags: [admin]
+      operationId: adminUpdateProject
+      summary: Update project and enqueue Neo4j sync
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectWrite"
+      responses:
+        "200":
+          description: Updated; sync status PENDING
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminProject"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      tags: [admin]
+      operationId: adminDeleteProject
+      summary: Soft-delete or hard-delete project and enqueue graph cleanup
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /admin/skills:
+    get:
+      tags: [admin]
+      operationId: adminListSkills
+      summary: List skills for CMS tagging
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Skill catalog
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Skill"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [admin]
+      operationId: adminCreateSkill
+      summary: Create a skill
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SkillWrite"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Skill"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /admin/sync/{projectId}/retry:
+    post:
+      tags: [admin]
+      operationId: adminRetrySync
+      summary: Retry FAILED or stuck PENDING Neo4j sync for a project
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+      responses:
+        "202":
+          description: Sync re-queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminProject"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /admin/auth/login:
+    post:
+      tags: [admin]
+      operationId: adminLogin
+      summary: Obtain bearer token for CMS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    ProjectSlug:
+      name: slug
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Unauthorized:
+      description: Missing or invalid credentials
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    ValidationError:
+      description: Request validation failed
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, postgres, neo4j, redis]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded, error]
+        postgres:
+          type: string
+          enum: [up, down]
+        neo4j:
+          type: string
+          enum: [up, down]
+        redis:
+          type: string
+          enum: [up, down]
+
+    ErrorResponse:
+      type: object
+      required: [detail]
+      properties:
+        detail:
+          type: string
+        code:
+          type: string
+
+    QuantifiedResult:
+      type: object
+      required: [label, value]
+      properties:
+        label:
+          type: string
+        value:
+          type: string
+          description: Display value (e.g. "40%", "p95 < 200ms")
+        unit:
+          type: string
+
+    EvidenceItem:
+      type: object
+      required: [title, kind]
+      properties:
+        title:
+          type: string
+        kind:
+          type: string
+          enum: [image, diagram, code, link]
+        url:
+          type: string
+          format: uri
+        altText:
+          type: string
+          description: Architecture-oriented alt text for AI parsers
+        caption:
+          type: string
+
+    ProjectSummary:
+      type: object
+      required: [id, slug, title, quantifiedResults]
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        quantifiedResults:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuantifiedResult"
+        skillNames:
+          type: array
+          items:
+            type: string
+
+    ProjectDetail:
+      allOf:
+        - $ref: "#/components/schemas/ProjectSummary"
+        - type: object
+          required:
+            - problemContext
+            - roleScope
+            - methodology
+            - evidence
+            - lessonsLearned
+          properties:
+            problemContext:
+              type: string
+            roleScope:
+              type: string
+            methodology:
+              type: string
+            evidence:
+              type: array
+              items:
+                $ref: "#/components/schemas/EvidenceItem"
+            lessonsLearned:
+              type: string
+            publishedAt:
+              type: string
+              format: date-time
+
+    ProjectListResponse:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectSummary"
+        total:
+          type: integer
+          minimum: 0
+
+    Neo4jSyncStatus:
+      type: string
+      enum: [PENDING, SYNCED, FAILED]
+
+    ProjectWrite:
+      type: object
+      required:
+        - slug
+        - title
+        - problemContext
+        - roleScope
+        - quantifiedResults
+        - methodology
+        - lessonsLearned
+      properties:
+        slug:
+          type: string
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        title:
+          type: string
+        summary:
+          type: string
+        problemContext:
+          type: string
+        roleScope:
+          type: string
+        quantifiedResults:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuantifiedResult"
+        methodology:
+          type: string
+        evidence:
+          type: array
+          items:
+            $ref: "#/components/schemas/EvidenceItem"
+        lessonsLearned:
+          type: string
+        skillIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        published:
+          type: boolean
+          default: false
+
+    AdminProject:
+      allOf:
+        - $ref: "#/components/schemas/ProjectDetail"
+        - type: object
+          required: [neo4jSyncStatus, published]
+          properties:
+            published:
+              type: boolean
+            neo4jSyncStatus:
+              $ref: "#/components/schemas/Neo4jSyncStatus"
+            syncError:
+              type: string
+              nullable: true
+            updatedAt:
+              type: string
+              format: date-time
+
+    AdminProjectListResponse:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminProject"
+        total:
+          type: integer
+          minimum: 0
+
+    Skill:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        category:
+          type: string
+
+    SkillWrite:
+      type: object
+      required: [name, slug]
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        category:
+          type: string
+
+    GraphNode:
+      type: object
+      required: [id, label, type]
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        type:
+          type: string
+          enum: [Person, Skill, Project, Technology]
+        degreeCentrality:
+          type: number
+          format: float
+        leidenCommunity:
+          type: integer
+        size:
+          type: number
+          format: float
+          description: Render size derived from degreeCentrality
+        color:
+          type: string
+          description: Hex color derived from leidenCommunity
+
+    GraphEdge:
+      type: object
+      required: [id, source, target, type]
+      properties:
+        id:
+          type: string
+        source:
+          type: string
+        target:
+          type: string
+        type:
+          type: string
+          enum: [HAS_SKILL, APPLIED_IN, USES_TECH]
+
+    GraphWorkspace:
+      type: object
+      required: [nodes, edges]
+      properties:
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/GraphNode"
+        edges:
+          type: array
+          items:
+            $ref: "#/components/schemas/GraphEdge"
+        generatedAt:
+          type: string
+          format: date-time
+
+    ChatRequest:
+      type: object
+      required: [question]
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 2000
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+
+    LoginResponse:
+      type: object
+      required: [accessToken, tokenType, expiresIn]
+      properties:
+        accessToken:
+          type: string
+        tokenType:
+          type: string
+          enum: [bearer]
+        expiresIn:
+          type: integer
+          description: Seconds until expiry
