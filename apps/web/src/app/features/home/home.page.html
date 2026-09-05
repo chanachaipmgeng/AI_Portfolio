@@ -1,15 +1,14 @@
 <section class="hero" aria-labelledby="hero-brand">
   <div class="hero__copy">
     <p id="hero-brand" class="brand-signal animate-rise">AI Portfolio</p>
-    <h1 class="animate-rise-delay">Architecture you can interview.</h1>
+    <h1 class="animate-rise-delay">Front-End R&amp;D Lead &amp; full-stack engineer</h1>
     <p class="lede animate-rise-late">
-      Six-beat case studies, GraphRAG Q&amp;A, and on-device vision — built to survive Lead-level screening.
+      High-performance Angular systems, GraphRAG Q&amp;A, and on-device computer vision — architecture
+      you can interview live.
     </p>
     <div class="cta-row animate-rise-late">
-      @if (projects()[0]; as first) {
-        <a class="cta" [routerLink]="['/work', first.slug]">Read featured case study</a>
-      }
-      <a class="cta cta--ghost" href="#work">Browse work</a>
+      <a class="cta" href="#work">View projects</a>
+      <a class="cta cta--ghost" routerLink="/chat">Ask my AI</a>
     </div>
   </div>
   <div class="hero__visual animate-drift" aria-hidden="true">
@@ -24,32 +23,115 @@
   </div>
 </section>
 
-<section id="work" class="work" aria-labelledby="work-heading">
-  <h2 id="work-heading">Selected work</h2>
-  <p class="section-lede">Each engagement is structured for humans and AI parsers alike.</p>
+<section id="architecture" class="section competencies" aria-labelledby="competencies-heading">
+  <h2 id="competencies-heading">Architecture &amp; core competencies</h2>
+  <p class="section-lede">Grouped the way an R&amp;D lead talks about systems — each block links to a live demo.</p>
+
+  <ul class="competency-grid">
+    @for (item of competencies; track item.title) {
+      <li>
+        <a class="competency" [routerLink]="item.link">
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.blurb }}</p>
+          <ul class="tags" aria-label="Technologies">
+            @for (tag of item.tags; track tag) {
+              <li>{{ tag }}</li>
+            }
+          </ul>
+          <span class="competency__go">{{ item.linkLabel }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</section>
+
+<section id="work" class="section work" aria-labelledby="work-heading">
+  <h2 id="work-heading">Featured R&amp;D work</h2>
+  <p class="section-lede">Case studies and interactive demos shipped in this monorepo — not mock slides.</p>
 
   @if (loading()) {
     <p class="status">Loading projects…</p>
   } @else if (error()) {
     <p class="status status--error" role="alert">{{ error() }}</p>
   } @else {
-    <ul class="work-list">
-      @for (project of projects(); track project.id) {
-        <li>
-          <a [routerLink]="['/work', project.slug]" class="work-link">
-            <h3>{{ project.title }}</h3>
+    <div class="feature-rows">
+      @for (project of projects(); track project.id; let i = $index) {
+        <article class="feature" [class.feature--flip]="i % 2 === 1">
+          <div class="feature__visual" aria-hidden="true">
+            <p class="feature__kicker">Six-Beat case study</p>
+            <p class="feature__visual-title">{{ project.title }}</p>
+            @if (project.quantifiedResults.length) {
+              <ul class="stats">
+                @for (result of project.quantifiedResults.slice(0, 3); track result.label) {
+                  <li>
+                    <data [value]="result.value">{{ result.value }}</data>
+                    <span>{{ result.label }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+          <div class="feature__body">
+            <h3>
+              <a [routerLink]="['/work', project.slug]">{{ project.title }}</a>
+            </h3>
             <p>{{ project.summary }}</p>
-            <ul class="stats" aria-label="Key results">
-              @for (result of project.quantifiedResults.slice(0, 3); track result.label) {
-                <li>
-                  <data [value]="result.value">{{ result.value }}</data>
-                  <span>{{ result.label }}</span>
-                </li>
+            @if (project.skillNames.length) {
+              <ul class="tags" aria-label="Tech">
+                @for (skill of project.skillNames.slice(0, 6); track skill) {
+                  <li>{{ skill }}</li>
+                }
+              </ul>
+            }
+            <a class="text-link" [routerLink]="['/work', project.slug]">Open case study</a>
+          </div>
+        </article>
+      }
+
+      @for (demo of liveDemos; track demo.title; let i = $index) {
+        <article class="feature" [class.feature--flip]="(projects().length + i) % 2 === 1">
+          <div class="feature__visual feature__visual--demo" aria-hidden="true">
+            <p class="feature__kicker">Live demo</p>
+            <p class="feature__visual-title">{{ demo.visualHint }}</p>
+          </div>
+          <div class="feature__body">
+            <h3>
+              <a [routerLink]="demo.link">{{ demo.title }}</a>
+            </h3>
+            <p>{{ demo.blurb }}</p>
+            <ul class="tags" aria-label="Tech">
+              @for (tag of demo.tags; track tag) {
+                <li>{{ tag }}</li>
               }
             </ul>
-          </a>
-        </li>
+            <a class="text-link" [routerLink]="demo.link">{{ demo.linkLabel }}</a>
+          </div>
+        </article>
       }
-    </ul>
+    </div>
   }
+</section>
+
+<section id="leadership" class="section leadership" aria-labelledby="leadership-heading">
+  <h2 id="leadership-heading">Leadership presence</h2>
+  <p class="section-lede">
+    This portfolio is the briefing itself: polyglot persistence, lean sync over Kafka theater, edge
+    vision that stays on-device, and docs that record the trade-offs.
+  </p>
+  <ul class="leadership-points">
+    <li>Documented ADRs for BackgroundTasks vs CDC, Neo4j vectors vs a separate vector DB, and server-side graph layout.</li>
+    <li>Verify scripts and Playwright flows gate every push — the same bar you would ask a team to hold.</li>
+    <li>Chat, graph, and vision are runnable demos, not screenshots of someone else’s stack.</li>
+  </ul>
+</section>
+
+<section id="ask-ai" class="section ask-ai" aria-labelledby="ask-ai-heading">
+  <div class="ask-ai__panel">
+    <h2 id="ask-ai-heading">Ask my AI about my experience</h2>
+    <p>
+      Hybrid dense + sparse + graph retrieval fused with WRRF, streamed over SSE. Rate-limited and
+      semantically cached — the real GraphRAG path, not a scripted widget.
+    </p>
+    <a class="cta" routerLink="/chat">Open GraphRAG chat</a>
+  </div>
 </section>

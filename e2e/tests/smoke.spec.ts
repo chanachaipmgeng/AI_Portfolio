@@ -1,11 +1,14 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('AI Portfolio smoke', () => {
-  test('home shows brand and selected work', async ({ page }) => {
+  test('home shows brand and R&D landing sections', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('link', { name: /AI Portfolio home/i })).toBeVisible();
-    await expect(page.getByRole('heading', { name: /Architecture you can interview/i })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Selected work' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { level: 1, name: /Front-End R&D Lead/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Architecture & core competencies/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Featured R&D work/i })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: /Ask my AI about my experience/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Ask AI about my experience/i })).toBeVisible();
   });
 
   test('case study page loads featured slug', async ({ page }) => {

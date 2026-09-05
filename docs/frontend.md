@@ -8,7 +8,7 @@ App root: `apps/web/`.
 
 | Route | Feature folder | Notes |
 |---|---|---|
-| `/` | `features/home` | Brand-first hero + selected work |
+| `/` | `features/home` | R&D Lead landing: hero, competencies, featured work, Ask AI |
 | `/work/:slug` | `features/case-studies` | Six-Beat case study + JSON-LD |
 | `/graph` | `features/graph-workspace` | sigma.js + graphology; server `x`/`y` layout |
 | `/chat` | `features/chat` | SSE GraphRAG client |
@@ -17,6 +17,19 @@ App root: `apps/web/`.
 | `/admin/**` | `features/admin` | CMS CRUD + sync status / retry |
 
 Lazy-loaded feature chunks keep the initial bundle small (~250 KB raw JS/CSS).
+
+## Home landing (R&D narrative)
+
+IA adapted from the Front-End R&D Lead UI blueprint — **without** dark cyan/Inter styling or tech claims outside this stack:
+
+1. Brand-first hero (`AI Portfolio`) + role headline + CTAs to `#work` / `/chat`
+2. Architecture competencies grid (links to case study, graph, vision, chat)
+3. Featured work Z-pattern (CMS projects + live graph/vision demos)
+4. Leadership presence (ADRs / verify / runnable demos)
+5. Ask AI panel → real GraphRAG `/chat` (not a mocked widget)
+6. Fixed Ask AI launcher (bottom-right) on public pages; hidden on `/chat` and `/admin`
+
+Visual language stays Fraunces + Sora on the existing light paper palette.
 
 ## Six-Beat case study
 

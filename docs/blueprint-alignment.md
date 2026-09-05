@@ -47,4 +47,9 @@ Nginx terminates HTTP at the Compose edge for local demo. For public hosts, term
 - `rxResource` rewrite (Signals + fetch already cover chat)
 - Migrating CI to GitLab or embeddings to pgvector
 
+## Polish applied
+
+- Citation hover/focus preview on chat sources
+- Home landing IA from the R&D Lead UI blueprint (light editorial theme; real stack; Ask AI → `/chat`)
+
 Use this page to explain trade-offs (Neo4j vectors vs pgvector; sync_logs vs RabbitMQ) — that critical-thinking story is what the blueprints reward.
