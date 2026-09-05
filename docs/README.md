@@ -12,6 +12,7 @@ Current system docs for **AI_Portfolio** (Phases 1–7 complete).
 | [runbook.md](./runbook.md) | Ops | Bring-up, verify scripts, troubleshooting |
 | [testing.md](./testing.md) | QA | Smoke matrix, CI, checklists, improve backlog |
 | [roadmap.md](./roadmap.md) | Planning | Phase history and status |
+| [blueprint-alignment.md](./blueprint-alignment.md) | Reviewers | Vision-doc vs shipped stack (keep / skip / polish) |
 | [../contracts/openapi.yaml](../contracts/openapi.yaml) | Contract | OpenAPI 3.1 source of truth |
 
 Start here for local demo: [../README.md](../README.md)

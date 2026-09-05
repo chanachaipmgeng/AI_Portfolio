@@ -30,9 +30,9 @@ Event payload shapes (`data: {...}`):
 
 | `type` | Fields | Meaning |
 |---|---|---|
-| `meta` | `cached`, `sources`, optional `score` | Stream start / cache hit |
+| `meta` | `cached`, `sources` (`id`, `label`, `kind`, `score`, `channel`, `snippet`) | Stream start / cache hit |
 | `token` | `text` | Incremental answer chunk |
-| `done` | `answer`, `cached`, `sources` | Final answer |
+| `done` | `answer`, `cached`, `sources` (same shape as meta) | Final answer |
 | `error` | `message`, `detail` | Stream failure |
 
 Rate limit: **5 requests / minute / IP** (Redis sliding window + Nginx outer shield).  

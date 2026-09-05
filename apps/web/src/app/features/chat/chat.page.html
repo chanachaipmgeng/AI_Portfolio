@@ -4,7 +4,8 @@
     <h1 id="chat-title">Chat with my experience</h1>
     <p class="lede">
       Hybrid retrieval (dense + sparse + Cypher) fused with WRRF, streamed over SSE. Redis caps
-      traffic and reuses near-duplicate answers.
+      traffic and reuses near-duplicate answers. Hover or focus a citation to preview the retrieved
+      node.
     </p>
   </header>
 
@@ -23,7 +24,38 @@
         @if (message.role === 'assistant' && message.sources?.length) {
           <ul class="sources">
             @for (source of message.sources; track source.id) {
-              <li>{{ source.kind }} · {{ source.label }}</li>
+              <li class="source">
+                <button
+                  type="button"
+                  class="source__chip"
+                  [attr.aria-describedby]="'cite-preview-' + $index"
+                  [attr.aria-expanded]="previewSourceId() === source.id"
+                  (mouseenter)="showSourcePreview(source.id)"
+                  (mouseleave)="hideSourcePreview(source.id)"
+                  (focus)="showSourcePreview(source.id)"
+                  (blur)="hideSourcePreview(source.id)"
+                >
+                  {{ source.kind }} · {{ source.label }}
+                </button>
+                @if (previewSourceId() === source.id) {
+                  <div
+                    class="source__preview"
+                    role="tooltip"
+                    [id]="'cite-preview-' + $index"
+                  >
+                    <p class="source__preview-meta">
+                      {{ source.kind }}
+                      @if (source.channel) {
+                        <span>· {{ source.channel }}</span>
+                      }
+                      @if (source.score != null) {
+                        <span>· {{ source.score }}</span>
+                      }
+                    </p>
+                    <p class="source__preview-body">{{ sourcePreview(source) }}</p>
+                  </div>
+                }
+              </li>
             }
           </ul>
         }

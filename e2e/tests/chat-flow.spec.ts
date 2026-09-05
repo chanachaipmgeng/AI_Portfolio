@@ -25,6 +25,11 @@ test.describe('Chat GraphRAG flow', () => {
 
     if (await assistant.isVisible()) {
       await expect(assistant).toContainText(/\S/, { timeout: 5_000 });
+      const chip = page.locator('button.source__chip').first();
+      if (await chip.isVisible().catch(() => false)) {
+        await chip.focus();
+        await expect(page.locator('.source__preview').first()).toBeVisible();
+      }
     } else {
       await expect(rateOrError).toContainText(/429|rate|limit|try again|too many/i);
     }

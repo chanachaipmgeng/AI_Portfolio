@@ -39,8 +39,10 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 
 ## Chat UI
 
-- `POST /api/v1/chat/stream` with `EventSource`-style incremental tokens
-- Surfaces rate-limit errors (429) and cache-hit meta when present
+- `POST /api/v1/chat/stream` via `fetch` + `ReadableStream` (not `EventSource`)
+- Angular Signals for transcript / streaming / errors
+- Citation chips: hover or keyboard focus shows a preview tooltip (`snippet` + kind/channel/score)
+- Surfaces rate-limit errors (429), cache-hit badge, and readable SSE failures
 
 ## Edge vision playground
 
@@ -103,7 +105,7 @@ Master index: [testing.md](./testing.md)
 
 - [ ] Six-Beat case study + JSON-LD in view-source
 - [ ] Graph: load → interact; legend + selection panel
-- [ ] Chat: stream tokens; cache badge when hit
+- [ ] Chat: stream tokens; cache badge when hit; citation hover preview
 - [ ] Vision (Compose): worker smooth; dropped counter rises when busy; main-thread janks
 - [ ] `prefers-reduced-motion` reduces hero animations
 
@@ -115,3 +117,4 @@ Master index: [testing.md](./testing.md)
 | P0 | Chat error UX | Done — readable 429 / SSE / HTTP errors |
 | P1 | Admin sync clarity | Done — notice + PENDING hint + Retrying state |
 | P2 | Playwright e2e | Done — smoke + chat Ask, admin login, vision isolation (`e2e/`) |
+| P3 | Citation previews | Done — hover/focus tooltip from SSE `snippet` |

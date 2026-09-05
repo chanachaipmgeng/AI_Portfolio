@@ -7,6 +7,7 @@ interface ChatSource {
   kind: string;
   score?: number;
   channel?: string;
+  snippet?: string;
 }
 
 interface ChatMessage {
@@ -29,6 +30,8 @@ export class ChatPage {
   readonly streaming = signal(false);
   readonly error = signal<string | null>(null);
   readonly rateLimited = signal(false);
+  /** Source id currently shown in citation preview (hover / keyboard focus). */
+  readonly previewSourceId = signal<string | null>(null);
 
   async ask(): Promise<void> {
     const q = this.question().trim();
@@ -38,6 +41,7 @@ export class ChatPage {
 
     this.error.set(null);
     this.rateLimited.set(false);
+    this.previewSourceId.set(null);
     this.messages.update((items) => [...items, { role: 'user', text: q }]);
     this.messages.update((items) => [...items, { role: 'assistant', text: '', sources: [] }]);
     this.streaming.set(true);
@@ -139,6 +143,26 @@ export class ChatPage {
     } finally {
       this.streaming.set(false);
     }
+  }
+
+  showSourcePreview(sourceId: string): void {
+    this.previewSourceId.set(sourceId);
+  }
+
+  hideSourcePreview(sourceId: string): void {
+    if (this.previewSourceId() === sourceId) {
+      this.previewSourceId.set(null);
+    }
+  }
+
+  sourcePreview(source: ChatSource): string {
+    if (source.snippet?.trim()) {
+      return source.snippet.trim();
+    }
+    const bits = [source.kind, source.channel, source.score != null ? `score ${source.score}` : null]
+      .filter(Boolean)
+      .join(' · ');
+    return bits || source.label;
   }
 
   private async friendlyHttpError(response: Response): Promise<string> {

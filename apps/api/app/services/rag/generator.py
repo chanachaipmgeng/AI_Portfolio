@@ -18,9 +18,17 @@ def _sources_payload(hits: list[RetrievalHit]) -> list[dict[str, Any]]:
             "kind": hit.kind,
             "score": round(hit.score, 4),
             "channel": hit.channel,
+            "snippet": _preview_snippet(hit.text),
         }
         for hit in hits
     ]
+
+
+def _preview_snippet(text: str, limit: int = 160) -> str:
+    cleaned = " ".join((text or "").split())
+    if len(cleaned) <= limit:
+        return cleaned
+    return cleaned[: limit - 1].rstrip() + "…"
 
 
 def build_grounded_fallback(question: str, hits: list[RetrievalHit]) -> str:

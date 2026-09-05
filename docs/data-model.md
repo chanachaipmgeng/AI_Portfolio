@@ -96,6 +96,8 @@ stateDiagram-v2
   SYNCED --> PENDING: Admin update
 ```
 
+Eventual consistency without Kafka: PostgreSQL commit is authoritative; Neo4j updates asynchronously via BackgroundTasks (lean stand-in for an outbox — see ADR-003). Failures surface as `FAILED` + Retry rather than a broker dead-letter queue.
+
 ---
 
 ## Neo4j graph schema (derived)

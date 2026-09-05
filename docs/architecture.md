@@ -172,7 +172,9 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 ### ADR-003: Lean BackgroundTasks instead of Kafka/CDC
 
 - **Status:** Accepted
-- **Decision:** In-process sync jobs; mitigate with `FAILED` + Retry + sync logs.
+- **Context:** Enterprise blueprints often prescribe Transactional Outbox + Debezium/Kafka for PG→graph sync. At personal-portfolio scale that stack adds ops cost without proportional interview value.
+- **Decision:** In-process FastAPI `BackgroundTasks` after PostgreSQL commit; `neo4j_sync_status` (`PENDING` / `SYNCED` / `FAILED`) + Admin Retry + `sync_logs`. This is a **lean eventual-consistency path** — same consistency story as a minimal outbox (domain write succeeds first; Neo4j catches up asynchronously) without a broker or CDC connector.
+- **Consequences:** Sync can lag or fail until Retry; no cross-instance job queue. Kafka/Debezium remain explicitly out of v1 ([roadmap](./roadmap.md)).
 
 ### ADR-004: Admin inside the public SPA
 
