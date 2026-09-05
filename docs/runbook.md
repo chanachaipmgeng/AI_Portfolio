@@ -27,6 +27,7 @@ For a public deployment, put TLS (HTTPS) on the host load balancer or reverse pr
 | `/vision` | On-device YOLO |
 | `/admin/login` | CMS |
 | `/admin` | CMS hub (projects, skills, media, profile) |
+| `/resume.html` | Print resume (profile API + projects impact) |
 | `/media/...` | Uploaded CMS images (volume `media_data`) |
 | `/api/v1/health` | Dependency health |
 

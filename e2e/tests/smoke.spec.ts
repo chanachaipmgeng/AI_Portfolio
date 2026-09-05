@@ -50,4 +50,17 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.getByRole('heading', { name: 'Admin CMS' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
   });
+
+  test('resume.html hydrates from profile API', async ({ page }) => {
+    await page.goto('/resume.html');
+    await expect(page.getByRole('heading', { level: 1, name: /Chanachai Otepim/i })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByRole('heading', { name: /Professional summary/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^Experience$/i })).toBeVisible();
+    await expect(page.getByText(/Front-End Developer Manager/i).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Selected impact/i })).toBeVisible();
+    await expect(page.locator('#impact li').first()).toBeVisible();
+    await expect(page.getByRole('link', { name: /chanachai\.pmg\.eng@gmail\.com/i })).toBeVisible();
+  });
 });

@@ -20,6 +20,7 @@ App root: `apps/web/`.
 | `/admin/skills` | `features/admin` | Skills full CRUD |
 | `/admin/media` | `features/admin` | Media library (grid, upload, delete) |
 | `/admin/profile` | `features/admin` | Profile / experience / education / certs |
+| `/resume.html` | `public/resume.html` | Print/PDF resume — hydrates from `GET /profile` + projects (static competencies) |
 
 Lazy-loaded feature chunks keep the initial bundle small (~250 KB raw JS/CSS). Admin uses the same Fraunces/Sora light editorial theme (not a dark dashboard).
 
@@ -27,7 +28,11 @@ Lazy-loaded feature chunks keep the initial bundle small (~250 KB raw JS/CSS). A
 
 - JWT interceptor on `/api/v1/admin/**`; `FormData` multipart for media upload
 - Evidence rows: preview for `image`/`diagram`; **Upload** fills `url` from media API; external/`/assets/...` URLs still allowed
-- Public home/resume SEO Person JSON-LD reads profile API when available
+- Public home + Person JSON-LD + **`/resume.html`** read profile API when available (resume falls back to inline seed if API is down)
+
+### Print resume (`/resume.html`)
+
+Standalone HTML (not an Angular route) so print CSS stays clean without SPA chrome. Fetches `GET /api/v1/profile` for header/summary/experience/education/certs/contact and `GET /api/v1/projects` for Selected impact. Core competencies remain editorial static copy (not in Profile CMS schema).
 
 ## Home landing (R&D narrative)
 
@@ -131,7 +136,8 @@ Master index: [testing.md](./testing.md)
 - [ ] Graph: load → interact; legend + selection panel
 - [ ] Chat: stream tokens; cache badge when hit; citation hover preview
 - [ ] Vision (Compose): worker smooth; dropped counter rises when busy; main-thread janks
-- [ ] Admin hub → media upload → cover/evidence attach; profile edit reflects on home
+- [ ] Admin hub → media upload → cover/evidence attach; profile edit reflects on home + `/resume.html`
+- [ ] `/resume.html` print view shows CMS profile fields (not stale hardcode)
 - [ ] `prefers-reduced-motion` reduces hero animations
 
 ### Improve backlog
