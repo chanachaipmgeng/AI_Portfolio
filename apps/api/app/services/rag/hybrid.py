@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from typing import Any
 
 from app.persistence.neo4j.client import get_neo4j_driver
+from app.persistence.neo4j.indexes import PROJECT_VECTOR_INDEX, SKILL_VECTOR_INDEX
 from app.services.embeddings.service import cosine_similarity, embed_text
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -57,6 +61,55 @@ def weighted_rrf(
 
 async def dense_retrieve(question: str, limit: int = 8) -> list[RetrievalHit]:
     query_vec = await embed_text(question)
+    try:
+        hits = await _dense_retrieve_vector_index(query_vec, limit=limit)
+        if hits:
+            return hits
+    except Exception:  # noqa: BLE001
+        logger.info("Vector index dense retrieve unavailable; falling back to scan+cosine")
+    return await _dense_retrieve_scan(query_vec, limit=limit)
+
+
+async def _dense_retrieve_vector_index(
+    query_vec: list[float], *, limit: int
+) -> list[RetrievalHit]:
+    """ANN via Neo4j vector indexes (Project + Skill)."""
+    driver = get_neo4j_driver()
+    per_index = max(limit, 4)
+    hits: list[RetrievalHit] = []
+    async with driver.session() as session:
+        for index_name in (PROJECT_VECTOR_INDEX, SKILL_VECTOR_INDEX):
+            result = await session.run(
+                """
+                CALL db.index.vector.queryNodes($index_name, $k, $embedding)
+                YIELD node, score
+                RETURN node.id AS id,
+                       coalesce(node.title, node.name, node.slug, node.id) AS label,
+                       labels(node)[0] AS kind,
+                       coalesce(node.summary, node.methodology, node.category, '') AS text,
+                       score AS score
+                """,
+                index_name=index_name,
+                k=per_index,
+                embedding=query_vec,
+            )
+            async for record in result:
+                hits.append(
+                    RetrievalHit(
+                        id=str(record["id"]),
+                        label=str(record["label"]),
+                        kind=str(record["kind"]),
+                        text=str(record["text"] or record["label"]),
+                        score=float(record["score"]),
+                        channel="dense",
+                    )
+                )
+    hits.sort(key=lambda h: h.score, reverse=True)
+    return hits[:limit]
+
+
+async def _dense_retrieve_scan(query_vec: list[float], *, limit: int) -> list[RetrievalHit]:
+    """Fallback: scan embeddings and cosine in Python."""
     driver = get_neo4j_driver()
     hits: list[RetrievalHit] = []
     async with driver.session() as session:

@@ -15,6 +15,7 @@ from app.core.redis_client import close_redis
 from app.core.settings import get_settings
 from app.domain.enums import Neo4jSyncStatus
 from app.persistence.neo4j.client import close_neo4j_driver
+from app.persistence.neo4j.indexes import ensure_vector_indexes
 from app.persistence.postgres.database import Base, SessionLocal, engine
 from app.persistence.postgres import models as _models  # noqa: F401
 from app.persistence.postgres.models import Project
@@ -50,6 +51,11 @@ async def lifespan(_app: FastAPI):
     async with SessionLocal() as session:
         await seed_all(session)
         await session.execute(text("SELECT 1"))
+
+    try:
+        await ensure_vector_indexes()
+    except Exception:  # noqa: BLE001
+        logger.exception("Failed to ensure Neo4j vector indexes on startup")
 
     # Fire-and-forget so API becomes healthy quickly
     asyncio.create_task(_sync_pending_projects())

@@ -125,7 +125,7 @@ Routers under `apps/api/app/api/v1/` — full table in [api.md](./api.md).
 
 ### RAG pipeline (implemented)
 
-1. Dense retrieval — cosine over Neo4j node embeddings (local vectors)
+1. Dense retrieval — Neo4j `db.index.vector.queryNodes` over `project_embedding` / `skill_embedding` (scan+cosine fallback)
 2. Sparse retrieval — Cypher full-text / keyword-style matching
 3. Graph traversal — multi-hop along skill/project/tech edges
 4. Weighted Reciprocal Rank Fusion (WRRF)
@@ -151,7 +151,7 @@ Routers under `apps/api/app/api/v1/` — full table in [api.md](./api.md).
 | Nginx | Headers, gzip, SSE no-buffer, immutable static cache, multi-zone `limit_req` |
 | Docker networks | `edge` (nginx/web/api); `data` internal (postgres/redis/neo4j + api) |
 | Compose | `docker-compose.yml` + optional `docker-compose.prod.yml` |
-| Verify | `scripts/verify_hardening.py`, `verify_chat.py`, `verify_redis_limit.py` |
+| Verify | `scripts/verify_hardening.py`, `verify_chat.py`, `verify_redis_limit.py`, `verify_vector_index.py` |
 
 Default local site: `http://localhost:18080` (`NGINX_PORT`).
 
@@ -197,9 +197,9 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 ### ADR-008: Embeddings for GraphRAG
 
 - **Status:** Accepted (updated)
-- **Context:** Need dense retrieval and semantic cache without hard offline failures.
-- **Decision:** `EMBEDDING_PROVIDER=auto` uses Google `text-embedding-004` when `GOOGLE_API_KEY` is set; otherwise deterministic local hashing (64-d). Re-sync projects after switching providers so Neo4j vectors match.
-- **Consequences:** Mixed-dimension vectors score 0 in cosine; semantic cache entries are tagged by provider.
+- **Context:** Need dense retrieval and semantic cache without hard offline failures; avoid a separate vector DB in v1.
+- **Decision:** `EMBEDDING_PROVIDER=auto` uses Google `text-embedding-004` (768-d) when `GOOGLE_API_KEY` is set; otherwise deterministic local hashing (64-d). Neo4j holds native **vector indexes** (`project_embedding`, `skill_embedding`) created on API startup / sync; dense retrieve uses `db.index.vector.queryNodes` with scan+cosine fallback. Nodes store `embeddingProvider` + `embeddingDim`. Re-sync after switching providers; `ensure_vector_indexes` drops/recreates when dimensions change.
+- **Consequences:** Mixed-dimension vectors score 0 in cosine; semantic cache entries are tagged by provider; no dedicated vector DB product in v1.
 
 ### ADR-009: Leiden communities for graph workspace
 

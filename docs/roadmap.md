@@ -152,8 +152,8 @@ flowchart LR
 
 ## Out of scope for v1
 
-- Kafka / Debezium CDC
+- Kafka / Debezium CDC (explicitly not a follow-on P2 item — sync stays BackgroundTasks + Retry)
 - Separate admin SPA
 - Direct browser → Neo4j
 - Multi-tenant CMS
-- Hosted embedding / vector DB productization beyond Google API + local fallback
+- Separate hosted vector DB product (v1 uses Neo4j native vector indexes + Google/local embeddings)

@@ -107,8 +107,8 @@ Authoritative content always originates in PostgreSQL. Neo4j holds embeddings, r
 | Label | Key properties | Indexes / usage |
 |---|---|---|
 | `Person` | `id`, `name` | Portfolio person singleton (`portfolio-person`) |
-| `Skill` | `id`, `name`, `slug`, `category`, `embedding`, `degreeCentrality`, `leidenCommunity` | Dense retrieve + workspace |
-| `Project` | `id`, `slug`, `title`, `summary`, `embedding`, `degreeCentrality`, `leidenCommunity` | Dense retrieve + workspace |
+| `Skill` | `id`, `name`, `slug`, `category`, `embedding`, `embeddingProvider`, `embeddingDim`, `degreeCentrality`, `leidenCommunity` | Dense retrieve (vector index) + workspace |
+| `Project` | `id`, `slug`, `title`, `summary`, `embedding`, `embeddingProvider`, `embeddingDim`, `degreeCentrality`, `leidenCommunity` | Dense retrieve (vector index) + workspace |
 | `Technology` | `id`, `name`, `slug` | Extracted from methodology/text on sync |
 
 ### Relationship types
@@ -124,7 +124,8 @@ Authoritative content always originates in PostgreSQL. Neo4j holds embeddings, r
 - Provider: `EMBEDDING_PROVIDER` = `auto` | `google` | `local`
 - **Google:** `text-embedding-004` (768-d) when `GOOGLE_API_KEY` is set (`auto`/`google`)
 - **Local fallback:** hashing-trick 64-d (`app.services.embeddings.local`)
-- Stored on `Project` and `Skill` nodes as `embedding` lists
+- Stored on `Project` and `Skill` nodes as `embedding` lists plus `embeddingProvider` / `embeddingDim`
+- Neo4j vector indexes: `project_embedding`, `skill_embedding` on `embedding` (dimensions follow active provider; recreated on mismatch)
 - Re-sync projects after switching providers so dense retrieve stays consistent
 
 ### Pre-computed metrics (written on sync)
@@ -138,7 +139,7 @@ Frontend must **not** recompute these; it maps size/color from `GET /api/v1/grap
 
 ### Hybrid retrieval
 
-1. **Dense:** cosine similarity of query embedding vs node embeddings
+1. **Dense:** Neo4j `db.index.vector.queryNodes` (ANN); scan+cosine fallback if indexes unavailable
 2. **Sparse:** keyword / full-text style Cypher matches
 3. **Graph:** multi-hop along `HAS_SKILL` / `APPLIED_IN` / `USES_TECH`
 
@@ -197,5 +198,5 @@ Master index: [testing.md](./testing.md)
 | Pri | Item | Done when |
 |---|---|---|
 | P1 | Sync log UI depth | Done — edit page always shows logs + refresh; CMS list links to Edit / logs |
-| P2 | Real vector index / embeddings | Done — Google `text-embedding-004` when keyed; local hashing fallback |
+| P2 | Real vector index / embeddings | Done — Google/local embeddings + Neo4j vector indexes (`queryNodes`) |
 | P2 | True Leiden | Done — `leidenalg` Leiden; Louvain fallback only if import fails |

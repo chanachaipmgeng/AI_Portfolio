@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 
 GOOGLE_EMBEDDING_MODEL = "text-embedding-004"
 GOOGLE_EMBEDDING_DIM = 768
+LOCAL_EMBEDDING_DIM = 64
 
 
 def embedding_provider() -> str:
@@ -24,6 +25,11 @@ def embedding_provider() -> str:
         return "local"
     # auto
     return "google" if settings.google_api_key else "local"
+
+
+def embedding_dimensions() -> int:
+    """Vector size for the active provider (must match Neo4j vector index)."""
+    return GOOGLE_EMBEDDING_DIM if embedding_provider() == "google" else LOCAL_EMBEDDING_DIM
 
 
 async def embed_text(text: str) -> list[float]:
@@ -86,6 +92,9 @@ __all__ = [
     "embed_text",
     "embed_texts",
     "embed_text_local",
+    "embedding_dimensions",
     "embedding_provider",
+    "GOOGLE_EMBEDDING_DIM",
     "GOOGLE_EMBEDDING_MODEL",
+    "LOCAL_EMBEDDING_DIM",
 ]

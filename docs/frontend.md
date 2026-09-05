@@ -114,4 +114,4 @@ Master index: [testing.md](./testing.md)
 | P0 | Graph empty / loading states | Done — empty copy when 0 nodes; Sigma skipped |
 | P0 | Chat error UX | Done — readable 429 / SSE / HTTP errors |
 | P1 | Admin sync clarity | Done — notice + PENDING hint + Retrying state |
-| P2 | Playwright e2e | Done — `e2e/` smoke + CI job after Compose verify |
+| P2 | Playwright e2e | Done — smoke + chat Ask, admin login, vision isolation (`e2e/`) |

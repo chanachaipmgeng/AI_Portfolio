@@ -16,6 +16,7 @@ Individual scripts:
 | `scripts/verify_health.py` | Health + dependency fields |
 | `scripts/verify_projects.py` | Public projects + Six-Beat seed |
 | `scripts/verify_graph.py` | Graph workspace contract |
+| `scripts/verify_vector_index.py` | Neo4j `project_embedding` / `skill_embedding` via cypher-shell |
 | `scripts/verify_chat.py` | SSE stream + cache + 429 |
 | `scripts/verify_admin_sync.py` | Admin login + sync status |
 | `scripts/verify_hardening.py` | Headers, cache, chat/auth limits |
@@ -30,7 +31,7 @@ GitHub Actions (`.github/workflows/ci.yml`) on `push` / `pull_request` to `maste
 1. **Angular production build** (`apps/web`)
 2. **API compile + import** (`apps/api`)
 3. **Compose smoke** — `docker compose up --build` then `python scripts/verify_all.py`
-4. **Playwright e2e** — `e2e/` Chromium smoke against the same stack
+4. **Playwright e2e** — `e2e/` Chromium: smoke routes + chat Ask flow, admin login, vision COOP/COEP
 
 Local equivalent:
 
@@ -38,7 +39,8 @@ Local equivalent:
 cp .env.example .env
 docker compose up --build -d
 python scripts/verify_all.py
-cd e2e && npm ci && npx playwright install chromium && BASE_URL=http://localhost:18080 npm test
+cd e2e && npm ci && npx playwright install chromium && \
+  BASE_URL=http://localhost:18080 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=change-me npm test
 ```
 
 ## Section indexes
@@ -60,8 +62,14 @@ cd e2e && npm ci && npx playwright install chromium && BASE_URL=http://localhost
 - [ ] `/vision` (Compose URL): camera, worker mode smooth, dropped frames rise under load
 - [ ] `/admin`: login, sync badge PENDING→SYNCED, Retry on FAILED
 
-## Deferred (P2)
+## Explicitly out of v1
 
-- Dedicated vector DB / Neo4j vector index productization
-- Kafka / Debezium CDC (ADR-003)
-- Broader Playwright coverage beyond smoke routes
+These are **not** deferred backlog — they stay out of scope (see [roadmap.md](./roadmap.md)):
+
+- Kafka / Debezium CDC (ADR-003 — lean BackgroundTasks)
+- Separate hosted vector DB product (Neo4j native vector indexes cover dense retrieve)
+
+## Closed (was P2)
+
+- Neo4j vector indexes + `queryNodes` dense retrieve (scan fallback)
+- Broader Playwright coverage (`chat-flow`, `admin-flow`, `vision-isolation`)

@@ -11,6 +11,7 @@ SCRIPTS = [
     "verify_health",
     "verify_projects",
     "verify_graph",
+    "verify_vector_index",
     "verify_admin_sync",
     "verify_chat",
     "verify_hardening",

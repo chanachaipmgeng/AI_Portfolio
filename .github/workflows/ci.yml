@@ -88,6 +88,8 @@ jobs:
           BASE_URL: http://localhost:18080
           ADMIN_EMAIL: admin@example.com
           ADMIN_PASSWORD: change-me
+          NEO4J_USER: neo4j
+          NEO4J_PASSWORD: change-me-neo4j
         run: python scripts/verify_all.py
 
       - name: Setup Node for Playwright
@@ -101,6 +103,8 @@ jobs:
         working-directory: e2e
         env:
           BASE_URL: http://localhost:18080
+          ADMIN_EMAIL: admin@example.com
+          ADMIN_PASSWORD: change-me
           CI: true
         run: |
           npm ci

@@ -7,7 +7,12 @@ from uuid import UUID
 import networkx as nx
 
 from app.persistence.neo4j.client import get_neo4j_driver
-from app.services.embeddings.service import embed_text, embed_texts
+from app.persistence.neo4j.indexes import ensure_vector_indexes
+from app.services.embeddings.service import (
+    embed_texts,
+    embedding_dimensions,
+    embedding_provider,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -54,17 +59,22 @@ def extract_technologies(*texts: str) -> list[tuple[str, str]]:
 
 
 async def upsert_project_graph(payload: dict) -> None:
+    await ensure_vector_indexes()
     driver = get_neo4j_driver()
     project = payload["project"]
     skills = payload["skills"]
     technologies = payload["technologies"]
     project_embedding = payload["project_embedding"]
+    provider = embedding_provider()
+    dim = embedding_dimensions()
 
     async with driver.session() as session:
         await session.execute_write(_write_person)
-        await session.execute_write(_write_project, project, project_embedding)
+        await session.execute_write(
+            _write_project, project, project_embedding, provider, dim
+        )
         for skill in skills:
-            await session.execute_write(_write_skill, skill, project["id"])
+            await session.execute_write(_write_skill, skill, project["id"], provider, dim)
         for tech in technologies:
             await session.execute_write(_write_technology, tech, project["id"])
         await session.execute_write(_recompute_metrics)
@@ -88,7 +98,9 @@ async def _write_person(tx) -> None:
     )
 
 
-async def _write_project(tx, project: dict, embedding: list[float]) -> None:
+async def _write_project(
+    tx, project: dict, embedding: list[float], provider: str, dim: int
+) -> None:
     await tx.run(
         """
         MERGE (proj:Project {id: $id})
@@ -96,7 +108,9 @@ async def _write_project(tx, project: dict, embedding: list[float]) -> None:
             proj.title = $title,
             proj.summary = $summary,
             proj.methodology = $methodology,
-            proj.embedding = $embedding
+            proj.embedding = $embedding,
+            proj.embeddingProvider = $provider,
+            proj.embeddingDim = $dim
         WITH proj
         OPTIONAL MATCH (proj)<-[r:APPLIED_IN]-()
         DELETE r
@@ -110,10 +124,14 @@ async def _write_project(tx, project: dict, embedding: list[float]) -> None:
         summary=project.get("summary") or "",
         methodology=project.get("methodology") or "",
         embedding=embedding,
+        provider=provider,
+        dim=dim,
     )
 
 
-async def _write_skill(tx, skill: dict, project_id: str) -> None:
+async def _write_skill(
+    tx, skill: dict, project_id: str, provider: str, dim: int
+) -> None:
     embedding = skill.get("embedding") or []
     await tx.run(
         """
@@ -121,7 +139,9 @@ async def _write_skill(tx, skill: dict, project_id: str) -> None:
         SET s.name = $name,
             s.slug = $slug,
             s.category = $category,
-            s.embedding = $embedding
+            s.embedding = $embedding,
+            s.embeddingProvider = $provider,
+            s.embeddingDim = $dim
         WITH s
         MATCH (p:Person {id: $person_id})
         MERGE (p)-[:HAS_SKILL]->(s)
@@ -134,6 +154,8 @@ async def _write_skill(tx, skill: dict, project_id: str) -> None:
         slug=skill["slug"],
         category=skill.get("category"),
         embedding=embedding,
+        provider=provider,
+        dim=dim,
         person_id=PERSON_ID,
         project_id=project_id,
     )
