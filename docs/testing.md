@@ -24,6 +24,21 @@ Individual scripts:
 
 Pass criteria: `verify_all.py` exits **0**.
 
+## Browser screenshot report (HTML)
+
+Full visual tour of public + admin screens (with checks) writes:
+
+- `docs/test-report/index.html`
+- `docs/test-report/screenshots/*.png`
+- `docs/test-report/results.json`
+
+```bash
+cd e2e
+BASE_URL=http://localhost:18080 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=change-me npm run test:report
+```
+
+Open `docs/test-report/index.html` in a browser. Vision camera inference remains manual-only (UI is covered).
+
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`) on `push` / `pull_request` to `master`:

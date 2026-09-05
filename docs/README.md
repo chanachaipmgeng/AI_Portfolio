@@ -11,6 +11,7 @@ Current system docs for **AI_Portfolio** (Phases 1–7 + **Phase 8 Full CMS / me
 | [security.md](./security.md) | Ops / security | Isolation, headers, rate limits, media upload rules |
 | [runbook.md](./runbook.md) | Ops | Bring-up, volumes (`media_data`), verify, troubleshooting |
 | [testing.md](./testing.md) | QA | Smoke matrix, Playwright (incl. admin-media), CI |
+| [test-report/index.html](./test-report/index.html) | QA | Browser screenshot tour (regenerate: `e2e` → `npm run test:report`) |
 | [roadmap.md](./roadmap.md) | Planning | Phase history (1–8) |
 | [blueprint-alignment.md](./blueprint-alignment.md) | Reviewers | Vision-doc vs shipped stack (keep / skip / polish) |
 | [../contracts/openapi.yaml](../contracts/openapi.yaml) | Contract | OpenAPI 3.1 source of truth |
