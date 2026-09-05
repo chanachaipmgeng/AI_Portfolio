@@ -51,13 +51,17 @@ export class ChatPage {
 
       if (response.status === 429) {
         this.rateLimited.set(true);
-        this.error.set('Rate limit: max 5 questions per minute per IP.');
+        this.error.set(
+          'Too many questions from this network — limit is 5 per minute. Wait about a minute and try again.',
+        );
         this.messages.update((items) => items.slice(0, -1));
         return;
       }
 
       if (!response.ok || !response.body) {
-        throw new Error(`Chat failed (${response.status})`);
+        this.error.set(await this.friendlyHttpError(response));
+        this.dropEmptyAssistant();
+        return;
       }
 
       const reader = response.body.getReader();
@@ -65,6 +69,7 @@ export class ChatPage {
       let buffer = '';
       let cached = false;
       let sources: ChatSource[] = [];
+      let sawError = false;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -83,13 +88,19 @@ export class ChatPage {
           if (!line) {
             continue;
           }
-          const payload = JSON.parse(line.slice(5).trim()) as {
+          let payload: {
             type: string;
             text?: string;
             cached?: boolean;
             sources?: ChatSource[];
             answer?: string;
+            message?: string;
           };
+          try {
+            payload = JSON.parse(line.slice(5).trim());
+          } catch {
+            continue;
+          }
 
           if (payload.type === 'meta') {
             cached = !!payload.cached;
@@ -105,21 +116,49 @@ export class ChatPage {
             } else {
               this.patchAssistant({ cached, sources });
             }
+          } else if (payload.type === 'error') {
+            sawError = true;
+            this.error.set(
+              'The assistant could not finish that answer. Please try a shorter question in a moment.',
+            );
+            this.dropEmptyAssistant();
           }
         }
       }
-    } catch {
-      this.error.set('Unable to stream an answer. Is the API running?');
-      this.messages.update((items) => {
-        const copy = [...items];
-        if (copy.at(-1)?.role === 'assistant' && !copy.at(-1)?.text) {
-          copy.pop();
+
+      if (!sawError) {
+        const last = this.messages().at(-1);
+        if (last?.role === 'assistant' && !last.text.trim()) {
+          this.error.set('No answer was returned. Please try again.');
+          this.dropEmptyAssistant();
         }
-        return copy;
-      });
+      }
+    } catch {
+      this.error.set('Unable to reach the chat service. Check that the site API is running, then retry.');
+      this.dropEmptyAssistant();
     } finally {
       this.streaming.set(false);
     }
+  }
+
+  private async friendlyHttpError(response: Response): Promise<string> {
+    if (response.status >= 500) {
+      return 'Chat is temporarily unavailable. Please try again shortly.';
+    }
+    if (response.status === 422) {
+      return 'That question could not be accepted. Try rephrasing it.';
+    }
+    return `Chat request failed (${response.status}). Please try again.`;
+  }
+
+  private dropEmptyAssistant(): void {
+    this.messages.update((items) => {
+      const copy = [...items];
+      if (copy.at(-1)?.role === 'assistant' && !copy.at(-1)?.text) {
+        copy.pop();
+      }
+      return copy;
+    });
   }
 
   private appendAssistantToken(token: string): void {

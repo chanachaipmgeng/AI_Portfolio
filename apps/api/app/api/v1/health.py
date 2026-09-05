@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,7 +11,7 @@ router = APIRouter(tags=["health"])
 
 
 @router.get("/health", response_model=HealthResponse)
-async def get_health(db: AsyncSession = Depends(get_db)) -> HealthResponse:
+async def get_health(response: Response, db: AsyncSession = Depends(get_db)) -> HealthResponse:
     postgres_status = "down"
     try:
         await db.execute(text("SELECT 1"))
@@ -29,6 +29,11 @@ async def get_health(db: AsyncSession = Depends(get_db)) -> HealthResponse:
         overall = "degraded"
     else:
         overall = "error"
+
+    # Keep 200 for ok/degraded so partial outages remain observable.
+    # Full outage returns 503 for deploy gates.
+    if overall == "error":
+        response.status_code = 503
 
     return HealthResponse(
         status=overall,

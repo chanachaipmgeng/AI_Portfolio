@@ -13,6 +13,9 @@
   @if (error()) {
     <p class="error" role="alert">{{ error() }}</p>
   }
+  @if (notice()) {
+    <p class="notice" role="status">{{ notice() }}</p>
+  }
 
   <section aria-labelledby="projects-heading">
     <h2 id="projects-heading">Projects</h2>
@@ -40,13 +43,23 @@
                 <span class="badge" [attr.data-status]="project.neo4jSyncStatus">{{
                   project.neo4jSyncStatus
                 }}</span>
+                @if (project.neo4jSyncStatus === 'PENDING') {
+                  <div class="sync-hint">Background sync in progress…</div>
+                }
                 @if (project.syncError) {
                   <div class="sync-error">{{ project.syncError }}</div>
                 }
               </td>
               <td class="row-actions">
+                <a [routerLink]="['/admin/projects', project.id]" class="link-btn">Edit / logs</a>
                 @if (project.neo4jSyncStatus !== 'SYNCED') {
-                  <button type="button" (click)="retry(project)">Retry</button>
+                  <button
+                    type="button"
+                    (click)="retry(project)"
+                    [disabled]="retryingId() === project.id"
+                  >
+                    {{ retryingId() === project.id ? 'Retrying…' : 'Retry' }}
+                  </button>
                 }
                 <button type="button" class="danger" (click)="remove(project)">Delete</button>
               </td>

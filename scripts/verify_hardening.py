@@ -1,33 +1,17 @@
 #!/usr/bin/env python3
-"""Verify Phase 7 hardening: security headers, cache, chat rate limit."""
+"""Verify Phase 7 hardening: security headers, cache, chat + auth rate limits."""
 
 from __future__ import annotations
 
 import json
 import os
 import sys
-import urllib.error
-import urllib.request
+import uuid
 
-BASE = os.environ.get("BASE_URL", "http://localhost:18080").rstrip("/")
-
-
-def fetch(path: str, method: str = "GET", body: bytes | None = None, headers: dict | None = None):
-    req = urllib.request.Request(
-        f"{BASE}{path}",
-        data=body,
-        method=method,
-        headers=headers or {},
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            return resp.status, dict(resp.headers), resp.read()
-    except urllib.error.HTTPError as exc:
-        return exc.code, dict(exc.headers), exc.read()
+from verify_lib import BASE, fetch
 
 
 def require_header(headers: dict, name: str, expected_substr: str | None = None) -> None:
-    # urllib may fold duplicate headers with commas
     keys = {k.lower(): v for k, v in headers.items()}
     value = keys.get(name.lower())
     if not value:
@@ -37,9 +21,9 @@ def require_header(headers: dict, name: str, expected_substr: str | None = None)
 
 
 def main() -> int:
-    print(f"Checking {BASE}")
+    print(f"Checking hardening at {BASE}")
 
-    status, headers, body = fetch("/")
+    status, headers, _ = fetch("/")
     assert status == 200, status
     for name, expected in [
         ("Cross-Origin-Opener-Policy", "same-origin"),
@@ -47,6 +31,7 @@ def main() -> int:
         ("X-Content-Type-Options", "nosniff"),
         ("X-Frame-Options", "SAMEORIGIN"),
         ("Referrer-Policy", "strict-origin-when-cross-origin"),
+        ("Permissions-Policy", "camera=(self)"),
     ]:
         require_header(headers, name, expected)
     print("OK headers on /")
@@ -62,11 +47,10 @@ def main() -> int:
     require_header(headers, "Cross-Origin-Embedder-Policy", "credentialless")
     print("OK model cache + isolation headers")
 
-    # Burn chat limit (Nginx + Redis). Accept either success stream or 429.
     got_429 = False
     for i in range(8):
-        payload = json.dumps({"question": f"hardening probe {i}"}).encode()
-        status, headers, _ = fetch(
+        payload = json.dumps({"question": f"hardening probe {uuid.uuid4()} {i}"}).encode()
+        status, _, _ = fetch(
             "/api/v1/chat/stream",
             method="POST",
             body=payload,
@@ -80,6 +64,38 @@ def main() -> int:
             raise AssertionError(f"Unexpected chat status {status}")
     assert got_429, "Expected chat rate limit 429 within 8 requests"
     print("OK chat rate limit returns 429")
+
+    # Nginx auth_limit: 10/min burst 3 — burn with bad passwords
+    email = os.environ.get("ADMIN_EMAIL", "admin@example.com")
+    auth_429 = False
+    for i in range(16):
+        payload = json.dumps({"email": email, "password": f"wrong-{uuid.uuid4()}"}).encode()
+        status, _, _ = fetch(
+            "/api/v1/admin/auth/login",
+            method="POST",
+            body=payload,
+            headers={"Content-Type": "application/json"},
+        )
+        print(f"  auth attempt {i + 1}: {status}")
+        if status == 429:
+            auth_429 = True
+            break
+        # 401 is expected for bad password before limit trips
+        assert status in (401, 422, 429), status
+    assert auth_429, "Expected auth_limit 429 within login burst"
+    print("OK auth rate limit returns 429")
+
+    # Soft api_limit probe (60r/m, burst 30) — rapid health GETs should trip 429
+    api_429 = False
+    for i in range(40):
+        status, _, _ = fetch("/api/v1/health")
+        if status == 429:
+            api_429 = True
+            print(f"  api_limit tripped at attempt {i + 1}")
+            break
+        assert status == 200, status
+    assert api_429, "Expected api_limit 429 within rapid health probes"
+    print("OK api_limit returns 429 under burst")
 
     print("All hardening checks passed.")
     return 0

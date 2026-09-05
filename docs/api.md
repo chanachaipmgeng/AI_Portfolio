@@ -107,3 +107,35 @@ Nginx applies a tighter limit on login (`auth_limit`).
 ```
 
 Validation errors use FastAPI’s 422 `detail` array plus `request_id`.
+
+---
+
+## Test & improve
+
+Master index: [testing.md](./testing.md)
+
+### Must-pass smoke
+
+| Case | Script / check | Pass when |
+|---|---|---|
+| Health | `verify_health.py` | `status` is `ok`; postgres/neo4j/redis are `up` |
+| Projects list + seed | `verify_projects.py` | seed slug present; Six-Beat fields non-empty |
+| Graph workspace | `verify_graph.py` | nodes/edges; centrality + community fields present |
+| Chat SSE | `verify_chat.py` | `meta`/`token`/`done`; near-dup may cache; 429 within burst |
+| Admin + sync | `verify_admin_sync.py` | JWT login; projects list; sync status in PENDING/SYNCED/FAILED |
+
+### Manual checklist
+
+- [ ] Chat shows readable message on 429 (no raw JSON dump)
+- [ ] Chat SSE `{type:"error"}` shows user-safe message
+- [ ] Admin Retry on FAILED re-queues and badge updates
+- [ ] Health returns `degraded`/`error` when a dependency is down (JSON `status`)
+
+### Improve backlog
+
+| Pri | Item | Done when |
+|---|---|---|
+| P0 | Readable chat 429 / SSE error UX | Done — friendly copy in chat page |
+| P0 | Health status consistency | Done — JSON `status`; HTTP 503 when overall `error` |
+| P1 | Admin sync feedback | Done — notice banner + PENDING hint + retry busy state |
+| P2 | Hosted embeddings | Dense retrieve quality beyond hashing trick (ADR-008) |

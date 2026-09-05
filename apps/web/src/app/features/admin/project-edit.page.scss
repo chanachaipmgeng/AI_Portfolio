@@ -121,22 +121,74 @@ fieldset {
 .logs {
   margin-top: 2.5rem;
 
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.35rem;
+
+    h2 {
+      margin: 0;
+    }
+  }
+
+  &__lede,
+  &__empty {
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .refresh {
+    padding: 0.4rem 0.75rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
   ul {
     list-style: none;
     padding: 0;
-    margin: 0;
+    margin: 1rem 0 0;
     display: grid;
     gap: 0.75rem;
   }
 
   li {
-    padding: 0.75rem 0;
+    padding: 0.85rem 0;
     border-top: 1px solid color-mix(in srgb, var(--brand) 10%, transparent);
   }
 
-  span,
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    align-items: baseline;
+    margin-bottom: 0.35rem;
+    font-size: 0.85rem;
+  }
+
+  .badge {
+    font-weight: 700;
+    letter-spacing: 0.04em;
+
+    &[data-status='SYNCED'] {
+      color: var(--accent);
+    }
+    &[data-status='PENDING'] {
+      color: #8a6d1d;
+    }
+    &[data-status='FAILED'] {
+      color: #8b2e2e;
+    }
+  }
+
+  time,
+  .duration,
   p {
     color: var(--ink-muted);
     font-size: 0.85rem;
+    margin: 0;
   }
 }

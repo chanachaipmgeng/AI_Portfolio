@@ -15,6 +15,7 @@ GraphRAG chat, interactive knowledge graph, on-device YOLOv8 vision, and admin C
 | [docs/frontend.md](docs/frontend.md) | Angular routes, vision, CWV |
 | [docs/security.md](docs/security.md) | Isolation, headers, rate limits |
 | [docs/runbook.md](docs/runbook.md) | Bring-up, verify, troubleshooting |
+| [docs/testing.md](docs/testing.md) | Smoke matrix & improve backlog |
 | [docs/roadmap.md](docs/roadmap.md) | Phase history (all done) |
 | [contracts/openapi.yaml](contracts/openapi.yaml) | OpenAPI 3.1 contract |
 
@@ -72,7 +73,5 @@ Proxies `/api` → `http://localhost:18080`. Use the Compose site for Vision (CO
 ### Verify
 
 ```bash
-python scripts/verify_hardening.py
-python scripts/verify_chat.py
-python scripts/verify_redis_limit.py
+python scripts/verify_all.py
 ```

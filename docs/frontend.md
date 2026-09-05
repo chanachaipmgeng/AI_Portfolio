@@ -83,3 +83,35 @@ npm start   # proxy /api → http://localhost:18080 (see proxy.conf.json)
 ```
 
 Prefer the Compose URL for vision and production-like headers.
+
+---
+
+## Test & improve
+
+Master index: [testing.md](./testing.md)
+
+### Must-pass smoke
+
+| Case | How | Pass when |
+|---|---|---|
+| Public pages reachable | Manual / browser | `/`, `/work/:slug`, `/graph`, `/chat`, `/vision` load |
+| Graph empty | Manual + API empty payload | Empty state; no Sigma crash |
+| Chat errors | Manual after 429 | Friendly rate-limit copy |
+| Vision assets | `verify_hardening.py` | `/models/yolov8n.onnx` 200 + COEP |
+
+### Manual checklist
+
+- [ ] Six-Beat case study + JSON-LD in view-source
+- [ ] Graph: load → interact; legend + selection panel
+- [ ] Chat: stream tokens; cache badge when hit
+- [ ] Vision (Compose): worker smooth; dropped counter rises when busy; main-thread janks
+- [ ] `prefers-reduced-motion` reduces hero animations
+
+### Improve backlog
+
+| Pri | Item | Done when |
+|---|---|---|
+| P0 | Graph empty / loading states | Done — empty copy when 0 nodes; Sigma skipped |
+| P0 | Chat error UX | Done — readable 429 / SSE / HTTP errors |
+| P1 | Admin sync clarity | Done — notice + PENDING hint + Retrying state |
+| P2 | Playwright e2e | Critical paths automated in CI |

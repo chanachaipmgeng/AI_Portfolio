@@ -23,9 +23,14 @@
     <p class="status">Loading workspace…</p>
   } @else if (error()) {
     <p class="status status--error" role="alert">{{ error() }}</p>
+  } @else if (empty()) {
+    <p class="status" role="status">
+      No graph nodes yet. Publish a project in Admin and wait for Neo4j sync to reach
+      <strong>SYNCED</strong>, then refresh this page.
+    </p>
   }
 
-  <div class="stage">
+  <div class="stage" [class.stage--empty]="empty() && !loading() && !error()">
     <div #canvasHost class="canvas" role="img" aria-label="Interactive knowledge graph"></div>
 
     <aside class="legend" aria-label="Legend">

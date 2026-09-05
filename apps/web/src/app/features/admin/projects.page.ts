@@ -18,7 +18,9 @@ export class AdminProjectsPage implements OnInit {
   readonly projects = signal<AdminProject[]>([]);
   readonly skills = signal<Skill[]>([]);
   readonly error = signal<string | null>(null);
+  readonly notice = signal<string | null>(null);
   readonly loading = signal(true);
+  readonly retryingId = signal<string | null>(null);
   readonly skillName = signal('');
   readonly skillSlug = signal('');
   readonly skillCategory = signal('');
@@ -45,12 +47,26 @@ export class AdminProjectsPage implements OnInit {
   }
 
   retry(project: AdminProject): void {
+    this.error.set(null);
+    this.notice.set(`Re-queued sync for “${project.title}”…`);
+    this.retryingId.set(project.id);
     this.adminApi.retrySync(project.id).subscribe({
       next: (updated) => {
         this.projects.update((items) => items.map((p) => (p.id === updated.id ? updated : p)));
-        setTimeout(() => this.reload(), 1500);
+        this.notice.set(
+          `Sync status for “${updated.title}” is now ${updated.neo4jSyncStatus}. Refreshing shortly…`,
+        );
+        setTimeout(() => {
+          this.reload();
+          this.retryingId.set(null);
+          this.notice.set(`Last refresh complete. Check the Sync column for “${updated.title}”.`);
+        }, 1500);
       },
-      error: () => this.error.set('Retry failed.'),
+      error: () => {
+        this.error.set('Retry failed. Confirm you are still logged in, then try again.');
+        this.retryingId.set(null);
+        this.notice.set(null);
+      },
     });
   }
 

@@ -22,6 +22,7 @@ export class AdminProjectEditPage implements OnInit {
   readonly skills = signal<Skill[]>([]);
   readonly selectedSkillIds = signal<string[]>([]);
   readonly syncLogs = signal<SyncLog[]>([]);
+  readonly logsLoading = signal(false);
   readonly status = signal<string | null>(null);
   readonly error = signal<string | null>(null);
   readonly saving = signal(false);
@@ -72,10 +73,36 @@ export class AdminProjectEditPage implements OnInit {
           return;
         }
         this.patchProject(project);
-        this.adminApi.syncLogs(id).subscribe({ next: (logs) => this.syncLogs.set(logs) });
+        this.refreshLogs();
       },
       error: () => this.error.set('Failed to load project.'),
     });
+  }
+
+  refreshLogs(): void {
+    const id = this.projectId();
+    if (!id) {
+      return;
+    }
+    this.logsLoading.set(true);
+    this.adminApi.syncLogs(id).subscribe({
+      next: (logs) => {
+        this.syncLogs.set(logs);
+        this.logsLoading.set(false);
+      },
+      error: () => {
+        this.logsLoading.set(false);
+        this.error.set('Could not load sync logs.');
+      },
+    });
+  }
+
+  formatWhen(value: string): string {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return value;
+    }
+    return date.toLocaleString();
   }
 
   resultGroup() {
@@ -160,7 +187,7 @@ export class AdminProjectEditPage implements OnInit {
           this.router.navigateByUrl(`/admin/projects/${project.id}`);
         } else {
           this.patchProject(project);
-          this.adminApi.syncLogs(project.id).subscribe({ next: (logs) => this.syncLogs.set(logs) });
+          this.refreshLogs();
           setTimeout(() => this.refreshStatus(project.id), 1500);
         }
       },
@@ -179,8 +206,10 @@ export class AdminProjectEditPage implements OnInit {
     this.adminApi.retrySync(id).subscribe({
       next: (project) => {
         this.status.set(`Retry queued — ${project.neo4jSyncStatus}`);
+        this.refreshLogs();
         setTimeout(() => this.refreshStatus(id), 1500);
       },
+      error: () => this.error.set('Retry failed.'),
     });
   }
 
@@ -192,7 +221,7 @@ export class AdminProjectEditPage implements OnInit {
           this.status.set(`Sync ${project.neo4jSyncStatus}`);
           this.patchProject(project);
         }
-        this.adminApi.syncLogs(id).subscribe({ next: (logs) => this.syncLogs.set(logs) });
+        this.refreshLogs();
       },
     });
   }

@@ -74,4 +74,35 @@ Redis chat limiter is a **sliding-window counter** (`ratelimit:chat:{ip}`, 60s T
 - Switches API logs to JSON lines
 - Adds restart policies, log rotation, and memory caps
 
-Verify with `python scripts/verify_hardening.py`.
+Verify with `python scripts/verify_hardening.py` (also via `python scripts/verify_all.py`).
+
+---
+
+## Test & improve
+
+Master index: [testing.md](./testing.md)
+
+### Must-pass smoke
+
+| Case | Script | Pass when |
+|---|---|---|
+| Isolation headers | `verify_hardening.py` | COOP/COEP/nosniff/frame/referrer/Permissions-Policy present |
+| Request ID | `verify_hardening.py` | `X-Request-ID` on `/api/v1/health` |
+| Chat rate limit | `verify_hardening.py` | 429 within ~8 chat posts |
+| Auth rate limit | `verify_hardening.py` | Login burst eventually 429 (Nginx `auth_limit`) |
+| API rate limit | `verify_hardening.py` | Rapid `/api/v1/health` eventually 429 (`api_limit`) |
+| Model cache | `verify_hardening.py` | ONNX HEAD has `Cache-Control` + COEP |
+
+### Manual checklist
+
+- [ ] Prod overlay: `/docs` unavailable when `APP_ENV=production`
+- [ ] DB/Redis/Neo4j not published on host ports
+- [ ] Vision camera works only with COOP/COEP (Compose URL)
+
+### Improve backlog
+
+| Pri | Item | Done when |
+|---|---|---|
+| P0 | Hardening script covers Permissions-Policy + auth_limit | Done — asserted in `verify_hardening.py` |
+| P1 | api_limit / limit_conn probes | Done — soft `api_limit` 429 probe via rapid `/health` |
+| P2 | CI security gate | Headers verified on every PR |

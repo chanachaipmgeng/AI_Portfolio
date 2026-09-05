@@ -70,9 +70,19 @@ table {
 
 .slug,
 .sync-error,
+.sync-hint,
 .cat {
   color: var(--ink-muted);
   font-size: 0.8rem;
+}
+
+.notice {
+  color: var(--accent);
+  margin: 0 0 1rem;
+}
+
+.error {
+  color: #8b2e2e;
 }
 
 .badge {
@@ -96,6 +106,18 @@ table {
   display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
+  align-items: center;
+
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.6rem;
+    background: color-mix(in srgb, var(--brand) 8%, transparent);
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
 
   button {
     border: 0;
@@ -147,10 +169,6 @@ table {
     cursor: pointer;
     font-weight: 600;
   }
-}
-
-.error {
-  color: #8b2e2e;
 }
 
 h2 {

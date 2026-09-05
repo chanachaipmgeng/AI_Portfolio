@@ -1,0 +1,49 @@
+# Testing & improve matrix
+
+Post-v1 regression guide for AI_Portfolio. Run against Compose (`BASE_URL`, default `http://localhost:18080`).
+
+## How to run automated smoke
+
+```bash
+docker compose up --build -d
+python scripts/verify_all.py
+```
+
+Individual scripts:
+
+| Script | Area |
+|---|---|
+| `scripts/verify_health.py` | Health + dependency fields |
+| `scripts/verify_projects.py` | Public projects + Six-Beat seed |
+| `scripts/verify_graph.py` | Graph workspace contract |
+| `scripts/verify_chat.py` | SSE stream + cache + 429 |
+| `scripts/verify_admin_sync.py` | Admin login + sync status |
+| `scripts/verify_hardening.py` | Headers, cache, chat/auth limits |
+| `scripts/verify_redis_limit.py` | Redis limiter via edge URL |
+
+Pass criteria: `verify_all.py` exits **0**.
+
+## Section indexes
+
+| Section | Detail matrix |
+|---|---|
+| API / Chat / Sync | [api.md § Test & improve](./api.md#test--improve) |
+| Frontend | [frontend.md § Test & improve](./frontend.md#test--improve) |
+| Data / Sync | [data-model.md § Test & improve](./data-model.md#test--improve) |
+| Security / Edge | [security.md § Test & improve](./security.md#test--improve) |
+| Ops | [runbook.md](./runbook.md) |
+
+## Manual checklist (cross-cutting)
+
+- [ ] `/` hero brand + featured CTA; Lighthouse CWV spot-check
+- [ ] `/work/graph-rag-portfolio-platform` six beats visible; View-source has JSON-LD
+- [ ] `/graph` interactive; empty state if no nodes
+- [ ] `/chat` streams tokens; 429 message readable; SSE error readable
+- [ ] `/vision` (Compose URL): camera, worker mode smooth, dropped frames rise under load
+- [ ] `/admin`: login, sync badge PENDING→SYNCED, Retry on FAILED
+
+## Deferred (P2)
+
+- Hosted embeddings / vector DB (ADR-008)
+- Playwright e2e suite + CI
+- Kafka / Debezium CDC (ADR-003)

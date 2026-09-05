@@ -1,48 +1,77 @@
-import json
-import urllib.error
-import urllib.request
+#!/usr/bin/env python3
+"""Verify GraphRAG SSE stream, semantic cache, and chat rate limit."""
 
-URL = "http://localhost:18080/api/v1/chat/stream"
+from __future__ import annotations
+
+import json
+import sys
+import uuid
+
+from verify_lib import BASE, fetch
 
 
 def chat(question: str) -> tuple[int, str]:
-    req = urllib.request.Request(
-        URL,
-        data=json.dumps({"question": question}).encode("utf-8"),
-        headers={"Content-Type": "application/json", "Accept": "text/event-stream"},
+    status, _, raw = fetch(
+        "/api/v1/chat/stream",
         method="POST",
+        body=json.dumps({"question": question}).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Accept": "text/event-stream"},
+        timeout=90,
     )
-    try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            body = resp.read().decode("utf-8", errors="replace")
-            return resp.status, body
-    except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="replace")
-        return exc.code, body
+    return status, raw.decode("utf-8", errors="replace")
 
 
-def main() -> None:
+def has_event(body: str, event_type: str) -> bool:
+    for line in body.splitlines():
+        if not line.startswith("data:"):
+            continue
+        try:
+            payload = json.loads(line[5:].strip())
+        except json.JSONDecodeError:
+            continue
+        if payload.get("type") == event_type:
+            return True
+    return False
+
+
+def main() -> int:
+    print(f"Checking chat at {BASE}")
     q = "How does GraphRAG connect skills to projects in this portfolio?"
     code1, body1 = chat(q)
-    print("CALL1", code1)
-    print(body1[:800])
-    print("token", '"type": "token"' in body1 or '"type":"token"' in body1)
-    print("cached1", '"cached": true' in body1 or '"cached":true' in body1)
+    assert code1 == 200, f"CALL1 {code1} {body1[:300]}"
+    assert has_event(body1, "meta"), "missing meta"
+    assert has_event(body1, "token") or has_event(body1, "done"), "missing token/done"
+    assert has_event(body1, "done"), "missing done"
+    print("OK SSE meta/token/done")
 
     code2, body2 = chat(q)
-    print(
-        "CALL2",
-        code2,
-        "cached2",
-        '"cached": true' in body2 or '"cached":true' in body2,
-    )
+    if code2 == 200:
+        # Cache is best-effort; do not fail hard if window already exhausted
+        cached = '"cached": true' in body2 or '"cached":true' in body2
+        print("OK second call", "cached" if cached else "uncached_or_fresh")
+    elif code2 == 429:
+        print("OK second call rate-limited (window already hot)")
+    else:
+        raise AssertionError(f"CALL2 unexpected {code2}")
 
-    codes = []
-    for i in range(1, 7):
-        code, _ = chat(f"Unique rate probe {i} about FastAPI BackgroundTasks Neo4j sync")
-        codes.append(code)
-    print("rate codes", codes)
+    got_429 = code2 == 429
+    for i in range(8):
+        if got_429:
+            break
+        code, _ = chat(f"rate-probe-{uuid.uuid4()}-{i}")
+        print(f"  rate attempt {i + 1}: {code}")
+        if code == 429:
+            got_429 = True
+            break
+        assert code == 200, code
+    assert got_429, "expected chat 429 within probes"
+    print("OK chat rate limit 429")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        raise SystemExit(main())
+    except Exception as exc:  # noqa: BLE001
+        print(f"FAIL: {exc}", file=sys.stderr)
+        raise SystemExit(1)

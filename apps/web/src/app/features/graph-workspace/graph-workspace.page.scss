@@ -64,6 +64,14 @@ h1 {
   @media (min-width: 960px) {
     grid-template-columns: minmax(0, 1fr) 14rem;
   }
+
+  &--empty .canvas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 12rem;
+    opacity: 0.55;
+  }
 }
 
 .canvas {

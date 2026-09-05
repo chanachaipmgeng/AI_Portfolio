@@ -1,35 +1,45 @@
-import json
-import time
-import urllib.error
-import urllib.request
+#!/usr/bin/env python3
+"""Verify Redis chat rate limit via the public edge URL (Nginx + Redis)."""
 
-# Hit API directly (bypass Nginx) to verify Redis 429
-URL = "http://api:8000/api/v1/chat/stream"
+from __future__ import annotations
+
+import json
+import sys
+import time
+import uuid
+
+from verify_lib import BASE, fetch
 
 
 def chat(question: str) -> int:
-    req = urllib.request.Request(
-        URL,
-        data=json.dumps({"question": question}).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+    status, _, _ = fetch(
+        "/api/v1/chat/stream",
         method="POST",
+        body=json.dumps({"question": question}).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        timeout=60,
     )
-    try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            resp.read()
-            return resp.status
-    except urllib.error.HTTPError as exc:
-        return exc.code
+    return status
 
 
-def main() -> None:
+def main() -> int:
+    print(f"Checking Redis/Nginx chat limit at {BASE}")
     codes = []
-    for i in range(1, 8):
-        codes.append(chat(f"redis-rate-check-{time.time()}-{i}"))
-    print("api-direct codes", codes)
+    for i in range(8):
+        code = chat(f"redis-rate-check-{time.time()}-{uuid.uuid4()}-{i}")
+        codes.append(code)
+        print(f"  attempt {i + 1}: {code}")
+        if code == 429:
+            break
+        assert code == 200, codes
     assert 429 in codes, codes
-    print("redis 429 ok")
+    print("OK redis/edge 429")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        raise SystemExit(main())
+    except Exception as exc:  # noqa: BLE001
+        print(f"FAIL: {exc}", file=sys.stderr)
+        raise SystemExit(1)

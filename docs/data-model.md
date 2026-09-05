@@ -169,3 +169,31 @@ On each successful project write (`app.services.sync.project_sync` → `upsert_p
 6. Set `projects.neo4j_sync_status = SYNCED` (or `FAILED` + `sync_error` + `sync_logs` row)
 
 Delete path: admin delete enqueues Neo4j project subgraph cleanup.
+
+---
+
+## Test & improve
+
+Master index: [testing.md](./testing.md)
+
+### Must-pass smoke
+
+| Case | Script / check | Pass when |
+|---|---|---|
+| Sync statuses | `verify_admin_sync.py` | Listed projects use PENDING / SYNCED / FAILED only |
+| Graph metrics | `verify_graph.py` | Nodes expose `degreeCentrality` and `leidenCommunity` (Louvain-backed) |
+| Redis chat key | `verify_chat.py` / `verify_redis_limit.py` | 429 after window exceeded |
+
+### Manual checklist
+
+- [ ] Create/update project → PENDING → SYNCED (or FAILED + sync_error)
+- [ ] Retry from FAILED returns to PENDING then SYNCED
+- [ ] Delete removes project from graph workspace after refresh
+
+### Improve backlog
+
+| Pri | Item | Done when |
+|---|---|---|
+| P1 | Sync log UI depth | Done — edit page always shows logs + refresh; CMS list links to Edit / logs |
+| P2 | Real vector index / embeddings | Replace hashing embeddings (ADR-008) |
+| P2 | True Leiden | Replace Louvain if product requires Leiden algorithm |

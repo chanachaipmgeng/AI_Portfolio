@@ -104,12 +104,20 @@ Production overlay disables FastAPI `/docs` and OpenAPI HTTP routes.
 ## Verify
 
 ```bash
-python scripts/verify_hardening.py   # headers, model cache, chat 429
-python scripts/verify_chat.py        # SSE happy path
-python scripts/verify_redis_limit.py # Redis limiter behavior
+python scripts/verify_all.py
+# or individually:
+python scripts/verify_health.py
+python scripts/verify_projects.py
+python scripts/verify_graph.py
+python scripts/verify_admin_sync.py
+python scripts/verify_chat.py
+python scripts/verify_hardening.py
+python scripts/verify_redis_limit.py
 ```
 
 Set `BASE_URL` if not using `http://localhost:18080`.
+
+Full matrices: [testing.md](./testing.md).
 
 ## Troubleshooting
 

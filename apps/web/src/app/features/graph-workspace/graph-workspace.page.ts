@@ -30,17 +30,20 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
+  readonly empty = signal(false);
   readonly stats = signal({ nodes: 0, edges: 0 });
   readonly selected = signal<{ label: string; type: string; community: number | null } | null>(null);
 
   ngAfterViewInit(): void {
     this.graphApi.workspace().subscribe({
       next: (payload) => {
+        this.empty.set(!payload.nodes?.length);
         this.renderGraph(payload);
         this.loading.set(false);
       },
       error: () => {
         this.error.set('Unable to load graph workspace from the API.');
+        this.empty.set(false);
         this.loading.set(false);
       },
     });
@@ -55,7 +58,7 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
     const container = this.canvasHost.nativeElement;
     const graph = new Graph({ type: 'directed' });
 
-    for (const node of payload.nodes) {
+    for (const node of payload.nodes ?? []) {
       graph.addNode(node.id, {
         label: node.label,
         size: node.size,
@@ -67,7 +70,7 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
       });
     }
 
-    for (const edge of payload.edges) {
+    for (const edge of payload.edges ?? []) {
       if (!graph.hasNode(edge.source) || !graph.hasNode(edge.target)) {
         continue;
       }
@@ -81,17 +84,23 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
       });
     }
 
-    if (graph.order > 0) {
-      forceAtlas2.assign(graph, {
-        iterations: Math.min(180, 40 + graph.order * 4),
-        settings: {
-          gravity: 0.8,
-          scalingRatio: 12,
-          slowDown: 2.5,
-          barnesHutOptimize: graph.order > 40,
-        },
-      });
+    this.stats.set({ nodes: graph.order, edges: graph.size });
+
+    if (graph.order === 0) {
+      this.graph = null;
+      this.sigma = null;
+      return;
     }
+
+    forceAtlas2.assign(graph, {
+      iterations: Math.min(180, 40 + graph.order * 4),
+      settings: {
+        gravity: 0.8,
+        scalingRatio: 12,
+        slowDown: 2.5,
+        barnesHutOptimize: graph.order > 40,
+      },
+    });
 
     const sigma = new Sigma(graph, container, {
       allowInvalidContainer: true,
@@ -115,7 +124,6 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
 
     this.graph = graph;
     this.sigma = sigma;
-    this.stats.set({ nodes: graph.order, edges: graph.size });
 
     this.resizeObserver = new ResizeObserver(() => {
       this.sigma?.refresh();

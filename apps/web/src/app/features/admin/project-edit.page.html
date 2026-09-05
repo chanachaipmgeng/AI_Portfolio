@@ -108,18 +108,36 @@
     </div>
   </form>
 
-  @if (syncLogs().length) {
-    <section class="logs">
-      <h2>Sync logs</h2>
-      <ul>
-        @for (log of syncLogs(); track log.id) {
-          <li>
-            <strong>{{ log.status }}</strong>
-            <span>{{ log.startedAt }}</span>
-            <p>{{ log.message }}</p>
-          </li>
-        }
-      </ul>
+  @if (!isNew()) {
+    <section class="logs" aria-labelledby="sync-logs-heading">
+      <div class="logs__header">
+        <h2 id="sync-logs-heading">Sync logs</h2>
+        <button type="button" class="ghost refresh" (click)="refreshLogs()" [disabled]="logsLoading()">
+          {{ logsLoading() ? 'Refreshing…' : 'Refresh logs' }}
+        </button>
+      </div>
+      <p class="logs__lede">
+        Background Neo4j sync attempts for this project (newest first). Use Retry sync if status is
+        FAILED.
+      </p>
+      @if (!syncLogs().length && !logsLoading()) {
+        <p class="logs__empty">No sync attempts recorded yet. Save the project to enqueue the first sync.</p>
+      } @else {
+        <ul>
+          @for (log of syncLogs(); track log.id) {
+            <li>
+              <div class="logs__meta">
+                <span class="badge" [attr.data-status]="log.status">{{ log.status }}</span>
+                <time [attr.datetime]="log.startedAt">{{ formatWhen(log.startedAt) }}</time>
+                @if (log.finishedAt) {
+                  <span class="duration">→ {{ formatWhen(log.finishedAt) }}</span>
+                }
+              </div>
+              <p>{{ log.message || 'No message' }}</p>
+            </li>
+          }
+        </ul>
+      }
     </section>
   }
 </section>
