@@ -18,7 +18,7 @@ All responses include **`X-Request-ID`** (generated if the client does not send 
 | `GET` | `/profile` | Public profile CMS payload |
 | `GET` | `/graph/workspace` | Pre-computed nodes/edges for WebGL graph |
 | `POST` | `/chat/stream` | GraphRAG answer as SSE |
-| `POST` | `/chat/feedback` | Store-only thumbs (`up`/`down`) on an answer |
+| `POST` | `/chat/feedback` | Thumbs (`up`/`down`); downs feed retrieval reweight after apply |
 
 ### Chat SSE (`POST /chat/stream`)
 
@@ -76,12 +76,14 @@ Then: `Authorization: Bearer <access_token>`.
 | `POST` | `/admin/media` | Multipart upload (`file`, optional `altText`) |
 | `DELETE` | `/admin/media/{mediaId}` | Delete file + row (409 if referenced) |
 | `GET`/`PUT` | `/admin/profile` | Public profile CMS payload |
-| `GET` | `/admin/chat-feedback` | Recent store-only chat thumbs |
+| `GET` | `/admin/chat-feedback` | Recent chat thumbs |
+| `POST` | `/admin/chat-feedback/apply` | Aggregate downs → Redis `feedback:penalties` (soft-reweight WRRF) |
+| `GET` | `/admin/chat-feedback/penalties` | Top penalized citation source ids |
 | `POST` | `/admin/sync/{projectId}/retry` | Re-enqueue sync (`202`) |
 | `GET` | `/admin/projects/{projectId}/sync-logs` | Sync audit rows |
 
-Uploaded files live on Docker volume `media_data` and are served at **`/media/...`** by Nginx (`client_max_body_size 6m`).  
-Allowed types: jpeg/png/webp/gif/svg+xml; max size `MEDIA_MAX_BYTES` (default 5 MiB). Settings: `MEDIA_ROOT`, `MEDIA_URL_PREFIX`.
+Uploaded files live on Docker volume `media_data` and are served at **`/media/...`** by Nginx (`client_max_body_size 22m`).  
+Allowed types: jpeg/png/webp/gif/svg+xml + **video/mp4**, **video/webm**; max size `MEDIA_MAX_BYTES` (default **20 MiB**). Settings: `MEDIA_ROOT`, `MEDIA_URL_PREFIX`.
 
 ### Profile payload (`GET /profile`)
 
@@ -102,7 +104,7 @@ Allowed types: jpeg/png/webp/gif/svg+xml; max size `MEDIA_MAX_BYTES` (default 5 
 }
 ```
 
-Project list/detail include optional **`coverImageUrl`**. Evidence `url` may be `/media/...` or any external/`/assets/...` URL.
+Project list/detail include optional **`coverImageUrl`** and **`previewVideoUrl`** (home hover muted loop). Evidence `url` may be `/media/...` or any external/`/assets/...` URL.
 
 ---
 
@@ -157,6 +159,7 @@ Master index: [testing.md](./testing.md)
 | Admin + sync | `verify_admin_sync.py` | JWT login; projects list; sync status in PENDING/SYNCED/FAILED |
 | Profile | Manual / e2e | `GET /profile` returns seeded CMS payload |
 | Media upload | Playwright `admin-media` | Login → upload fixture → listed; URL reachable |
+| Feedback apply | Manual / admin hub | `POST /admin/chat-feedback/apply` refreshes Redis penalties |
 
 ### Manual checklist
 
@@ -165,6 +168,8 @@ Master index: [testing.md](./testing.md)
 - [ ] Admin Retry on FAILED re-queues and badge updates
 - [ ] Health returns `degraded`/`error` when a dependency is down (JSON `status`)
 - [ ] Media delete returns 409 while cover/evidence still references the URL
+- [ ] Project write accepts `previewVideoUrl`; public list returns it
+- [ ] After apply, downs soft-reweight hybrid retrieval (penalties visible via GET)
 
 ### Improve backlog
 
@@ -174,4 +179,5 @@ Master index: [testing.md](./testing.md)
 | P0 | Health status consistency | Done — JSON `status`; HTTP 503 when overall `error` |
 | P1 | Admin sync feedback | Done — notice banner + PENDING hint + retry busy state |
 | P2 | Hosted embeddings | Done — Google embeddings via `EMBEDDING_PROVIDER=auto` |
-| P2 | Media + profile APIs | Done — `/admin/media`, `/profile`, skills PUT/DELETE |
+| P2 | Media + profile APIs | Done — `/admin/media` (20 MiB + video MIME), `/profile`, skills PUT/DELETE |
+| P2 | Feedback soft-reweight | Done — apply/penalties + WRRF multiplier |

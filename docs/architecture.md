@@ -161,7 +161,7 @@ API startup also runs `recompute_graph_metrics()` so existing graphs pick up lay
 
 - Redis sliding window: **5 / min / IP** on chat (+ Nginx zone)
 - Semantic cache: cosine ≥ **0.92** over last 100 entries (24h TTL)
-- Nginx: chat / auth / api rate zones, connection limit, COOP/COEP + security headers, `client_max_body_size 6m`  
+- Nginx: chat / auth / api rate zones, connection limit, COOP/COEP + security headers, `client_max_body_size 22m`  
   Details: [security.md](./security.md), [runbook.md](./runbook.md)
 
 ## Deployment

@@ -8,11 +8,11 @@ App root: `apps/web/`.
 
 | Route | Feature folder | Notes |
 |---|---|---|
-| `/` | `features/home` | Profile from `GET /profile` (fallback seed); featured covers use `coverImageUrl` (seeded architecture SVGs; admin `/media` uploads override) |
+| `/` | `features/home` | Profile from `GET /profile` (fallback seed); featured covers use `coverImageUrl`; optional `previewVideoUrl` muted hover loop |
 | `/work/:slug` | `features/case-studies` | Six-Beat case study + JSON-LD; evidence may be `/media/...` |
-| `/graph` | `features/graph-workspace` | sigma.js + graphology; server `x`/`y` layout |
-| `/chat` | `features/chat` | SSE GraphRAG client |
-| `/vision` | `features/vision` | On-device YOLOv8 playground |
+| `/graph` | `features/graph-workspace` | sigma.js + graphology; server ForceAtlas2 `x`/`y` + live physics / Auto-Cluster |
+| `/chat` | `features/chat` | SSE GraphRAG client (Voice + Speak TTS + thumbs) |
+| `/vision` | `features/vision` | On-device YOLOv8 detect/pose playground (SAB when isolated) |
 | `/admin/login` | `features/admin` | JWT login |
 | `/admin` | `features/admin` | CMS hub — counts + sync status |
 | `/admin/projects` | `features/admin` | Project table + cover thumbs |
@@ -64,7 +64,7 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 
 - Fetches only `GET /api/v1/graph/workspace`
 - Node **size** ← `degreeCentrality`; colors switchable Leiden ↔ type via **Auto-Cluster** (client color tween)
-- Layout: server `x`/`y` (`layoutX`/`layoutY`); live client ForceAtlas2 supervisor for physics drag (neighbors spring); sync FA2 only if coords missing
+- Layout: server ForceAtlas2 (`networkx.forceatlas2_layout` → `layoutX`/`layoutY`); live client FA2 supervisor for physics drag; sync FA2 only if coords missing
 
 ## Chat UI
 
@@ -72,7 +72,9 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 - Angular Signals for transcript / streaming / errors
 - Citation chips: hover or keyboard focus shows a preview tooltip (`snippet` + kind/channel/score)
 - Voice button: browser `SpeechRecognition` / `webkitSpeechRecognition` (no backend STT); Permissions-Policy allows `microphone=(self)`
-- Surfaces rate-limit errors (429), cache-hit badge, thumbs feedback, and readable SSE failures
+- Speak / Stop: browser `speechSynthesis` after an assistant turn completes (client-only TTS)
+- Thumbs feedback → admin can **Apply feedback policy** to soft-reweight retrieval (not training)
+- Surfaces rate-limit errors (429), cache-hit badge, and readable SSE failures
 
 ## Edge vision playground
 
@@ -80,17 +82,19 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 |---|---|
 | Page | `features/vision/vision.page.*` |
 | Worker | `features/vision/yolo.worker.ts` |
-| Session | `features/vision/yolo-session.ts` (WebGPU → WASM) |
-| Pre/post | `features/vision/yolo-core.ts` (letterbox, NMS, COCO labels) |
+| Session | `features/vision/yolo-session.ts` (WebGPU → WASM; `numThreads` gated on isolation) |
+| Pre/post | `features/vision/yolo-core.ts` (detect NMS + pose COCO-17) |
 
-UI FPS sparkline (~60 samples) sits beside numeric meters to show Proxy Worker vs main-thread smoothness.
+UI FPS sparkline (~60 samples) sits beside numeric meters to show Proxy Worker vs main-thread smoothness. Meters also show COOP/COEP isolation and SAB path on/off.
 
 Behavior:
 
 - Camera frames stay in the browser
+- Overlay modes: bounding boxes, skeleton/keypoints (`yolov8n-pose`), or both
 - Adaptive frame drop while inference is busy
 - Concurrency switch: **Web Worker** vs **main thread** (intentional jank demo)
-- Assets: `/models/yolov8n.onnx`, `/ort/*.wasm` (fetched in Docker / via scripts)
+- When `crossOriginIsolated`, worker mode prefers a **SharedArrayBuffer** RGBA ring (ImageBitmap fallback)
+- Assets: `/models/yolov8n.onnx`, `/models/yolov8n-pose.onnx`, `/ort/*.wasm`
 
 Requires COOP/COEP (Compose site). Local `ng serve` alone is not cross-origin isolated.
 
@@ -131,15 +135,16 @@ Master index: [testing.md](./testing.md)
 | Public pages reachable | Manual / browser | `/`, `/work/:slug`, `/graph`, `/chat`, `/vision` load |
 | Graph empty | Manual + API empty payload | Empty state; no Sigma crash |
 | Chat errors | Manual after 429 | Friendly rate-limit copy |
-| Vision assets | `verify_hardening.py` | `/models/yolov8n.onnx` 200 + COEP |
+| Vision assets | `verify_hardening.py` | `/models/yolov8n.onnx` (+ pose) 200 + COEP |
 
 ### Manual checklist
 
 - [ ] Six-Beat case study + JSON-LD in view-source
-- [ ] Graph: load → interact; legend + selection panel
-- [ ] Chat: stream tokens; cache badge when hit; citation hover preview
-- [ ] Vision (Compose): worker smooth; dropped counter rises when busy; main-thread janks
-- [ ] Admin hub → media upload → cover/evidence attach; profile edit reflects on home + `/resume.html`
+- [ ] Home: featured hover video when `previewVideoUrl` set; high-contrast toggle
+- [ ] Graph: load → interact; legend + selection panel; Auto-Cluster
+- [ ] Chat: stream tokens; cache badge when hit; citation hover preview; Voice + Speak
+- [ ] Vision (Compose): worker smooth; SAB meter when isolated; pose/both overlay; dropped counter rises when busy; main-thread janks
+- [ ] Admin hub → media upload → cover/evidence attach; Apply feedback policy; profile edit reflects on home + `/resume.html`
 - [ ] `/resume.html` print view shows CMS profile fields (not stale hardcode)
 - [ ] `prefers-reduced-motion` reduces hero animations
 
@@ -150,5 +155,6 @@ Master index: [testing.md](./testing.md)
 | P0 | Graph empty / loading states | Done — empty copy when 0 nodes; Sigma skipped |
 | P0 | Chat error UX | Done — readable 429 / SSE / HTTP errors |
 | P1 | Admin sync clarity | Done — notice + PENDING hint + Retrying state |
-| P2 | Playwright e2e | Done — smoke, chat, admin-flow, **admin-media** upload, vision isolation (`e2e/`) |
+| P2 | Playwright e2e | Done — smoke (contrast / Auto-Cluster / SAB meters), chat, admin-flow, **admin-media** upload, vision isolation (`e2e/`) |
 | P3 | Citation previews | Done — hover/focus tooltip from SSE `snippet` |
+| P3 | Deferred wow UX | Done — pose/SAB/TTS/server FA2/hover video/feedback apply |

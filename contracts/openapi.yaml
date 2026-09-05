@@ -3,10 +3,13 @@ info:
   title: AI_Portfolio API
   version: 0.1.0
   description: |
-    Contract for the AI-Powered Personal Portfolio backend (Phases 1–8).
+    Contract for the AI-Powered Personal Portfolio backend (Phases 1–8 + polish waves).
     PostgreSQL is the source of truth; Neo4j and Redis are accessed only via this API.
-    Media files live on Docker volume media_data and are served at /media/ by Nginx.
+    Media files live on Docker volume media_data and are served at /media/ by Nginx
+    (images + short mp4/webm; MEDIA_MAX_BYTES default 20 MiB).
     Chat uses a Redis sliding-window limit (default 5/min/IP) plus Nginx outer shields.
+    Down-voted chat citations soft-reweight hybrid retrieval via Redis feedback:penalties
+    (POST /admin/chat-feedback/apply) — not model fine-tuning.
     Dense retrieval and semantic cache use Google text-embedding-004 when GOOGLE_API_KEY
     is set (EMBEDDING_PROVIDER=auto), otherwise local hashing embeddings.
     Narrative API guide: docs/api.md
@@ -205,11 +208,79 @@ paths:
       tags: [admin]
       operationId: adminListChatFeedback
       summary: Recent chat feedback rows
+      description: |
+        Lists recent thumbs. Downs are also used by the retrieval policy loop
+        (see apply / penalties endpoints).
       security:
         - bearerAuth: []
       responses:
         "200":
           description: Feedback list
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /admin/chat-feedback/apply:
+    post:
+      tags: [admin]
+      operationId: adminApplyChatFeedbackPolicy
+      summary: Aggregate downs into Redis retrieval penalties
+      description: |
+        Scans chat_feedback downs (30d), writes Redis hash feedback:penalties,
+        and soft-multiplies hybrid WRRF scores for cited source ids. Not model training.
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Apply summary
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, downVotes, penalizedSources, top]
+                properties:
+                  ok:
+                    type: boolean
+                  downVotes:
+                    type: integer
+                  penalizedSources:
+                    type: integer
+                  top:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        downs:
+                          type: integer
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /admin/chat-feedback/penalties:
+    get:
+      tags: [admin]
+      operationId: adminListChatFeedbackPenalties
+      summary: Top down-voted citation sources currently penalized
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Penalty list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        downs:
+                          type: integer
         "401":
           $ref: "#/components/responses/Unauthorized"
 
@@ -427,7 +498,7 @@ paths:
       operationId: adminUploadMedia
       summary: Upload an image (multipart)
       description: |
-        Accepts jpeg/png/webp/gif/svg+xml up to MEDIA_MAX_BYTES (default 5 MiB).
+        Accepts jpeg/png/webp/gif/svg+xml and video/mp4|video/webm up to MEDIA_MAX_BYTES (default 20 MiB).
         Stores on media_data volume; returns public /media/... URL.
       security:
         - bearerAuth: []
@@ -729,6 +800,10 @@ components:
           type: string
           nullable: true
           description: Public path or URL for featured thumbnail
+        previewVideoUrl:
+          type: string
+          nullable: true
+          description: Short muted loop for home hover preview (/assets/... or /media/...)
         featured:
           type: boolean
           default: false
@@ -822,6 +897,9 @@ components:
           type: boolean
           default: false
         coverImageUrl:
+          type: string
+          nullable: true
+        previewVideoUrl:
           type: string
           nullable: true
         featured:

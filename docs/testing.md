@@ -71,11 +71,13 @@ cd e2e && npm ci && npx playwright install chromium && \
 ## Manual checklist (cross-cutting)
 
 - [ ] `/` hero brand + featured CTA; Lighthouse CWV spot-check
+- [ ] `/` featured hover plays muted `previewVideoUrl` when present; high-contrast toggle sets `html[data-contrast=high]`
 - [ ] `/work/graph-rag-portfolio-platform` six beats visible; View-source has JSON-LD
-- [ ] `/graph` interactive; empty state if no nodes
-- [ ] `/chat` streams tokens; 429 message readable; SSE error readable
-- [ ] `/vision` (Compose URL): camera, worker mode smooth, dropped frames rise under load
+- [ ] `/graph` interactive; **Auto-Cluster** button visible; empty state if no nodes
+- [ ] `/chat` streams tokens; Voice + Speak controls present; 429 message readable; SSE error readable
+- [ ] `/vision` (Compose URL): camera, worker mode smooth, dropped frames rise under load; meters show COOP/COEP / SAB path; pose/both overlay modes available
 - [ ] `/admin`: login → hub; projects sync badge PENDING→SYNCED; Retry on FAILED
+- [ ] `/admin`: chat feedback list; **Apply feedback policy** refreshes penalties (soft-reweight, not training)
 - [ ] `/admin/media`: upload PNG fixture; list shows asset; `/media/...` returns 200
 - [ ] `/admin/profile`: edit headline; public `GET /api/v1/profile` reflects change
 - [ ] `/resume.html`: shows name/experience from profile API; Selected impact lists published projects with metrics blurbs
@@ -89,9 +91,11 @@ These are **not** deferred backlog — they stay out of scope (see [roadmap.md](
 - Kafka / Debezium CDC (ADR-003 — lean BackgroundTasks)
 - Separate hosted vector DB product (Neo4j native vector indexes cover dense retrieve)
 - S3/CDN transforms, multi-admin roles, WYSIWYG
+- Full fine-tune / training cluster (feedback apply = Redis soft-reweight only)
 
 ## Closed (was P2)
 
 - Neo4j vector indexes + `queryNodes` dense retrieve (scan fallback)
 - Broader Playwright coverage (`chat-flow`, `admin-flow`, `admin-media`, `vision-isolation`)
 - Full CMS media + profile (Phase 8)
+- Micro-interactions + deferred wow (pose/SAB/TTS/server FA2/hover video/feedback loop)

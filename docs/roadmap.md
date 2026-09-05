@@ -164,6 +164,20 @@ flowchart LR
 
 ---
 
+## Post–Phase-8 polish (shipped)
+
+Not new numbered phases — polish on top of the Phase 1–8 stack (`c18d297` and prior).
+
+| Wave | Status | Highlights |
+|---|---|---|
+| Blueprint gaps | Done | Featured projects gate, chat feedback store, admin sync poll |
+| Micro-interactions | Done | Chat Voice, graph Auto-Cluster + live FA2 drag, FPS sparkline, home high-contrast |
+| Deferred wow | Done | Pose overlay, SAB ring, Speak TTS, server FA2, hover `preview_video_url`, feedback→Redis soft-reweight |
+
+**Still intentional skips:** full fine-tune MLOps cluster, `rxResource`, GitLab CI, pgvector migration, Genkit, Kafka/Debezium, S3/WYSIWYG.
+
+---
+
 ## Suggested sequencing (historical)
 
 1. Phase 1 → Phase 2  
@@ -172,6 +186,7 @@ flowchart LR
 4. Phase 6 anytime after Phase 1  
 5. Phase 7 finalize  
 6. Phase 8 CMS media / profile  
+7. Post–Phase-8 polish (micro + deferred) — done  
 
 ## Out of scope for v1 / Phase 8
 
@@ -182,3 +197,4 @@ flowchart LR
 - Soft-delete / version history
 - S3/CDN, image transforms, cropper, WYSIWYG rich text
 - Separate hosted vector DB product (v1 uses Neo4j native vector indexes + Google/local embeddings)
+- Full model fine-tune / training cluster (feedback apply is soft-reweight only — ADR-012)

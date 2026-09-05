@@ -33,6 +33,9 @@ erDiagram
     text methodology
     text lessons_learned
     string cover_image_url
+    string preview_video_url
+    boolean featured
+    int featured_rank
     boolean published
     string neo4j_sync_status
     text sync_error
@@ -102,6 +105,7 @@ erDiagram
 | `users` | Admin CMS accounts; `role` initially `admin` |
 | `projects` | Six-Beat fields; `quantified_results` is JSON array of `{label, value, unit?}` |
 | `projects.cover_image_url` | Optional public path/URL for home featured + admin list thumbs; seed fills `/assets/architecture-*.svg` when empty or still an `/assets/` path |
+| `projects.preview_video_url` | Optional muted hover loop on home featured cards (`/assets/previews/*.webm` or `/media/...`) |
 | `projects.featured` / `featured_rank` | Home recruiter-scan gate; public `?featured=true` returns at most 5 ordered by rank |
 | `projects.neo4j_sync_status` | Enum: `PENDING` \| `SYNCED` \| `FAILED` |
 | `artifacts` | Evidence beat; `kind` ∈ `image`, `diagram`, `code`, `link`; `url` may be `/media/...` or external |
@@ -182,6 +186,7 @@ Results fused with **Weighted Reciprocal Rank Fusion (WRRF)** before answer gene
 |---|---|---|---|
 | Chat rate limit | `ratelimit:chat:{ip}` | integer counter (INCR) | 60s window |
 | Semantic cache | `semcache:chat:entries` | Redis list of JSON `{question, answer, sources, embedding}` | max 100 entries; key TTL 24h |
+| Feedback penalties | `feedback:penalties` | hash `sourceId → penalty weight` (from down votes) | refreshed by admin apply |
 
 Rate limiter: **sliding-window counter** — allow if `count <= CHAT_RATE_LIMIT_PER_MINUTE` (default 5).
 
@@ -230,4 +235,4 @@ Master index: [testing.md](./testing.md)
 | P1 | Sync log UI depth | Done — edit page always shows logs + refresh; CMS list links to Edit / logs |
 | P2 | Real vector index / embeddings | Done — Google/local embeddings + Neo4j vector indexes (`queryNodes`) |
 | P2 | True Leiden | Done — `leidenalg` Leiden; Louvain fallback only if import fails |
-| P2 | Media + profile tables | Done — `media_assets`, `profile_settings`, `cover_image_url` |
+| P2 | Media + profile tables | Done — `media_assets`, `profile_settings`, `cover_image_url`, `preview_video_url` |
