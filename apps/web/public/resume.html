@@ -6,7 +6,7 @@
     <title>Chanachai Otepim — Resume</title>
     <meta
       name="description"
-      content="Resume: Front-End R&D Lead — enterprise Angular, AI/vision pipelines, GraphRAG, CI/CD."
+      content="Resume: R&D Lead Developer at myHR — Angular, FastAPI, Spring Boot, AI/vision, Jenkins CI/CD."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -47,6 +47,11 @@
       .role {
         color: var(--ink-muted);
         font-weight: 500;
+        margin: 0 0 0.35rem;
+      }
+      .meta {
+        color: var(--ink-muted);
+        font-size: 0.9rem;
         margin: 0 0 1.25rem;
       }
       .actions {
@@ -68,12 +73,23 @@
         color: var(--accent);
         margin: 1.75rem 0 0.65rem;
       }
+      h3 {
+        margin: 0.85rem 0 0.2rem;
+        font-size: 1.05rem;
+      }
       p,
       li {
         color: var(--ink-muted);
       }
       ul {
         padding-left: 1.1rem;
+        margin: 0.35rem 0 0;
+      }
+      .job-meta {
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--accent);
       }
       .stack {
         display: grid;
@@ -96,7 +112,10 @@
   <body>
     <main>
       <h1>Chanachai Otepim</h1>
-      <p class="role">Front-End R&amp;D Lead &amp; Full-Stack Engineer · 8+ years</p>
+      <p class="role">
+        R&amp;D Lead Developer | Full-Stack (Angular, FastAPI, Spring Boot) | AI Integration
+      </p>
+      <p class="meta">Nonthaburi, Thailand · myHR Corporation Limited · 8+ years</p>
       <div class="actions">
         <a href="/">← Portfolio</a>
         <a href="mailto:chanachai.pmg.eng@gmail.com">Email</a>
@@ -113,9 +132,11 @@
 
       <h2>Professional summary</h2>
       <p>
-        Enterprise software engineer focused on Front-End architecture leadership, R&amp;D for
-        AI/computer vision, and integrating assistants into web applications. Background in
-        Information Technology and Data Science applied to vector retrieval and GraphRAG pipelines.
+        Seasoned software developer with over 8 years in tech, currently Front-End R&amp;D Lead at
+        myHR Thailand. Full-stack expertise in Angular, Python FastAPI, and Java Spring Boot;
+        Jenkins CI/CD (including automated pipeline cloning), Docker, pgvector, and GitHub. Deep
+        interest in AI/ML — InsightFace, YOLOv8, and face-api.js in enterprise platforms. Mentors
+        teams via technical assessments, standard Git workflows, and CI/CD training.
       </p>
 
       <h2>Core competencies</h2>
@@ -126,52 +147,78 @@
         </p>
         <p>
           <strong>Back-End:</strong> Python (FastAPI), Java (Spring Boot, JBoss), Node.js,
-          PostgreSQL, Oracle DB
+          PostgreSQL, Oracle DB, pgvector
         </p>
         <p>
-          <strong>AI &amp; Data:</strong> YOLOv8, InsightFace, DeepSORT, Gemini API, Firebase
-          Genkit, GraphRAG (Neo4j), pgvector
+          <strong>AI &amp; Data:</strong> YOLOv8, InsightFace, DeepSORT, face-api.js, Gemini API,
+          Firebase Genkit, GraphRAG (Neo4j)
         </p>
         <p>
-          <strong>DevOps &amp; Security:</strong> Docker, GitLab CI/CD, Azure AD SSO, RBAC,
-          Playwright, Vitest
+          <strong>DevOps &amp; Security:</strong> Jenkins, Docker, GitLab CI/CD, Azure AD SSO, RBAC,
+          Playwright, Vitest, Prometheus/Grafana
         </p>
       </div>
+
+      <h2>Experience</h2>
+      <h3>Front-End Developer Manager — myHR Corporation Limited</h3>
+      <p class="job-meta">May 2024 – Present · Nonthaburi, Thailand</p>
+      <ul>
+        <li>Analyze and design solutions for customer satisfaction.</li>
+        <li>Design systems, UX/UI, databases, and web prototypes from requirements.</li>
+        <li>Develop web applications and lead Front-End R&amp;D direction.</li>
+      </ul>
+
+      <h3>Senior Web Development Specialist — myHR Corporation Limited</h3>
+      <p class="job-meta">Sep 2018 – May 2024 · Nonthaburi, Thailand</p>
+      <ul>
+        <li>Built TypeScript / Angular products; researched standards and fixed production issues.</li>
+        <li>Owned design-to-delivery, R&amp;D for new products, and project coaching for the team.</li>
+      </ul>
+
+      <h3>Software Engineer — Freewill Solutions Company Limited</h3>
+      <p class="job-meta">Sep 2017 – Aug 2018 · Khon Kaen, Thailand</p>
+      <ul>
+        <li>Software engineering delivery across web application workstreams.</li>
+      </ul>
 
       <h2>Selected impact</h2>
       <ul>
         <li>
-          Led Angular architecture/upgrades for enterprise HR (myHRPLUS) with Azure AD SSO, RBAC,
-          and row-level filtering — high-density Syncfusion dashboards and Bold Reports.
+          Enterprise HR (myHRPLUS): Angular architecture, Azure AD SSO, RBAC, Syncfusion dashboards,
+          Bold Reports.
         </li>
         <li>
-          Built computer-vision R&amp;D pipelines (YOLOv8, InsightFace, DeepSORT) with edge hardware
-          evaluation and PostgreSQL/pgvector embedding search.
+          Intelligent Video Analytics Platform (IVAP): multi-tenant SaaS with RBAC, cascading
+          YOLOv8/InsightFace pipelines, Zoneless Angular, RTSP/HLS streaming, GPU workers,
+          Prometheus/Grafana.
         </li>
         <li>
-          Designed GraphRAG assistants (Gemini/Genkit + Neo4j) for multi-hop grounded Q&amp;A over
-          skills and case studies.
+          GraphRAG assistants (Gemini/Genkit + Neo4j) for multi-hop grounded Q&amp;A over skills and
+          case studies.
         </li>
         <li>
-          Established Playwright/Vitest quality gates and Dockerized CI/CD conventions for team
-          delivery (GitLab in enterprise; GitHub Actions on this portfolio).
-        </li>
-      </ul>
-
-      <h2>Leadership</h2>
-      <ul>
-        <li>Trained developers on Angular structure, Docker, and CI/CD pipelines.</li>
-        <li>
-          Technology evaluation including edge computing / camera systems and overseas vendor
-          assessments.
+          CI/CD standards: Jenkins pipeline cloning in enterprise; Playwright/Vitest + GitHub Actions
+          on this portfolio.
         </li>
       </ul>
 
       <h2>Education</h2>
+      <h3>Dhurakij Pundit University (DPU)</h3>
+      <p class="job-meta">Bachelor’s — Information Technology and Data Science · 2023 – 2025 · GPA 3.97</p>
       <p>
-        Information Technology and Data Science — foundations applied to AI integration, vector
-        retrieval, and GraphRAG topology in production systems.
+        Python, Big Data, AI/ML, analytics. Capstone: multi-tenant face recognition web app (Angular
+        + FastAPI).
       </p>
+      <h3>Rajamangala University of Technology Isan</h3>
+      <p class="job-meta">Vocational Certificate — Computer Technology · GPA 2.98</p>
+
+      <h2>Certifications</h2>
+      <ul>
+        <li>AI for All: From Basics to GenAI Practice — NVIDIA (Sep 2023)</li>
+        <li>Introduction to Programming with Python — Samsung Innovation Campus Thailand (Jun 2023)</li>
+        <li>Information Technology Passport Examination (IP) — THIP23A0023 (Dec 2023)</li>
+        <li>Gemini Certified Educator — Google for Education (Sep 2023 – Sep 2028)</li>
+      </ul>
 
       <h2>Contact</h2>
       <p>

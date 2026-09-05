@@ -322,6 +322,54 @@
   }
 }
 
+.experience-list,
+.education-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.5rem;
+  max-width: 42rem;
+
+  h3 {
+    margin: 0 0 0.25rem;
+    font-family: theme('fontFamily.display');
+    font-size: 1.2rem;
+  }
+
+  ul {
+    margin: 0.5rem 0 0;
+    padding-left: 1.1rem;
+    color: var(--ink-muted);
+    line-height: 1.55;
+  }
+
+  p {
+    margin: 0.35rem 0 0;
+    color: var(--ink-muted);
+    line-height: 1.55;
+  }
+}
+
+.experience-meta {
+  margin: 0 !important;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--accent) !important;
+}
+
+.cert-list {
+  margin: 1.25rem 0 0;
+  padding: 0 0 0 1.1rem;
+  max-width: 42rem;
+  color: var(--ink-muted);
+  line-height: 1.55;
+
+  li + li {
+    margin-top: 0.4rem;
+  }
+}
+
 .ask-ai {
   padding-bottom: 2rem;
 }

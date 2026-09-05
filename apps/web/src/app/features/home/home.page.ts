@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { ProjectsApi } from '../../core/projects.api';
 import { SeoService } from '../../core/seo.service';
+import { PROFILE } from '../../data/profile';
 import { ProjectSummary } from '../../data/project.models';
 
 export interface Competency {
@@ -33,6 +34,7 @@ export class HomePage implements OnInit {
   private readonly projectsApi = inject(ProjectsApi);
   private readonly seo = inject(SeoService);
 
+  readonly profile = PROFILE;
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly projects = signal<ProjectSummary[]>([]);
@@ -41,7 +43,7 @@ export class HomePage implements OnInit {
     {
       title: 'Front-end architecture',
       blurb:
-        'Led enterprise Angular upgrades (v14–22) with Signals, zoneless-ready patterns, Standalone Components, Syncfusion, and Bold Reports.',
+        'Led enterprise Angular upgrades (v14–22) with Signals, zoneless-ready patterns, Standalone Components, Syncfusion, and Bold Reports at myHR.',
       tags: ['Angular 14–22', 'Signals', 'Zoneless', 'TypeScript', 'Tailwind', 'Syncfusion'],
       link: '/work/enterprise-hr-dashboard',
       linkLabel: 'HR platform case study',
@@ -49,24 +51,24 @@ export class HomePage implements OnInit {
     {
       title: 'Backend & data integration',
       blurb:
-        'Enterprise backends across FastAPI, Spring Boot/JBoss, Node.js, PostgreSQL, and Oracle — with clear source-of-truth boundaries.',
-      tags: ['FastAPI', 'Spring Boot', 'Node.js', 'PostgreSQL', 'Oracle'],
+        'Full-stack delivery across FastAPI, Spring Boot, Node.js, PostgreSQL/pgvector, and Oracle — clear source-of-truth boundaries.',
+      tags: ['FastAPI', 'Spring Boot', 'Node.js', 'PostgreSQL', 'Oracle', 'pgvector'],
       link: '/work/graph-rag-portfolio-platform',
       linkLabel: 'GraphRAG architecture',
     },
     {
       title: 'AI & vision R&D',
       blurb:
-        'Applied Data Science background to detection pipelines, GraphRAG assistants, Gemini/Genkit integrations, and vector retrieval.',
-      tags: ['YOLOv8', 'InsightFace', 'DeepSORT', 'Gemini', 'GraphRAG', 'pgvector'],
+        'DPU Data Science foundations applied to IVAP-style pipelines — InsightFace, YOLOv8, face-api.js, multi-tenant RBAC, and GPU workers.',
+      tags: ['YOLOv8', 'InsightFace', 'face-api.js', 'Gemini', 'GraphRAG', 'pgvector'],
       link: '/work/ai-vision-detection-pipelines',
       linkLabel: 'Vision pipeline case study',
     },
     {
       title: 'DevOps & security',
       blurb:
-        'Dockerized delivery, GitLab CI/CD in enterprise teams, Azure AD SSO, RBAC, and Playwright/Vitest quality gates.',
-      tags: ['Docker', 'GitLab CI', 'Azure AD', 'RBAC', 'Playwright', 'Vitest'],
+        'Jenkins CI/CD (incl. automated pipeline cloning), Docker, Azure AD SSO, RBAC, and Playwright/Vitest quality gates.',
+      tags: ['Jenkins', 'Docker', 'Azure AD', 'RBAC', 'Playwright', 'Vitest'],
       link: '/work/testing-cicd-automation',
       linkLabel: 'CI/CD & testing case study',
     },
@@ -85,7 +87,7 @@ export class HomePage implements OnInit {
     {
       title: 'Edge vision playground',
       blurb:
-        'On-device YOLOv8 ONNX with WebGPU→WASM and a worker toggle — the public demo companion to confidential vision R&D.',
+        'On-device YOLOv8 ONNX with WebGPU→WASM and a worker toggle — public demo companion to confidential IVAP R&D.',
       tags: ['YOLOv8', 'WebGPU', 'WASM'],
       link: '/vision',
       linkLabel: 'Open playground',
@@ -94,10 +96,10 @@ export class HomePage implements OnInit {
   ];
 
   readonly leadershipPoints = [
-    'Team training: Angular structure/upgrades (incl. modern Angular patterns), Docker workflows, and GitLab CI/CD pipelines for developers.',
-    'Technology evaluation: edge computing / camera hardware assessments (including overseas trips such as Shenzhen/Wuhan vendor evaluations) and tool selection for enterprise adoption.',
-    'Impact framing: lead migration and architecture design for enterprise web apps with Angular Signals — better rendering performance and developer experience, not just “built screens.”',
-    'IT & Data Science foundation applied to vector retrieval, GraphRAG topology, and AI integration pipelines you can ask about live in chat.',
+    'Mentorship at myHR: design technical assessments, standardize Git workflows, and run CI/CD training for the development team.',
+    'Technology evaluation: edge computing / camera hardware assessments (including overseas trips such as Shenzhen/Wuhan) and tool selection for enterprise adoption.',
+    'Impact framing: lead migration and architecture design for enterprise Angular apps with Signals — better rendering performance and developer experience.',
+    'DPU Information Technology and Data Science (GPA 3.97) applied to vector retrieval, GraphRAG topology, and AI integration pipelines you can ask about live in chat.',
   ];
 
   /** High-level diagrams for confidential / enterprise narratives (no proprietary source). */

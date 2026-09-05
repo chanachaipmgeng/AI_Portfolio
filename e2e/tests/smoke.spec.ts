@@ -4,9 +4,13 @@ test.describe('AI Portfolio smoke', () => {
   test('home shows brand and R&D landing sections', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('link', { name: /AI Portfolio home/i })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1, name: /Front-End R&D Lead/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /R&D Lead Developer/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Executive summary & core competencies/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Featured R&D work/i })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: /^Experience$/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Education & certifications/i })).toBeVisible();
+    await expect(page.getByText(/myHR Corporation Limited/i).first()).toBeVisible();
+    await expect(page.getByText(/Dhurakij Pundit University/i).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: /Ask my AI about my experience/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /^Contact$/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /chanachai\.pmg\.eng@gmail\.com/i })).toBeVisible();

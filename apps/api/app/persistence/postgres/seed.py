@@ -155,26 +155,28 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         slug="enterprise-hr-dashboard",
         title="Enterprise HR & Dashboard Platform (myHRPLUS)",
         summary=(
-            "Led Angular architecture and upgrades for an enterprise HR platform with Azure AD SSO, "
-            "RBAC, row-level filtering, and high-density Syncfusion dashboards."
+            "At myHR Corporation Limited — led Angular architecture and upgrades for an enterprise "
+            "HR platform with Azure AD SSO, RBAC, row-level filtering, and high-density Syncfusion dashboards."
         ),
         problem_context=(
-            "Situation: Legacy HR modules needed a modern Angular foundation while preserving "
+            "Situation: myHR Thailand needed a modern Angular foundation for HR modules while preserving "
             "enterprise identity, authorization, and reporting for large employee datasets."
         ),
         role_scope=(
-            "Task: Technical Lead / Front-End Architect — owned structure for Angular upgrades "
-            "(through modern Signals-ready patterns), SSO integration, and dashboard UX for complex grids."
+            "Task: Front-End Developer Manager / R&D Lead — owned structure for Angular upgrades "
+            "(through modern Signals-ready patterns), SSO integration, UX/UI and database design, "
+            "and dashboard UX for complex grids."
         ),
         quantified_results=[
+            {"label": "Employer", "value": "myHR", "unit": "Corporation"},
             {"label": "Auth model", "value": "Azure AD SSO", "unit": "+ RBAC"},
             {"label": "UI density", "value": "Enterprise", "unit": "grids & charts"},
-            {"label": "Delivery", "value": "GitLab CI", "unit": "pipeline"},
         ],
         methodology=(
             "Action: Led migration and architecture design on Angular with Syncfusion UI "
             "(Grids, Charts, OrgChart) and Bold Reports. Integrated Azure AD SSO, Role-Based Access "
-            "Control, and row-level filtering. Automated delivery with GitLab CI/CD."
+            "Control, and row-level filtering. Automated delivery with Jenkins/GitLab CI patterns used "
+            "across the myHR engineering team."
         ),
         lessons_learned=(
             "Result: The platform handles high-volume HR data with organization-grade security and "
@@ -200,33 +202,36 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
     await _ensure_project(
         session,
         slug="ai-vision-detection-pipelines",
-        title="AI & Computer Vision Detection Pipelines",
+        title="Intelligent Video Analytics Platform (IVAP)",
         summary=(
-            "R&D pipelines for video analytics — detection, face recognition, tracking, and "
-            "hardware evaluation for edge camera deployments."
+            "Multi-tenant video analytics SaaS — cascading YOLOv8/InsightFace pipelines, RBAC, "
+            "Zoneless Angular dashboards, camera streaming, and GPU-accelerated inference workers."
         ),
         problem_context=(
             "Situation: Product and security teams needed real-time detection and recognition "
-            "pipelines that could run near cameras without shipping all video to a central GPU farm."
+            "that could scale across tenants and camera protocols without saturating GPU capacity."
         ),
         role_scope=(
-            "Task: R&D Engineer — evaluated edge hardware (camera systems / edge compute), "
-            "prototyped detection and recognition stacks, and designed how embeddings flow into backends."
+            "Task: R&D / full-stack owner — designed AI pipelines, multi-tenant security, frontend "
+            "operations UI, streaming playback, and infrastructure monitoring for production load."
         ),
         quantified_results=[
             {"label": "Models", "value": "YOLOv8", "unit": "+ InsightFace"},
-            {"label": "Tracking", "value": "DeepSORT", "unit": "pipeline"},
-            {"label": "Embeddings", "value": "pgvector", "unit": "Postgres"},
+            {"label": "Tenancy", "value": "Multi-tenant", "unit": "RBAC"},
+            {"label": "Observability", "value": "Prometheus", "unit": "+ Grafana"},
         ],
         methodology=(
-            "Action: Built end-to-end processing with YOLOv8, InsightFace, DeepSORT, and face-api.js "
-            "experiments. Assessed edge hardware options and integrated vector storage/search via "
-            "PostgreSQL (pgvector) for rapid retrieval of face/object embeddings."
+            "Action: Built cascading multi-model pipelines (YOLOv8, InsightFace) with JSONB configs "
+            "and an AI Studio for model management / YOLO fine-tuning. Frontend on Zoneless Angular "
+            "with Tailwind and ECharts. Multi-protocol cameras (RTSP, RTMP, HTTP, GB28181) with HLS.js "
+            "playback, clip buffers, and WebSocket alerts (LINE/Telegram/Discord). Docker Compose "
+            "workers with frame-skip optimization, pipeline scheduling, Prometheus/Grafana, and "
+            "automated retention. Embeddings/search via PostgreSQL (pgvector)."
         ),
         lessons_learned=(
-            "Result: A practical pipeline story from camera → edge model → embeddings → query API. "
-            "This portfolio also ships an on-device YOLOv8 playground so interviewers can feel the "
-            "WebGPU/WASM trade-offs live."
+            "Result: A production-shaped story from camera → GPU worker → embeddings → ops dashboard. "
+            "This portfolio also ships an on-device YOLOv8 playground so interviewers can feel "
+            "WebGPU/WASM trade-offs live without accessing proprietary IVAP source."
         ),
         skill_slugs=["yolov8", "insightface", "fastapi", "postgresql", "docker"],
         skills=skills,
@@ -323,12 +328,12 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         ],
         methodology=(
             "Action: Established Playwright E2E flows, Vitest unit-test practices, Docker packaging, "
-            "and CI/CD (GitLab in enterprise teams; GitHub Actions on this portfolio). Documented "
-            "Nginx/IIS edge concerns so environments stay reproducible."
+            "and CI/CD — Jenkins with automated pipeline cloning at myHR; GitHub Actions on this "
+            "portfolio. Documented Nginx/IIS edge concerns so environments stay reproducible."
         ),
         lessons_learned=(
-            "Result: Quality becomes a shared contract. This repo’s verify_all + Playwright jobs "
-            "are the public proof — every push exercises health, graph, chat, and hardening checks."
+            "Result: Quality becomes a shared contract. Mentorship includes CI/CD training and "
+            "standard Git workflows. This repo’s verify_all + Playwright jobs are the public proof."
         ),
         skill_slugs=["playwright", "docker", "angular", "fastapi"],
         skills=skills,

@@ -1,14 +1,14 @@
 <section class="hero" aria-labelledby="hero-brand">
   <div class="hero__copy">
     <p id="hero-brand" class="brand-signal animate-rise">AI Portfolio</p>
-    <h1 class="animate-rise-delay">Front-End R&amp;D Lead &amp; full-stack engineer</h1>
+    <h1 class="animate-rise-delay">{{ profile.headline }}</h1>
     <p class="lede animate-rise-late">
-      8+ years building enterprise web systems — leading Front-End architecture, R&amp;D for AI/computer
-      vision, and GraphRAG assistants you can interview live on this site.
+      {{ profile.about[0] }} Based in {{ profile.location }} · {{ profile.company }}.
     </p>
     <div class="cta-row animate-rise-late">
       <a class="cta" href="#work">View projects</a>
       <a class="cta cta--ghost" routerLink="/chat">Ask my AI</a>
+      <a class="cta cta--ghost" href="/resume.html">Resume</a>
     </div>
   </div>
   <div class="hero__visual animate-drift" aria-hidden="true">
@@ -26,8 +26,9 @@
 <section id="architecture" class="section competencies" aria-labelledby="competencies-heading">
   <h2 id="competencies-heading">Executive summary &amp; core competencies</h2>
   <p class="section-lede">
-    Professional focus: enterprise delivery leadership, Front-End architecture, and AI integration —
-    with confidential systems explained via architecture narratives and live demos where possible.
+    Professional focus at {{ profile.company }}: enterprise delivery leadership, Front-End
+    architecture, and AI integration — with confidential systems explained via architecture
+    narratives and live demos where possible.
   </p>
 
   <ul class="competency-grid">
@@ -132,6 +133,47 @@
   <ul class="leadership-points">
     @for (point of leadershipPoints; track point) {
       <li>{{ point }}</li>
+    }
+  </ul>
+</section>
+
+<section id="experience" class="section experience" aria-labelledby="experience-heading">
+  <h2 id="experience-heading">Experience</h2>
+  <p class="section-lede">Career path from LinkedIn · {{ profile.location }}</p>
+  <ol class="experience-list">
+    @for (job of profile.experience; track job.title + job.period) {
+      <li>
+        <h3>{{ job.title }}</h3>
+        <p class="experience-meta">{{ job.org }} · {{ job.period }} · {{ job.location }}</p>
+        <ul>
+          @for (bullet of job.bullets; track bullet) {
+            <li>{{ bullet }}</li>
+          }
+        </ul>
+      </li>
+    }
+  </ol>
+</section>
+
+<section id="education" class="section education" aria-labelledby="education-heading">
+  <h2 id="education-heading">Education &amp; certifications</h2>
+  <ul class="education-list">
+    @for (ed of profile.education; track ed.school) {
+      <li>
+        <h3>{{ ed.school }}</h3>
+        <p class="experience-meta">
+          {{ ed.credential }}
+          @if (ed.period) {
+            · {{ ed.period }}
+          }
+        </p>
+        <p>{{ ed.detail }}</p>
+      </li>
+    }
+  </ul>
+  <ul class="cert-list" aria-label="Certifications">
+    @for (cert of profile.certifications; track cert) {
+      <li>{{ cert }}</li>
     }
   </ul>
 </section>
