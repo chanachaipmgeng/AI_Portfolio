@@ -1,11 +1,10 @@
-"""Deterministic local embeddings for Phase 3 sync (no external API required)."""
+"""Deterministic local embeddings for sync, RAG dense retrieval, and semantic cache."""
 
 from __future__ import annotations
 
 import hashlib
 import math
 import re
-
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+", re.IGNORECASE)
 
@@ -27,3 +26,9 @@ def embed_text(text: str, dimensions: int = 64) -> list[float]:
     if norm == 0:
         return vector
     return [v / norm for v in vector]
+
+
+def cosine_similarity(a: list[float], b: list[float]) -> float:
+    if not a or not b or len(a) != len(b):
+        return 0.0
+    return float(sum(x * y for x, y in zip(a, b, strict=True)))

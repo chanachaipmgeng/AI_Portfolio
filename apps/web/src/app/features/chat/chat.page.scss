@@ -1,0 +1,152 @@
+.chat {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 4rem;
+}
+
+.eyebrow {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+h1 {
+  margin: 0.35rem 0 0.5rem;
+  font-family: "Fraunces", Georgia, serif;
+  font-size: clamp(1.9rem, 4vw, 2.7rem);
+  letter-spacing: -0.03em;
+}
+
+.lede {
+  margin: 0;
+  color: var(--ink-muted);
+  line-height: 1.6;
+}
+
+.transcript {
+  margin-top: 1.75rem;
+  display: grid;
+  gap: 0.9rem;
+  min-height: 12rem;
+}
+
+.empty {
+  color: var(--ink-muted);
+}
+
+.bubble {
+  padding: 0.95rem 1rem;
+  border-top: 2px solid color-mix(in srgb, var(--brand) 12%, transparent);
+  animation: rise 0.35s ease-out both;
+
+  &[data-role="user"] {
+    border-top-color: var(--accent);
+  }
+
+  p {
+    margin: 0;
+    white-space: pre-wrap;
+    line-height: 1.65;
+  }
+}
+
+.badge {
+  margin-top: 0.55rem !important;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sources {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.85rem;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+.caret {
+  display: inline-block;
+  width: 0.45rem;
+  height: 1em;
+  margin-left: 0.15rem;
+  background: var(--accent);
+  vertical-align: text-bottom;
+  animation: blink 1s steps(1) infinite;
+}
+
+.composer {
+  margin-top: 1.5rem;
+  display: grid;
+  gap: 0.75rem;
+
+  textarea {
+    width: 100%;
+    padding: 0.85rem 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--brand) 18%, transparent);
+    background: #fff;
+    font: inherit;
+    resize: vertical;
+  }
+
+  button {
+    justify-self: start;
+    padding: 0.7rem 1.15rem;
+    border: 0;
+    background: var(--brand);
+    color: #f7f4ef;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.error {
+  color: #8b2e2e;
+  margin: 1rem 0 0;
+
+  &.rate {
+    color: #8a6d1d;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}

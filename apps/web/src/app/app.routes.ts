@@ -21,8 +21,7 @@ export const routes: Routes = [
   {
     path: 'chat',
     loadComponent: () =>
-      import('./features/placeholders/coming-soon.page').then((m) => m.ComingSoonPage),
-    data: { title: 'Chat with My Experience', blurb: 'GraphRAG streaming arrives in Phase 5.' },
+      import('./features/chat/chat.page').then((m) => m.ChatPage),
   },
   {
     path: 'vision',

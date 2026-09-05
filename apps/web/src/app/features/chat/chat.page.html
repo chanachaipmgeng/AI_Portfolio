@@ -1,0 +1,52 @@
+<section class="chat" aria-labelledby="chat-title">
+  <header>
+    <p class="eyebrow">GraphRAG</p>
+    <h1 id="chat-title">Chat with my experience</h1>
+    <p class="lede">
+      Hybrid retrieval (dense + sparse + Cypher) fused with WRRF, streamed over SSE. Redis caps
+      traffic and reuses near-duplicate answers.
+    </p>
+  </header>
+
+  <div class="transcript" aria-live="polite">
+    @if (!messages().length) {
+      <p class="empty">Ask about architecture decisions, skills, or project trade-offs.</p>
+    }
+    @for (message of messages(); track $index) {
+      <article class="bubble" [attr.data-role]="message.role">
+        <p>{{ message.text }}@if (streaming() && message.role === 'assistant' && $index === messages().length - 1) {
+          <span class="caret" aria-hidden="true"></span>
+        }</p>
+        @if (message.role === 'assistant' && message.cached) {
+          <p class="badge">semantic cache hit</p>
+        }
+        @if (message.role === 'assistant' && message.sources?.length) {
+          <ul class="sources">
+            @for (source of message.sources; track source.id) {
+              <li>{{ source.kind }} · {{ source.label }}</li>
+            }
+          </ul>
+        }
+      </article>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="error" [class.rate]="rateLimited()" role="alert">{{ error() }}</p>
+  }
+
+  <form class="composer" (ngSubmit)="ask()">
+    <label class="sr-only" for="question">Question</label>
+    <textarea
+      id="question"
+      rows="3"
+      [ngModel]="question()"
+      (ngModelChange)="question.set($event)"
+      [disabled]="streaming()"
+      placeholder="e.g. Which skills were applied in the GraphRAG portfolio platform?"
+    ></textarea>
+    <button type="submit" [disabled]="streaming() || !question().trim()">
+      {{ streaming() ? 'Streaming…' : 'Ask' }}
+    </button>
+  </form>
+</section>
