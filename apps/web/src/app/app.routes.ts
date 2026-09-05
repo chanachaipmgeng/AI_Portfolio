@@ -26,8 +26,7 @@ export const routes: Routes = [
   {
     path: 'vision',
     loadComponent: () =>
-      import('./features/placeholders/coming-soon.page').then((m) => m.ComingSoonPage),
-    data: { title: 'Edge Vision', blurb: 'YOLOv8 on-device playground arrives in Phase 6.' },
+      import('./features/vision/vision.page').then((m) => m.VisionPage),
   },
   {
     path: 'admin/login',

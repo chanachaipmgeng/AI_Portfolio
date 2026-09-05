@@ -44,11 +44,13 @@
             "browser": "src/main.ts",
             "polyfills": [],
             "tsConfig": "tsconfig.app.json",
+            "webWorkerTsConfig": "tsconfig.worker.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "public",
+                "ignore": ["**/.gitignore", "**/.gitkeep"]
               }
             ],
             "styles": [
@@ -58,7 +60,10 @@
             "allowedCommonJsDependencies": [
               "graphology-layout-forceatlas2",
               "events",
-              "graphology-utils/is-graph"
+              "graphology-utils/is-graph",
+              "onnxruntime-web",
+              "onnxruntime-web/webgpu",
+              "onnxruntime-web/wasm"
             ]
           },
           "configurations": {
@@ -66,8 +71,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "800kB",
+                  "maximumError": "2MB"
                 },
                 {
                   "type": "anyComponentStyle",

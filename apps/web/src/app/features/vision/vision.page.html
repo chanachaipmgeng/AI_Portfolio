@@ -1,0 +1,71 @@
+<section class="vision" aria-labelledby="vision-title">
+  <header>
+    <p class="eyebrow">Edge computer vision</p>
+    <h1 id="vision-title">YOLOv8 on-device playground</h1>
+    <p class="lede">
+      Proxy-worker pattern with adaptive frame dropping. Prefer WebGPU, fall back to WASM SIMD.
+      Camera frames never leave this browser.
+    </p>
+  </header>
+
+  <div class="controls">
+    <label class="mode">
+      Concurrency
+      <select
+        [ngModel]="mode()"
+        (ngModelChange)="onModeChange($event)"
+        [disabled]="backend() === 'starting'"
+      >
+        <option value="worker">Web Worker (smooth)</option>
+        <option value="main">Main thread (intentionally janky)</option>
+      </select>
+    </label>
+    @if (!running()) {
+      <button type="button" (click)="start()">Start camera</button>
+    } @else {
+      <button type="button" class="ghost" (click)="stop()">Stop</button>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+  <p class="status">{{ status() }}</p>
+
+  <div class="stage">
+    <video #videoEl playsinline muted class="sr-only"></video>
+    <canvas #canvasEl aria-label="Live detection canvas"></canvas>
+    <aside class="meters" aria-label="Runtime metrics">
+      <dl>
+        <div>
+          <dt>Backend</dt>
+          <dd>{{ backend() }}</dd>
+        </div>
+        <div>
+          <dt>UI FPS</dt>
+          <dd>{{ fps() }}</dd>
+        </div>
+        <div>
+          <dt>Infer</dt>
+          <dd>{{ inferMs() }} ms</dd>
+        </div>
+        <div>
+          <dt>Detections</dt>
+          <dd>{{ detections() }}</dd>
+        </div>
+        <div>
+          <dt>Dropped</dt>
+          <dd>{{ dropped() }}</dd>
+        </div>
+        <div>
+          <dt>Worker busy</dt>
+          <dd>{{ busy() ? 'yes' : 'no' }}</dd>
+        </div>
+      </dl>
+      <p class="hint">
+        Dropped frames mean the previous inference is still running — adaptive drop prevents memory
+        pile-up.
+      </p>
+    </aside>
+  </div>
+</section>

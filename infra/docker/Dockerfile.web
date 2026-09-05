@@ -5,6 +5,18 @@ WORKDIR /app
 COPY apps/web/package.json apps/web/package-lock.json ./
 RUN npm ci
 COPY apps/web/ ./
+# Ensure ORT WASM assets exist for onnxruntime-web
+RUN mkdir -p public/ort public/models \
+  && cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm \
+        node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs \
+        node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm \
+        node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.mjs \
+        public/ort/ 2>/dev/null || true \
+  && if [ ! -f public/models/yolov8n.onnx ]; then \
+       apk add --no-cache curl \
+       && curl -fsSL -o public/models/yolov8n.onnx \
+            https://huggingface.co/Kalray/yolov8/resolve/main/yolov8n.onnx; \
+     fi
 RUN npm run build -- --configuration=production
 
 FROM nginx:1.27-alpine

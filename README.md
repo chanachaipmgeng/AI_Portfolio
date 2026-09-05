@@ -29,6 +29,7 @@ docker compose up --build -d
 - Featured case study: http://localhost:18080/work/graph-rag-portfolio-platform
 - Knowledge graph: http://localhost:18080/graph
 - Chat (GraphRAG): http://localhost:18080/chat
+- Vision playground: http://localhost:18080/vision
 - Admin CMS: http://localhost:18080/admin/login
 - Admin login (PowerShell):
 
@@ -42,10 +43,12 @@ Invoke-RestMethod -Uri http://localhost:18080/api/v1/admin/auth/login -Method Po
 
 ```bash
 cd apps/web
+npm run sync-ort
+npm run fetch-model
 npm start
 ```
 
-Proxies `/api` to `http://localhost:18080`.
+Proxies `/api` to `http://localhost:18080`. Vision needs COOP/COEP (use the Compose site at `/vision` for SharedArrayBuffer / multi-thread WASM).
 
 Default credentials come from `.env` (`ADMIN_EMAIL` / `ADMIN_PASSWORD`).
 
