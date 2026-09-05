@@ -9,6 +9,7 @@ Enterprise-grade AI-powered personal portfolio monorepo.
 | [docs/architecture.md](docs/architecture.md) | System overview, monorepo layout, ADRs |
 | [docs/data-model.md](docs/data-model.md) | PostgreSQL ER, Neo4j schema, Redis keys |
 | [docs/roadmap.md](docs/roadmap.md) | Seven-phase implementation plan |
+| [docs/runbook.md](docs/runbook.md) | Production hardening, headers, rate limits |
 | [contracts/openapi.yaml](contracts/openapi.yaml) | HTTP API contract |
 
 ## Stack
@@ -22,6 +23,9 @@ Enterprise-grade AI-powered personal portfolio monorepo.
 
 ```bash
 docker compose up --build -d
+
+# Production overlay
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
 ```
 
 - Site: http://localhost:18080 (override with `NGINX_PORT` in `.env`)
@@ -52,4 +56,4 @@ Proxies `/api` to `http://localhost:18080`. Vision needs COOP/COEP (use the Comp
 
 Default credentials come from `.env` (`ADMIN_EMAIL` / `ADMIN_PASSWORD`).
 
-See [docs/roadmap.md](docs/roadmap.md) for Phase 3+.
+See [docs/roadmap.md](docs/roadmap.md) for phases and [docs/runbook.md](docs/runbook.md) for hardening checks (`python scripts/verify_hardening.py`).

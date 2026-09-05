@@ -73,13 +73,27 @@ async def run_project_sync(project_id: UUID, triggered_by: UUID | None = None) -
             log.finished_at = datetime.now(UTC)
             await session.commit()
         except Exception as exc:  # noqa: BLE001 — persist failure for admin retry
-            logger.exception("Project sync failed for %s", project_id)
+            logger.exception(
+                "Project sync failed",
+                extra={
+                    "event": "sync_failed",
+                    "project_id": str(project_id),
+                },
+            )
             project.neo4j_sync_status = Neo4jSyncStatus.FAILED.value
             project.sync_error = str(exc)
             log.status = SyncLogStatus.FAILED.value
             log.message = str(exc)
             log.finished_at = datetime.now(UTC)
             await session.commit()
+        else:
+            logger.info(
+                "Project sync complete",
+                extra={
+                    "event": "sync_synced",
+                    "project_id": str(project_id),
+                },
+            )
 
 
 async def enqueue_project_delete_sync(project_id: UUID) -> None:

@@ -2,11 +2,15 @@ from contextlib import asynccontextmanager
 import asyncio
 import logging
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from sqlalchemy import select, text
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.v1.router import api_router
+from app.core.logging import RequestContextMiddleware, configure_logging
 from app.core.redis_client import close_redis
 from app.core.settings import get_settings
 from app.domain.enums import Neo4jSyncStatus
@@ -59,11 +63,16 @@ async def lifespan(_app: FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    configure_logging(settings.app_env)
     application = FastAPI(
         title="AI_Portfolio API",
         version="0.1.0",
         lifespan=lifespan,
+        docs_url=None if settings.app_env == "production" else "/docs",
+        redoc_url=None if settings.app_env == "production" else "/redoc",
+        openapi_url=None if settings.app_env == "production" else "/openapi.json",
     )
+    application.add_middleware(RequestContextMiddleware)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
@@ -71,6 +80,52 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @application.exception_handler(StarletteHTTPException)
+    async def http_exception_handler(request: Request, exc: StarletteHTTPException):
+        request_id = getattr(request.state, "request_id", None)
+        if exc.status_code >= 500:
+            logger.error(
+                "HTTP error",
+                extra={
+                    "request_id": request_id,
+                    "status": exc.status_code,
+                    "path": request.url.path,
+                    "event": "http_exception",
+                },
+            )
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"detail": exc.detail, "request_id": request_id},
+            headers={"X-Request-ID": request_id} if request_id else {},
+        )
+
+    @application.exception_handler(RequestValidationError)
+    async def validation_exception_handler(request: Request, exc: RequestValidationError):
+        request_id = getattr(request.state, "request_id", None)
+        return JSONResponse(
+            status_code=422,
+            content={"detail": exc.errors(), "request_id": request_id},
+            headers={"X-Request-ID": request_id} if request_id else {},
+        )
+
+    @application.exception_handler(Exception)
+    async def unhandled_exception_handler(request: Request, exc: Exception):
+        request_id = getattr(request.state, "request_id", None)
+        logger.exception(
+            "Unhandled exception",
+            extra={
+                "request_id": request_id,
+                "path": request.url.path,
+                "event": "unhandled_exception",
+            },
+        )
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "Internal server error", "request_id": request_id},
+            headers={"X-Request-ID": request_id} if request_id else {},
+        )
+
     application.include_router(api_router, prefix="/api/v1")
     return application
 

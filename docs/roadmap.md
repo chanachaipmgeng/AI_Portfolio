@@ -152,7 +152,9 @@ flowchart LR
 
 - Full stack runs behind Nginx with headers verified
 - Chat and vision paths survive abuse/rate-limit checks
-- Documented `.env.example` and runbook notes in docs
+- Documented `.env.example` and runbook notes in docs ([runbook.md](./runbook.md))
+
+**Status:** Implemented — security headers snippet, multi-zone rate limits, prod compose overlay, structured logs / request IDs, CWV font & motion tuning, `scripts/verify_hardening.py`.
 
 ---
 

@@ -166,9 +166,10 @@ Routers under `apps/api/app/api/v1/`:
 
 | Component | Configuration |
 |---|---|
-| Nginx | COOP `same-origin`, COEP `credentialless`; SSE no buffering; static asset cache |
-| Docker network | `postgres`, `neo4j`, `redis` private; only `api` may reach them |
-| Compose services | `web`, `api`, `postgres`, `neo4j`, `redis`, `nginx` |
+| Nginx | COOP/COEP + nosniff/frame/referrer/permissions; SSE no buffering; gzip; static `immutable` cache; chat/auth/api rate zones |
+| Docker network | `postgres`, `neo4j`, `redis` private (`data` internal); only `api` may reach them |
+| Compose services | `web`, `api`, `postgres`, `neo4j`, `redis`, `nginx` (+ `docker-compose.prod.yml` overlay) |
+| Ops | [runbook.md](./runbook.md); `scripts/verify_hardening.py` |
 
 ---
 

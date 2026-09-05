@@ -190,6 +190,16 @@
 
 .animate-drift {
   animation: drift 10s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-rise-delay,
+  .animate-rise-late,
+  .animate-drift {
+    animation: none;
+  }
 }
 
 @keyframes rise {
