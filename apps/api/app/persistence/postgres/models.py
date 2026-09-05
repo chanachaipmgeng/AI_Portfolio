@@ -37,6 +37,7 @@ class Project(Base):
     methodology: Mapped[str] = mapped_column(Text, nullable=False, default="")
     lessons_learned: Mapped[str] = mapped_column(Text, nullable=False, default="")
     cover_image_url: Mapped[str | None] = mapped_column(String(1024))
+    preview_video_url: Mapped[str | None] = mapped_column(String(1024))
     published: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     featured: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     featured_rank: Mapped[int | None] = mapped_column(Integer)
@@ -149,7 +150,7 @@ class SyncLog(Base):
 
 
 class ChatFeedback(Base):
-    """Store-only thumbs on chat answers — no MLOps consumer."""
+    """Thumbs on chat answers; downs soft-reweight hybrid retrieval (not model training)."""
 
     __tablename__ = "chat_feedback"
 

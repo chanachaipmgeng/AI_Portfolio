@@ -132,6 +132,7 @@ async def _ensure_project(
     skills: dict[str, Skill],
     artifacts: list[dict[str, Any]],
     cover_image_url: str | None = None,
+    preview_video_url: str | None = None,
     featured: bool = True,
     featured_rank: int | None = None,
 ) -> None:
@@ -154,6 +155,7 @@ async def _ensure_project(
             methodology=methodology,
             lessons_learned=lessons_learned,
             cover_image_url=cover_image_url,
+            preview_video_url=preview_video_url,
             featured=featured,
             featured_rank=featured_rank,
             published=True,
@@ -205,6 +207,10 @@ async def _ensure_project(
         not project.cover_image_url or project.cover_image_url.startswith("/assets/")
     ):
         project.cover_image_url = cover_image_url
+    if preview_video_url and (
+        not project.preview_video_url or project.preview_video_url.startswith("/assets/")
+    ):
+        project.preview_video_url = preview_video_url
     # Cover/metrics-only updates do not need a Neo4j resync.
     if graph_dirty and project.neo4j_sync_status == Neo4jSyncStatus.SYNCED.value:
         project.neo4j_sync_status = Neo4jSyncStatus.PENDING.value
@@ -286,6 +292,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         skill_slugs=["angular", "typescript", "syncfusion", "azure-ad", "docker"],
         skills=skills,
         cover_image_url="/assets/architecture-hr.svg",
+        preview_video_url="/assets/previews/feature-loop.webm",
         featured=True,
         featured_rank=1,
         artifacts=[
@@ -339,6 +346,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         skill_slugs=["yolov8", "insightface", "fastapi", "postgresql", "docker"],
         skills=skills,
         cover_image_url="/assets/architecture-vision.svg",
+        preview_video_url="/assets/previews/feature-loop.webm",
         featured=True,
         featured_rank=2,
         artifacts=[
@@ -391,6 +399,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         skill_slugs=["angular", "fastapi", "neo4j", "graphrag", "gemini", "postgresql"],
         skills=skills,
         cover_image_url="/assets/architecture-overview.svg",
+        preview_video_url="/assets/previews/feature-loop.webm",
         featured=True,
         featured_rank=3,
         artifacts=[
@@ -447,6 +456,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         skill_slugs=["playwright", "docker", "angular", "fastapi"],
         skills=skills,
         cover_image_url="/assets/architecture-cicd.svg",
+        preview_video_url="/assets/previews/feature-loop.webm",
         featured=True,
         featured_rank=4,
         artifacts=[

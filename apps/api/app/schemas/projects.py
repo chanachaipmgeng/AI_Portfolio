@@ -26,6 +26,7 @@ class ProjectSummary(BaseModel):
     quantifiedResults: list[QuantifiedResult] = Field(default_factory=list)
     skillNames: list[str] = Field(default_factory=list)
     coverImageUrl: str | None = None
+    previewVideoUrl: str | None = None
     featured: bool = False
     featuredRank: int | None = None
 

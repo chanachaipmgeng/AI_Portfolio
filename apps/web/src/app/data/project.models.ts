@@ -20,6 +20,7 @@ export interface ProjectSummary {
   quantifiedResults: QuantifiedResult[];
   skillNames: string[];
   coverImageUrl?: string | null;
+  previewVideoUrl?: string | null;
   featured?: boolean;
   featuredRank?: number | null;
 }

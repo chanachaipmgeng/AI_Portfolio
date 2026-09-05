@@ -112,6 +112,25 @@ async def list_chat_feedback(
     )
 
 
+@router.post("/admin/chat-feedback/apply")
+async def apply_chat_feedback_policy(
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_admin),
+) -> dict:
+    from app.services.rag.feedback_policy import apply_feedback_penalties
+
+    return await apply_feedback_penalties(db)
+
+
+@router.get("/admin/chat-feedback/penalties")
+async def get_chat_feedback_penalties(
+    _: User = Depends(get_current_admin),
+) -> dict:
+    from app.services.rag.feedback_policy import list_top_penalties
+
+    return {"items": await list_top_penalties()}
+
+
 @router.post("/chat/stream")
 async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
     ip = _client_ip(request)

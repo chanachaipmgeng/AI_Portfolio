@@ -43,7 +43,7 @@ class Settings(BaseSettings):
 
     media_root: str = "/app/media"
     media_url_prefix: str = "/media"
-    media_max_bytes: int = 5 * 1024 * 1024
+    media_max_bytes: int = 20 * 1024 * 1024
 
     @property
     def database_url(self) -> str:

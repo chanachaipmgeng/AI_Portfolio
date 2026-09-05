@@ -66,15 +66,28 @@
         <article class="feature" [class.feature--flip]="i % 2 === 1">
           <div class="feature__visual" aria-hidden="true">
             <p class="feature__kicker">Architecture · Six-Beat</p>
-            <img
-              class="feature__diagram"
-              [src]="diagramFor(project)"
-              alt=""
-              width="960"
-              height="640"
-              loading="lazy"
-              decoding="async"
-            />
+            <div class="feature__media">
+              <img
+                class="feature__diagram"
+                [src]="diagramFor(project)"
+                alt=""
+                width="960"
+                height="640"
+                loading="lazy"
+                decoding="async"
+              />
+              @if (project.previewVideoUrl) {
+                <video
+                  class="feature__video"
+                  [src]="project.previewVideoUrl"
+                  [poster]="diagramFor(project)"
+                  muted
+                  loop
+                  playsinline
+                  preload="metadata"
+                ></video>
+              }
+            </div>
             @if (project.quantifiedResults.length) {
               <ul class="stats">
                 @for (result of project.quantifiedResults.slice(0, 3); track result.label) {

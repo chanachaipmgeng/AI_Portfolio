@@ -130,11 +130,37 @@ export class HomePage implements OnInit {
         this.profile.set(profile);
         this.seo.setHome(projects.items, profile);
         this.loading.set(false);
+        queueMicrotask(() => this.bindPreviewVideos());
       },
       error: () => {
         this.error.set('Unable to load projects from the API.');
         this.loading.set(false);
       },
+    });
+  }
+
+  private bindPreviewVideos(): void {
+    const reduceMotion =
+      typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      return;
+    }
+    document.querySelectorAll<HTMLElement>('.feature').forEach((feature) => {
+      const video = feature.querySelector('video.feature__video');
+      if (!(video instanceof HTMLVideoElement)) {
+        return;
+      }
+      const play = () => {
+        void video.play().catch(() => undefined);
+      };
+      const pause = () => {
+        video.pause();
+        video.currentTime = 0;
+      };
+      feature.addEventListener('mouseenter', play);
+      feature.addEventListener('mouseleave', pause);
+      feature.addEventListener('focusin', play);
+      feature.addEventListener('focusout', pause);
     });
   }
 }

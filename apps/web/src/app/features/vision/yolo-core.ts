@@ -138,6 +138,116 @@ export function parseYoloOutput(
   return nms(candidates, iouThresh).slice(0, 50);
 }
 
+/** COCO-17 pose skeleton edges (0-indexed). */
+export const POSE_EDGES: ReadonlyArray<readonly [number, number]> = [
+  [0, 1],
+  [0, 2],
+  [1, 3],
+  [2, 4],
+  [5, 6],
+  [5, 7],
+  [7, 9],
+  [6, 8],
+  [8, 10],
+  [5, 11],
+  [6, 12],
+  [11, 12],
+  [11, 13],
+  [13, 15],
+  [12, 14],
+  [14, 16],
+];
+
+export interface PoseKeypoint {
+  x: number;
+  y: number;
+  score: number;
+}
+
+export interface PoseDetection {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  score: number;
+  keypoints: PoseKeypoint[];
+}
+
+export function parseYoloPoseOutput(
+  output: Float32Array,
+  dims: readonly number[],
+  meta: LetterboxMeta,
+  scoreThresh = 0.35,
+  iouThresh = 0.45,
+  kptThresh = 0.35,
+): PoseDetection[] {
+  // YOLOv8-pose typical: [1, 56, N] => 4 box + 1 score + 17*3 keypoints
+  let rows: number;
+  let cols: number;
+  let data = output;
+
+  if (dims.length === 3 && dims[1] < dims[2]) {
+    cols = dims[1];
+    rows = dims[2];
+    const transposed = new Float32Array(rows * cols);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        transposed[r * cols + c] = output[c * rows + r];
+      }
+    }
+    data = transposed;
+  } else if (dims.length === 3) {
+    rows = dims[1];
+    cols = dims[2];
+  } else {
+    cols = 56;
+    rows = Math.floor(output.length / cols);
+  }
+
+  const candidates: PoseDetection[] = [];
+  for (let i = 0; i < rows; i++) {
+    const offset = i * cols;
+    const cx = data[offset];
+    const cy = data[offset + 1];
+    const w = data[offset + 2];
+    const h = data[offset + 3];
+    const score = data[offset + 4];
+    if (score < scoreThresh) {
+      continue;
+    }
+    const keypoints: PoseKeypoint[] = [];
+    for (let k = 0; k < 17; k++) {
+      const base = offset + 5 + k * 3;
+      const kx = (data[base] - meta.padX) / meta.scale;
+      const ky = (data[base + 1] - meta.padY) / meta.scale;
+      const ks = data[base + 2];
+      keypoints.push({ x: kx, y: ky, score: ks >= kptThresh ? ks : 0 });
+    }
+    candidates.push({
+      x1: (cx - w / 2 - meta.padX) / meta.scale,
+      y1: (cy - h / 2 - meta.padY) / meta.scale,
+      x2: (cx + w / 2 - meta.padX) / meta.scale,
+      y2: (cy + h / 2 - meta.padY) / meta.scale,
+      score,
+      keypoints,
+    });
+  }
+
+  const asDet = candidates.map((c) => ({
+    x1: c.x1,
+    y1: c.y1,
+    x2: c.x2,
+    y2: c.y2,
+    score: c.score,
+    classId: 0,
+    label: 'person',
+  }));
+  const kept = new Set(nms(asDet, iouThresh).map((d) => `${d.x1}|${d.y1}|${d.score}`));
+  return candidates
+    .filter((c) => kept.has(`${c.x1}|${c.y1}|${c.score}`))
+    .slice(0, 25);
+}
+
 function iou(a: Detection, b: Detection): number {
   const x1 = Math.max(a.x1, b.x1);
   const y1 = Math.max(a.y1, b.y1);

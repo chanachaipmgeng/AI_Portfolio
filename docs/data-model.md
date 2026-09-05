@@ -109,7 +109,7 @@ erDiagram
 | `profile_settings` | Singleton CMS profile (`key=default`); JSON payload matches public `ProfilePayload` |
 | `project_skills` | Many-to-many join |
 | `sync_logs` | Audit trail for BackgroundTasks sync attempts |
-| `chat_feedback` | Store-only chat thumbs (no MLOps consumer) |
+| `chat_feedback` | Thumbs; downs feed retrieval reweight (ADR-012) |
 
 ### Sync state machine
 
@@ -162,7 +162,7 @@ Authoritative content always originates in PostgreSQL. Neo4j holds embeddings, r
 |---|---|---|
 | `degreeCentrality` | NetworkX degree centrality | Node size in graph workspace |
 | `leidenCommunity` | **Leiden** (`igraph` + `leidenalg`); Louvain only if packages missing | Node color communities |
-| `layoutX` / `layoutY` | NetworkX `spring_layout` (seed=42; ForceAtlas2-class) | Node `x`/`y` in workspace JSON |
+| `layoutX` / `layoutY` | NetworkX `forceatlas2_layout` (FA2; spring/circular fallback) | Node `x`/`y` in workspace JSON |
 
 Frontend must **not** recompute centrality/communities; it maps size/color/`x`/`y` from `GET /api/v1/graph/workspace` (client ForceAtlas2 only if layout coords are missing).
 

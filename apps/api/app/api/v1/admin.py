@@ -65,6 +65,7 @@ def _to_admin_project(project: Project) -> AdminProject:
         quantifiedResults=[QuantifiedResult.model_validate(item) for item in (project.quantified_results or [])],
         skillNames=[s.name for s in project.skills],
         coverImageUrl=project.cover_image_url,
+        previewVideoUrl=project.preview_video_url,
         featured=bool(project.featured),
         featuredRank=project.featured_rank,
         problemContext=project.problem_context,
@@ -124,6 +125,7 @@ async def _apply_write(db: AsyncSession, project: Project, body: ProjectWrite) -
     project.methodology = body.methodology
     project.lessons_learned = body.lessonsLearned
     project.cover_image_url = body.coverImageUrl
+    project.preview_video_url = body.previewVideoUrl
     project.published = body.published
     project.featured = body.featured
     project.featured_rank = body.featuredRank if body.featured else None

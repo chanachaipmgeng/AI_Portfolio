@@ -43,19 +43,18 @@ Nginx terminates HTTP at the Compose edge for local demo. For public hosts, term
 
 ## Skipped on purpose
 
-- Chat feedback → **MLOps training loop** (thumbs are store-only; no consumer)
-- SharedArrayBuffer / OffscreenCanvas ultra path
+- Full model fine-tuning / training cluster from thumbs (we ship retrieval reweight instead — ADR-012)
 - `rxResource` rewrite (Signals + fetch already cover chat)
 - Migrating CI to GitLab or embeddings to pgvector
-- Literal ForceAtlas2 server port (NetworkX `spring_layout` is ForceAtlas2-class)
 
 ## Polish applied
 
 - Citation hover/focus preview on chat sources
 - Home landing IA from the R&D Lead UI blueprint (light editorial theme; real stack; Ask AI → `/chat`)
 - Featured 3–5 gate (`featured` / `featured_rank`) for recruiter-scan IA
-- Chat helpful / not-helpful feedback persisted without pretending MLOps exists
+- Chat helpful / not-helpful feedback → Redis penalties soft-reweight hybrid retrieval (not training)
 - Admin sync short-poll after save for live PENDING→SYNCED feel
-- Micro-interactions: chat Voice (SpeechRecognition + `microphone=(self)`), graph live FA2 drag + Auto-Cluster tween, vision FPS sparkline, home metrics hover + high-contrast toggle
+- Micro-interactions: chat Voice + Speak TTS, graph live FA2 drag + Auto-Cluster, vision FPS sparkline, home metrics hover + high-contrast
+- Deferred wave: yolov8n-pose skeleton, SAB frame ring, server ForceAtlas2 (`networkx.forceatlas2_layout`), home `preview_video_url` hover clips
 
-Use this page to explain trade-offs (Neo4j vectors vs pgvector; sync_logs vs RabbitMQ) — that critical-thinking story is what the blueprints reward.
+Use this page to explain trade-offs (Neo4j vectors vs pgvector; sync_logs vs RabbitMQ; reweight vs fine-tune) — that critical-thinking story is what the blueprints reward.

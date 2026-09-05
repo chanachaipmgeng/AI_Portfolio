@@ -19,6 +19,7 @@ class ProjectWrite(BaseModel):
     skillIds: list[UUID] = Field(default_factory=list)
     published: bool = False
     coverImageUrl: str | None = None
+    previewVideoUrl: str | None = None
     featured: bool = False
     featuredRank: int | None = None
 

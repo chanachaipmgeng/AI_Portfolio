@@ -18,6 +18,8 @@ ALLOWED_MIME = {
     "image/webp": ".webp",
     "image/gif": ".gif",
     "image/svg+xml": ".svg",
+    "video/mp4": ".mp4",
+    "video/webm": ".webm",
 }
 
 _SAFE_NAME = re.compile(r"[^a-zA-Z0-9._-]+")
@@ -48,6 +50,10 @@ def sniff_mime(content: bytes, filename: str, declared: str | None) -> str | Non
         return "image/gif"
     if len(content) >= 12 and content[0:4] == b"RIFF" and content[8:12] == b"WEBP":
         return "image/webp"
+    if len(content) >= 12 and content[4:8] == b"ftyp":
+        return "video/mp4"
+    if content.startswith(b"\x1a\x45\xdf\xa3"):
+        return "video/webm"
     head = content.lstrip()[:256].lower()
     if head.startswith(b"<svg") or b"<svg" in head[:64]:
         return "image/svg+xml"

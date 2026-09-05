@@ -8,11 +8,14 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { Detection, OrtBackend } from './yolo-core';
-import { YoloSession } from './yolo-session';
+import { Detection, OrtBackend, POSE_EDGES, PoseDetection } from './yolo-core';
+import { YoloSession, YoloTask } from './yolo-session';
 import type { WorkerInMessage, WorkerOutMessage } from './yolo.worker';
 
 type ConcurrencyMode = 'worker' | 'main';
+type OverlayMode = 'detect' | 'pose' | 'both';
+
+const HEADER_INTS = 2;
 
 @Component({
   selector: 'app-vision-page',
@@ -27,6 +30,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   @ViewChild('fpsSpark', { static: false }) fpsSparkRef?: ElementRef<HTMLCanvasElement>;
 
   readonly mode = signal<ConcurrencyMode>('worker');
+  readonly overlay = signal<OverlayMode>('pose');
   readonly running = signal(false);
   readonly busy = signal(false);
   readonly backend = signal<OrtBackend | 'starting' | 'idle'>('idle');
@@ -34,6 +38,10 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   readonly inferMs = signal(0);
   readonly dropped = signal(0);
   readonly detections = signal(0);
+  readonly isolated = signal(
+    typeof crossOriginIsolated !== 'undefined' ? crossOriginIsolated : false,
+  );
+  readonly sabPath = signal(false);
   readonly status = signal('Idle — camera frames never leave this device.');
   readonly error = signal<string | null>(null);
 
@@ -43,14 +51,19 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   private requestId = 0;
   private stream: MediaStream | null = null;
   private boxes: Detection[] = [];
+  private poses: PoseDetection[] = [];
   private frames = 0;
   private fpsWindowStart = 0;
   private destroyed = false;
   private readonly fpsHistory: number[] = [];
   private readonly fpsHistoryMax = 60;
+  private sab: SharedArrayBuffer | null = null;
+  private sabWidth = 0;
+  private sabHeight = 0;
+  private sabFrameId = 0;
 
   ngAfterViewInit(): void {
-    // warm layout
+    this.isolated.set(!!crossOriginIsolated);
   }
 
   ngOnDestroy(): void {
@@ -76,7 +89,11 @@ export class VisionPage implements AfterViewInit, OnDestroy {
       this.fpsHistory.length = 0;
       this.dropped.set(0);
       this.loop();
-      this.status.set('Running on-device. Frames stay in the browser.');
+      this.status.set(
+        this.sabPath()
+          ? 'Running with SharedArrayBuffer frame ring (Proxy Worker).'
+          : 'Running on-device. Frames stay in the browser.',
+      );
     } catch (err) {
       this.error.set(err instanceof Error ? err.message : String(err));
       await this.stop();
@@ -88,8 +105,11 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     this.running.set(false);
     this.busy.set(false);
     this.boxes = [];
+    this.poses = [];
     this.detections.set(0);
     this.backend.set('idle');
+    this.sabPath.set(false);
+    this.sab = null;
 
     if (this.stream) {
       for (const track of this.stream.getTracks()) {
@@ -117,13 +137,33 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     await this.prepareEngine();
   }
 
+  async onOverlayChange(overlay: OverlayMode): Promise<void> {
+    this.overlay.set(overlay);
+    if (!this.running()) {
+      return;
+    }
+    this.busy.set(false);
+    await this.prepareEngine();
+  }
+
+  private taskForOverlay(): YoloTask {
+    return this.overlay() === 'detect' ? 'detect' : 'pose';
+  }
+
+  private modelUrlForTask(task: YoloTask): string {
+    return task === 'pose' ? '/models/yolov8n-pose.onnx' : '/models/yolov8n.onnx';
+  }
+
   private async prepareEngine(): Promise<void> {
     this.backend.set('starting');
     this.worker?.terminate();
     this.worker = null;
     this.mainSession = null;
+    this.sab = null;
+    this.sabPath.set(false);
 
-    const modelUrl = '/models/yolov8n.onnx';
+    const task = this.taskForOverlay();
+    const modelUrl = this.modelUrlForTask(task);
     if (this.mode() === 'worker') {
       this.worker = new Worker(new URL('./yolo.worker', import.meta.url), { type: 'module' });
       await new Promise<void>((resolve, reject) => {
@@ -135,11 +175,12 @@ export class VisionPage implements AfterViewInit, OnDestroy {
           const msg = event.data;
           if (msg.type === 'ready') {
             this.backend.set(msg.backend);
+            this.sabPath.set(!!msg.sab && !!crossOriginIsolated);
             resolve();
           } else if (msg.type === 'error') {
             reject(new Error(msg.message));
           } else if (msg.type === 'result') {
-            this.onInferResult(msg.boxes, msg.ms, msg.backend);
+            this.onInferResult(msg.boxes, msg.poses, msg.ms, msg.backend);
           }
         };
         this.worker.onerror = (e) => reject(e.error ?? new Error('Worker error'));
@@ -147,14 +188,34 @@ export class VisionPage implements AfterViewInit, OnDestroy {
           type: 'init',
           modelUrl,
           preferWebGpu: true,
+          task,
         };
         this.worker.postMessage(init);
       });
     } else {
       this.mainSession = new YoloSession();
-      const backend = await this.mainSession.init(modelUrl, true);
+      const backend = await this.mainSession.init(modelUrl, true, task);
       this.backend.set(backend);
+      this.sabPath.set(false);
     }
+  }
+
+  private ensureSab(width: number, height: number): SharedArrayBuffer | null {
+    if (!crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
+      return null;
+    }
+    const bytes = HEADER_INTS * 4 + width * height * 4;
+    if (!this.sab || this.sabWidth !== width || this.sabHeight !== height) {
+      try {
+        this.sab = new SharedArrayBuffer(bytes);
+        this.sabWidth = width;
+        this.sabHeight = height;
+      } catch {
+        this.sab = null;
+        return null;
+      }
+    }
+    return this.sab;
   }
 
   private loop = (): void => {
@@ -181,7 +242,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
 
     const ctx = canvas.getContext('2d')!;
     ctx.drawImage(video, 0, 0, w, h);
-    this.drawBoxes(ctx);
+    this.drawOverlay(ctx);
 
     this.frames += 1;
     const elapsed = performance.now() - this.fpsWindowStart;
@@ -252,20 +313,41 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     this.busy.set(true);
     try {
       if (this.mode() === 'worker' && this.worker) {
-        const bitmap = await createImageBitmap(canvas);
         const requestId = ++this.requestId;
+        const sab = this.sabPath() ? this.ensureSab(canvas.width, canvas.height) : null;
+        if (sab) {
+          const ctx = canvas.getContext('2d')!;
+          const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const ints = new Int32Array(sab);
+          const pixels = new Uint8ClampedArray(sab, HEADER_INTS * 4);
+          pixels.set(image.data);
+          this.sabFrameId += 1;
+          Atomics.store(ints, 1, this.sabFrameId);
+          Atomics.store(ints, 0, 1);
+          Atomics.notify(ints, 0);
+          const msg: WorkerInMessage = {
+            type: 'inferSab',
+            requestId,
+            width: canvas.width,
+            height: canvas.height,
+            frameId: this.sabFrameId,
+            buffer: sab,
+          };
+          this.worker.postMessage(msg);
+          return;
+        }
+
+        const bitmap = await createImageBitmap(canvas);
         const msg: WorkerInMessage = { type: 'infer', requestId, bitmap };
         this.worker.postMessage(msg, [bitmap]);
-        // busy cleared when result arrives
         return;
       }
 
       if (this.mainSession) {
         const ctx = canvas.getContext('2d')!;
         const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        // Intentional main-thread jank for demo contrast
-        const { boxes, ms } = await this.mainSession.inferImageData(image);
-        this.onInferResult(boxes, ms, this.mainSession.backend);
+        const { boxes, poses, ms } = await this.mainSession.inferImageData(image);
+        this.onInferResult(boxes, poses, ms, this.mainSession.backend);
       }
     } catch (err) {
       this.error.set(err instanceof Error ? err.message : String(err));
@@ -273,12 +355,28 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     }
   }
 
-  private onInferResult(boxes: Detection[], ms: number, backend: OrtBackend): void {
+  private onInferResult(
+    boxes: Detection[],
+    poses: PoseDetection[],
+    ms: number,
+    backend: OrtBackend,
+  ): void {
     this.boxes = boxes;
-    this.detections.set(boxes.length);
+    this.poses = poses;
+    this.detections.set(this.overlay() === 'pose' ? poses.length : boxes.length);
     this.inferMs.set(Math.round(ms));
     this.backend.set(backend);
     this.busy.set(false);
+  }
+
+  private drawOverlay(ctx: CanvasRenderingContext2D): void {
+    const mode = this.overlay();
+    if (mode === 'detect' || mode === 'both') {
+      this.drawBoxes(ctx);
+    }
+    if (mode === 'pose' || mode === 'both') {
+      this.drawPoses(ctx);
+    }
   }
 
   private drawBoxes(ctx: CanvasRenderingContext2D): void {
@@ -297,6 +395,33 @@ export class VisionPage implements AfterViewInit, OnDestroy {
       ctx.fillRect(x, Math.max(0, y - 18), tw, 18);
       ctx.fillStyle = '#f7f4ef';
       ctx.fillText(label, x + 4, Math.max(12, y - 5));
+    }
+  }
+
+  private drawPoses(ctx: CanvasRenderingContext2D): void {
+    for (const pose of this.poses) {
+      ctx.strokeStyle = 'rgba(179, 92, 42, 0.9)';
+      ctx.lineWidth = 2;
+      for (const [a, b] of POSE_EDGES) {
+        const ka = pose.keypoints[a];
+        const kb = pose.keypoints[b];
+        if (!ka?.score || !kb?.score) {
+          continue;
+        }
+        ctx.beginPath();
+        ctx.moveTo(ka.x, ka.y);
+        ctx.lineTo(kb.x, kb.y);
+        ctx.stroke();
+      }
+      for (const k of pose.keypoints) {
+        if (!k.score) {
+          continue;
+        }
+        ctx.fillStyle = '#1f6b5c';
+        ctx.beginPath();
+        ctx.arc(k.x, k.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   }
 }

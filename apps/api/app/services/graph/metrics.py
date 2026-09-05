@@ -210,6 +210,40 @@ def _leiden_communities(graph: nx.Graph) -> list[set]:
     return [{nodes[i] for i in community} for community in partition]
 
 
+def _forceatlas2_positions(graph: nx.Graph) -> dict:
+    """Literal ForceAtlas2 layout (NetworkX); spring/circular fallbacks."""
+    try:
+        return nx.forceatlas2_layout(graph, seed=42, max_iter=80)
+    except Exception:  # noqa: BLE001
+        logger.warning("nx.forceatlas2_layout failed; trying fa2 / spring", exc_info=True)
+
+    try:
+        from fa2 import ForceAtlas2
+
+        layout = ForceAtlas2(
+            outboundAttractionDistribution=True,
+            linLogMode=False,
+            adjustSizes=False,
+            edgeWeightInfluence=1.0,
+            jitterTolerance=1.0,
+            barnesHutOptimize=graph.number_of_nodes() > 40,
+            barnesHutTheta=1.2,
+            scalingRatio=2.0,
+            strongGravityMode=False,
+            gravity=1.0,
+            verbose=False,
+        )
+        return layout.forceatlas2_networkx_layout(graph, pos=None, iterations=80)
+    except Exception:  # noqa: BLE001
+        logger.warning("fa2 ForceAtlas2 unavailable", exc_info=True)
+
+    try:
+        return nx.spring_layout(graph, seed=42, iterations=50)
+    except Exception:  # noqa: BLE001
+        logger.exception("spring_layout failed; using circular fallback")
+        return nx.circular_layout(graph)
+
+
 async def _recompute_metrics(tx) -> None:
     """Degree centrality + Leiden + force-directed layout → layoutX/layoutY."""
     edge_result = await tx.run(
@@ -243,12 +277,8 @@ async def _recompute_metrics(tx) -> None:
     community_of = {
         str(node_id): idx for idx, community in enumerate(communities) for node_id in community
     }
-    # Server-side force-directed layout (ForceAtlas2-class); scale for sigma viewport.
-    try:
-        positions = nx.spring_layout(graph, seed=42, iterations=50)
-    except Exception:  # noqa: BLE001
-        logger.exception("spring_layout failed; using circular fallback")
-        positions = nx.circular_layout(graph)
+    # Server-side ForceAtlas2 (NetworkX); spring_layout fallback if unavailable.
+    positions = _forceatlas2_positions(graph)
     scale = 120.0
 
     for node_id, score in centrality.items():

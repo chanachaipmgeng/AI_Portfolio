@@ -214,8 +214,8 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 
 ### ADR-007: Edge vision stays on-device
 
-- **Status:** Accepted
-- **Decision:** YOLOv8 ONNX in Worker; WebGPU → WASM; adaptive frame drop; COOP/COEP required.
+- **Status:** Accepted (updated)
+- **Decision:** YOLOv8 ONNX in Worker; detect + pose (`yolov8n-pose`) overlays; WebGPU → WASM; adaptive frame drop; COOP/COEP required. When `crossOriginIsolated`, Prefer SharedArrayBuffer frame ring to the Proxy Worker (ImageBitmap fallback).
 
 ### ADR-008: Embeddings for GraphRAG
 
@@ -233,14 +233,21 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 
 ### ADR-010: Server-side graph layout
 
-- **Status:** Accepted
-- **Context:** Production blueprints ask to pre-compute ForceAtlas2-class physics on the backend so the browser only renders.
-- **Decision:** On sync (and API startup), NetworkX `spring_layout` (seed=42; requires `numpy`) writes `layoutX` / `layoutY` on Neo4j nodes; `GET /graph/workspace` returns `x`/`y`. The Angular client uses those coordinates and runs client ForceAtlas2 only if some nodes lack layout (legacy data).
-- **Consequences:** Layout is stable across reloads; small graphs stay cheap to serve; not bit-identical to graphology ForceAtlas2.
+- **Status:** Accepted (updated)
+- **Context:** Production blueprints ask to pre-compute ForceAtlas2 physics on the backend so the browser only renders.
+- **Decision:** On sync (and API startup), NetworkX **`forceatlas2_layout`** (seed=42; optional `fa2` package fallback) writes `layoutX` / `layoutY` on Neo4j nodes (`spring_layout` / circular as last resort). `GET /graph/workspace` returns `x`/`y`. The Angular client prefers those coordinates and runs live client FA2 for drag physics.
+- **Consequences:** Layout is literal ForceAtlas2 (Jacomy et al.), not Fruchterman–Reingold spring; small graphs stay cheap.
 
 ### ADR-011: Local media volume (no S3)
 
-- **Status:** Accepted
-- **Context:** Admin needs image attachments for covers and Six-Beat evidence without introducing cloud object storage ops for a personal portfolio.
-- **Decision:** Store uploads on named Docker volume `media_data` (`MEDIA_ROOT`); metadata in `media_assets`; Nginx `location /media/` serves the same mount. MIME sniffing + size limit (`MEDIA_MAX_BYTES`, default 5 MiB); JWT required for mutations.
+- **Status:** Accepted (updated)
+- **Context:** Admin needs image/video attachments for covers, hover previews, and Six-Beat evidence without cloud object storage.
+- **Decision:** Store uploads on named Docker volume `media_data` (`MEDIA_ROOT`); metadata in `media_assets`; Nginx `location /media/` serves the same mount. MIME sniffing + size limit (`MEDIA_MAX_BYTES`, default 20 MiB); allows images + `video/mp4` / `video/webm`; JWT required for mutations. Projects may set `preview_video_url` for home hover previews.
 - **Consequences:** Backups must include the volume with Postgres; no CDN transforms/cropper; scale is single-host Compose-friendly.
+
+### ADR-012: Feedback → retrieval policy (not training)
+
+- **Status:** Accepted
+- **Context:** Thumbs need a closed product loop without a fake fine-tuning cluster.
+- **Decision:** Aggregate **down** votes per cited source id into Redis `feedback:penalties`; `hybrid_retrieve` soft-multiplies WRRF scores. Admin `POST /admin/chat-feedback/apply` refreshes the policy.
+- **Consequences:** Honest “MLOps-lite” story for interviews; no model weights change.

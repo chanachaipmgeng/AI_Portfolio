@@ -15,6 +15,7 @@ async def ensure_schema_patches(conn: AsyncConnection) -> None:
         "ALTER TABLE projects ADD COLUMN IF NOT EXISTS cover_image_url VARCHAR(1024)",
         "ALTER TABLE projects ADD COLUMN IF NOT EXISTS featured BOOLEAN NOT NULL DEFAULT FALSE",
         "ALTER TABLE projects ADD COLUMN IF NOT EXISTS featured_rank INTEGER",
+        "ALTER TABLE projects ADD COLUMN IF NOT EXISTS preview_video_url VARCHAR(1024)",
     ]
     for sql in statements:
         try:

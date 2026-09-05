@@ -31,6 +31,7 @@ def _to_summary(project: Project) -> ProjectSummary:
         quantifiedResults=_quantified_results(project.quantified_results),
         skillNames=[skill.name for skill in project.skills],
         coverImageUrl=project.cover_image_url,
+        previewVideoUrl=project.preview_video_url,
         featured=bool(project.featured),
         featuredRank=project.featured_rank,
     )

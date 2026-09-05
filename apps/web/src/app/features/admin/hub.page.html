@@ -44,14 +44,30 @@
     <li>
       <span>
         <data [value]="feedbackCount()">{{ feedbackCount() }}</data>
-        <span>Chat feedback (stored)</span>
+        <span>Chat feedback</span>
       </span>
     </li>
   </ul>
 
-  @if (recentFeedback().length) {
-    <section class="feedback-preview" aria-labelledby="feedback-heading">
-      <h2 id="feedback-heading">Recent chat feedback</h2>
+  <section class="feedback-preview" aria-labelledby="feedback-heading">
+    <h2 id="feedback-heading">Chat feedback → retrieval reweight</h2>
+    <p class="hint">
+      Downs soft-penalize cited sources in hybrid WRRF (not model training). Apply to refresh Redis
+      policy.
+    </p>
+    <button type="button" (click)="applyFeedbackPolicy()">Apply feedback policy</button>
+    @if (applyStatus()) {
+      <p class="hint" role="status">{{ applyStatus() }}</p>
+    }
+    @if (penalties().length) {
+      <ul>
+        @for (item of penalties(); track item.id) {
+          <li><strong>{{ item.downs }}↓</strong> — {{ item.id }}</li>
+        }
+      </ul>
+    }
+    @if (recentFeedback().length) {
+      <h3>Recent</h3>
       <ul>
         @for (item of recentFeedback(); track item.createdAt + item.question) {
           <li>
@@ -59,8 +75,8 @@
           </li>
         }
       </ul>
-    </section>
-  }
+    }
+  </section>
 
   <p class="hint">
     <a routerLink="/admin/profile">Edit public profile</a>

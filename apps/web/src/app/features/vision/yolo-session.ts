@@ -3,22 +3,35 @@ import type { InferenceSession, Tensor } from 'onnxruntime-web';
 import {
   Detection,
   OrtBackend,
+  PoseDetection,
   letterboxImageData,
   parseYoloOutput,
+  parseYoloPoseOutput,
 } from './yolo-core';
 
 type OrtModule = typeof import('onnxruntime-web');
+
+export type YoloTask = 'detect' | 'pose';
 
 export class YoloSession {
   private session: InferenceSession | null = null;
   private inputName = 'images';
   private ort: OrtModule | null = null;
+  private task: YoloTask = 'detect';
   backend: OrtBackend = 'wasm';
 
-  async init(modelUrl: string, preferWebGpu: boolean): Promise<OrtBackend> {
+  async init(
+    modelUrl: string,
+    preferWebGpu: boolean,
+    task: YoloTask = 'detect',
+  ): Promise<OrtBackend> {
+    this.task = task;
+    const isolated = typeof crossOriginIsolated !== 'undefined' && crossOriginIsolated;
+    const threads = isolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
+
     this.ort = await this.loadOrt(preferWebGpu);
     this.ort.env.wasm.wasmPaths = '/ort/';
-    this.ort.env.wasm.numThreads = Math.min(4, navigator.hardwareConcurrency || 2);
+    this.ort.env.wasm.numThreads = threads;
 
     if (preferWebGpu && (await this.webGpuAvailable())) {
       try {
@@ -35,7 +48,7 @@ export class YoloSession {
 
     this.ort = await this.loadOrt(false);
     this.ort.env.wasm.wasmPaths = '/ort/';
-    this.ort.env.wasm.numThreads = Math.min(4, navigator.hardwareConcurrency || 2);
+    this.ort.env.wasm.numThreads = threads;
     this.session = await this.ort.InferenceSession.create(modelUrl, {
       executionProviders: ['wasm'],
     });
@@ -44,7 +57,9 @@ export class YoloSession {
     return this.backend;
   }
 
-  async inferImageData(image: ImageData): Promise<{ boxes: Detection[]; ms: number }> {
+  async inferImageData(
+    image: ImageData,
+  ): Promise<{ boxes: Detection[]; poses: PoseDetection[]; ms: number }> {
     if (!this.session || !this.ort) {
       throw new Error('YOLO session not initialized');
     }
@@ -55,12 +70,22 @@ export class YoloSession {
     const results = await this.session.run(feeds);
     const outName = this.session.outputNames[0];
     const output = results[outName];
-    const boxes = parseYoloOutput(
-      output.data as Float32Array,
-      output.dims,
-      meta,
-    );
-    return { boxes, ms: performance.now() - started };
+    const data = output.data as Float32Array;
+    if (this.task === 'pose') {
+      const poses = parseYoloPoseOutput(data, output.dims, meta);
+      const boxes: Detection[] = poses.map((p) => ({
+        x1: p.x1,
+        y1: p.y1,
+        x2: p.x2,
+        y2: p.y2,
+        score: p.score,
+        classId: 0,
+        label: 'person',
+      }));
+      return { boxes, poses, ms: performance.now() - started };
+    }
+    const boxes = parseYoloOutput(data, output.dims, meta);
+    return { boxes, poses: [], ms: performance.now() - started };
   }
 
   private captureInputName(): void {

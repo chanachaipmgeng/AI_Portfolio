@@ -250,6 +250,8 @@ async def graph_retrieve(question: str, limit: int = 8) -> list[RetrievalHit]:
 
 
 async def hybrid_retrieve(question: str, limit: int = 6) -> list[RetrievalHit]:
+    from app.services.rag.feedback_policy import load_penalty_factors
+
     dense = await dense_retrieve(question)
     sparse = await sparse_retrieve(question)
     graph = await graph_retrieve(question)
@@ -257,4 +259,24 @@ async def hybrid_retrieve(question: str, limit: int = 6) -> list[RetrievalHit]:
         [dense, sparse, graph],
         weights=[0.45, 0.25, 0.30],
     )
+    penalties = await load_penalty_factors()
+    if penalties:
+        adjusted: list[RetrievalHit] = []
+        for hit in fused:
+            factor = penalties.get(hit.id, 1.0)
+            if factor != 1.0:
+                adjusted.append(
+                    RetrievalHit(
+                        id=hit.id,
+                        label=hit.label,
+                        kind=hit.kind,
+                        text=hit.text,
+                        score=hit.score * factor,
+                        channel=hit.channel,
+                    )
+                )
+            else:
+                adjusted.append(hit)
+        adjusted.sort(key=lambda h: h.score, reverse=True)
+        fused = adjusted
     return fused[:limit]

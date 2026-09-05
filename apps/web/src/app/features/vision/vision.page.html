@@ -4,9 +4,8 @@
     <h1 id="vision-title">YOLOv8 on-device playground</h1>
     <p class="lede">
       Proxy Worker offloads inference so the UI thread stays responsive — toggle to main thread to
-      feel jank. Adaptive frame dropping while the worker is busy. Prefer WebGPU, fall back to WASM
-      SIMD.
-      Camera frames never leave this browser.
+      feel jank. Pose mode draws COCO-17 skeleton keypoints. When cross-origin isolated, frames use a
+      SharedArrayBuffer ring. Camera frames never leave this browser.
     </p>
   </header>
 
@@ -20,6 +19,18 @@
       >
         <option value="worker">Web Worker (smooth)</option>
         <option value="main">Main thread (intentionally janky)</option>
+      </select>
+    </label>
+    <label class="mode">
+      Overlay
+      <select
+        [ngModel]="overlay()"
+        (ngModelChange)="onOverlayChange($event)"
+        [disabled]="backend() === 'starting'"
+      >
+        <option value="detect">Bounding boxes</option>
+        <option value="pose">Skeleton / keypoints</option>
+        <option value="both">Boxes + skeleton</option>
       </select>
     </label>
     @if (!running()) {
@@ -75,10 +86,18 @@
           <dt>Worker busy</dt>
           <dd>{{ busy() ? 'yes' : 'no' }}</dd>
         </div>
+        <div>
+          <dt>COOP/COEP</dt>
+          <dd>{{ isolated() ? 'isolated' : 'no' }}</dd>
+        </div>
+        <div>
+          <dt>SAB path</dt>
+          <dd>{{ sabPath() ? 'on' : 'fallback' }}</dd>
+        </div>
       </dl>
       <p class="hint">
         Dropped frames mean the previous inference is still running — adaptive drop prevents memory
-        pile-up.
+        pile-up. SAB needs Compose COOP/COEP (not bare ng serve).
       </p>
     </aside>
   </div>

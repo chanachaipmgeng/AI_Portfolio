@@ -24,6 +24,8 @@ export class AdminHubPage implements OnInit {
   readonly recentFeedback = signal<
     { rating: string; question: string; createdAt: string }[]
   >([]);
+  readonly penalties = signal<{ id: string; downs: number }[]>([]);
+  readonly applyStatus = signal<string | null>(null);
   readonly error = signal<string | null>(null);
 
   ngOnInit(): void {
@@ -53,6 +55,22 @@ export class AdminHubPage implements OnInit {
           })),
         );
       },
+    });
+    this.adminApi.listChatFeedbackPenalties().subscribe({
+      next: (res) => this.penalties.set(res.items ?? []),
+    });
+  }
+
+  applyFeedbackPolicy(): void {
+    this.applyStatus.set('Applying…');
+    this.adminApi.applyChatFeedbackPolicy().subscribe({
+      next: (res) => {
+        this.penalties.set(res.top ?? []);
+        this.applyStatus.set(
+          `Applied — ${res.penalizedSources} sources penalized from ${res.downVotes} downs.`,
+        );
+      },
+      error: () => this.applyStatus.set('Apply failed.'),
     });
   }
 

@@ -80,8 +80,18 @@
             >
               Not helpful
             </button>
+            @if (ttsSupported) {
+              <button
+                type="button"
+                class="feedback__btn"
+                [attr.aria-pressed]="speakingId() === message.id"
+                (click)="toggleSpeak(message)"
+              >
+                {{ speakingId() === message.id ? 'Stop' : 'Speak' }}
+              </button>
+            }
             @if (message.feedback) {
-              <span class="feedback__thanks">Thanks — stored for review (no MLOps loop).</span>
+              <span class="feedback__thanks">Thanks — feeds retrieval reweight (not model training).</span>
             }
           </div>
         }

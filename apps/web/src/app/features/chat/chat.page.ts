@@ -65,12 +65,15 @@ export class ChatPage implements OnDestroy {
   /** Source id currently shown in citation preview (hover / keyboard focus). */
   readonly previewSourceId = signal<string | null>(null);
   readonly micState = signal<MicState>(createSpeechRecognition() ? 'idle' : 'unsupported');
+  readonly speakingId = signal<string | null>(null);
+  readonly ttsSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
 
   private recognition: SpeechRecognitionLike | null = null;
   private baseQuestionBeforeListen = '';
 
   ngOnDestroy(): void {
     this.stopListening(true);
+    this.stopSpeaking();
   }
 
   toggleVoice(): void {
@@ -86,6 +89,7 @@ export class ChatPage implements OnDestroy {
 
   async ask(): Promise<void> {
     this.stopListening(true);
+    this.stopSpeaking();
     const q = this.question().trim();
     if (!q || this.streaming()) {
       return;
@@ -209,6 +213,40 @@ export class ChatPage implements OnDestroy {
     } finally {
       this.streaming.set(false);
     }
+  }
+
+  toggleSpeak(message: ChatMessage): void {
+    if (!this.ttsSupported || !message.id || !message.text.trim()) {
+      return;
+    }
+    if (this.speakingId() === message.id) {
+      this.stopSpeaking();
+      return;
+    }
+    this.stopSpeaking();
+    const reduceMotion =
+      typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      return;
+    }
+    const utter = new SpeechSynthesisUtterance(message.text.slice(0, 1200));
+    utter.lang = 'en-US';
+    utter.rate = 1.02;
+    utter.onend = () => {
+      if (this.speakingId() === message.id) {
+        this.speakingId.set(null);
+      }
+    };
+    utter.onerror = () => this.speakingId.set(null);
+    this.speakingId.set(message.id);
+    window.speechSynthesis.speak(utter);
+  }
+
+  stopSpeaking(): void {
+    if (this.ttsSupported) {
+      window.speechSynthesis.cancel();
+    }
+    this.speakingId.set(null);
   }
 
   async sendFeedback(message: ChatMessage, rating: 'up' | 'down'): Promise<void> {

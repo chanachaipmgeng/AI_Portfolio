@@ -20,6 +20,7 @@ export interface AdminProject {
   quantifiedResults: QuantifiedResult[];
   skillNames: string[];
   coverImageUrl?: string | null;
+  previewVideoUrl?: string | null;
   featured?: boolean;
   featuredRank?: number | null;
   problemContext: string;
@@ -47,6 +48,7 @@ export interface ProjectWrite {
   skillIds: string[];
   published: boolean;
   coverImageUrl?: string | null;
+  previewVideoUrl?: string | null;
   featured?: boolean;
   featuredRank?: number | null;
 }
@@ -173,5 +175,25 @@ export class AdminApi {
       }[];
       total: number;
     }>(`${this.base}/chat-feedback`);
+  }
+
+  applyChatFeedbackPolicy(): Observable<{
+    ok: boolean;
+    downVotes: number;
+    penalizedSources: number;
+    top: { id: string; downs: number }[];
+  }> {
+    return this.http.post<{
+      ok: boolean;
+      downVotes: number;
+      penalizedSources: number;
+      top: { id: string; downs: number }[];
+    }>(`${this.base}/chat-feedback/apply`, {});
+  }
+
+  listChatFeedbackPenalties(): Observable<{ items: { id: string; downs: number }[] }> {
+    return this.http.get<{ items: { id: string; downs: number }[] }>(
+      `${this.base}/chat-feedback/penalties`,
+    );
   }
 }

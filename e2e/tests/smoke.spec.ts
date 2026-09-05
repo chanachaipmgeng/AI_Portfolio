@@ -71,18 +71,19 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.getByRole('button', { name: /Physics/i })).toBeVisible();
   });
 
-  test('chat page composer is ready', async ({ page }) => {
-    await page.goto('/chat');
-    await expect(page.getByRole('heading', { name: /Chat with my experience/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Ask', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Voice|Mic|voice input/i })).toBeVisible();
-  });
-
   test('vision playground shows controls', async ({ page }) => {
     await page.goto('/vision');
     await expect(page.getByRole('heading', { name: /YOLOv8 on-device playground/i })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Start camera' })).toBeVisible();
     await expect(page.getByLabel(/UI FPS sparkline/i)).toBeVisible();
+    await expect(page.getByText(/COOP\/COEP|SAB path/i).first()).toBeVisible();
+  });
+
+  test('chat page composer is ready', async ({ page }) => {
+    await page.goto('/chat');
+    await expect(page.getByRole('heading', { name: /Chat with my experience/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Ask', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Voice|Mic|voice input/i })).toBeVisible();
   });
 
   test('high contrast toggle updates document', async ({ page }) => {
