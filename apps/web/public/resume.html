@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chanachai — Resume</title>
+    <meta
+      name="description"
+      content="Resume: Front-End R&D Lead — enterprise Angular, AI/vision pipelines, GraphRAG, CI/CD."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Sora:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --brand: #15202b;
+        --accent: #1f6b5c;
+        --ink-muted: #3a4a5a;
+        --paper: #f4f1ea;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Sora, system-ui, sans-serif;
+        color: var(--brand);
+        background:
+          radial-gradient(1200px 600px at 10% -10%, #dfe8e4 0%, transparent 55%),
+          linear-gradient(180deg, #eef3f7 0%, var(--paper) 45%, #e8efe9 100%);
+        line-height: 1.55;
+      }
+      main {
+        max-width: 48rem;
+        margin: 0 auto;
+        padding: 2.5rem 1.25rem 4rem;
+      }
+      h1 {
+        font-family: Fraunces, Georgia, serif;
+        font-size: clamp(2rem, 5vw, 2.75rem);
+        letter-spacing: -0.03em;
+        margin: 0 0 0.35rem;
+      }
+      .role {
+        color: var(--ink-muted);
+        font-weight: 500;
+        margin: 0 0 1.25rem;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 2rem;
+      }
+      .actions a {
+        color: var(--brand);
+        font-weight: 600;
+        text-decoration: none;
+        border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      }
+      h2 {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+        margin: 1.75rem 0 0.65rem;
+      }
+      p,
+      li {
+        color: var(--ink-muted);
+      }
+      ul {
+        padding-left: 1.1rem;
+      }
+      .stack {
+        display: grid;
+        gap: 0.35rem;
+      }
+      .stack strong {
+        color: var(--brand);
+        font-weight: 600;
+      }
+      @media print {
+        body {
+          background: white;
+        }
+        .actions {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Chanachai</h1>
+      <p class="role">Front-End R&amp;D Lead &amp; Full-Stack Engineer · 8+ years</p>
+      <div class="actions">
+        <a href="/">← Portfolio</a>
+        <a href="https://github.com/chanachaipmgeng/AI_Portfolio" rel="noopener noreferrer"
+          >GitHub</a
+        >
+        <a href="javascript:window.print()">Print / Save PDF</a>
+      </div>
+
+      <h2>Professional summary</h2>
+      <p>
+        Enterprise software engineer focused on Front-End architecture leadership, R&amp;D for
+        AI/computer vision, and integrating assistants into web applications. Background in
+        Information Technology and Data Science applied to vector retrieval and GraphRAG pipelines.
+      </p>
+
+      <h2>Core competencies</h2>
+      <div class="stack">
+        <p>
+          <strong>Front-End:</strong> Angular 14–22, Signals, Zoneless, Standalone Components,
+          TypeScript, Tailwind CSS, Syncfusion, Bold Reports
+        </p>
+        <p>
+          <strong>Back-End:</strong> Python (FastAPI), Java (Spring Boot, JBoss), Node.js,
+          PostgreSQL, Oracle DB
+        </p>
+        <p>
+          <strong>AI &amp; Data:</strong> YOLOv8, InsightFace, DeepSORT, Gemini API, Firebase
+          Genkit, GraphRAG (Neo4j), pgvector
+        </p>
+        <p>
+          <strong>DevOps &amp; Security:</strong> Docker, GitLab CI/CD, Azure AD SSO, RBAC,
+          Playwright, Vitest
+        </p>
+      </div>
+
+      <h2>Selected impact</h2>
+      <ul>
+        <li>
+          Led Angular architecture/upgrades for enterprise HR (myHRPLUS) with Azure AD SSO, RBAC,
+          and row-level filtering — high-density Syncfusion dashboards and Bold Reports.
+        </li>
+        <li>
+          Built computer-vision R&amp;D pipelines (YOLOv8, InsightFace, DeepSORT) with edge hardware
+          evaluation and PostgreSQL/pgvector embedding search.
+        </li>
+        <li>
+          Designed GraphRAG assistants (Gemini/Genkit + Neo4j) for multi-hop grounded Q&amp;A over
+          skills and case studies.
+        </li>
+        <li>
+          Established Playwright/Vitest quality gates and Dockerized CI/CD conventions for team
+          delivery (GitLab in enterprise; GitHub Actions on this portfolio).
+        </li>
+      </ul>
+
+      <h2>Leadership</h2>
+      <ul>
+        <li>Trained developers on Angular structure, Docker, and CI/CD pipelines.</li>
+        <li>
+          Technology evaluation including edge computing / camera systems and overseas vendor
+          assessments.
+        </li>
+      </ul>
+
+      <h2>Education</h2>
+      <p>Information Technology and Data Science — applied to AI integration and vector/graph design.</p>
+    </main>
+  </body>
+</html>

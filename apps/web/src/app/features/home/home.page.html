@@ -61,8 +61,16 @@
       @for (project of projects(); track project.id; let i = $index) {
         <article class="feature" [class.feature--flip]="i % 2 === 1">
           <div class="feature__visual" aria-hidden="true">
-            <p class="feature__kicker">Six-Beat case study</p>
-            <p class="feature__visual-title">{{ project.title }}</p>
+            <p class="feature__kicker">Architecture · Six-Beat</p>
+            <img
+              class="feature__diagram"
+              [src]="diagramFor(project.slug)"
+              alt=""
+              width="960"
+              height="640"
+              loading="lazy"
+              decoding="async"
+            />
             @if (project.quantifiedResults.length) {
               <ul class="stats">
                 @for (result of project.quantifiedResults.slice(0, 3); track result.label) {
@@ -137,4 +145,21 @@
     </p>
     <a class="cta" routerLink="/chat">Open GraphRAG chat</a>
   </div>
+</section>
+
+<section id="contact" class="section contact" aria-labelledby="contact-heading">
+  <h2 id="contact-heading">Contact</h2>
+  <p class="section-lede">
+    Prefer interactive proof over a static CV — or download a one-page resume and open the public
+    repo.
+  </p>
+  <ul class="contact-links">
+    <li><a href="/resume.html">Resume (print / PDF)</a></li>
+    <li>
+      <a href="https://github.com/chanachaipmgeng/AI_Portfolio" rel="noopener noreferrer" target="_blank"
+        >GitHub · AI_Portfolio</a
+      >
+    </li>
+    <li><a routerLink="/chat">Ask GraphRAG about my experience</a></li>
+  </ul>
 </section>

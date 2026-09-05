@@ -8,6 +8,8 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.getByRole('heading', { name: /Executive summary & core competencies/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Featured R&D work/i })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole('heading', { name: /Ask my AI about my experience/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^Contact$/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Resume \(print/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /Ask AI about my experience/i })).toBeVisible();
   });
 

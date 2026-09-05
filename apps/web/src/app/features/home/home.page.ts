@@ -100,6 +100,18 @@ export class HomePage implements OnInit {
     'IT & Data Science foundation applied to vector retrieval, GraphRAG topology, and AI integration pipelines you can ask about live in chat.',
   ];
 
+  /** High-level diagrams for confidential / enterprise narratives (no proprietary source). */
+  readonly projectDiagrams: Record<string, string> = {
+    'enterprise-hr-dashboard': '/assets/architecture-hr.svg',
+    'ai-vision-detection-pipelines': '/assets/architecture-vision.svg',
+    'graph-rag-portfolio-platform': '/assets/architecture-overview.svg',
+    'testing-cicd-automation': '/assets/architecture-cicd.svg',
+  };
+
+  diagramFor(slug: string): string {
+    return this.projectDiagrams[slug] ?? '/assets/architecture-overview.svg';
+  }
+
   ngOnInit(): void {
     this.projectsApi.list().subscribe({
       next: (response) => {

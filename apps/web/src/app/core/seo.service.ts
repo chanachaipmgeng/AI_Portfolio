@@ -13,7 +13,7 @@ export class SeoService {
   private readonly document = inject(DOCUMENT);
 
   setHome(projects: ProjectSummary[]): void {
-    this.title.setTitle('Charnachai — Front-End R&D Lead portfolio');
+    this.title.setTitle('Chanachai — Front-End R&D Lead portfolio');
     this.meta.updateTag({
       name: 'description',
       content:
@@ -22,7 +22,7 @@ export class SeoService {
 
     const person = {
       '@type': 'Person',
-      name: 'Charnachai',
+      name: 'Chanachai',
       jobTitle: 'Front-End R&D Lead & Full-Stack Engineer',
       url: this.document.location.origin,
       knowsAbout: [...new Set(projects.flatMap((p) => p.skillNames))],
@@ -63,7 +63,7 @@ export class SeoService {
       '@graph': [
         {
           '@type': 'Person',
-          name: 'Charnachai',
+          name: 'Chanachai',
           jobTitle: 'Front-End R&D Lead & Full-Stack Engineer',
         },
         {

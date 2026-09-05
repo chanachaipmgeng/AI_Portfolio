@@ -225,6 +225,14 @@
   }
 }
 
+.feature__diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0.65rem 0 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--brand) 12%, transparent);
+}
+
 .feature__kicker {
   margin: 0;
   font-size: 0.7rem;
@@ -315,7 +323,7 @@
 }
 
 .ask-ai {
-  padding-bottom: 4rem;
+  padding-bottom: 2rem;
 }
 
 .ask-ai__panel {
@@ -331,6 +339,30 @@
     margin: 0 0 1.25rem;
     color: var(--ink-muted);
     line-height: 1.65;
+  }
+}
+
+.contact {
+  padding-bottom: 4rem;
+}
+
+.contact-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.35rem;
+
+  a {
+    font-weight: 600;
+    color: var(--brand);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+
+    &:hover {
+      color: var(--accent);
+    }
   }
 }
 

@@ -109,6 +109,25 @@ async def _ensure_project(
     if project.neo4j_sync_status == Neo4jSyncStatus.SYNCED.value:
         project.neo4j_sync_status = Neo4jSyncStatus.PENDING.value
 
+    existing_artifacts = await session.execute(
+        select(Artifact).where(Artifact.project_id == project.id).order_by(Artifact.sort_order)
+    )
+    for old in existing_artifacts.scalars().all():
+        await session.delete(old)
+    await session.flush()
+    for idx, artifact in enumerate(artifacts):
+        session.add(
+            Artifact(
+                project_id=project.id,
+                title=artifact["title"],
+                kind=artifact["kind"],
+                url=artifact.get("url"),
+                alt_text=artifact.get("alt_text"),
+                caption=artifact.get("caption"),
+                sort_order=idx,
+            )
+        )
+
 
 async def ensure_sample_portfolio(session: AsyncSession) -> None:
     skills = await _ensure_skills(
@@ -168,7 +187,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             {
                 "title": "High-level HR platform topology",
                 "kind": ArtifactKind.DIAGRAM.value,
-                "url": "/assets/architecture-overview.svg",
+                "url": "/assets/architecture-hr.svg",
                 "alt_text": (
                     "Architecture sketch relating Angular SPA, Azure AD SSO, API services, "
                     "and reporting databases for an enterprise HR platform."
@@ -215,7 +234,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             {
                 "title": "Vision pipeline schematic",
                 "kind": ArtifactKind.DIAGRAM.value,
-                "url": "/assets/architecture-overview.svg",
+                "url": "/assets/architecture-vision.svg",
                 "alt_text": (
                     "Flow from camera capture through edge inference models to backend embedding "
                     "storage and dashboard consumers."
@@ -315,12 +334,22 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         skills=skills,
         artifacts=[
             {
-                "title": "CI topology note",
+                "title": "CI / quality-gate topology",
+                "kind": ArtifactKind.DIAGRAM.value,
+                "url": "/assets/architecture-cicd.svg",
+                "alt_text": (
+                    "Diagram of git push through unit and Playwright gates into Dockerized "
+                    "Nginx or IIS deployment edges."
+                ),
+                "caption": "Enterprise teams used GitLab CI; this public monorepo uses GitHub Actions.",
+            },
+            {
+                "title": "GitHub Actions workflows",
                 "kind": ArtifactKind.LINK.value,
                 "url": "https://github.com/chanachaipmgeng/AI_Portfolio/actions",
                 "alt_text": "Link to GitHub Actions workflows for this portfolio repository.",
-                "caption": "Enterprise teams used GitLab CI; this public monorepo uses GitHub Actions.",
-            }
+                "caption": "verify_all + Playwright gate every push.",
+            },
         ],
     )
 
