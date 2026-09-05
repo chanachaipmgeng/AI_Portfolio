@@ -67,18 +67,31 @@ test.describe('AI Portfolio smoke', () => {
       timeout: 15_000,
     });
     await expect(page.getByText('Nodes')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Auto-Cluster/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Physics/i })).toBeVisible();
   });
 
   test('chat page composer is ready', async ({ page }) => {
     await page.goto('/chat');
     await expect(page.getByRole('heading', { name: /Chat with my experience/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Ask' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Ask', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Voice|Mic|voice input/i })).toBeVisible();
   });
 
   test('vision playground shows controls', async ({ page }) => {
     await page.goto('/vision');
     await expect(page.getByRole('heading', { name: /YOLOv8 on-device playground/i })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Start camera' })).toBeVisible();
+    await expect(page.getByLabel(/UI FPS sparkline/i)).toBeVisible();
+  });
+
+  test('high contrast toggle updates document', async ({ page }) => {
+    await page.goto('/');
+    const toggle = page.getByRole('button', { name: /Contrast/i });
+    await expect(toggle).toBeVisible();
+    await toggle.click();
+    await expect(page.locator('html')).toHaveAttribute('data-contrast', 'high');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('admin login form is reachable', async ({ page }) => {

@@ -56,7 +56,7 @@ Shared snippet: [`infra/nginx/security-headers.conf`](../infra/nginx/security-he
 | X-Content-Type-Options | `nosniff` |
 | X-Frame-Options | `SAMEORIGIN` |
 | Referrer-Policy | `strict-origin-when-cross-origin` |
-| Permissions-Policy | `camera=(self), microphone=(), geolocation=()` |
+| Permissions-Policy | `camera=(self), microphone=(self), geolocation=()` |
 
 `server_tokens off`; gzip enabled for text assets.
 
@@ -76,6 +76,7 @@ Redis chat limiter is a **sliding-window counter** (`ratelimit:chat:{ip}`, 60s T
 - YOLOv8 runs entirely client-side (Web Worker / WASM / WebGPU).
 - Frames are not uploaded to the API.
 - Camera permission is required only in the browser; Permissions-Policy allows `camera=(self)`.
+- Chat voice input uses the Web Speech API; Permissions-Policy allows `microphone=(self)` (same deliberate self-origin stance as the vision camera).
 
 ## Production posture
 

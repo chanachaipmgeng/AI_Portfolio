@@ -87,7 +87,7 @@ button {
   }
 }
 
-canvas {
+.stage > canvas {
   width: 100%;
   height: auto;
   display: block;
@@ -118,6 +118,19 @@ canvas {
     font-size: 1.35rem;
     font-weight: 700;
   }
+}
+
+.spark dd {
+  margin-top: 0.35rem;
+}
+
+.sparkline {
+  display: block;
+  width: 100%;
+  max-width: 11rem;
+  height: 2.5rem;
+  background: color-mix(in srgb, var(--brand) 4%, #fff);
+  border: 1px solid color-mix(in srgb, var(--brand) 12%, transparent);
 }
 
 .hint {

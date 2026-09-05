@@ -291,6 +291,8 @@
 
   li {
     min-width: 5.5rem;
+    transform: translateY(0);
+    transition: transform 280ms ease;
   }
 
   data {
@@ -303,6 +305,24 @@
   span {
     color: var(--ink-muted);
     font-size: 0.78rem;
+  }
+}
+
+.feature:hover .stats li,
+.feature:focus-within .stats li {
+  transform: translateY(-0.55rem);
+
+  @for $i from 1 through 3 {
+    &:nth-child(#{$i}) {
+      transition-delay: #{($i - 1) * 55}ms;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stats li {
+    transform: none !important;
+    transition: none;
   }
 }
 

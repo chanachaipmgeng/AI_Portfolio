@@ -5,7 +5,7 @@
       <h1 id="graph-title">Skill &amp; project network</h1>
       <p class="lede">
         Pre-computed centrality, Leiden communities, and force-directed layout (ForceAtlas2-class)
-        from Neo4j — rendered via FastAPI only (no browser Bolt).
+        from Neo4j — live client physics for drag. Browser never opens Neo4j Bolt.
       </p>
     </div>
     <dl class="meta">
@@ -19,6 +19,25 @@
       </div>
     </dl>
   </header>
+
+  <div class="toolbar" role="toolbar" aria-label="Graph interactions">
+    <button
+      type="button"
+      class="tool"
+      [attr.aria-pressed]="physicsOn()"
+      (click)="togglePhysics()"
+    >
+      {{ physicsOn() ? 'Physics on' : 'Physics off' }}
+    </button>
+    <button
+      type="button"
+      class="tool"
+      [attr.aria-pressed]="colorMode() === 'leiden'"
+      (click)="toggleCluster()"
+    >
+      {{ colorMode() === 'leiden' ? 'Auto-Cluster: Leiden' : 'Auto-Cluster: by type' }}
+    </button>
+  </div>
 
   @if (loading()) {
     <p class="status">Loading workspace…</p>
@@ -36,15 +55,24 @@
 
     <aside class="legend" aria-label="Legend">
       <h2>Legend</h2>
-      <ul>
-        <li><span class="swatch" style="background:#15202b"></span> Person</li>
-        <li><span class="swatch" style="background:#1f6b5c"></span> Skill / community tint</li>
-        <li><span class="swatch" style="background:#b35c2a"></span> Project</li>
-        <li><span class="swatch" style="background:#3a6ea5"></span> Technology</li>
-      </ul>
+      @if (colorMode() === 'leiden') {
+        <ul>
+          <li><span class="swatch" style="background:#1f6b5c"></span> Community A</li>
+          <li><span class="swatch" style="background:#15202b"></span> Community B</li>
+          <li><span class="swatch" style="background:#b35c2a"></span> Community C</li>
+          <li><span class="swatch" style="background:#3a6ea5"></span> Community D</li>
+        </ul>
+      } @else {
+        <ul>
+          <li><span class="swatch" style="background:#15202b"></span> Person</li>
+          <li><span class="swatch" style="background:#1f6b5c"></span> Skill</li>
+          <li><span class="swatch" style="background:#b35c2a"></span> Project</li>
+          <li><span class="swatch" style="background:#3a6ea5"></span> Technology</li>
+        </ul>
+      }
       <p class="hint">
-        Layout is pre-computed on the server (force-directed / ForceAtlas2-class). Node size follows
-        degree centrality; colors follow Leiden communities. Browser never opens Neo4j Bolt.
+        Drag a node — neighbors spring via live ForceAtlas2. Size = degree centrality. Auto-Cluster
+        tweens Leiden communities vs type colors.
       </p>
       @if (selected(); as node) {
         <div class="selection">

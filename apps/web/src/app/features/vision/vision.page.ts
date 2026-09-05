@@ -24,6 +24,7 @@ type ConcurrencyMode = 'worker' | 'main';
 export class VisionPage implements AfterViewInit, OnDestroy {
   @ViewChild('videoEl', { static: true }) videoRef!: ElementRef<HTMLVideoElement>;
   @ViewChild('canvasEl', { static: true }) canvasRef!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('fpsSpark', { static: false }) fpsSparkRef?: ElementRef<HTMLCanvasElement>;
 
   readonly mode = signal<ConcurrencyMode>('worker');
   readonly running = signal(false);
@@ -45,6 +46,8 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   private frames = 0;
   private fpsWindowStart = 0;
   private destroyed = false;
+  private readonly fpsHistory: number[] = [];
+  private readonly fpsHistoryMax = 60;
 
   ngAfterViewInit(): void {
     // warm layout
@@ -70,6 +73,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
       this.running.set(true);
       this.fpsWindowStart = performance.now();
       this.frames = 0;
+      this.fpsHistory.length = 0;
       this.dropped.set(0);
       this.loop();
       this.status.set('Running on-device. Frames stay in the browser.');
@@ -182,13 +186,62 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     this.frames += 1;
     const elapsed = performance.now() - this.fpsWindowStart;
     if (elapsed >= 1000) {
-      this.fps.set(Math.round((this.frames * 1000) / elapsed));
+      const nextFps = Math.round((this.frames * 1000) / elapsed);
+      this.fps.set(nextFps);
+      this.pushFpsSample(nextFps);
       this.frames = 0;
       this.fpsWindowStart = performance.now();
     }
 
     void this.maybeInfer(canvas);
   };
+
+  private pushFpsSample(value: number): void {
+    this.fpsHistory.push(value);
+    if (this.fpsHistory.length > this.fpsHistoryMax) {
+      this.fpsHistory.shift();
+    }
+    this.drawFpsSparkline();
+  }
+
+  private drawFpsSparkline(): void {
+    const canvas = this.fpsSparkRef?.nativeElement;
+    if (!canvas) {
+      return;
+    }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssW = canvas.clientWidth || 160;
+    const cssH = canvas.clientHeight || 40;
+    const w = Math.max(1, Math.floor(cssW * dpr));
+    const h = Math.max(1, Math.floor(cssH * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return;
+    }
+    ctx.clearRect(0, 0, w, h);
+    const samples = this.fpsHistory;
+    if (samples.length < 2) {
+      return;
+    }
+    const max = Math.max(60, ...samples);
+    ctx.strokeStyle = '#1f6b5c';
+    ctx.lineWidth = 1.5 * dpr;
+    ctx.beginPath();
+    samples.forEach((v, i) => {
+      const x = (i / (samples.length - 1)) * (w - 2 * dpr) + dpr;
+      const y = h - (v / max) * (h - 4 * dpr) - 2 * dpr;
+      if (i === 0) {
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+      }
+    });
+    ctx.stroke();
+  }
 
   private async maybeInfer(canvas: HTMLCanvasElement): Promise<void> {
     if (this.busy()) {

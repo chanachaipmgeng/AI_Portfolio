@@ -7,7 +7,7 @@ test.describe('Chat GraphRAG flow', () => {
 
     const question = page.locator('#question');
     await question.fill('Which skills were applied in the GraphRAG portfolio platform?');
-    await page.getByRole('button', { name: 'Ask' }).click();
+    await page.getByRole('button', { name: 'Ask', exact: true }).click();
 
     const assistant = page.locator('article.bubble[data-role="assistant"]').first();
     const rateOrError = page.locator('p.error[role="alert"]');

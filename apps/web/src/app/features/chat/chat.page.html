@@ -5,7 +5,7 @@
     <p class="lede">
       Hybrid retrieval (dense + sparse + Cypher) fused with WRRF, streamed over SSE. Redis caps
       traffic and reuses near-duplicate answers. Hover or focus a citation to preview the retrieved
-      node.
+      node. Use Voice for browser SpeechRecognition — mic stays same-origin via Permissions-Policy.
     </p>
   </header>
 
@@ -100,11 +100,43 @@
       rows="3"
       [ngModel]="question()"
       (ngModelChange)="question.set($event)"
-      [disabled]="streaming()"
+      [disabled]="streaming() || micState() === 'listening'"
       placeholder="e.g. Which skills were applied in the GraphRAG portfolio platform?"
     ></textarea>
-    <button type="submit" [disabled]="streaming() || !question().trim()">
-      {{ streaming() ? 'Streaming…' : 'Ask' }}
-    </button>
+    <div class="composer__actions">
+      <button
+        type="button"
+        class="mic"
+        [class.mic--listening]="micState() === 'listening'"
+        [disabled]="streaming() || micState() === 'unsupported' || micState() === 'denied'"
+        [attr.aria-pressed]="micState() === 'listening'"
+        [attr.aria-label]="
+          micState() === 'listening'
+            ? 'Stop voice input'
+            : micState() === 'unsupported'
+              ? 'Voice input not supported in this browser'
+              : micState() === 'denied'
+                ? 'Microphone permission denied'
+                : 'Start voice input'
+        "
+        (click)="toggleVoice()"
+      >
+        @if (micState() === 'listening') {
+          Listening…
+        } @else if (micState() === 'unsupported') {
+          Mic unavailable
+        } @else if (micState() === 'denied') {
+          Mic blocked
+        } @else {
+          Voice
+        }
+      </button>
+      <button type="submit" [disabled]="streaming() || !question().trim() || micState() === 'listening'">
+        {{ streaming() ? 'Streaming…' : 'Ask' }}
+      </button>
+    </div>
+    @if (micState() === 'listening') {
+      <p class="mic-hint" role="status">Speak your question — transcript fills the box; press Ask when ready.</p>
+    }
   </form>
 </section>

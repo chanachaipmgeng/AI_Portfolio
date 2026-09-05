@@ -56,5 +56,6 @@ Nginx terminates HTTP at the Compose edge for local demo. For public hosts, term
 - Featured 3–5 gate (`featured` / `featured_rank`) for recruiter-scan IA
 - Chat helpful / not-helpful feedback persisted without pretending MLOps exists
 - Admin sync short-poll after save for live PENDING→SYNCED feel
+- Micro-interactions: chat Voice (SpeechRecognition + `microphone=(self)`), graph live FA2 drag + Auto-Cluster tween, vision FPS sparkline, home metrics hover + high-contrast toggle
 
 Use this page to explain trade-offs (Neo4j vectors vs pgvector; sync_logs vs RabbitMQ) — that critical-thinking story is what the blueprints reward.

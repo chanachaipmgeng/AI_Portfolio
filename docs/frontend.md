@@ -63,15 +63,16 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 ## Knowledge graph UI
 
 - Fetches only `GET /api/v1/graph/workspace`
-- Node **size** ← `degreeCentrality`; **color community** ← `leidenCommunity`
-- Layout: server `x`/`y` (`layoutX`/`layoutY`); client ForceAtlas2 only if coords missing
+- Node **size** ← `degreeCentrality`; colors switchable Leiden ↔ type via **Auto-Cluster** (client color tween)
+- Layout: server `x`/`y` (`layoutX`/`layoutY`); live client ForceAtlas2 supervisor for physics drag (neighbors spring); sync FA2 only if coords missing
 
 ## Chat UI
 
 - `POST /api/v1/chat/stream` via `fetch` + `ReadableStream` (not `EventSource`)
 - Angular Signals for transcript / streaming / errors
 - Citation chips: hover or keyboard focus shows a preview tooltip (`snippet` + kind/channel/score)
-- Surfaces rate-limit errors (429), cache-hit badge, and readable SSE failures
+- Voice button: browser `SpeechRecognition` / `webkitSpeechRecognition` (no backend STT); Permissions-Policy allows `microphone=(self)`
+- Surfaces rate-limit errors (429), cache-hit badge, thumbs feedback, and readable SSE failures
 
 ## Edge vision playground
 
@@ -81,6 +82,8 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 | Worker | `features/vision/yolo.worker.ts` |
 | Session | `features/vision/yolo-session.ts` (WebGPU → WASM) |
 | Pre/post | `features/vision/yolo-core.ts` (letterbox, NMS, COCO labels) |
+
+UI FPS sparkline (~60 samples) sits beside numeric meters to show Proxy Worker vs main-thread smoothness.
 
 Behavior:
 

@@ -1,7 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { DOCUMENT } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
+
+const CONTRAST_KEY = 'ai-portfolio-contrast';
 
 @Component({
   selector: 'app-root',
@@ -10,10 +13,12 @@ import { filter, map, startWith } from 'rxjs';
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
   readonly brand = 'AI Portfolio';
+  readonly highContrast = signal(false);
 
   private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
 
   /** Hide on chat (already there) and admin CMS. */
   readonly showAskAi = toSignal(
@@ -24,6 +29,34 @@ export class AppComponent {
     ),
     { initialValue: true },
   );
+
+  ngOnInit(): void {
+    try {
+      const stored = localStorage.getItem(CONTRAST_KEY) === 'high';
+      this.applyContrast(stored);
+    } catch {
+      this.applyContrast(false);
+    }
+  }
+
+  toggleContrast(): void {
+    this.applyContrast(!this.highContrast());
+  }
+
+  private applyContrast(on: boolean): void {
+    this.highContrast.set(on);
+    const root = this.document.documentElement;
+    if (on) {
+      root.dataset['contrast'] = 'high';
+    } else {
+      delete root.dataset['contrast'];
+    }
+    try {
+      localStorage.setItem(CONTRAST_KEY, on ? 'high' : 'default');
+    } catch {
+      /* ignore */
+    }
+  }
 
   private askAiVisible(url: string): boolean {
     const path = url.split('?')[0] ?? url;

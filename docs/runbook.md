@@ -59,7 +59,7 @@ Postgres / Redis / Neo4j publish **no** host ports.
 - `X-Content-Type-Options: nosniff`
 - `X-Frame-Options: SAMEORIGIN`
 - `Referrer-Policy: strict-origin-when-cross-origin`
-- `Permissions-Policy: camera=(self), microphone=(), geolocation=()`
+- `Permissions-Policy: camera=(self), microphone=(self), geolocation=()`
 
 Snippet: [`infra/nginx/security-headers.conf`](../infra/nginx/security-headers.conf)
 

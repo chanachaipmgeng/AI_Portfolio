@@ -14,6 +14,14 @@
       <a routerLink="/chat" routerLinkActive="is-active">Chat</a>
       <a routerLink="/vision" routerLinkActive="is-active">Vision</a>
       <a routerLink="/admin" routerLinkActive="is-active">Admin</a>
+      <button
+        type="button"
+        class="contrast-toggle"
+        [attr.aria-pressed]="highContrast()"
+        (click)="toggleContrast()"
+      >
+        {{ highContrast() ? 'Contrast: high' : 'Contrast' }}
+      </button>
     </nav>
   </div>
 </header>

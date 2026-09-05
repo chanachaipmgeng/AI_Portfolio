@@ -58,6 +58,7 @@
   display: flex;
   gap: 1rem;
   flex-wrap: wrap;
+  align-items: center;
 
   a {
     text-decoration: none;
@@ -88,6 +89,23 @@
     &.is-active {
       color: var(--brand);
     }
+  }
+}
+
+.contrast-toggle {
+  margin: 0;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--brand) 22%, transparent);
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    color: var(--brand);
+    border-color: var(--brand);
   }
 }
 

@@ -32,6 +32,7 @@ def main() -> int:
         ("X-Frame-Options", "SAMEORIGIN"),
         ("Referrer-Policy", "strict-origin-when-cross-origin"),
         ("Permissions-Policy", "camera=(self)"),
+        ("Permissions-Policy", "microphone=(self)"),
     ]:
         require_header(headers, name, expected)
     print("OK headers on /")

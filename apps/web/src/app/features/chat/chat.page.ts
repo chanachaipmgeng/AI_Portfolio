@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnDestroy, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 interface ChatSource {
@@ -21,6 +21,34 @@ interface ChatMessage {
   done?: boolean;
 }
 
+type MicState = 'idle' | 'listening' | 'unsupported' | 'denied';
+
+type SpeechRecognitionLike = {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+};
+
+type SpeechRecognitionEventLike = {
+  resultIndex: number;
+  results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
+};
+
+function createSpeechRecognition(): SpeechRecognitionLike | null {
+  const w = window as Window & {
+    SpeechRecognition?: new () => SpeechRecognitionLike;
+    webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+  };
+  const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+  return Ctor ? new Ctor() : null;
+}
+
 @Component({
   selector: 'app-chat-page',
   standalone: true,
@@ -28,7 +56,7 @@ interface ChatMessage {
   templateUrl: './chat.page.html',
   styleUrl: './chat.page.scss',
 })
-export class ChatPage {
+export class ChatPage implements OnDestroy {
   readonly question = signal('How does GraphRAG connect skills to projects?');
   readonly messages = signal<ChatMessage[]>([]);
   readonly streaming = signal(false);
@@ -36,8 +64,28 @@ export class ChatPage {
   readonly rateLimited = signal(false);
   /** Source id currently shown in citation preview (hover / keyboard focus). */
   readonly previewSourceId = signal<string | null>(null);
+  readonly micState = signal<MicState>(createSpeechRecognition() ? 'idle' : 'unsupported');
+
+  private recognition: SpeechRecognitionLike | null = null;
+  private baseQuestionBeforeListen = '';
+
+  ngOnDestroy(): void {
+    this.stopListening(true);
+  }
+
+  toggleVoice(): void {
+    if (this.streaming() || this.micState() === 'unsupported') {
+      return;
+    }
+    if (this.micState() === 'listening') {
+      this.stopListening(false);
+      return;
+    }
+    this.startListening();
+  }
 
   async ask(): Promise<void> {
+    this.stopListening(true);
     const q = this.question().trim();
     if (!q || this.streaming()) {
       return;
@@ -203,6 +251,87 @@ export class ChatPage {
       .filter(Boolean)
       .join(' · ');
     return bits || source.label;
+  }
+
+  private startListening(): void {
+    const recognition = createSpeechRecognition();
+    if (!recognition) {
+      this.micState.set('unsupported');
+      return;
+    }
+
+    this.stopListening(true);
+    this.recognition = recognition;
+    this.baseQuestionBeforeListen = this.question().trim();
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+
+    recognition.onresult = (event) => {
+      let interim = '';
+      let finalText = '';
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const piece = event.results[i][0]?.transcript ?? '';
+        if (event.results[i].isFinal) {
+          finalText += piece;
+        } else {
+          interim += piece;
+        }
+      }
+      const spoken = (finalText || interim).trim();
+      const merged = [this.baseQuestionBeforeListen, spoken].filter(Boolean).join(' ').trim();
+      this.question.set(merged || spoken);
+    };
+
+    recognition.onerror = (event) => {
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        this.micState.set('denied');
+        this.error.set('Microphone permission was denied. Allow mic access to ask by voice.');
+      } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
+        this.error.set('Voice input failed. You can still type your question.');
+      }
+      this.micState.set(this.micState() === 'denied' ? 'denied' : 'idle');
+      this.recognition = null;
+    };
+
+    recognition.onend = () => {
+      if (this.micState() === 'listening') {
+        this.micState.set('idle');
+      }
+      this.recognition = null;
+    };
+
+    try {
+      recognition.start();
+      this.micState.set('listening');
+      this.error.set(null);
+    } catch {
+      this.micState.set('unsupported');
+      this.recognition = null;
+    }
+  }
+
+  private stopListening(abort: boolean): void {
+    const recognition = this.recognition;
+    if (!recognition) {
+      if (this.micState() === 'listening') {
+        this.micState.set('idle');
+      }
+      return;
+    }
+    try {
+      if (abort) {
+        recognition.abort();
+      } else {
+        recognition.stop();
+      }
+    } catch {
+      /* ignore */
+    }
+    this.recognition = null;
+    if (this.micState() === 'listening') {
+      this.micState.set('idle');
+    }
   }
 
   private async friendlyHttpError(response: Response): Promise<string> {

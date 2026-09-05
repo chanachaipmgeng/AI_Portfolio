@@ -9,6 +9,23 @@
   --ink-muted: #3a4a5a;
 }
 
+html[data-contrast='high'] {
+  --brand: #000000;
+  --accent: #005a4a;
+  --surface: #ffffff;
+  --ink-muted: #1a1a1a;
+
+  body {
+    background: #ffffff;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 3px solid #000;
+    outline-offset: 2px;
+  }
+}
+
 html {
   scroll-behavior: smooth;
 }

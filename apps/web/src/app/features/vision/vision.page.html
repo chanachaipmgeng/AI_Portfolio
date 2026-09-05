@@ -47,6 +47,18 @@
           <dt>UI FPS</dt>
           <dd>{{ fps() }}</dd>
         </div>
+        <div class="spark">
+          <dt>FPS trend</dt>
+          <dd>
+            <canvas
+              #fpsSpark
+              class="sparkline"
+              width="160"
+              height="40"
+              aria-label="UI FPS sparkline over recent seconds"
+            ></canvas>
+          </dd>
+        </div>
         <div>
           <dt>Infer</dt>
           <dd>{{ inferMs() }} ms</dd>
