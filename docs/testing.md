@@ -63,7 +63,9 @@ cd e2e && npm ci && npx playwright install chromium && \
 - [ ] `/admin`: login → hub; projects sync badge PENDING→SYNCED; Retry on FAILED
 - [ ] `/admin/media`: upload PNG fixture; list shows asset; `/media/...` returns 200
 - [ ] `/admin/profile`: edit headline; public `GET /api/v1/profile` reflects change
-- [ ] `/resume.html`: shows name/experience from profile API; Selected impact lists published projects
+- [ ] `/resume.html`: shows name/experience from profile API; Selected impact lists published projects with metrics blurbs
+- [ ] Unknown path redirects to home; unauth `/admin` → login
+- [ ] Admin Skills / Profile / project Edit forms load after login
 
 ## Explicitly out of v1
 

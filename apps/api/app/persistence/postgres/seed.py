@@ -243,9 +243,9 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "and dashboard UX for complex grids."
         ),
         quantified_results=[
-            {"label": "Employer", "value": "myHR", "unit": "Corporation"},
-            {"label": "Auth model", "value": "Azure AD SSO", "unit": "+ RBAC"},
-            {"label": "UI density", "value": "Enterprise", "unit": "grids & charts"},
+            {"label": "Angular upgrade path", "value": "14→22", "unit": "enterprise SPA"},
+            {"label": "Identity stack", "value": "Azure AD", "unit": "SSO + RBAC + row filters"},
+            {"label": "myHR delivery span", "value": "6+", "unit": "years on platform"},
         ],
         methodology=(
             "Action: Led migration and architecture design on Angular with Syncfusion UI "
@@ -291,9 +291,9 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "operations UI, streaming playback, and infrastructure monitoring for production load."
         ),
         quantified_results=[
-            {"label": "Models", "value": "YOLOv8", "unit": "+ InsightFace"},
-            {"label": "Tenancy", "value": "Multi-tenant", "unit": "RBAC"},
-            {"label": "Observability", "value": "Prometheus", "unit": "+ Grafana"},
+            {"label": "Cascading models", "value": "2+", "unit": "YOLOv8 + InsightFace"},
+            {"label": "Camera protocols", "value": "4", "unit": "RTSP/RTMP/HTTP/GB28181"},
+            {"label": "Worker observability", "value": "Prom+Grafana", "unit": "GPU Docker workers"},
         ],
         methodology=(
             "Action: Built cascading multi-model pipelines (YOLOv8, InsightFace) with JSONB configs "
@@ -397,9 +397,9 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "and pipeline conventions the team can reuse across Angular and API services."
         ),
         quantified_results=[
-            {"label": "E2E", "value": "Playwright", "unit": "suite"},
-            {"label": "Unit", "value": "Vitest", "unit": "patterns"},
-            {"label": "Edge", "value": "Docker", "unit": "+ Nginx/IIS"},
+            {"label": "Playwright suites", "value": "5+", "unit": "browser specs"},
+            {"label": "API smoke scripts", "value": "8+", "unit": "verify_*.py"},
+            {"label": "CI gate", "value": "every push", "unit": "Actions + Compose"},
         ],
         methodology=(
             "Action: Established Playwright E2E flows, Vitest unit-test practices, Docker packaging, "

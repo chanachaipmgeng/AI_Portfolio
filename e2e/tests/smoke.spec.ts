@@ -25,6 +25,41 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.locator('#main')).toContainText(/GraphRAG|portfolio|Neo4j|Background|sync/i);
   });
 
+  const seededSlugs = [
+    {
+      slug: 'enterprise-hr-dashboard',
+      expect: /HR|myHR|Angular|Azure/i,
+    },
+    {
+      slug: 'ai-vision-detection-pipelines',
+      expect: /IVAP|YOLOv8|InsightFace|vision|Video/i,
+    },
+    {
+      slug: 'graph-rag-portfolio-platform',
+      expect: /GraphRAG|Neo4j|portfolio/i,
+    },
+    {
+      slug: 'testing-cicd-automation',
+      expect: /CI\/CD|Playwright|testing|Jenkins/i,
+    },
+  ] as const;
+
+  for (const entry of seededSlugs) {
+    test(`case study loads ${entry.slug}`, async ({ page }) => {
+      await page.goto(`/work/${entry.slug}`);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 15_000 });
+      await expect(page.locator('#main')).toContainText(entry.expect);
+    });
+  }
+
+  test('unknown path redirects to home', async ({ page }) => {
+    await page.goto('/this-route-does-not-exist-xyz');
+    await expect(page.getByRole('link', { name: /AI Portfolio home/i })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByRole('heading', { level: 1, name: /R&D Lead Developer/i })).toBeVisible();
+  });
+
   test('graph workspace loads', async ({ page }) => {
     await page.goto('/graph');
     await expect(page.getByRole('heading', { name: /Skill & project network|Skill/i })).toBeVisible({

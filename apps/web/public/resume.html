@@ -255,23 +255,37 @@
             title: 'Enterprise HR (myHRPLUS)',
             summary:
               'Angular architecture, Azure AD SSO, RBAC, Syncfusion dashboards, Bold Reports.',
+            metrics: 'Angular upgrade path 14→22 · Identity stack Azure AD · myHR delivery span 6+ years',
           },
           {
             title: 'Intelligent Video Analytics Platform (IVAP)',
             summary:
               'Multi-tenant SaaS with RBAC, cascading YOLOv8/InsightFace pipelines, Zoneless Angular, RTSP/HLS streaming, GPU workers, Prometheus/Grafana.',
+            metrics: 'Cascading models 2+ · Camera protocols 4 · Worker observability Prom+Grafana',
           },
           {
             title: 'GraphRAG portfolio platform',
             summary:
               'GraphRAG assistants (Gemini/Genkit + Neo4j) for multi-hop grounded Q&A over skills and case studies.',
+            metrics: 'Chat cost control >=0.92 · Public chat rate limit 5/min · Graph render target 60 FPS',
           },
           {
             title: 'Testing & CI/CD automation',
             summary:
-              'CI/CD standards: Jenkins pipeline cloning in enterprise; Playwright/Vitest + GitHub Actions on this portfolio.',
+              'CI/CD standards: Jenkins pipeline cloning in enterprise; Playwright + GitHub Actions on this portfolio.',
+            metrics: 'Playwright suites 5+ · API smoke scripts 8+ · CI gate every push',
           },
         ];
+
+        function formatMetrics(results) {
+          if (!results || !results.length) return '';
+          return results
+            .map(function (r) {
+              var parts = [r.label, r.value, r.unit].filter(Boolean);
+              return parts.join(' ');
+            })
+            .join(' · ');
+        }
 
         function el(id) {
           return document.getElementById(id);
@@ -406,7 +420,11 @@
           list.forEach(function (item) {
             var title = item.title || '';
             var summary = item.summary || '';
+            var metrics = item.metrics || '';
             var text = summary ? title + ': ' + summary : title;
+            if (metrics) {
+              text = text ? text + ' (' + metrics + ')' : metrics;
+            }
             if (text) appendText(root, 'li', text);
           });
         }
@@ -428,7 +446,11 @@
             .then(function (data) {
               var items = (data && data.items) || [];
               return items.map(function (p) {
-                return { title: p.title, summary: p.summary || '' };
+                return {
+                  title: p.title,
+                  summary: p.summary || '',
+                  metrics: formatMetrics(p.quantifiedResults),
+                };
               });
             })
             .catch(function () {

@@ -2,14 +2,28 @@ import { expect, test } from '@playwright/test';
 import path from 'node:path';
 
 const fixturePng = path.join(process.cwd(), 'tests', 'fixtures', 'upload-dot.png');
+const adminEmail = process.env.ADMIN_EMAIL || 'admin@example.com';
+const adminPassword = process.env.ADMIN_PASSWORD || 'change-me';
+
+async function adminLogin(page: import('@playwright/test').Page) {
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    await page.goto('/admin/login');
+    await page.locator('input[type="email"]').fill(adminEmail);
+    await page.locator('input[type="password"]').fill(adminPassword);
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    try {
+      await expect(page.getByRole('heading', { name: /CMS Hub/i })).toBeVisible({ timeout: 12_000 });
+      return;
+    } catch {
+      if (attempt === 4) throw new Error('Admin login failed after retries (possible auth rate limit)');
+      await page.waitForTimeout(15_000);
+    }
+  }
+}
 
 test.describe('Admin CMS media', () => {
   test('login, upload image, see it in media library', async ({ page }) => {
-    await page.goto('/admin/login');
-    await page.locator('input[type="email"]').fill('admin@example.com');
-    await page.locator('input[type="password"]').fill('change-me');
-    await page.getByRole('button', { name: 'Sign in' }).click();
-    await expect(page.getByRole('heading', { name: /CMS Hub/i })).toBeVisible({ timeout: 15_000 });
+    await adminLogin(page);
 
     await page.goto('/admin/media');
     await expect(page.getByRole('heading', { name: /Media library/i })).toBeVisible();

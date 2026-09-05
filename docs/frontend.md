@@ -32,7 +32,7 @@ Lazy-loaded feature chunks keep the initial bundle small (~250 KB raw JS/CSS). A
 
 ### Print resume (`/resume.html`)
 
-Standalone HTML (not an Angular route) so print CSS stays clean without SPA chrome. Fetches `GET /api/v1/profile` for header/summary/experience/education/certs/contact and `GET /api/v1/projects` for Selected impact. Core competencies remain editorial static copy (not in Profile CMS schema).
+Standalone HTML (not an Angular route) so print CSS stays clean without SPA chrome. Fetches `GET /api/v1/profile` for header/summary/experience/education/certs/contact and `GET /api/v1/projects` for Selected impact (title, summary, and short `quantifiedResults` blurb). Core competencies remain editorial static copy (not in Profile CMS schema). Seed case studies use interview-safe quantified metrics (upgrade spans, protocol counts, CI gate counts — not soft employer/tech-tag labels).
 
 ## Home landing (R&D narrative)
 
