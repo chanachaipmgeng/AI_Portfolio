@@ -129,7 +129,8 @@ paths:
         Hybrid search (dense + sparse + Cypher) fused with WRRF, then Gemini when configured
         (otherwise a grounded template stream). Rate limited to 5 requests per minute per IP
         (Redis sliding window + Nginx). Semantic cache hit (cosine >= 0.92 and matching
-        `locale`) may short-circuit generation.
+        `locale`) may short-circuit generation. The stream may emit early `status` events
+        (`looking_cache`, `retrieving`) before `meta` / `token` / `done`.
       parameters: []
       requestBody:
         required: true
@@ -154,7 +155,9 @@ paths:
               schema:
                 type: string
                 description: |
-                  SSE events, e.g. `data: {"type":"token","text":"..."}`
+                  SSE events, e.g. `data: {"type":"status","stage":"retrieving"}`,
+                  `data: {"type":"meta","sources":[...]}`,
+                  `data: {"type":"token","text":"..."}`,
                   and a final `data: {"type":"done"}`.
         "429":
           description: Rate limit exceeded
@@ -167,7 +170,7 @@ paths:
     get:
       tags: [chat]
       operationId: getChatSttStatus
-      summary: Whether OpenAI Whisper STT is configured
+      summary: Whether server STT is configured (Gemini or Whisper)
       responses:
         "200":
           description: STT capability
@@ -180,10 +183,11 @@ paths:
     post:
       tags: [chat]
       operationId: transcribeChatAudio
-      summary: Transcribe short voice audio with OpenAI Whisper
+      summary: Transcribe short voice audio (Gemini preferred, Whisper fallback)
       description: |
         Multipart `file` (webm/wav/mp3/…) plus optional `locale` (`en`|`th`) language hint.
-        Shares the chat rate limit (5/min/IP). Requires `OPENAI_API_KEY`. Max body ~4 MiB.
+        Provider priority: `GOOGLE_API_KEY` → Gemini multimodal STT; else `OPENAI_API_KEY` → Whisper.
+        Shares the chat rate limit (5/min/IP). Max body ~4 MiB.
       requestBody:
         required: true
         content:
@@ -224,7 +228,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "503":
-          description: Whisper not configured
+          description: No STT provider configured
           content:
             application/json:
               schema:
@@ -1244,7 +1248,7 @@ components:
           type: boolean
         provider:
           type: string
-          enum: [whisper, none]
+          enum: [gemini, whisper, none]
         maxBytes:
           type: integer
 
@@ -1256,7 +1260,7 @@ components:
           type: string
         provider:
           type: string
-          enum: [whisper]
+          enum: [gemini, whisper]
         language:
           type: string
           enum: [en, th]

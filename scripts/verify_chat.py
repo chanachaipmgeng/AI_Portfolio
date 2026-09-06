@@ -39,10 +39,11 @@ def main() -> int:
     q = "How does GraphRAG connect skills to projects in this portfolio?"
     code1, body1 = chat(q)
     assert code1 == 200, f"CALL1 {code1} {body1[:300]}"
+    assert has_event(body1, "status"), "missing early status"
     assert has_event(body1, "meta"), "missing meta"
     assert has_event(body1, "token") or has_event(body1, "done"), "missing token/done"
     assert has_event(body1, "done"), "missing done"
-    print("OK SSE meta/token/done")
+    print("OK SSE status/meta/token/done")
 
     code2, body2 = chat(q)
     if code2 == 200:

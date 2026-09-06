@@ -101,7 +101,10 @@ Before public deploy, rotate:
 - `ADMIN_PASSWORD`
 - `POSTGRES_PASSWORD`
 - `NEO4J_PASSWORD` (≥ 8 chars)
-- `GOOGLE_API_KEY` (optional)
+- `GOOGLE_API_KEY` (optional; powers chat + embeddings + Gemini STT)
+- `GEMINI_MODEL` (default `gemini-flash-latest`; do **not** use retired `gemini-1.5-flash`)
+- `GEMINI_STT_MODEL` (optional override; empty → reuse `GEMINI_MODEL`)
+- `OPENAI_API_KEY` (optional Whisper STT fallback when Google key absent)
 - `CORS_ORIGINS` → public origin only
 
 Production overlay disables FastAPI `/docs` and OpenAPI HTTP routes.
@@ -149,6 +152,8 @@ On every push/PR to `master`, GitHub Actions runs web build, API compile, Compos
 | Media 404 after upload | Confirm `media_data` mounted on both `api` and `nginx`; check `/media/` location |
 | SharedArrayBuffer / ORT threads fail | Confirm COOP/COEP on HTML (Compose URL, not bare `ng serve`) |
 | Gemini not used | Empty `GOOGLE_API_KEY` → grounded fallback is expected |
+| Gemini / Voice 404 | Set `GEMINI_MODEL=gemini-flash-latest` (retired `gemini-1.5-flash`); recreate `api`; STT prefers Gemini then Whisper |
+| Voice input failed | `GET /api/v1/chat/stt` should show `provider: gemini` or `whisper`; check api logs for STT 404/502 |
 
 ## Core Web Vitals notes
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 from collections.abc import AsyncIterator
@@ -125,6 +126,21 @@ def build_grounded_fallback(
     return "\n".join(lines)
 
 
+_CHAT_MODEL_FALLBACKS = (
+    "gemini-flash-latest",
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+)
+
+
+def _chat_models(primary: str) -> list[str]:
+    ordered: list[str] = []
+    for name in (primary.strip(), *_CHAT_MODEL_FALLBACKS):
+        if name and name not in ordered:
+            ordered.append(name)
+    return ordered
+
+
 async def stream_answer(
     question: str,
     hits: list[RetrievalHit],
@@ -151,6 +167,7 @@ async def stream_answer(
     chunk_size = 24
     for i in range(0, len(answer), chunk_size):
         yield {"type": "token", "text": answer[i : i + chunk_size]}
+        await asyncio.sleep(0.012)
     yield {"type": "done", "answer": answer, "cached": False, "sources": sources}
 
 
@@ -163,10 +180,6 @@ async def _stream_gemini(
 ) -> AsyncIterator[dict[str, Any]]:
     context = "\n\n".join(f"[{h.kind}] {h.label}: {h.text}" for h in hits) or "No graph context."
     user_prompt = f"Context:\n{context}\n\nQuestion: {question}"
-    url = (
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}"
-        f":streamGenerateContent?alt=sse"
-    )
     body = {
         "systemInstruction": {"parts": [{"text": _system_instruction(locale)}]},
         "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
@@ -174,43 +187,63 @@ async def _stream_gemini(
     }
     answer_parts: list[str] = []
     async with httpx.AsyncClient(timeout=60.0) as client:
-        async with client.stream(
-            "POST",
-            url,
-            json=body,
-            headers={"x-goog-api-key": api_key},
-        ) as response:
-            if response.status_code >= 400:
-                logger.warning("Gemini stream failed status=%s", response.status_code)
-                # Fall back to grounded local answer
-                fallback = build_grounded_fallback(question, hits, locale)
-                for i in range(0, len(fallback), 24):
-                    yield {"type": "token", "text": fallback[i : i + 24]}
+        for candidate in _chat_models(model):
+            url = (
+                f"https://generativelanguage.googleapis.com/v1beta/models/{candidate}"
+                f":streamGenerateContent?alt=sse"
+            )
+            async with client.stream(
+                "POST",
+                url,
+                json=body,
+                headers={"x-goog-api-key": api_key},
+            ) as response:
+                if response.status_code == 404:
+                    logger.warning(
+                        "Gemini stream model unavailable; trying next model=%s",
+                        candidate,
+                    )
+                    continue
+                if response.status_code >= 400:
+                    logger.warning("Gemini stream failed status=%s", response.status_code)
+                    break
+
+                async for line in response.aiter_lines():
+                    if not line.startswith("data:"):
+                        continue
+                    payload = line[5:].strip()
+                    if not payload or payload == "[DONE]":
+                        continue
+                    try:
+                        data = json.loads(payload)
+                    except json.JSONDecodeError:
+                        continue
+                    for cand in data.get("candidates", []):
+                        parts = cand.get("content", {}).get("parts", [])
+                        for part in parts:
+                            text = part.get("text")
+                            if text:
+                                answer_parts.append(text)
+                                yield {"type": "token", "text": text}
+
+                answer = "".join(answer_parts).strip() or build_grounded_fallback(
+                    question, hits, locale
+                )
                 yield {
                     "type": "done",
-                    "answer": fallback,
+                    "answer": answer,
                     "cached": False,
                     "sources": _sources_payload(hits),
                 }
                 return
 
-            async for line in response.aiter_lines():
-                if not line.startswith("data:"):
-                    continue
-                payload = line[5:].strip()
-                if not payload or payload == "[DONE]":
-                    continue
-                try:
-                    data = json.loads(payload)
-                except json.JSONDecodeError:
-                    continue
-                for cand in data.get("candidates", []):
-                    parts = cand.get("content", {}).get("parts", [])
-                    for part in parts:
-                        text = part.get("text")
-                        if text:
-                            answer_parts.append(text)
-                            yield {"type": "token", "text": text}
-
-    answer = "".join(answer_parts).strip() or build_grounded_fallback(question, hits, locale)
-    yield {"type": "done", "answer": answer, "cached": False, "sources": _sources_payload(hits)}
+    fallback = build_grounded_fallback(question, hits, locale)
+    for i in range(0, len(fallback), 24):
+        yield {"type": "token", "text": fallback[i : i + 24]}
+        await asyncio.sleep(0.012)
+    yield {
+        "type": "done",
+        "answer": fallback,
+        "cached": False,
+        "sources": _sources_payload(hits),
+    }

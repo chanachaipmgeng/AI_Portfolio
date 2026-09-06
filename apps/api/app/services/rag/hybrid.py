@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 from dataclasses import dataclass
 from typing import Any
@@ -59,15 +60,20 @@ def weighted_rrf(
     return results
 
 
-async def dense_retrieve(question: str, limit: int = 8) -> list[RetrievalHit]:
-    query_vec = await embed_text(question)
+async def dense_retrieve(
+    question: str,
+    limit: int = 8,
+    *,
+    query_vec: list[float] | None = None,
+) -> list[RetrievalHit]:
+    vec = query_vec if query_vec is not None else await embed_text(question)
     try:
-        hits = await _dense_retrieve_vector_index(query_vec, limit=limit)
+        hits = await _dense_retrieve_vector_index(vec, limit=limit)
         if hits:
             return hits
     except Exception:  # noqa: BLE001
         logger.info("Vector index dense retrieve unavailable; falling back to scan+cosine")
-    return await _dense_retrieve_scan(query_vec, limit=limit)
+    return await _dense_retrieve_scan(vec, limit=limit)
 
 
 async def _dense_retrieve_vector_index(
@@ -253,12 +259,16 @@ async def hybrid_retrieve(
     question: str,
     limit: int = 6,
     locale: str | None = None,
+    *,
+    query_vec: list[float] | None = None,
 ) -> list[RetrievalHit]:
     from app.services.rag.feedback_policy import load_penalty_factors
 
-    dense = await dense_retrieve(question)
-    sparse = await sparse_retrieve(question)
-    graph = await graph_retrieve(question)
+    dense, sparse, graph = await asyncio.gather(
+        dense_retrieve(question, query_vec=query_vec),
+        sparse_retrieve(question),
+        graph_retrieve(question),
+    )
     # Thai UI questions: lean on multilingual dense embeddings (CMS body stays English).
     loc = (locale or "en").lower()
     weights = [0.70, 0.10, 0.20] if loc.startswith("th") else [0.45, 0.25, 0.30]

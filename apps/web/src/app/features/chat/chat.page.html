@@ -25,6 +25,21 @@
         <p>{{ message.text }}@if (streaming() && message.role === 'assistant' && $index === messages().length - 1) {
           <span class="caret" aria-hidden="true"></span>
         }</p>
+        @if (
+          streaming() &&
+          message.role === 'assistant' &&
+          $index === messages().length - 1 &&
+          !message.text.trim() &&
+          streamStage()
+        ) {
+          <p class="status" role="status">
+            {{
+              streamStage() === 'looking_cache'
+                ? ('chat.lookingCache' | translate:locale.locale())
+                : ('chat.searching' | translate:locale.locale())
+            }}
+          </p>
+        }
         @if (message.role === 'assistant' && message.cached) {
           <p class="badge">{{ 'chat.cacheHit' | translate:locale.locale() }}</p>
         }
@@ -160,8 +175,8 @@
     </div>
     @if (micState() === 'listening') {
       <p class="mic-hint" role="status">{{
-        sttEngine() === 'whisper'
-          ? ('chat.micHintWhisper' | translate:locale.locale())
+        sttEngine() === 'server'
+          ? ('chat.micHintServer' | translate:locale.locale())
           : ('chat.micHint' | translate:locale.locale())
       }}</p>
     }

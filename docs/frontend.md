@@ -26,7 +26,7 @@ Lazy-loaded feature chunks keep the initial bundle small (~250 KB raw JS/CSS). A
 
 ### Locale (EN / TH)
 
-Public chrome (and Admin CMS chrome) is bilingual via `LocaleService` + `assets/i18n/{en,th}.json` (header **EN | TH** toggle; persists `ai_portfolio_locale`). CMS project body text stays English; public home may apply lite `profile.i18n.th` overlays. Chat POSTs `locale` with the stream request; Speak TTS uses `en-US` / `th-TH`. Voice prefers OpenAI Whisper (`GET /chat/stt` + `POST /chat/transcribe`) when `OPENAI_API_KEY` is set; otherwise browser Web Speech. Chat empty state shows locale-specific suggested prompt chips. Semantic cache entries are keyed by question embedding **and** `locale` so EN/TH answers do not cross-hit.
+Public chrome (and Admin CMS chrome) is bilingual via `LocaleService` + `assets/i18n/{en,th}.json` (header **EN | TH** toggle; persists `ai_portfolio_locale`). CMS project body text stays English; public home may apply lite `profile.i18n.th` overlays. Chat POSTs `locale` with the stream request; Speak TTS uses `en-US` / `th-TH`. Voice prefers Gemini STT (`GET /chat/stt` + `POST /chat/transcribe` when `GOOGLE_API_KEY` is set), else Whisper (`OPENAI_API_KEY`), else browser Web Speech; a successful transcript auto-sends Ask. Chat empty state shows locale-specific suggested prompt chips that auto-Ask. Semantic cache entries are keyed by question embedding **and** `locale` so EN/TH answers do not cross-hit.
 
 ### Admin CMS notes
 
@@ -73,13 +73,13 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 ## Chat UI
 
 - `POST /api/v1/chat/stream` via `fetch` + `ReadableStream` (not `EventSource`); body includes `locale` from the UI toggle
-- Angular Signals for transcript / streaming / errors
+- Angular Signals for transcript / streaming / errors; early SSE `status` shows “Checking cache…” / “Searching the graph…” before tokens
 - Citation chips: hover or keyboard focus shows a preview tooltip (`snippet` + kind/channel/score)
-- Suggested prompt chips (locale-aware) fill the composer without auto-Ask
-- Voice button: prefers OpenAI Whisper via `MediaRecorder` → `POST /api/v1/chat/transcribe` when configured; otherwise `SpeechRecognition` / `webkitSpeechRecognition`; lang/`locale` follows UI; Permissions-Policy allows `microphone=(self)`
+- Suggested prompt chips (locale-aware) fill the composer **and** auto-Ask
+- Voice button: prefers Gemini (or Whisper) via `MediaRecorder` → `POST /api/v1/chat/transcribe` when configured; otherwise `SpeechRecognition` / `webkitSpeechRecognition`; successful transcript **auto-Ask**s GraphRAG; lang/`locale` follows UI; Permissions-Policy allows `microphone=(self)`
 - Speak / Stop: browser `speechSynthesis` after an assistant turn completes (client-only TTS; lang follows UI locale)
 - Thumbs feedback → admin can **Apply feedback policy** to soft-reweight retrieval (not training)
-- Surfaces rate-limit errors (429), cache-hit badge, and readable SSE failures
+- Surfaces rate-limit errors (429) in the assistant bubble (does not yank it), cache-hit badge, and readable SSE failures
 
 ## Edge vision playground
 

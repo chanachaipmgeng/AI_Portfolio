@@ -171,7 +171,8 @@ Not new numbered phases — polish on top of the Phase 1–8 stack (`c18d297` an
 | Wave | Status | Highlights |
 |---|---|---|
 | Blueprint gaps | Done | Featured projects gate, chat feedback store, admin sync poll |
-| Micro-interactions | Done | Chat Voice, graph Auto-Cluster + live FA2 drag, FPS sparkline, home high-contrast |
+| Micro-interactions | Done | Chat Voice (Gemini STT → auto-Ask), graph Auto-Cluster + live FA2 drag, FPS sparkline, home high-contrast |
+| Chat perceived latency | Done | Early SSE `status`, parallel WRRF channels, single query embed, chip/Voice auto-Ask |
 | Deferred wow | Done | Pose overlay, SAB ring, Speak TTS, server FA2, hover `preview_video_url`, feedback→Redis soft-reweight |
 | Bilingual EN/TH | Done | Public + Admin chrome + chat `locale` (ADR-013); CMS body English; lite `profile.i18n.th` |
 

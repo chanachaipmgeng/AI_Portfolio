@@ -47,7 +47,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
 | http://localhost:18080/api/v1/health | Health |
 | http://localhost:18080/work/graph-rag-portfolio-platform | Seeded case study |
 | http://localhost:18080/graph | Knowledge graph |
-| http://localhost:18080/chat | GraphRAG (send `locale`) |
+| http://localhost:18080/chat | GraphRAG (locale + Gemini STT Voice → Ask) |
 | http://localhost:18080/vision | Edge vision |
 | http://localhost:18080/admin/login | CMS login |
 | http://localhost:18080/admin | CMS hub (projects / skills / media / profile) |

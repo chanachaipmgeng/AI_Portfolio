@@ -17,11 +17,16 @@ def _normalize_locale(locale: str | None) -> ChatLocale:
     return "th" if locale == "th" else "en"
 
 
-async def lookup_semantic_cache(question: str, locale: str | None = None) -> dict[str, Any] | None:
+async def lookup_semantic_cache(
+    question: str,
+    locale: str | None = None,
+    *,
+    query_vec: list[float] | None = None,
+) -> dict[str, Any] | None:
     settings = get_settings()
     threshold = settings.semantic_cache_similarity_threshold
     want_locale = _normalize_locale(locale)
-    query_vec = await embed_text(question)
+    vec = query_vec if query_vec is not None else await embed_text(question)
     provider = embedding_provider()
     redis = get_redis()
     raw_entries = await redis.lrange(_CACHE_KEY, 0, _MAX_ENTRIES - 1)
@@ -42,7 +47,7 @@ async def lookup_semantic_cache(question: str, locale: str | None = None) -> dic
         embedding = entry.get("embedding")
         if not isinstance(embedding, list):
             continue
-        score = cosine_similarity(query_vec, [float(v) for v in embedding])
+        score = cosine_similarity(vec, [float(v) for v in embedding])
         if score >= threshold and score > best_score:
             best_score = score
             best = {
@@ -60,6 +65,8 @@ async def store_semantic_cache(
     answer: str,
     sources: list[dict[str, Any]],
     locale: str | None = None,
+    *,
+    embedding: list[float] | None = None,
 ) -> None:
     redis = get_redis()
     payload = json.dumps(
@@ -68,7 +75,7 @@ async def store_semantic_cache(
             "answer": answer,
             "sources": sources,
             "locale": _normalize_locale(locale),
-            "embedding": await embed_text(question),
+            "embedding": embedding if embedding is not None else await embed_text(question),
             "provider": embedding_provider(),
         }
     )

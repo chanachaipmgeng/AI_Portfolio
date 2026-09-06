@@ -91,6 +91,13 @@ h1 {
   text-transform: uppercase;
 }
 
+.status {
+  margin-top: 0.45rem !important;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
 .sources {
   list-style: none;
   margin: 0.7rem 0 0;

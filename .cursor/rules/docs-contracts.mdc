@@ -8,6 +8,7 @@ alwaysApply: false
 
 - OpenAPI (`contracts/openapi.yaml`) is the machine contract; `docs/api.md` is the narrative guide.
 - When adding public endpoints or request fields, update OpenAPI + api.md; touch `docs/frontend.md` for UI-facing behavior.
+- Chat SSE `status` events, STT provider enums (`gemini`|`whisper`|`none`), and Voice auto-Ask UX must stay aligned across OpenAPI, api.md, frontend.md, and testing.md.
 - Roadmap / blueprint-alignment / architecture ADRs: mark waves Done; do not reopen intentional skips without user ask.
-- Test claims in `docs/testing.md` must match real Playwright/scripts (e.g. lang toggle, Auto-Cluster, SAB meters).
+- Test claims in `docs/testing.md` must match real Playwright/scripts (e.g. lang toggle, Auto-Cluster, SAB meters, chat `status` in `verify_chat.py`).
 - Validate YAML after OpenAPI edits: `python -c "import yaml; yaml.safe_load(open('contracts/openapi.yaml', encoding='utf-8'))"`.

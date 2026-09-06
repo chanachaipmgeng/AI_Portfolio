@@ -18,8 +18,8 @@ All responses include **`X-Request-ID`** (generated if the client does not send 
 | `GET` | `/profile` | Public profile CMS payload |
 | `GET` | `/graph/workspace` | Pre-computed nodes/edges for WebGL graph |
 | `POST` | `/chat/stream` | GraphRAG answer as SSE (`locale` optional: `en`\|`th`) |
-| `GET` | `/chat/stt` | Whisper STT availability (`OPENAI_API_KEY`) |
-| `POST` | `/chat/transcribe` | Multipart voice → Whisper text (`locale` `en`\|`th`) |
+| `GET` | `/chat/stt` | Server STT availability (`gemini` \| `whisper` \| `none`) |
+| `POST` | `/chat/transcribe` | Multipart voice → text (Gemini preferred, Whisper fallback) |
 | `POST` | `/chat/feedback` | Thumbs (`up`/`down`); downs feed retrieval reweight after apply |
 
 ### Chat SSE (`POST /chat/stream`)
@@ -30,26 +30,29 @@ Request body:
 { "question": "How do you sync PostgreSQL to Neo4j?", "locale": "en" }
 ```
 
-Optional `locale`: `en` (default) or `th` — steers Gemini `systemInstruction` + grounded fallback, and biases WRRF toward dense retrieval when `th`. Speak TTS uses matching BCP-47 tags. Voice prefers **OpenAI Whisper** (`POST /chat/transcribe`) when `OPENAI_API_KEY` is set; otherwise browser Web Speech.
+Optional `locale`: `en` (default) or `th` — steers Gemini `systemInstruction` + grounded fallback, and biases WRRF toward dense retrieval when `th`. Speak TTS uses matching BCP-47 tags. Voice prefers **Gemini STT** (`GOOGLE_API_KEY`) via `POST /chat/transcribe`, else **OpenAI Whisper** (`OPENAI_API_KEY`), else browser Web Speech. After a successful transcript the UI auto-Asks GraphRAG (does not skip retrieval).
 
-### Chat Whisper STT
+Early SSE `status` events (`looking_cache`, `retrieving`) arrive before cache/retrieval finishes so the UI can show progress. Query embedding is computed once and reused for semantic cache + dense retrieve; dense/sparse/graph channels run in parallel.
+
+### Chat STT (Gemini / Whisper)
 
 ```http
 GET /api/v1/chat/stt
-→ { "available": true, "provider": "whisper", "maxBytes": 4194304 }
+→ { "available": true, "provider": "gemini", "maxBytes": 4194304 }
 
 POST /api/v1/chat/transcribe
 Content-Type: multipart/form-data
 file=<webm/wav/mp3>, locale=th
-→ { "text": "…", "provider": "whisper", "language": "th" }
+→ { "text": "…", "provider": "gemini", "language": "th" }
 ```
 
-Shares the chat rate limit (5/min/IP). Returns **503** when Whisper is not configured.
+Provider priority: `GOOGLE_API_KEY` → Gemini (`GEMINI_STT_MODEL` or `GEMINI_MODEL` + audio `inline_data`); else `OPENAI_API_KEY` → Whisper. Shares the chat rate limit (5/min/IP). Returns **503** when neither key is set.
 
 Event payload shapes (`data: {...}`):
 
 | `type` | Fields | Meaning |
 |---|---|---|
+| `status` | `stage` (`looking_cache` \| `retrieving`) | Early progress before first token |
 | `meta` | `cached`, `sources` (`id`, `label`, `kind`, `score`, `channel`, `snippet`) | Stream start / cache hit |
 | `token` | `text` | Incremental answer chunk |
 | `done` | `answer`, `cached`, `sources` (same shape as meta) | Final answer |

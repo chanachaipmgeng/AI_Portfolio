@@ -59,7 +59,7 @@ flowchart LR
 | Pillar | Tech | Role |
 |---|---|---|
 | AI-Optimized Frontend | Angular 19 Zoneless, Signals, Tailwind, JSON-LD | Six-Beat case studies; scraper-friendly markup |
-| GraphRAG Chatbot | FastAPI, hybrid retrieval, optional Gemini, Redis | WRRF fusion + SSE + semantic cache |
+| GraphRAG Chatbot | FastAPI, hybrid retrieval, optional Gemini, Redis | WRRF fusion + early SSE `status` + semantic cache; Gemini STT → Ask |
 | Knowledge Graph Workspace | sigma.js, graphology, WebGL | Pre-computed metrics + layout; interactive render only |
 | Edge Computer Vision | YOLOv8 ONNX, WebGPU / WASM SIMD, Web Worker | On-device detection; adaptive frame dropping |
 | Admin CMS & Persistence | PostgreSQL, Neo4j, BackgroundTasks, `media_data` volume | Polyglot write path + image library + profile CMS |
@@ -256,5 +256,5 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 
 - **Status:** Accepted
 - **Context:** Portfolio owner and Thai recruiters need Thai chrome and chat replies without duplicating CMS content.
-- **Decision:** Runtime `LocaleService` + static `assets/i18n/{en,th}.json`; header EN|TH toggle; `ChatRequest.locale` steers Gemini via `systemInstruction` (professional Thai/EN policy, GraphRAG-only, keep technical terms in English) and client Voice/TTS (`en-US`/`th-TH`). When `locale=th`, hybrid WRRF biases dense retrieval (multilingual embeddings) over sparse whitespace matching. Admin CMS **chrome** follows the same locale. Profile/project body SoT stays English, with optional lite Thai overlay via `profile.i18n.th`. Reply policy lives in FastAPI `generator.py` (raw Gemini HTTP) — not Genkit.
+- **Decision:** Runtime `LocaleService` + static `assets/i18n/{en,th}.json`; header EN|TH toggle; `ChatRequest.locale` steers Gemini via `systemInstruction` (professional Thai/EN policy, GraphRAG-only, keep technical terms in English) and client Voice/TTS (`en-US`/`th-TH`). When `locale=th`, hybrid WRRF biases dense retrieval (multilingual embeddings) over sparse whitespace matching. Admin CMS **chrome** follows the same locale. Profile/project body SoT stays English, with optional lite Thai overlay via `profile.i18n.th`. Reply policy lives in FastAPI `generator.py` (raw Gemini HTTP) — not Genkit. Voice prefers Gemini multimodal STT (`GOOGLE_API_KEY`) then Whisper, then Web Speech; transcript always feeds the normal GraphRAG Ask path (no audio→answer bypass). Chat SSE emits early `status` (`looking_cache` / `retrieving`) for perceived latency; default model `gemini-flash-latest`.
 - **Consequences:** No bilingual DB columns for projects; full CMS bilingual schema remains a separate wave. PyThaiNLP / Neo4j full-text not required while CMS text stays English.

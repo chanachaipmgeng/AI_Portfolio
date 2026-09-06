@@ -1,1 +1,1 @@
-"""Speech-to-text providers (OpenAI Whisper)."""
+"""Speech-to-text providers (Gemini preferred, OpenAI Whisper fallback)."""

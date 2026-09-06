@@ -16,6 +16,8 @@ description: Add or update EN/TH UI strings for AI_Portfolio public pages. Use w
 5. Chat-facing copy used from TS: `this.locale.t('chat....')` so errors follow locale.
 6. Do **not** translate Admin CMS strings or API-seeded profile/project body text.
 
-## Speech
+## Speech / Voice
 
 `LocaleService.speechLang()` → `en-US` | `th-TH` for recognition and TTS.
+
+Chat Voice keys to keep in sync when changing mic UX: `chat.micHint`, `chat.micHintServer`, `chat.transcribingHint`, `chat.lookingCache`, `chat.searching`, `chat.sttUnavailable`, `chat.voiceFailed`.

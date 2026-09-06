@@ -38,10 +38,12 @@ class Settings(BaseSettings):
 
     google_api_key: str = ""
     gemini_model: str = "gemini-flash-latest"
+    # Optional override for voice STT; empty → reuse gemini_model (audio + transcribe prompt)
+    gemini_stt_model: str = ""
     embedding_provider: str = "auto"  # auto | google | local
     embedding_model: str = "gemini-embedding-001"
 
-    # OpenAI Whisper STT for chat Voice (optional; Web Speech used when empty)
+    # OpenAI Whisper STT fallback for chat Voice (optional; Gemini preferred when GOOGLE_API_KEY set)
     openai_api_key: str = ""
     whisper_model: str = "whisper-1"
     stt_max_bytes: int = 4 * 1024 * 1024

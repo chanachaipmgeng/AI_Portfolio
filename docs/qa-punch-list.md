@@ -48,4 +48,4 @@ No new frontend libs. Keep `LocaleService` + Web Speech; graph/vision deps alrea
 - Full bilingual project CMS schema, fine-tune cluster, Kafka/pgvector/Genkit
 - Markdown renderer in chat bubbles (add only if Gemini markdown becomes hard to read)
 - PyThaiNLP / Neo4j English full-text analyzers (CMS SoT remains English; dense multilingual covers Thai queries)
-- Server STT/TTS → **Whisper STT shipped** (`OPENAI_API_KEY`); Speak remains browser TTS
+- Server STT/TTS → **Gemini STT preferred** (`GOOGLE_API_KEY`; Whisper fallback via `OPENAI_API_KEY`); Speak remains browser TTS

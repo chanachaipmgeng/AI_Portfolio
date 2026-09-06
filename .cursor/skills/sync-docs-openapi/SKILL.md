@@ -12,13 +12,14 @@ description: Sync OpenAPI and docs after API or public UI changes in AI_Portfoli
 3. Data shape changes → `docs/data-model.md`; ADRs → `docs/architecture.md`.
 4. New shipped wave → `docs/roadmap.md` + `docs/blueprint-alignment.md` polish list.
 5. New e2e assertion → `docs/testing.md` checklist.
-6. Parse OpenAPI:
+6. Chat-specific: keep SSE event types (`status` / `meta` / `token` / `done` / `error`) and STT schemas (`provider`: `gemini`|`whisper`|`none`) aligned; mention auto-Ask Voice UX in frontend.md.
+7. Parse OpenAPI:
 
 ```bash
 python -c "import yaml; yaml.safe_load(open('contracts/openapi.yaml', encoding='utf-8')); print('ok')"
 ```
 
-7. Commit docs/contract with the feature (or docs-only) when the user asks; push only if asked.
+8. Commit docs/contract with the feature (or docs-only) when the user asks; push only if asked.
 
 ## Do not claim
 

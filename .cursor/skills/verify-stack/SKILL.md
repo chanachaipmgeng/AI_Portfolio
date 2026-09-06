@@ -21,6 +21,11 @@ python scripts/verify_all.py
 ```
 
 Expect exit code **0**. Individual scripts live under `scripts/verify_*.py`.
+`verify_chat.py` asserts early SSE `status` plus `meta` / `token` / `done`.
+
+## Chat Voice note
+
+With `GOOGLE_API_KEY`, `GET /api/v1/chat/stt` should report `provider: "gemini"`. Use `GEMINI_MODEL=gemini-flash-latest` (not retired `gemini-1.5-flash`).
 
 ## Playwright
 

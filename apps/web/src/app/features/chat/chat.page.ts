@@ -25,7 +25,8 @@ interface ChatMessage {
 }
 
 type MicState = 'idle' | 'listening' | 'transcribing' | 'unsupported' | 'denied';
-type SttEngine = 'whisper' | 'webspeech' | 'none';
+/** Server MediaRecorder STT (Gemini/Whisper) vs browser Web Speech. */
+type SttEngine = 'server' | 'webspeech' | 'none';
 
 type SpeechRecognitionLike = {
   continuous: boolean;
@@ -66,6 +67,8 @@ export class ChatPage implements OnDestroy {
   readonly question = signal(this.locale.t('chat.defaultQuestion'));
   readonly messages = signal<ChatMessage[]>([]);
   readonly streaming = signal(false);
+  /** SSE status before first token: looking_cache | retrieving */
+  readonly streamStage = signal<string | null>(null);
   readonly error = signal<string | null>(null);
   readonly rateLimited = signal(false);
   /** Source id currently shown in citation preview (hover / keyboard focus). */
@@ -104,6 +107,8 @@ export class ChatPage implements OnDestroy {
   private recordChunks: BlobPart[] = [];
   private baseQuestionBeforeListen = '';
   private sttMaxBytes = 4 * 1024 * 1024;
+  /** When true, Web Speech onend must not auto-Ask (abort / Ask already started). */
+  private suppressVoiceAutoAsk = false;
 
   constructor() {
     void this.resolveSttEngine();
@@ -143,9 +148,11 @@ export class ChatPage implements OnDestroy {
     }
     this.question.set(prompt);
     this.error.set(null);
+    void this.ask();
   }
 
   async ask(): Promise<void> {
+    this.suppressVoiceAutoAsk = true;
     this.stopListening(true);
     this.stopSpeaking();
     const q = this.question().trim();
@@ -156,6 +163,7 @@ export class ChatPage implements OnDestroy {
     this.error.set(null);
     this.rateLimited.set(false);
     this.previewSourceId.set(null);
+    this.streamStage.set(null);
     this.messages.update((items) => [...items, { role: 'user', text: q }]);
     const assistantId = crypto.randomUUID();
     this.messages.update((items) => [
@@ -182,7 +190,7 @@ export class ChatPage implements OnDestroy {
       if (response.status === 429) {
         this.rateLimited.set(true);
         this.error.set(this.locale.t('chat.rateLimit'));
-        this.messages.update((items) => items.slice(0, -1));
+        this.patchAssistant({ text: this.locale.t('chat.rateLimit'), done: true });
         return;
       }
 
@@ -219,6 +227,7 @@ export class ChatPage implements OnDestroy {
           let payload: {
             type: string;
             text?: string;
+            stage?: string;
             cached?: boolean;
             sources?: ChatSource[];
             answer?: string;
@@ -230,13 +239,17 @@ export class ChatPage implements OnDestroy {
             continue;
           }
 
-          if (payload.type === 'meta') {
+          if (payload.type === 'status' && payload.stage) {
+            this.streamStage.set(payload.stage);
+          } else if (payload.type === 'meta') {
             cached = !!payload.cached;
             sources = payload.sources ?? [];
             this.patchAssistant({ cached, sources });
           } else if (payload.type === 'token' && payload.text) {
+            this.streamStage.set(null);
             this.appendAssistantToken(payload.text);
           } else if (payload.type === 'done') {
+            this.streamStage.set(null);
             cached = !!payload.cached || cached;
             sources = payload.sources ?? sources;
             if (payload.answer) {
@@ -246,6 +259,7 @@ export class ChatPage implements OnDestroy {
             }
           } else if (payload.type === 'error') {
             sawError = true;
+            this.streamStage.set(null);
             this.error.set(this.locale.t('chat.streamError'));
             this.dropEmptyAssistant();
           }
@@ -265,6 +279,7 @@ export class ChatPage implements OnDestroy {
       this.error.set(this.locale.t('chat.unreachable'));
       this.dropEmptyAssistant();
     } finally {
+      this.streamStage.set(null);
       this.streaming.set(false);
     }
   }
@@ -355,7 +370,7 @@ export class ChatPage implements OnDestroy {
           typeof MediaRecorder !== 'undefined' &&
           typeof navigator.mediaDevices?.getUserMedia === 'function'
         ) {
-          this.sttEngine.set('whisper');
+          this.sttEngine.set('server');
           if (typeof body.maxBytes === 'number' && body.maxBytes > 0) {
             this.sttMaxBytes = body.maxBytes;
           }
@@ -389,7 +404,7 @@ export class ChatPage implements OnDestroy {
 
   private async startListening(): Promise<void> {
     this.error.set(null);
-    if (this.sttEngine() === 'whisper') {
+    if (this.sttEngine() === 'server') {
       await this.startWhisperRecording();
       return;
     }
@@ -483,6 +498,7 @@ export class ChatPage implements OnDestroy {
       const merged = [this.baseQuestionBeforeListen, spoken].filter(Boolean).join(' ').trim();
       this.question.set(merged || spoken);
       this.micState.set('idle');
+      void this.ask();
     } catch {
       this.error.set(this.locale.t('chat.voiceFailed'));
       this.micState.set('idle');
@@ -496,6 +512,7 @@ export class ChatPage implements OnDestroy {
       return;
     }
 
+    this.suppressVoiceAutoAsk = false;
     this.stopListening(true);
     this.recognition = recognition;
     this.clearStockQuestionForVoice();
@@ -520,6 +537,7 @@ export class ChatPage implements OnDestroy {
     };
 
     recognition.onerror = (event) => {
+      this.suppressVoiceAutoAsk = true;
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
         this.micState.set('denied');
         this.error.set(this.locale.t('chat.micDenied'));
@@ -535,6 +553,13 @@ export class ChatPage implements OnDestroy {
         this.micState.set('idle');
       }
       this.recognition = null;
+      if (this.suppressVoiceAutoAsk) {
+        return;
+      }
+      const q = this.question().trim();
+      if (q && !this.streaming()) {
+        void this.ask();
+      }
     };
 
     try {
@@ -576,6 +601,9 @@ export class ChatPage implements OnDestroy {
         this.micState.set('idle');
       }
       return;
+    }
+    if (abort) {
+      this.suppressVoiceAutoAsk = true;
     }
     try {
       if (abort) {

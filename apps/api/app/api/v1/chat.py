@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import logging
@@ -21,12 +22,16 @@ from app.core.semantic_cache import lookup_semantic_cache, store_semantic_cache
 from app.core.settings import get_settings
 from app.persistence.postgres.database import get_db
 from app.persistence.postgres.models import ChatFeedback, User
+from app.services.embeddings.service import embed_text
 from app.services.rag.generator import stream_answer
 from app.services.rag.hybrid import hybrid_retrieve
+from app.services.stt.gemini import gemini_stt_available, transcribe_gemini
 from app.services.stt.whisper import whisper_available, transcribe_whisper
 
 router = APIRouter(tags=["chat"])
 logger = logging.getLogger(__name__)
+
+SttProvider = Literal["gemini", "whisper", "none"]
 
 
 class ChatRequest(BaseModel):
@@ -62,13 +67,13 @@ class ChatFeedbackListResponse(BaseModel):
 
 class SttStatusOut(BaseModel):
     available: bool
-    provider: Literal["whisper", "none"]
+    provider: SttProvider
     maxBytes: int
 
 
 class SttTranscriptOut(BaseModel):
     text: str
-    provider: Literal["whisper"]
+    provider: Literal["gemini", "whisper"]
     language: Literal["en", "th"] | None = None
 
 
@@ -89,13 +94,21 @@ def _sse(data: dict) -> str:
     return f"data: {json.dumps(data, ensure_ascii=False)}\n\n"
 
 
+def _resolve_stt_provider() -> SttProvider:
+    if gemini_stt_available():
+        return "gemini"
+    if whisper_available():
+        return "whisper"
+    return "none"
+
+
 @router.get("/chat/stt", response_model=SttStatusOut)
 async def chat_stt_status() -> SttStatusOut:
     settings = get_settings()
-    available = whisper_available()
+    provider = _resolve_stt_provider()
     return SttStatusOut(
-        available=available,
-        provider="whisper" if available else "none",
+        available=provider != "none",
+        provider=provider,
         maxBytes=settings.stt_max_bytes,
     )
 
@@ -106,10 +119,11 @@ async def chat_transcribe(
     file: UploadFile = File(...),
     locale: Literal["en", "th"] | None = Form(default=None),
 ) -> SttTranscriptOut:
-    if not whisper_available():
+    provider = _resolve_stt_provider()
+    if provider == "none":
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Whisper STT is not configured (set OPENAI_API_KEY)",
+            detail="Speech-to-text is not configured (set GOOGLE_API_KEY or OPENAI_API_KEY)",
         )
 
     ip = _client_ip(request)
@@ -138,25 +152,38 @@ async def chat_transcribe(
 
     filename = file.filename or "audio.webm"
     try:
-        text = await transcribe_whisper(
-            audio=audio,
-            filename=filename,
-            content_type=file.content_type,
-            language=locale,
-        )
+        if provider == "gemini":
+            text = await transcribe_gemini(
+                audio=audio,
+                filename=filename,
+                content_type=file.content_type,
+                language=locale,
+            )
+        else:
+            text = await transcribe_whisper(
+                audio=audio,
+                filename=filename,
+                content_type=file.content_type,
+                language=locale,
+            )
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
         logger.exception(
             "Chat STT failed",
-            extra={"request_id": request_id, "client_ip": ip, "event": "chat_stt_error"},
+            extra={
+                "request_id": request_id,
+                "client_ip": ip,
+                "event": "chat_stt_error",
+                "provider": provider,
+            },
         )
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="Speech transcription failed",
         ) from exc
 
-    return SttTranscriptOut(text=text, provider="whisper", language=locale)
+    return SttTranscriptOut(text=text, provider=provider, language=locale)
 
 
 @router.post("/chat/feedback", status_code=status.HTTP_201_CREATED)
@@ -242,10 +269,13 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
         )
 
     question = body.question.strip()
-    cached = await lookup_semantic_cache(question, body.locale)
 
     async def event_generator() -> AsyncIterator[str]:
         try:
+            yield _sse({"type": "status", "stage": "looking_cache"})
+            query_vec = await embed_text(question)
+            cached = await lookup_semantic_cache(question, body.locale, query_vec=query_vec)
+
             if cached:
                 answer = str(cached.get("answer") or "")
                 sources = cached.get("sources") or []
@@ -260,10 +290,12 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
                 chunk = 28
                 for i in range(0, len(answer), chunk):
                     yield _sse({"type": "token", "text": answer[i : i + chunk]})
+                    await asyncio.sleep(0.012)
                 yield _sse({"type": "done", "answer": answer, "cached": True, "sources": sources})
                 return
 
-            hits = await hybrid_retrieve(question, locale=body.locale)
+            yield _sse({"type": "status", "stage": "retrieving"})
+            hits = await hybrid_retrieve(question, locale=body.locale, query_vec=query_vec)
             final_answer = ""
             final_sources: list = []
             async for event in stream_answer(question, hits, body.locale):
@@ -273,7 +305,13 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
                 yield _sse(event)
 
             if final_answer:
-                await store_semantic_cache(question, final_answer, final_sources, body.locale)
+                await store_semantic_cache(
+                    question,
+                    final_answer,
+                    final_sources,
+                    body.locale,
+                    embedding=query_vec,
+                )
         except Exception as exc:  # noqa: BLE001
             logger.exception(
                 "Chat stream failed",

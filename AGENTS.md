@@ -23,7 +23,9 @@ Guidance for coding agents working in this monorepo.
 - Dense retrieve: Neo4j vector indexes (ADR-008) — do not migrate to pgvector unless explicitly requested.
 - Feedback loop is Redis soft-reweight (ADR-012), **not** model training.
 - Public UI is EN/TH (ADR-013); Admin + CMS SoT content stay English unless a bilingual schema is requested.
+- Chat Voice = Gemini STT (preferred) or Whisper → text → GraphRAG Ask; do not ship audio→answer that skips retrieval.
 - Prefer editing OpenAPI + `docs/api.md` / `docs/frontend.md` when changing public contracts or chrome.
+- Default chat model: `GEMINI_MODEL=gemini-flash-latest` (retired `gemini-1.5-flash` returns 404 on current AI Studio keys).
 
 ## Local demo
 
