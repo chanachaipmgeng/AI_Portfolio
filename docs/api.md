@@ -53,7 +53,7 @@ Event payload shapes (`data: {...}`):
 | `type` | Fields | Meaning |
 |---|---|---|
 | `status` | `stage` (`looking_cache` \| `retrieving`) | Early progress before first token |
-| `meta` | `cached`, `sources` (`id`, `label`, `kind`, `score`, `channel`, `snippet`) | Stream start / cache hit |
+| `meta` | `cached`, `sources` (`id`, `label`, `kind`, `score`, `channel`, `snippet`, optional `slug` for Project) | Stream start / cache hit |
 | `token` | `text` | Incremental answer chunk |
 | `done` | `answer`, `cached`, `sources` (same shape as meta) | Final answer |
 | `error` | `message`, `detail` | Stream failure |
@@ -65,6 +65,8 @@ Successful streams include `X-RateLimit-Remaining`.
 Semantic cache: list key `semcache:chat:entries` (max 100, TTL 24h). Hit when cosine similarity of local embeddings ≥ **0.92** **and** entry `locale` matches the request (`en`|`th`; legacy entries without `locale` count as `en`).
 
 Without `GOOGLE_API_KEY`, the generator streams a grounded template from retrieved graph hits (no Gemini call).
+
+Retrieval context includes Project Six-Beat fields (`contextText` / methodology / quantified) and a prepended Person profile hit when available. Hybrid fused top-k defaults to **8**; Gemini `maxOutputTokens` is **1200**.
 
 ---
 

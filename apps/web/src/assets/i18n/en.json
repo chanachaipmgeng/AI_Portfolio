@@ -126,6 +126,7 @@
     "invalidQuestion": "That question could not be accepted. Try rephrasing it.",
     "requestFailed": "Chat request failed ({{status}}). Please try again.",
     "suggestedAria": "Suggested questions",
+    "openCaseStudy": "Open case study",
     "suggestedPrompts": [
       "Summarize core experience and skills",
       "How do Face Scan and vision pipelines work?",

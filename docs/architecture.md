@@ -137,18 +137,20 @@ Routers under `apps/api/app/api/v1/` — full table in [api.md](./api.md).
 ### RAG pipeline (implemented)
 
 1. Dense retrieval — Neo4j `db.index.vector.queryNodes` over `project_embedding` / `skill_embedding` (scan+cosine fallback)
-2. Sparse retrieval — Cypher full-text / keyword-style matching
+2. Sparse retrieval — Cypher keyword matching over Project Six-Beat props + Person profile text
 3. Graph traversal — multi-hop along skill/project/tech edges
-4. Weighted Reciprocal Rank Fusion (WRRF)
-5. Answer stream — Gemini when `GOOGLE_API_KEY` is set; otherwise grounded template SSE
+4. Weighted Reciprocal Rank Fusion (WRRF), fused top-k **8**; Person profile hit prepended when present
+5. Answer stream — Gemini (`maxOutputTokens` 1200) when `GOOGLE_API_KEY` is set; otherwise grounded template SSE
+
+Project retrieve text joins Six-Beat fields via packed `contextText` (not summary-only coalesce). See [data-model.md](./data-model.md).
 
 ### Sync pipeline
 
 1. Admin write → PostgreSQL; `neo4j_sync_status = PENDING`
-2. `BackgroundTasks`: embeddings (Google or local), Neo4j upsert, degree centrality + **Leiden** + force-directed `layoutX`/`layoutY`
+2. `BackgroundTasks`: embeddings (Google or local), Neo4j upsert (Six-Beat + quantified + Person from profile), degree centrality + **Leiden** + force-directed `layoutX`/`layoutY`
 3. Status → `SYNCED` or `FAILED` (+ `sync_error` / `sync_logs`); Admin Retry
 
-API startup also runs `recompute_graph_metrics()` so existing graphs pick up layout without a manual Retry.
+API startup re-syncs **all published** projects (grounding prop upgrades) then `recompute_graph_metrics()`. Admin `PUT /admin/profile` upserts the Person node without requiring a project write.
 
 ### Media pipeline
 

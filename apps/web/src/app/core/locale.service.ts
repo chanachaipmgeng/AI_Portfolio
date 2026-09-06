@@ -24,6 +24,7 @@ export class LocaleService {
 
   constructor() {
     this.applyDocumentLang(this._locale());
+    this.ensureLocaleFonts(this._locale());
   }
 
   setLocale(next: AppLocale): void {
@@ -32,6 +33,7 @@ export class LocaleService {
     }
     this._locale.set(next);
     this.applyDocumentLang(next);
+    this.ensureLocaleFonts(next);
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {
@@ -107,5 +109,21 @@ export class LocaleService {
 
   private applyDocumentLang(locale: AppLocale): void {
     this.document.documentElement.lang = locale === 'th' ? 'th' : 'en';
+  }
+
+  /** Load Noto Sans Thai only when needed — keeps EN first paint lighter (CWV). */
+  private ensureLocaleFonts(locale: AppLocale): void {
+    if (locale !== 'th') {
+      return;
+    }
+    if (this.document.getElementById('font-noto-sans-thai')) {
+      return;
+    }
+    const link = this.document.createElement('link');
+    link.id = 'font-noto-sans-thai';
+    link.rel = 'stylesheet';
+    link.href =
+      'https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600&display=swap';
+    this.document.head.appendChild(link);
   }
 }

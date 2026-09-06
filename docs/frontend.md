@@ -22,11 +22,11 @@ App root: `apps/web/`.
 | `/admin/profile` | `features/admin` | Profile / experience / education / certs |
 | `/resume.html` | `public/resume.html` | Print/PDF resume — hydrates from `GET /profile` + projects (static competencies) |
 
-Lazy-loaded feature chunks keep the initial bundle small (~250 KB raw JS/CSS). Admin uses the same Fraunces/Sora light editorial theme (not a dark dashboard).
+Lazy-loaded feature chunks keep the initial bundle small (~320 KB raw / **~86 KB estimated gzip** initial JS+CSS — under the Frontend Blueprint &lt;150 KB compressed target). Admin uses the same Fraunces/Sora light editorial theme (not a dark dashboard). Router uses `withComponentInputBinding` + `withViewTransitions` (skipped when `prefers-reduced-motion`).
 
 ### Locale (EN / TH)
 
-Public chrome (and Admin CMS chrome) is bilingual via `LocaleService` + `assets/i18n/{en,th}.json` (header **EN | TH** toggle; persists `ai_portfolio_locale`). CMS project body text stays English; public home may apply lite `profile.i18n.th` overlays. Chat POSTs `locale` with the stream request; Speak TTS uses `en-US` / `th-TH`. Voice prefers Gemini STT (`GET /chat/stt` + `POST /chat/transcribe` when `GOOGLE_API_KEY` is set), else Whisper (`OPENAI_API_KEY`), else browser Web Speech; a successful transcript auto-sends Ask. Chat empty state shows locale-specific suggested prompt chips that auto-Ask. Semantic cache entries are keyed by question embedding **and** `locale` so EN/TH answers do not cross-hit.
+Public chrome (and Admin CMS chrome) is bilingual via `LocaleService` + `assets/i18n/{en,th}.json` (header **EN | TH** toggle; persists `ai_portfolio_locale`). CMS project body text stays English; public home may apply lite `profile.i18n.th` overlays. Chat POSTs `locale` with the stream request; Speak TTS uses `en-US` / `th-TH`. Voice prefers Gemini STT (`GET /chat/stt` + `POST /chat/transcribe` when `GOOGLE_API_KEY` is set), else Whisper (`OPENAI_API_KEY`), else browser Web Speech; a successful transcript auto-sends Ask. Chat empty state shows locale-specific suggested prompt chips that auto-Ask. Semantic cache entries are keyed by question embedding **and** `locale` so EN/TH answers do not cross-hit. **Noto Sans Thai** loads on demand when locale is `th` (keeps EN first paint lighter).
 
 ### Admin CMS notes
 
@@ -74,7 +74,7 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 
 - `POST /api/v1/chat/stream` via `fetch` + `ReadableStream` (not `EventSource`); body includes `locale` from the UI toggle
 - Angular Signals for transcript / streaming / errors; early SSE `status` shows “Checking cache…” / “Searching the graph…” before tokens
-- Citation chips: hover or keyboard focus shows a preview tooltip (`snippet` + kind/channel/score)
+- Citation chips: hover or keyboard focus shows a preview tooltip (`snippet` + kind/channel/score); Project sources with `slug` link to `/work/{slug}`
 - Suggested prompt chips (locale-aware) fill the composer **and** auto-Ask
 - Voice button: prefers Gemini (or Whisper) via `MediaRecorder` → `POST /api/v1/chat/transcribe` when configured; otherwise `SpeechRecognition` / `webkitSpeechRecognition`; successful transcript **auto-Ask**s GraphRAG; lang/`locale` follows UI; Permissions-Policy allows `microphone=(self)`
 - Speak / Stop: browser `speechSynthesis` after an assistant turn completes (client-only TTS; lang follows UI locale)
@@ -113,10 +113,23 @@ npm run fetch-model  # download yolov8n.onnx into public/models
 
 ## Core Web Vitals posture
 
-- Non-blocking Google Fonts (preload + `media="print"` swap) in `index.html`
-- Hero SVG: explicit `width`/`height`, `fetchpriority="high"`, `decoding="async"`
-- `prefers-reduced-motion` disables decorative animations
+Blueprint targets ([Frontend Architecture Blueprint](https://docs.google.com/document/d/1rAS6TnkZhDVHP_k1sG70_ZW8_hfD1wUm/edit)): INP &lt; 50 ms, LCP &lt; 1.2 s, CLS ≈ 0, initial JS &lt; 150 KB compressed.
+
+| Metric | Lab note (Compose `localhost:18080`, Lighthouse mobile, 2026-09-06) |
+|---|---|
+| Initial JS+CSS (gzip) | **~86–111 KB** — meets &lt;150 KB compressed |
+| TBT | ~10 ms (INP proxy in lab; good) |
+| LCP | ~2.9 s lab — fonts/network; mitigations: Fraunces+Sora only on critical path, hero SVG preload + `fetchpriority`, aspect-ratio reserved |
+| CLS | Improve with hero/feature `aspect-ratio`; still monitor font swap on cold cache |
+
+Shipped mitigations:
+
+- Non-blocking Google Fonts (preload + `media="print"` swap); **Noto Sans Thai deferred** until TH locale
+- Hero SVG: explicit `width`/`height`, `fetchpriority="high"`, `decoding="async"`, `rel=preload`
+- `aspect-ratio: 960/640` on hero + featured media shells
+- `prefers-reduced-motion` disables decorative animations / view transitions
 - Hashed static assets cached 7 days at Nginx
+- Vision ORT/models stay on `/vision` lazy routes (not initial bundle)
 
 ## Local develop
 

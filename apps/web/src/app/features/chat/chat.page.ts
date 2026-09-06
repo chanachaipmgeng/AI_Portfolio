@@ -1,5 +1,6 @@
 import { Component, OnDestroy, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 import { LocaleService } from '../../core/locale.service';
 import { TranslatePipe } from '../../core/translate.pipe';
@@ -11,6 +12,7 @@ interface ChatSource {
   score?: number;
   channel?: string;
   snippet?: string;
+  slug?: string;
 }
 
 interface ChatMessage {
@@ -57,7 +59,7 @@ function createSpeechRecognition(): SpeechRecognitionLike | null {
 @Component({
   selector: 'app-chat-page',
   standalone: true,
-  imports: [FormsModule, TranslatePipe],
+  imports: [FormsModule, TranslatePipe, RouterLink],
   templateUrl: './chat.page.html',
   styleUrl: './chat.page.scss',
 })
@@ -358,6 +360,13 @@ export class ChatPage implements OnDestroy {
       .filter(Boolean)
       .join(' · ');
     return bits || source.label;
+  }
+
+  caseStudyHref(source: ChatSource): string | null {
+    if (source.kind !== 'Project' || !source.slug?.trim()) {
+      return null;
+    }
+    return `/work/${source.slug.trim()}`;
   }
 
   private async resolveSttEngine(): Promise<void> {

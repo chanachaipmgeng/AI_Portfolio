@@ -13,6 +13,11 @@ from app.services.embeddings.service import (
     embedding_dimensions,
     embedding_provider,
 )
+from app.services.rag.grounding_text import (
+    format_person_profile,
+    format_project_context,
+    format_quantified_results,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -65,11 +70,12 @@ async def upsert_project_graph(payload: dict) -> None:
     skills = payload["skills"]
     technologies = payload["technologies"]
     project_embedding = payload["project_embedding"]
+    person = payload.get("person") or format_person_profile(None)
     provider = embedding_provider()
     dim = embedding_dimensions()
 
     async with driver.session() as session:
-        await session.execute_write(_write_person)
+        await session.execute_write(_write_person, person)
         await session.execute_write(
             _write_project, project, project_embedding, provider, dim
         )
@@ -81,6 +87,15 @@ async def upsert_project_graph(payload: dict) -> None:
         await session.execute_write(_recompute_metrics)
 
 
+async def upsert_person_profile(payload: dict | None) -> None:
+    """Refresh Person grounding from Profile CMS (admin profile save / sync)."""
+    person = format_person_profile(payload)
+    driver = get_neo4j_driver()
+    async with driver.session() as session:
+        await session.execute_write(_write_person, person)
+        await session.execute_write(_recompute_metrics)
+
+
 async def delete_project_graph(project_id: str) -> None:
     driver = get_neo4j_driver()
     async with driver.session() as session:
@@ -89,14 +104,27 @@ async def delete_project_graph(project_id: str) -> None:
         await session.execute_write(_recompute_metrics)
 
 
-async def _write_person(tx) -> None:
+async def _write_person(tx, person: dict | None = None) -> None:
+    profile = person or format_person_profile(None)
     await tx.run(
         """
         MERGE (p:Person {id: $id})
-        SET p.name = $name
+        SET p.name = $name,
+            p.headline = $headline,
+            p.about = $about,
+            p.experience = $experience,
+            p.education = $education,
+            p.certifications = $certifications,
+            p.contextText = $contextText
         """,
         id=PERSON_ID,
-        name=PERSON_NAME,
+        name=profile.get("name") or PERSON_NAME,
+        headline=profile.get("headline") or "",
+        about=profile.get("about") or "",
+        experience=profile.get("experience") or "",
+        education=profile.get("education") or "",
+        certifications=profile.get("certifications") or "",
+        contextText=profile.get("context") or "",
     )
 
 
@@ -110,6 +138,11 @@ async def _write_project(
             proj.title = $title,
             proj.summary = $summary,
             proj.methodology = $methodology,
+            proj.problemContext = $problemContext,
+            proj.roleScope = $roleScope,
+            proj.lessonsLearned = $lessonsLearned,
+            proj.quantifiedText = $quantifiedText,
+            proj.contextText = $contextText,
             proj.embedding = $embedding,
             proj.embeddingProvider = $provider,
             proj.embeddingDim = $dim
@@ -125,6 +158,11 @@ async def _write_project(
         title=project["title"],
         summary=project.get("summary") or "",
         methodology=project.get("methodology") or "",
+        problemContext=project.get("problemContext") or "",
+        roleScope=project.get("roleScope") or "",
+        lessonsLearned=project.get("lessonsLearned") or "",
+        quantifiedText=project.get("quantifiedText") or "",
+        contextText=project.get("contextText") or "",
         embedding=embedding,
         provider=provider,
         dim=dim,
@@ -333,12 +371,31 @@ async def build_sync_payload(
     problem_context: str,
     role_scope: str,
     lessons_learned: str,
+    quantified_results: list | None = None,
     skills: list[dict],
+    profile_payload: dict | None = None,
 ) -> dict:
+    quantified_text = format_quantified_results(quantified_results)
+    context_text = format_project_context(
+        summary=summary or "",
+        methodology=methodology,
+        problem_context=problem_context,
+        role_scope=role_scope,
+        lessons_learned=lessons_learned,
+        quantified_text=quantified_text,
+    )
     text_blob = " ".join(
         filter(
             None,
-            [title, summary or "", problem_context, role_scope, methodology, lessons_learned],
+            [
+                title,
+                summary or "",
+                quantified_text,
+                problem_context,
+                role_scope,
+                methodology,
+                lessons_learned,
+            ],
         )
     )
     skill_texts = [f"{s['name']} {s.get('category') or ''}" for s in skills]
@@ -356,7 +413,7 @@ async def build_sync_payload(
     technologies = [
         {"id": f"tech:{tech_slug}", "slug": tech_slug, "name": name}
         for tech_slug, name in extract_technologies(
-            methodology, problem_context, role_scope, summary or ""
+            methodology, problem_context, role_scope, summary or "", quantified_text
         )
         if tech_slug not in skill_slugs and name.lower() not in skill_names
     ]
@@ -365,10 +422,16 @@ async def build_sync_payload(
             "id": str(project_id),
             "slug": slug,
             "title": title,
-            "summary": summary,
+            "summary": summary or "",
             "methodology": methodology,
+            "problemContext": problem_context,
+            "roleScope": role_scope,
+            "lessonsLearned": lessons_learned,
+            "quantifiedText": quantified_text,
+            "contextText": context_text,
         },
         "skills": enriched_skills,
         "technologies": technologies,
         "project_embedding": project_embedding,
+        "person": format_person_profile(profile_payload),
     }

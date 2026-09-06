@@ -156,7 +156,7 @@ paths:
                 type: string
                 description: |
                   SSE events, e.g. `data: {"type":"status","stage":"retrieving"}`,
-                  `data: {"type":"meta","sources":[...]}`,
+                  `data: {"type":"meta","sources":[...]}` (Project sources may include `slug`),
                   `data: {"type":"token","text":"..."}`,
                   and a final `data: {"type":"done"}`.
         "429":

@@ -161,6 +161,20 @@ h1 {
   white-space: normal;
 }
 
+.source__preview-link {
+  display: inline-block;
+  margin-top: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+
+  &:hover {
+    color: var(--brand);
+  }
+}
+
 .caret {
   display: inline-block;
   width: 0.45rem;

@@ -55,8 +55,9 @@ def _system_instruction(locale: ChatLocale) -> str:
 
 
 def _sources_payload(hits: list[RetrievalHit]) -> list[dict[str, Any]]:
-    return [
-        {
+    payload: list[dict[str, Any]] = []
+    for hit in hits:
+        item: dict[str, Any] = {
             "id": hit.id,
             "label": hit.label,
             "kind": hit.kind,
@@ -64,8 +65,10 @@ def _sources_payload(hits: list[RetrievalHit]) -> list[dict[str, Any]]:
             "channel": hit.channel,
             "snippet": _preview_snippet(hit.text),
         }
-        for hit in hits
-    ]
+        if hit.kind == "Project" and hit.slug:
+            item["slug"] = hit.slug
+        payload.append(item)
+    return payload
 
 
 def _preview_snippet(text: str, limit: int = 160) -> str:
@@ -97,7 +100,7 @@ def build_grounded_fallback(
             "",
         ]
         for hit in hits:
-            lines.append(f"- ({hit.kind}) {hit.label}: {hit.text[:280]}")
+            lines.append(f"- ({hit.kind}) {hit.label}: {hit.text[:480]}")
         lines.extend(
             [
                 "",
@@ -113,7 +116,7 @@ def build_grounded_fallback(
         "",
     ]
     for hit in hits:
-        lines.append(f"- ({hit.kind}) {hit.label}: {hit.text[:280]}")
+        lines.append(f"- ({hit.kind}) {hit.label}: {hit.text[:480]}")
     lines.extend(
         [
             "",
@@ -183,7 +186,7 @@ async def _stream_gemini(
     body = {
         "systemInstruction": {"parts": [{"text": _system_instruction(locale)}]},
         "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 768},
+        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1200},
     }
     answer_parts: list[str] = []
     async with httpx.AsyncClient(timeout=60.0) as client:

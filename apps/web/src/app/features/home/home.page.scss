@@ -81,6 +81,7 @@
 .hero__visual {
   position: relative;
   min-height: 16rem;
+  aspect-ratio: 960 / 640;
 
   img {
     width: 100%;
@@ -236,6 +237,7 @@
 .feature__media {
   position: relative;
   margin: 0.65rem 0 0.85rem;
+  aspect-ratio: 960 / 640;
 
   .feature__diagram {
     margin: 0;

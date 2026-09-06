@@ -62,19 +62,19 @@ cd e2e && npm ci && npx playwright install chromium && \
 
 | Section | Detail matrix |
 |---|---|
-| API / Chat / Sync | [api.md § Test & improve](./api.md#test--improve) |
-| Frontend | [frontend.md § Test & improve](./frontend.md#test--improve) |
-| Data / Sync | [data-model.md § Test & improve](./data-model.md#test--improve) |
-| Security / Edge | [security.md § Test & improve](./security.md#test--improve) |
+| API / Chat / Sync | [api.md ? Test & improve](./api.md#test--improve) |
+| Frontend | [frontend.md ? Test & improve](./frontend.md#test--improve) |
+| Data / Sync | [data-model.md ? Test & improve](./data-model.md#test--improve) |
+| Security / Edge | [security.md ? Test & improve](./security.md#test--improve) |
 | Ops | [runbook.md](./runbook.md) |
 
 ## Manual checklist (cross-cutting)
 
-- [ ] `/` hero brand + featured CTA; Lighthouse CWV spot-check
+- [ ] `/` hero brand + featured CTA; Lighthouse CWV spot-check (initial gzip JS+CSS under 150 KB; see frontend.md)
 - [ ] `/` EN|TH toggle sets `html[lang]` and flips nav chrome; featured hover plays muted `previewVideoUrl` when present; high-contrast toggle sets `html[data-contrast=high]`
 - [ ] `/work/graph-rag-portfolio-platform` six beats visible; View-source has JSON-LD
 - [ ] `/graph` interactive; **Auto-Cluster** button visible; empty state if no nodes
-- [ ] `/chat` streams tokens; early status before first token; Voice (Gemini when `GOOGLE_API_KEY`, else Whisper/`OPENAI_API_KEY`, else Web Speech) auto-Asks after transcript + Speak; `locale` sent with Ask; Thai Ask yields Thai script (or readable 429); 429 message readable in bubble; SSE error readable
+- [ ] `/chat` streams tokens; early status before first token; Project citation preview links to `/work/{slug}`; Voice (Gemini when `GOOGLE_API_KEY`, else Whisper/`OPENAI_API_KEY`, else Web Speech) auto-asks after transcript + Speak; `locale` sent with Ask; Thai Ask yields Thai script (or readable 429); 429 message readable in bubble; SSE error readable
 - [ ] `/vision` (Compose URL): camera, worker mode smooth, dropped frames rise under load; meters show COOP/COEP / SAB path; pose/both overlay modes available
 - [ ] `/admin`: login ? hub; projects sync badge PENDING?SYNCED; Retry on FAILED
 - [ ] `/admin`: chat feedback list; **Apply feedback policy** refreshes penalties (soft-reweight, not training)
@@ -92,6 +92,7 @@ These are **not** deferred backlog ? they stay out of scope (see [roadmap.md](./
 - Separate hosted vector DB product (Neo4j native vector indexes cover dense retrieve)
 - S3/CDN transforms, multi-admin roles, WYSIWYG
 - Full fine-tune / training cluster (feedback apply = Redis soft-reweight only)
+- Karma ? Vitest migration (Frontend Blueprint equivalent)
 
 ## Closed (was P2)
 
@@ -99,4 +100,5 @@ These are **not** deferred backlog ? they stay out of scope (see [roadmap.md](./
 - Broader Playwright coverage (`chat-flow`, `admin-flow`, `admin-media`, `vision-isolation`)
 - Full CMS media + profile (Phase 8)
 - Micro-interactions + deferred wow (pose/SAB/TTS/server FA2/hover video/feedback loop)
-- Public EN/TH locale toggle + chat `locale` (ADR-013)- Screenshot tour refresh includes TH home, graph Physics/Auto-Cluster, admin new + Apply feedback ? see [qa-punch-list.md](./qa-punch-list.md)
+- Public EN/TH locale toggle + chat `locale` (ADR-013)
+- Screenshot tour refresh includes TH home, graph Physics/Auto-Cluster, admin new + Apply feedback ? see [qa-punch-list.md](./qa-punch-list.md)

@@ -8,8 +8,36 @@ from typing import Any
 from app.persistence.neo4j.client import get_neo4j_driver
 from app.persistence.neo4j.indexes import PROJECT_VECTOR_INDEX, SKILL_VECTOR_INDEX
 from app.services.embeddings.service import cosine_similarity, embed_text
+from app.services.rag.grounding_text import project_text_from_neo4j_props
 
 logger = logging.getLogger(__name__)
+
+
+def _hit_text_from_record(record: Any, *, kind: str) -> str:
+    if kind == "Project":
+        return project_text_from_neo4j_props(
+            {
+                "contextText": record.get("contextText"),
+                "summary": record.get("summary"),
+                "methodology": record.get("methodology"),
+                "problemContext": record.get("problemContext"),
+                "roleScope": record.get("roleScope"),
+                "lessonsLearned": record.get("lessonsLearned"),
+                "quantifiedText": record.get("quantifiedText"),
+            }
+        ) or str(record.get("label") or "")
+    if kind == "Person":
+        ctx = str(record.get("contextText") or "").strip()
+        if ctx:
+            return ctx
+        return str(record.get("text") or record.get("label") or "")
+    # Skill / Technology
+    return str(
+        record.get("text")
+        or record.get("category")
+        or record.get("label")
+        or ""
+    )
 
 
 @dataclass
@@ -20,6 +48,7 @@ class RetrievalHit:
     text: str
     score: float
     channel: str
+    slug: str | None = None
 
 
 def weighted_rrf(
@@ -39,9 +68,20 @@ def weighted_rrf(
                 },
             )
             entry["score"] += weight * (1.0 / (k + rank))
-            # Keep the richest text snippet
+            # Keep the richest text snippet; carry project slug when available.
             if len(hit.text) > len(entry["hit"].text):
                 entry["hit"] = hit
+            kept = entry["hit"]
+            if hit.slug and not kept.slug:
+                entry["hit"] = RetrievalHit(
+                    id=kept.id,
+                    label=kept.label,
+                    kind=kept.kind,
+                    text=kept.text,
+                    score=kept.score,
+                    channel=kept.channel,
+                    slug=hit.slug,
+                )
 
     ordered = sorted(fused.values(), key=lambda x: x["score"], reverse=True)
     results: list[RetrievalHit] = []
@@ -55,6 +95,7 @@ def weighted_rrf(
                 text=hit.text,
                 score=float(item["score"]),
                 channel="wrrf",
+                slug=hit.slug,
             )
         )
     return results
@@ -62,7 +103,7 @@ def weighted_rrf(
 
 async def dense_retrieve(
     question: str,
-    limit: int = 8,
+    limit: int = 10,
     *,
     query_vec: list[float] | None = None,
 ) -> list[RetrievalHit]:
@@ -92,7 +133,15 @@ async def _dense_retrieve_vector_index(
                 RETURN node.id AS id,
                        coalesce(node.title, node.name, node.slug, node.id) AS label,
                        labels(node)[0] AS kind,
-                       coalesce(node.summary, node.methodology, node.category, '') AS text,
+                       node.slug AS slug,
+                       node.summary AS summary,
+                       node.methodology AS methodology,
+                       node.problemContext AS problemContext,
+                       node.roleScope AS roleScope,
+                       node.lessonsLearned AS lessonsLearned,
+                       node.quantifiedText AS quantifiedText,
+                       node.contextText AS contextText,
+                       coalesce(node.category, node.name, '') AS text,
                        score AS score
                 """,
                 index_name=index_name,
@@ -100,14 +149,17 @@ async def _dense_retrieve_vector_index(
                 embedding=query_vec,
             )
             async for record in result:
+                kind = str(record["kind"])
+                slug = record.get("slug")
                 hits.append(
                     RetrievalHit(
                         id=str(record["id"]),
                         label=str(record["label"]),
-                        kind=str(record["kind"]),
-                        text=str(record["text"] or record["label"]),
+                        kind=kind,
+                        text=_hit_text_from_record(record, kind=kind),
                         score=float(record["score"]),
                         channel="dense",
+                        slug=str(slug) if slug else None,
                     )
                 )
     hits.sort(key=lambda h: h.score, reverse=True)
@@ -127,7 +179,15 @@ async def _dense_retrieve_scan(query_vec: list[float], *, limit: int) -> list[Re
             RETURN n.id AS id,
                    coalesce(n.title, n.name, n.slug, n.id) AS label,
                    labels(n)[0] AS kind,
-                   coalesce(n.summary, n.methodology, n.category, '') AS text,
+                   n.slug AS slug,
+                   n.summary AS summary,
+                   n.methodology AS methodology,
+                   n.problemContext AS problemContext,
+                   n.roleScope AS roleScope,
+                   n.lessonsLearned AS lessonsLearned,
+                   n.quantifiedText AS quantifiedText,
+                   n.contextText AS contextText,
+                   coalesce(n.category, n.name, '') AS text,
                    n.embedding AS embedding
             """
         )
@@ -136,21 +196,24 @@ async def _dense_retrieve_scan(query_vec: list[float], *, limit: int) -> list[Re
             if not embedding:
                 continue
             score = cosine_similarity(query_vec, [float(v) for v in embedding])
+            kind = str(record["kind"])
+            slug = record.get("slug")
             hits.append(
                 RetrievalHit(
                     id=str(record["id"]),
                     label=str(record["label"]),
-                    kind=str(record["kind"]),
-                    text=str(record["text"] or record["label"]),
+                    kind=kind,
+                    text=_hit_text_from_record(record, kind=kind),
                     score=score,
                     channel="dense",
+                    slug=str(slug) if slug else None,
                 )
             )
     hits.sort(key=lambda h: h.score, reverse=True)
     return hits[:limit]
 
 
-async def sparse_retrieve(question: str, limit: int = 8) -> list[RetrievalHit]:
+async def sparse_retrieve(question: str, limit: int = 10) -> list[RetrievalHit]:
     tokens = [t for t in question.lower().split() if len(t) > 2][:8]
     if not tokens:
         return []
@@ -160,16 +223,30 @@ async def sparse_retrieve(question: str, limit: int = 8) -> list[RetrievalHit]:
         result = await session.run(
             """
             MATCH (n)
-            WHERE n:Project OR n:Skill OR n:Technology
+            WHERE n:Project OR n:Skill OR n:Technology OR n:Person
             WITH n,
-                 toLower(coalesce(n.title, '') + ' ' + coalesce(n.name, '') + ' ' +
-                         coalesce(n.summary, '') + ' ' + coalesce(n.methodology, '') + ' ' +
-                         coalesce(n.slug, '')) AS blob
+                 toLower(
+                   coalesce(n.title, '') + ' ' + coalesce(n.name, '') + ' ' +
+                   coalesce(n.summary, '') + ' ' + coalesce(n.methodology, '') + ' ' +
+                   coalesce(n.problemContext, '') + ' ' + coalesce(n.roleScope, '') + ' ' +
+                   coalesce(n.lessonsLearned, '') + ' ' + coalesce(n.quantifiedText, '') + ' ' +
+                   coalesce(n.contextText, '') + ' ' + coalesce(n.experience, '') + ' ' +
+                   coalesce(n.headline, '') + ' ' + coalesce(n.about, '') + ' ' +
+                   coalesce(n.slug, '')
+                 ) AS blob
             WHERE any(token IN $tokens WHERE blob CONTAINS token)
             RETURN n.id AS id,
                    coalesce(n.title, n.name, n.slug, n.id) AS label,
                    labels(n)[0] AS kind,
-                   coalesce(n.summary, n.methodology, n.category, n.name, '') AS text,
+                   n.slug AS slug,
+                   n.summary AS summary,
+                   n.methodology AS methodology,
+                   n.problemContext AS problemContext,
+                   n.roleScope AS roleScope,
+                   n.lessonsLearned AS lessonsLearned,
+                   n.quantifiedText AS quantifiedText,
+                   n.contextText AS contextText,
+                   coalesce(n.category, n.name, n.headline, '') AS text,
                    blob
             LIMIT 50
             """,
@@ -179,21 +256,24 @@ async def sparse_retrieve(question: str, limit: int = 8) -> list[RetrievalHit]:
             blob = str(record["blob"])
             matched = sum(1 for t in tokens if t in blob)
             score = matched / max(len(tokens), 1)
+            kind = str(record["kind"])
+            slug = record.get("slug")
             hits.append(
                 RetrievalHit(
                     id=str(record["id"]),
                     label=str(record["label"]),
-                    kind=str(record["kind"]),
-                    text=str(record["text"] or record["label"]),
+                    kind=kind,
+                    text=_hit_text_from_record(record, kind=kind),
                     score=score,
                     channel="sparse",
+                    slug=str(slug) if kind == "Project" and slug else None,
                 )
             )
     hits.sort(key=lambda h: h.score, reverse=True)
     return hits[:limit]
 
 
-async def graph_retrieve(question: str, limit: int = 8) -> list[RetrievalHit]:
+async def graph_retrieve(question: str, limit: int = 10) -> list[RetrievalHit]:
     """Multi-hop: skills applied in projects, technologies used, person skills."""
     tokens = [t for t in question.lower().split() if len(t) > 2][:6]
     driver = get_neo4j_driver()
@@ -208,12 +288,20 @@ async def graph_retrieve(question: str, limit: int = 8) -> list[RetrievalHit]:
                 toLower(s.name) CONTAINS token OR
                 toLower(proj.title) CONTAINS token OR
                 toLower(coalesce(proj.summary, '')) CONTAINS token OR
+                toLower(coalesce(proj.contextText, '')) CONTAINS token OR
                 any(tech IN techs WHERE toLower(tech) CONTAINS token)
             )
             RETURN proj.id AS id,
                    proj.title AS label,
                    'Project' AS kind,
-                   coalesce(proj.summary, proj.methodology, '') AS text,
+                   proj.slug AS slug,
+                   proj.summary AS summary,
+                   proj.methodology AS methodology,
+                   proj.problemContext AS problemContext,
+                   proj.roleScope AS roleScope,
+                   proj.lessonsLearned AS lessonsLearned,
+                   proj.quantifiedText AS quantifiedText,
+                   proj.contextText AS contextText,
                    s.name AS skill,
                    techs
             LIMIT 40
@@ -223,10 +311,11 @@ async def graph_retrieve(question: str, limit: int = 8) -> list[RetrievalHit]:
         async for record in result:
             skill = record["skill"]
             techs = record["techs"] or []
+            base = _hit_text_from_record(record, kind="Project")
             text = (
-                f"{record['label']}: {record['text']} "
-                f"(skill: {skill}; tech: {', '.join(techs)})"
+                f"{base} (skill: {skill}; tech: {', '.join(techs)})"
             ).strip()
+            slug = record.get("slug")
             hits.append(
                 RetrievalHit(
                     id=f"graph:{record['id']}:{skill}",
@@ -235,6 +324,7 @@ async def graph_retrieve(question: str, limit: int = 8) -> list[RetrievalHit]:
                     text=text,
                     score=1.0,
                     channel="graph",
+                    slug=str(slug) if slug else None,
                 )
             )
     # Deduplicate by project id preferring longer text
@@ -251,23 +341,66 @@ async def graph_retrieve(question: str, limit: int = 8) -> list[RetrievalHit]:
                 text=hit.text,
                 score=hit.score,
                 channel="graph",
+                slug=hit.slug or (existing.slug if existing else None),
+            )
+        elif hit.slug and existing and not existing.slug:
+            by_project[key] = RetrievalHit(
+                id=existing.id,
+                label=existing.label,
+                kind=existing.kind,
+                text=existing.text,
+                score=existing.score,
+                channel=existing.channel,
+                slug=hit.slug,
             )
     return list(by_project.values())[:limit]
 
 
+async def person_profile_hit() -> RetrievalHit | None:
+    """Always-available Person grounding for career / bio questions."""
+    driver = get_neo4j_driver()
+    async with driver.session() as session:
+        result = await session.run(
+            """
+            MATCH (p:Person {id: 'portfolio-person'})
+            RETURN p.id AS id,
+                   coalesce(p.name, 'Person') AS label,
+                   'Person' AS kind,
+                   p.contextText AS contextText,
+                   p.headline AS headline
+            LIMIT 1
+            """
+        )
+        record = await result.single()
+        if record is None:
+            return None
+        text = _hit_text_from_record(record, kind="Person")
+        if not text.strip():
+            return None
+        return RetrievalHit(
+            id=str(record["id"]),
+            label=str(record["label"]),
+            kind="Person",
+            text=text,
+            score=0.55,
+            channel="profile",
+        )
+
+
 async def hybrid_retrieve(
     question: str,
-    limit: int = 6,
+    limit: int = 8,
     locale: str | None = None,
     *,
     query_vec: list[float] | None = None,
 ) -> list[RetrievalHit]:
     from app.services.rag.feedback_policy import load_penalty_factors
 
-    dense, sparse, graph = await asyncio.gather(
+    dense, sparse, graph, person = await asyncio.gather(
         dense_retrieve(question, query_vec=query_vec),
         sparse_retrieve(question),
         graph_retrieve(question),
+        person_profile_hit(),
     )
     # Thai UI questions: lean on multilingual dense embeddings (CMS body stays English).
     loc = (locale or "en").lower()
@@ -290,10 +423,17 @@ async def hybrid_retrieve(
                         text=hit.text,
                         score=hit.score * factor,
                         channel=hit.channel,
+                        slug=hit.slug,
                     )
                 )
             else:
                 adjusted.append(hit)
         adjusted.sort(key=lambda h: h.score, reverse=True)
         fused = adjusted
+
+    # Keep Person bio in context so career questions stay grounded.
+    if person is not None:
+        others = [h for h in fused if h.kind != "Person" and h.id != person.id]
+        fused = [person, *others]
+
     return fused[:limit]

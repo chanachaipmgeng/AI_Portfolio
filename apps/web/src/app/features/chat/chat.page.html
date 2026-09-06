@@ -75,6 +75,11 @@
                       }
                     </p>
                     <p class="source__preview-body">{{ sourcePreview(source) }}</p>
+                    @if (caseStudyHref(source); as href) {
+                      <a class="source__preview-link" [routerLink]="href">
+                        {{ 'chat.openCaseStudy' | translate:locale.locale() }}
+                      </a>
+                    }
                   </div>
                 }
               </li>

@@ -12,7 +12,6 @@ from app.api.v1.router import api_router
 from app.core.logging import RequestContextMiddleware, configure_logging
 from app.core.redis_client import close_redis
 from app.core.settings import get_settings
-from app.domain.enums import Neo4jSyncStatus
 from app.persistence.neo4j.client import close_neo4j_driver
 from app.persistence.neo4j.indexes import ensure_vector_indexes
 from app.persistence.postgres.database import Base, SessionLocal, engine
@@ -27,14 +26,11 @@ from app.services.sync.project_sync import run_project_sync
 logger = logging.getLogger(__name__)
 
 
-async def _sync_pending_projects() -> None:
+async def _sync_published_projects() -> None:
+    """Re-sync all published projects so Neo4j picks up grounding field upgrades."""
     async with SessionLocal() as session:
         result = await session.execute(
-            select(Project.id).where(
-                Project.neo4j_sync_status.in_(
-                    [Neo4jSyncStatus.PENDING.value, Neo4jSyncStatus.FAILED.value]
-                )
-            )
+            select(Project.id).where(Project.published.is_(True))
         )
         project_ids = list(result.scalars().all())
 
@@ -63,8 +59,8 @@ async def lifespan(_app: FastAPI):
     except Exception:  # noqa: BLE001
         logger.exception("Failed to ensure Neo4j vector indexes on startup")
 
-    # Await pending sync before serving so graph metrics are ready for smoke/CI.
-    await _sync_pending_projects()
+    # Full published re-sync so Six-Beat / profile grounding props stay current.
+    await _sync_published_projects()
 
     try:
         await recompute_graph_metrics()

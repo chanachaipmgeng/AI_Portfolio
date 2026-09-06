@@ -126,6 +126,7 @@
     "invalidQuestion": "คำถามนี้รับไม่ได้ ลองเรียบเรียงใหม่",
     "requestFailed": "คำขอแชทล้มเหลว ({{status}}) โปรดลองใหม่",
     "suggestedAria": "คำถามแนะนำ",
+    "openCaseStudy": "เปิดเคสสตั๊ด",
     "suggestedPrompts": [
       "สรุปประสบการณ์และทักษะหลัก",
       "ระบบ Face Scan และ Vision ทำงานอย่างไร",

@@ -138,10 +138,10 @@ Authoritative content always originates in PostgreSQL. Neo4j holds embeddings, r
 
 | Label | Key properties | Indexes / usage |
 |---|---|---|
-| `Person` | `id`, `name` | Portfolio person singleton (`portfolio-person`) |
+| `Person` | `id`, `name`, `headline`, `about`, `experience`, `education`, `certifications`, `contextText` | Portfolio person singleton (`portfolio-person`); career Q&A grounding |
 | `Skill` | `id`, `name`, `slug`, `category`, `embedding`, `embeddingProvider`, `embeddingDim`, `degreeCentrality`, `leidenCommunity`, `layoutX`, `layoutY` | Dense retrieve (vector index) + workspace |
-| `Project` | `id`, `slug`, `title`, `summary`, `embedding`, `embeddingProvider`, `embeddingDim`, `degreeCentrality`, `leidenCommunity`, `layoutX`, `layoutY` | Dense retrieve (vector index) + workspace |
-| `Technology` | `id`, `name`, `slug`, `degreeCentrality`, `leidenCommunity`, `layoutX`, `layoutY` | Extracted from methodology/text on sync |
+| `Project` | `id`, `slug`, `title`, `summary`, `methodology`, `problemContext`, `roleScope`, `lessonsLearned`, `quantifiedText`, `contextText`, `embedding`, `embeddingProvider`, `embeddingDim`, `degreeCentrality`, `leidenCommunity`, `layoutX`, `layoutY` | Dense retrieve + GraphRAG grounding (Six-Beat packed into `contextText`) |
+| `Technology` | `id`, `name`, `slug`, `degreeCentrality`, `leidenCommunity`, `layoutX`, `layoutY` | Extracted from methodology/Six-Beat text on sync |
 
 ### Relationship types
 
@@ -173,10 +173,23 @@ Frontend must **not** recompute centrality/communities; it maps size/color/`x`/`
 ### Hybrid retrieval
 
 1. **Dense:** Neo4j `db.index.vector.queryNodes` (ANN); scan+cosine fallback if indexes unavailable
-2. **Sparse:** keyword / full-text style Cypher matches
+2. **Sparse:** keyword / full-text style Cypher matches (Project Six-Beat fields + Person `experience` / `contextText`)
 3. **Graph:** multi-hop along `HAS_SKILL` / `APPLIED_IN` / `USES_TECH`
 
-Results fused with **Weighted Reciprocal Rank Fusion (WRRF)** before answer generation.
+Results fused with **Weighted Reciprocal Rank Fusion (WRRF)** (default fused top-k **8**). Project hits use joined Six-Beat text (`contextText` / summary+methodology+beats+quantified) — not `coalesce(summary, methodology)` alone. A `Person` profile hit is prepended when available for career questions.
+
+On each successful project write (`app.services.sync.project_sync` → `upsert_project_graph`):
+
+1. Upsert `(:Project {id})` with Six-Beat + quantified props + packed `contextText` + embedding
+2. Upsert linked `(:Skill)` nodes; recreate `[:APPLIED_IN]` edges
+3. Upsert `(:Technology)` extracted from text; recreate `[:USES_TECH]`
+4. Upsert portfolio `(:Person)` from `ProfileSettings` (headline / summary / experience → `contextText`) and `[:HAS_SKILL]` edges
+5. Recompute `degreeCentrality` and **Leiden** → `leidenCommunity`
+6. Set `projects.neo4j_sync_status = SYNCED` (or `FAILED` + `sync_error` + `sync_logs` row)
+
+Admin `PUT /admin/profile` also upserts the Person node via `upsert_person_profile`. API startup re-syncs **all published** projects so Neo4j grounding props stay current after schema upgrades.
+
+Delete path: admin delete enqueues Neo4j project subgraph cleanup.
 
 ---
 
@@ -191,21 +204,6 @@ Results fused with **Weighted Reciprocal Rank Fusion (WRRF)** before answer gene
 Rate limiter: **sliding-window counter** — allow if `count <= CHAT_RATE_LIMIT_PER_MINUTE` (default 5).
 
 Semantic cache hit: best cosine similarity of query embedding vs entry embeddings **≥ `SEMANTIC_CACHE_SIMILARITY_THRESHOLD`** (default **0.92**).
-
----
-
-## Mapping PG → Neo4j (sync job)
-
-On each successful project write (`app.services.sync.project_sync` → `upsert_project_graph`):
-
-1. Upsert `(:Project {id})` with text fields + embedding
-2. Upsert linked `(:Skill)` nodes; recreate `[:APPLIED_IN]` edges
-3. Upsert `(:Technology)` extracted from text; recreate `[:USES_TECH]`
-4. Ensure portfolio `(:Person)` and `[:HAS_SKILL]` edges exist
-5. Recompute `degreeCentrality` and **Leiden** → `leidenCommunity`
-6. Set `projects.neo4j_sync_status = SYNCED` (or `FAILED` + `sync_error` + `sync_logs` row)
-
-Delete path: admin delete enqueues Neo4j project subgraph cleanup.
 
 ---
 

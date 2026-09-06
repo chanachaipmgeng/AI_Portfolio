@@ -9,10 +9,12 @@ from sqlalchemy.orm import selectinload
 
 from app.domain.enums import Neo4jSyncStatus, SyncLogStatus
 from app.persistence.postgres.database import SessionLocal
-from app.persistence.postgres.models import Project, SyncLog
+from app.persistence.postgres.models import Project, ProfileSettings, SyncLog
 from app.services.graph.metrics import build_sync_payload, delete_project_graph, upsert_project_graph
 
 logger = logging.getLogger(__name__)
+
+PROFILE_KEY = "default"
 
 
 async def enqueue_project_sync(project_id: UUID, triggered_by: UUID | None = None) -> None:
@@ -45,6 +47,12 @@ async def run_project_sync(project_id: UUID, triggered_by: UUID | None = None) -
         await session.refresh(log)
 
         try:
+            profile_row = await session.execute(
+                select(ProfileSettings).where(ProfileSettings.key == PROFILE_KEY)
+            )
+            profile_settings = profile_row.scalar_one_or_none()
+            profile_payload = dict(profile_settings.payload) if profile_settings else None
+
             payload = await build_sync_payload(
                 project.id,
                 slug=project.slug,
@@ -54,6 +62,7 @@ async def run_project_sync(project_id: UUID, triggered_by: UUID | None = None) -
                 problem_context=project.problem_context,
                 role_scope=project.role_scope,
                 lessons_learned=project.lessons_learned,
+                quantified_results=list(project.quantified_results or []),
                 skills=[
                     {
                         "id": str(skill.id),
@@ -63,6 +72,7 @@ async def run_project_sync(project_id: UUID, triggered_by: UUID | None = None) -
                     }
                     for skill in project.skills
                 ],
+                profile_payload=profile_payload,
             )
             await upsert_project_graph(payload)
 

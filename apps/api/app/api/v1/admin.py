@@ -38,6 +38,7 @@ from app.schemas.admin import (
 )
 from app.schemas.auth import LoginRequest, LoginResponse
 from app.schemas.projects import EvidenceItem, QuantifiedResult
+from app.services.graph.metrics import upsert_person_profile
 from app.services.media.storage import delete_stored_file, public_url, store_upload
 from app.services.sync.project_sync import enqueue_project_delete_sync, enqueue_project_sync
 
@@ -420,6 +421,7 @@ async def admin_get_profile(
 @router.put("/profile", response_model=ProfilePayload)
 async def admin_put_profile(
     body: ProfilePayload,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     _: User = Depends(get_current_admin),
 ) -> ProfilePayload:
@@ -436,6 +438,8 @@ async def admin_put_profile(
             payload["i18n"] = existing["i18n"]
         row.payload = payload
     await db.commit()
+    # Keep Neo4j Person node aligned for career / profile GraphRAG grounding.
+    background_tasks.add_task(upsert_person_profile, payload)
     return ProfilePayload.model_validate(payload)
 
 
