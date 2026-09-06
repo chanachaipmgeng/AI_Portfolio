@@ -14,6 +14,14 @@ export interface ProfileEducation {
   detail: string;
 }
 
+export interface ProfileLocaleOverlay {
+  headline?: string;
+  jobTitle?: string;
+  location?: string;
+  company?: string;
+  about?: string[];
+}
+
 export interface Profile {
   name: string;
   headline: string;
@@ -27,6 +35,27 @@ export interface Profile {
   experience: ProfileExperience[];
   education: ProfileEducation[];
   certifications: string[];
+  /** Optional locale overlays from CMS (`i18n.th`, …). */
+  i18n?: { th?: ProfileLocaleOverlay; en?: ProfileLocaleOverlay };
+}
+
+/** Apply locale overlay fields when present (experience/education stay SoT language). */
+export function localizeProfile(profile: Profile, locale: 'en' | 'th'): Profile {
+  if (locale !== 'th') {
+    return profile;
+  }
+  const th = profile.i18n?.th;
+  if (!th) {
+    return profile;
+  }
+  return {
+    ...profile,
+    headline: th.headline || profile.headline,
+    jobTitle: th.jobTitle || profile.jobTitle,
+    location: th.location || profile.location,
+    company: th.company || profile.company,
+    about: th.about?.length ? th.about : profile.about,
+  };
 }
 
 export const PROFILE_FALLBACK: Profile = {
@@ -96,6 +125,19 @@ export const PROFILE_FALLBACK: Profile = {
     'Information Technology Passport Examination (IP) — THIP23A0023 (Dec 2023)',
     'Gemini Certified Educator — Google for Education (Sep 2023 – Sep 2028)',
   ],
+  i18n: {
+    th: {
+      headline: 'R&D Lead Developer | ฟูลสแต็ก (Angular, FastAPI, Spring Boot) | ผสาน AI',
+      jobTitle: 'Front-End R&D Lead และวิศวกรฟูลสแต็ก',
+      location: 'นนทบุรี ประเทศไทย',
+      about: [
+        'นักพัฒนาซอฟต์แวร์มากประสบการณ์กว่า 8 ปี ปัจจุบันเป็น Front-End R&D Lead ที่ myHR ประเทศไทย',
+        'โฟกัสฟูลสแต็ก Angular, Python FastAPI และ Java Spring Boot รวม CI/CD ด้วย Jenkins, Docker, pgvector และ GitHub',
+        'ลงมือ AI/ML สำหรับคอมพิวเตอร์วิชันและการรู้จำใบหน้า — InsightFace, YOLOv8 และ face-api.js ในแพลตฟอร์มองค์กร',
+        'นำเมนเทอร์: ประเมินทางเทคนิค มาตรฐาน Git และฝึก CI/CD เพื่อยกระดับคุณภาพวิศวกรรม',
+      ],
+    },
+  },
 };
 
 /** @deprecated use PROFILE_FALLBACK — kept for import compatibility during migration */

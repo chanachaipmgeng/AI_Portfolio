@@ -77,6 +77,7 @@ async def upsert_project_graph(payload: dict) -> None:
             await session.execute_write(_write_skill, skill, project["id"], provider, dim)
         for tech in technologies:
             await session.execute_write(_write_technology, tech, project["id"])
+        await session.execute_write(_prune_orphan_technologies)
         await session.execute_write(_recompute_metrics)
 
 
@@ -84,6 +85,7 @@ async def delete_project_graph(project_id: str) -> None:
     driver = get_neo4j_driver()
     async with driver.session() as session:
         await session.execute_write(_delete_project, project_id)
+        await session.execute_write(_prune_orphan_technologies)
         await session.execute_write(_recompute_metrics)
 
 
@@ -175,6 +177,17 @@ async def _write_technology(tx, tech: dict, project_id: str) -> None:
         name=tech["name"],
         slug=tech["slug"],
         project_id=project_id,
+    )
+
+
+async def _prune_orphan_technologies(tx) -> None:
+    """Drop Technology nodes with no USES_TECH (e.g. after skill-overlap skip)."""
+    await tx.run(
+        """
+        MATCH (t:Technology)
+        WHERE NOT (()-[:USES_TECH]->(t))
+        DETACH DELETE t
+        """
     )
 
 
@@ -337,11 +350,15 @@ async def build_sync_payload(
     for skill, embedding in zip(skills, skill_embeddings, strict=True):
         enriched_skills.append({**skill, "embedding": embedding})
 
+    skill_slugs = {(s.get("slug") or "").lower() for s in skills}
+    skill_names = {(s.get("name") or "").lower() for s in skills}
+
     technologies = [
         {"id": f"tech:{tech_slug}", "slug": tech_slug, "name": name}
         for tech_slug, name in extract_technologies(
             methodology, problem_context, role_scope, summary or ""
         )
+        if tech_slug not in skill_slugs and name.lower() not in skill_names
     ]
     return {
         "project": {

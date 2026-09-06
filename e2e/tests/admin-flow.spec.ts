@@ -3,6 +3,10 @@ import { expect, test } from '@playwright/test';
 const adminEmail = process.env.ADMIN_EMAIL || 'admin@example.com';
 const adminPassword = process.env.ADMIN_PASSWORD || 'change-me';
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ai_portfolio_locale', 'en'));
+});
+
 async function adminLogin(page: import('@playwright/test').Page) {
   for (let attempt = 1; attempt <= 4; attempt++) {
     await page.goto('/admin/login');
@@ -18,6 +22,7 @@ async function adminLogin(page: import('@playwright/test').Page) {
     }
   }
 }
+
 
 /** Reload a few times when Nginx api_limit returns 429 after parallel smoke. */
 async function reloadUntil(

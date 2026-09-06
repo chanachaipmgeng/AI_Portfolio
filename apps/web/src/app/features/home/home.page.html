@@ -1,14 +1,14 @@
 <section class="hero" aria-labelledby="hero-brand">
   <div class="hero__copy">
     <p id="hero-brand" class="brand-signal animate-rise">AI Portfolio</p>
-    <h1 class="animate-rise-delay">{{ profile().headline }}</h1>
+    <h1 class="animate-rise-delay">{{ displayProfile().headline }}</h1>
     <p class="lede animate-rise-late">
-      {{ profile().about[0] }}
+      {{ displayProfile().about[0] }}
       {{
         'home.basedIn'
           | translate
             : locale.locale()
-            : { location: profile().location, company: profile().company }
+            : { location: displayProfile().location, company: displayProfile().company }
       }}
     </p>
     <div class="cta-row animate-rise-late">
@@ -32,7 +32,7 @@
 <section id="architecture" class="section competencies" aria-labelledby="competencies-heading">
   <h2 id="competencies-heading">{{ 'home.competenciesHeading' | translate:locale.locale() }}</h2>
   <p class="section-lede">
-    {{ 'home.competenciesLede' | translate:locale.locale():{ company: profile().company } }}
+    {{ 'home.competenciesLede' | translate:locale.locale():{ company: displayProfile().company } }}
   </p>
 
   <ul class="competency-grid">
@@ -158,10 +158,10 @@
 <section id="experience" class="section experience" aria-labelledby="experience-heading">
   <h2 id="experience-heading">{{ 'home.experienceHeading' | translate:locale.locale() }}</h2>
   <p class="section-lede">
-    {{ 'home.experienceLede' | translate:locale.locale():{ location: profile().location } }}
+    {{ 'home.experienceLede' | translate:locale.locale():{ location: displayProfile().location } }}
   </p>
   <ol class="experience-list">
-    @for (job of profile().experience; track job.title + job.period) {
+    @for (job of displayProfile().experience; track job.title + job.period) {
       <li>
         <h3>{{ job.title }}</h3>
         <p class="experience-meta">{{ job.org }} · {{ job.period }} · {{ job.location }}</p>
@@ -178,7 +178,7 @@
 <section id="education" class="section education" aria-labelledby="education-heading">
   <h2 id="education-heading">{{ 'home.educationHeading' | translate:locale.locale() }}</h2>
   <ul class="education-list">
-    @for (ed of profile().education; track ed.school) {
+    @for (ed of displayProfile().education; track ed.school) {
       <li>
         <h3>{{ ed.school }}</h3>
         <p class="experience-meta">
@@ -192,7 +192,7 @@
     }
   </ul>
   <ul class="cert-list" [attr.aria-label]="'home.educationHeading' | translate:locale.locale()">
-    @for (cert of profile().certifications; track cert) {
+    @for (cert of displayProfile().certifications; track cert) {
       <li>{{ cert }}</li>
     }
   </ul>
@@ -211,16 +211,16 @@
   <p class="section-lede">{{ 'home.contactLede' | translate:locale.locale() }}</p>
   <ul class="contact-links">
     <li>
-      <a [href]="'mailto:' + profile().email">{{ profile().email }}</a>
+      <a [href]="'mailto:' + displayProfile().email">{{ displayProfile().email }}</a>
     </li>
     <li><a href="/resume.html">{{ 'home.resumePrint' | translate:locale.locale() }}</a></li>
     <li>
-      <a [href]="profile().linkedIn" rel="noopener noreferrer" target="_blank">{{
+      <a [href]="displayProfile().linkedIn" rel="noopener noreferrer" target="_blank">{{
         'common.linkedin' | translate:locale.locale()
       }}</a>
     </li>
     <li>
-      <a [href]="profile().github" rel="noopener noreferrer" target="_blank">{{
+      <a [href]="displayProfile().github" rel="noopener noreferrer" target="_blank">{{
         'home.githubPortfolio' | translate:locale.locale()
       }}</a>
     </li>

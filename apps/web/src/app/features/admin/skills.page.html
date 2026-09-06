@@ -1,11 +1,11 @@
 <section class="admin">
   <header class="admin__header">
     <div>
-      <h1>Skills</h1>
-      <p>Tags linked to case studies. Cannot delete while projects still reference a skill.</p>
+      <h1>{{ 'admin.skillsTitle' | translate:locale.locale() }}</h1>
+      <p>{{ 'admin.skillsLede' | translate:locale.locale() }}</p>
     </div>
     <div class="actions">
-      <a routerLink="/admin">Hub</a>
+      <a routerLink="/admin">{{ 'admin.hub' | translate:locale.locale() }}</a>
     </div>
   </header>
 
@@ -17,21 +17,27 @@
 
   <form class="form-stack" (ngSubmit)="save()">
     <label>
-      Name
+      {{ 'admin.name' | translate:locale.locale() }}
       <input [(ngModel)]="name" name="name" required />
     </label>
     <label>
-      Slug
+      {{ 'admin.slug' | translate:locale.locale() }}
       <input [(ngModel)]="slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" />
     </label>
     <label>
-      Category
+      {{ 'admin.category' | translate:locale.locale() }}
       <input [(ngModel)]="category" name="category" />
     </label>
     <div class="actions">
-      <button type="submit">{{ editingId() ? 'Update skill' : 'Create skill' }}</button>
+      <button type="submit">{{
+        editingId()
+          ? ('admin.updateSkill' | translate:locale.locale())
+          : ('admin.createSkill' | translate:locale.locale())
+      }}</button>
       @if (editingId()) {
-        <button type="button" class="ghost" (click)="cancelEdit()">Cancel</button>
+        <button type="button" class="ghost" (click)="cancelEdit()">{{
+          'admin.cancel' | translate:locale.locale()
+        }}</button>
       }
     </div>
   </form>
@@ -39,9 +45,9 @@
   <table style="margin-top: 2rem">
     <thead>
       <tr>
-        <th>Name</th>
-        <th>Slug</th>
-        <th>Category</th>
+        <th>{{ 'admin.name' | translate:locale.locale() }}</th>
+        <th>{{ 'admin.slug' | translate:locale.locale() }}</th>
+        <th>{{ 'admin.category' | translate:locale.locale() }}</th>
         <th></th>
       </tr>
     </thead>
@@ -52,8 +58,12 @@
           <td class="slug">{{ skill.slug }}</td>
           <td>{{ skill.category || '—' }}</td>
           <td class="row-actions">
-            <button type="button" (click)="startEdit(skill)">Edit</button>
-            <button type="button" class="danger" (click)="remove(skill)">Delete</button>
+            <button type="button" (click)="startEdit(skill)">{{
+              'admin.edit' | translate:locale.locale()
+            }}</button>
+            <button type="button" class="danger" (click)="remove(skill)">{{
+              'admin.delete' | translate:locale.locale()
+            }}</button>
           </td>
         </tr>
       }

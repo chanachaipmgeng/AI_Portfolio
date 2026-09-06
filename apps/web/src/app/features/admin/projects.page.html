@@ -1,12 +1,12 @@
 <section class="admin">
   <header class="admin__header">
     <div>
-      <h1>Projects</h1>
-      <p>Six-Beat case studies — PostgreSQL source of truth, Neo4j sync in background.</p>
+      <h1>{{ 'admin.projectsTitle' | translate:locale.locale() }}</h1>
+      <p>{{ 'admin.projectsLede' | translate:locale.locale() }}</p>
     </div>
     <div class="actions">
-      <a routerLink="/admin/projects/new">New project</a>
-      <button type="button" (click)="logout()">Log out</button>
+      <a routerLink="/admin/projects/new">{{ 'admin.newProject' | translate:locale.locale() }}</a>
+      <button type="button" (click)="logout()">{{ 'admin.logOut' | translate:locale.locale() }}</button>
     </div>
   </header>
 
@@ -20,15 +20,15 @@
   }
 
   @if (loading()) {
-    <p>Loading…</p>
+    <p>{{ 'admin.loading' | translate:locale.locale() }}</p>
   } @else {
     <table>
       <thead>
         <tr>
-          <th>Cover</th>
-          <th>Title</th>
-          <th>Published</th>
-          <th>Sync</th>
+          <th>{{ 'admin.cover' | translate:locale.locale() }}</th>
+          <th>{{ 'admin.titleCol' | translate:locale.locale() }}</th>
+          <th>{{ 'admin.published' | translate:locale.locale() }}</th>
+          <th>{{ 'admin.sync' | translate:locale.locale() }}</th>
           <th></th>
         </tr>
       </thead>
@@ -46,7 +46,11 @@
               <a [routerLink]="['/admin/projects', project.id]">{{ project.title }}</a>
               <div class="slug">{{ project.slug }}</div>
             </td>
-            <td>{{ project.published ? 'Yes' : 'Draft' }}</td>
+            <td>{{
+              project.published
+                ? ('admin.yes' | translate:locale.locale())
+                : ('admin.draft' | translate:locale.locale())
+            }}</td>
             <td>
               <span class="badge" [attr.data-status]="project.neo4jSyncStatus">{{
                 project.neo4jSyncStatus
@@ -56,13 +60,21 @@
               }
             </td>
             <td class="row-actions">
-              <a [routerLink]="['/admin/projects', project.id]">Edit</a>
+              <a [routerLink]="['/admin/projects', project.id]">{{
+                'admin.edit' | translate:locale.locale()
+              }}</a>
               @if (project.neo4jSyncStatus !== 'SYNCED') {
                 <button type="button" (click)="retry(project)" [disabled]="retryingId() === project.id">
-                  {{ retryingId() === project.id ? 'Retrying…' : 'Retry' }}
+                  {{
+                    retryingId() === project.id
+                      ? ('admin.retrying' | translate:locale.locale())
+                      : ('admin.retry' | translate:locale.locale())
+                  }}
                 </button>
               }
-              <button type="button" class="danger" (click)="remove(project)">Delete</button>
+              <button type="button" class="danger" (click)="remove(project)">{{
+                'admin.delete' | translate:locale.locale()
+              }}</button>
             </td>
           </tr>
         }

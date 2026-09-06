@@ -173,7 +173,7 @@ Not new numbered phases — polish on top of the Phase 1–8 stack (`c18d297` an
 | Blueprint gaps | Done | Featured projects gate, chat feedback store, admin sync poll |
 | Micro-interactions | Done | Chat Voice, graph Auto-Cluster + live FA2 drag, FPS sparkline, home high-contrast |
 | Deferred wow | Done | Pose overlay, SAB ring, Speak TTS, server FA2, hover `preview_video_url`, feedback→Redis soft-reweight |
-| Bilingual EN/TH | Done | Public chrome + chat `locale` (ADR-013); Admin/CMS body stay English |
+| Bilingual EN/TH | Done | Public + Admin chrome + chat `locale` (ADR-013); CMS body English; lite `profile.i18n.th` |
 
 **Still intentional skips:** full fine-tune MLOps cluster, `rxResource`, GitLab CI, pgvector migration, Genkit, Kafka/Debezium, S3/WYSIWYG, bilingual CMS schema.
 

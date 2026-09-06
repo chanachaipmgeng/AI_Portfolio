@@ -1,15 +1,23 @@
 <section class="edit">
   <nav class="crumb">
-    <a routerLink="/admin">CMS</a>
+    <a routerLink="/admin">{{ 'admin.crumbCms' | translate:locale.locale() }}</a>
     <span>/</span>
-    <a routerLink="/admin/projects">Projects</a>
+    <a routerLink="/admin/projects">{{ 'admin.projects' | translate:locale.locale() }}</a>
     <span>/</span>
-    <span>{{ isNew() ? 'New' : 'Edit' }}</span>
+    <span>{{
+      isNew()
+        ? ('admin.crumbNew' | translate:locale.locale())
+        : ('admin.crumbEdit' | translate:locale.locale())
+    }}</span>
   </nav>
 
   <app-admin-nav />
 
-  <h1>{{ isNew() ? 'New project' : 'Edit project' }}</h1>
+  <h1>{{
+    isNew()
+      ? ('admin.newProjectTitle' | translate:locale.locale())
+      : ('admin.editProjectTitle' | translate:locale.locale())
+  }}</h1>
   @if (status()) {
     <p class="status">{{ status() }}</p>
   }
@@ -17,7 +25,7 @@
     <p class="error" role="alert">{{ error() }}</p>
   }
   @if (uploading()) {
-    <p class="status">Uploading…</p>
+    <p class="status">{{ 'admin.uploading' | translate:locale.locale() }}</p>
   }
 
   <form [formGroup]="form" (ngSubmit)="save()">
@@ -125,7 +133,7 @@
     </fieldset>
 
     <fieldset>
-      <legend>Skills</legend>
+      <legend>{{ 'admin.skillsLegend' | translate:locale.locale() }}</legend>
       <div class="skills">
         @for (skill of skills(); track skill.id) {
           <label class="check">
@@ -154,7 +162,9 @@
     </label>
 
     <div class="footer-actions">
-      <button type="submit" [disabled]="saving()">Save &amp; sync</button>
+      <button type="submit" [disabled]="saving()">{{
+        'admin.saveSync' | translate:locale.locale()
+      }}</button>
       @if (!isNew()) {
         <button type="button" class="ghost" (click)="retry()">Retry sync</button>
       }

@@ -425,14 +425,18 @@ async def admin_put_profile(
 ) -> ProfilePayload:
     result = await db.execute(select(ProfileSettings).where(ProfileSettings.key == PROFILE_KEY))
     row = result.scalar_one_or_none()
-    payload = body.model_dump()
+    payload = body.model_dump(exclude_none=True)
     if row is None:
         row = ProfileSettings(key=PROFILE_KEY, payload=payload)
         db.add(row)
     else:
+        # Preserve locale overlays when Admin chrome form omits i18n.
+        existing = dict(row.payload or {})
+        if "i18n" not in payload and existing.get("i18n"):
+            payload["i18n"] = existing["i18n"]
         row.payload = payload
     await db.commit()
-    return body
+    return ProfilePayload.model_validate(payload)
 
 
 @router.post("/sync/{project_id}/retry", response_model=AdminProject, status_code=status.HTTP_202_ACCEPTED)

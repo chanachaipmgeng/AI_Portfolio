@@ -56,6 +56,6 @@ Nginx terminates HTTP at the Compose edge for local demo. For public hosts, term
 - Admin sync short-poll after save for live PENDING→SYNCED feel
 - Micro-interactions: chat Voice + Speak TTS, graph live FA2 drag + Auto-Cluster, vision FPS sparkline, home metrics hover + high-contrast
 - Deferred wave: yolov8n-pose skeleton, SAB frame ring, server ForceAtlas2 (`networkx.forceatlas2_layout`), home `preview_video_url` hover clips
-- Bilingual EN/TH public chrome + chat `locale` (ADR-013); Admin and CMS SoT remain English
+- Bilingual EN/TH public chrome + chat `locale` (ADR-013); Admin chrome follows locale; CMS body SoT English with optional `profile.i18n.th`
 
 Use this page to explain trade-offs (Neo4j vectors vs pgvector; sync_logs vs RabbitMQ; reweight vs fine-tune) — that critical-thinking story is what the blueprints reward.

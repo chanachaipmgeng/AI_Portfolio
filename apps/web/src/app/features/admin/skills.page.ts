@@ -2,18 +2,21 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
+import { LocaleService } from '../../core/locale.service';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { AdminApi, Skill } from './admin.api';
 import { AdminNavComponent } from './admin-nav.component';
 
 @Component({
   selector: 'app-admin-skills-page',
   standalone: true,
-  imports: [FormsModule, RouterLink, AdminNavComponent],
+  imports: [FormsModule, RouterLink, AdminNavComponent, TranslatePipe],
   templateUrl: './skills.page.html',
   styleUrl: './admin-shared.scss',
 })
 export class AdminSkillsPage implements OnInit {
   private readonly adminApi = inject(AdminApi);
+  readonly locale = inject(LocaleService);
 
   readonly skills = signal<Skill[]>([]);
   readonly error = signal<string | null>(null);

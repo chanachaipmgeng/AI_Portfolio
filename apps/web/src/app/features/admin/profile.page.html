@@ -1,8 +1,8 @@
 <section class="admin">
   <header class="admin__header">
     <div>
-      <h1>Public profile</h1>
-      <p>Drives home narrative, resume, and Person JSON-LD.</p>
+      <h1>{{ 'admin.profileTitle' | translate:locale.locale() }}</h1>
+      <p>{{ 'admin.profileLede' | translate:locale.locale() }}</p>
     </div>
   </header>
 
@@ -73,9 +73,13 @@
     </fieldset>
 
     <div class="actions">
-      <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save profile' }}</button>
+      <button type="submit" [disabled]="saving()">{{
+        saving()
+          ? ('admin.saving' | translate:locale.locale())
+          : ('admin.saveProfile' | translate:locale.locale())
+      }}</button>
       <a routerLink="/" class="ghost" style="display: inline-flex; align-items: center; padding: 0.55rem 0.9rem"
-        >View site</a
+        >{{ 'admin.viewSite' | translate:locale.locale() }}</a
       >
     </div>
   </form>

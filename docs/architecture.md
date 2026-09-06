@@ -256,5 +256,5 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 
 - **Status:** Accepted
 - **Context:** Portfolio owner and Thai recruiters need Thai chrome and chat replies without duplicating CMS content.
-- **Decision:** Runtime `LocaleService` + static `assets/i18n/{en,th}.json`; header EN|TH toggle; `ChatRequest.locale` steers Gemini/fallback language and client Voice/TTS (`en-US`/`th-TH`). Profile/project SoT and Admin CMS stay English.
-- **Consequences:** No bilingual DB columns; translating CMS would be a separate schema wave.
+- **Decision:** Runtime `LocaleService` + static `assets/i18n/{en,th}.json`; header EN|TH toggle; `ChatRequest.locale` steers Gemini/fallback language and client Voice/TTS (`en-US`/`th-TH`). Admin CMS **chrome** (nav, titles, primary actions) follows the same locale. Profile/project body SoT stays English, with optional lite Thai overlay via `profile.i18n.th` (headline/about/location/jobTitle) for the public home.
+- **Consequences:** No bilingual DB columns for projects; full CMS bilingual schema remains a separate wave.

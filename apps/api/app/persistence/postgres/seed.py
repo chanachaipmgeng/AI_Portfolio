@@ -75,6 +75,20 @@ DEFAULT_PROFILE = {
         "Information Technology Passport Examination (IP) — THIP23A0023 (Dec 2023)",
         "Gemini Certified Educator — Google for Education (Sep 2023 – Sep 2028)",
     ],
+    "i18n": {
+        "th": {
+            "headline": "R&D Lead Developer | ฟูลสแต็ก (Angular, FastAPI, Spring Boot) | ผสาน AI",
+            "jobTitle": "Front-End R&D Lead และวิศวกรฟูลสแต็ก",
+            "location": "นนทบุรี ประเทศไทย",
+            "company": "myHR Corporation Limited",
+            "about": [
+                "นักพัฒนาซอฟต์แวร์มากประสบการณ์กว่า 8 ปี ปัจจุบันเป็น Front-End R&D Lead ที่ myHR ประเทศไทย",
+                "โฟกัสฟูลสแต็ก Angular, Python FastAPI และ Java Spring Boot รวม CI/CD ด้วย Jenkins, Docker, pgvector และ GitHub",
+                "ลงมือ AI/ML สำหรับคอมพิวเตอร์วิชันและการรู้จำใบหน้า — InsightFace, YOLOv8 และ face-api.js ในแพลตฟอร์มองค์กร",
+                "นำเมนเทอร์: ประเมินทางเทคนิค มาตรฐาน Git และฝึก CI/CD เพื่อยกระดับคุณภาพวิศวกรรม",
+            ],
+        }
+    },
 }
 
 
@@ -83,6 +97,18 @@ async def ensure_profile(session: AsyncSession) -> None:
     row = result.scalar_one_or_none()
     if row is None:
         session.add(ProfileSettings(key="default", payload=DEFAULT_PROFILE))
+        await session.commit()
+        return
+
+    # Merge Thai i18n block when missing (existing DBs from earlier seeds).
+    payload = dict(row.payload or {})
+    th = (payload.get("i18n") or {}).get("th") if isinstance(payload.get("i18n"), dict) else None
+    if not th:
+        from sqlalchemy.orm.attributes import flag_modified
+
+        payload["i18n"] = DEFAULT_PROFILE.get("i18n", {})
+        row.payload = payload
+        flag_modified(row, "payload")
         await session.commit()
 
 

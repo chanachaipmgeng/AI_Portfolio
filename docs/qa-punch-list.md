@@ -1,36 +1,29 @@
-# QA punch list (2026-09-06 Compose rebuild)
+# QA punch list (2026-09-06 Compose rebuild + follow-ups)
 
-Generated after `docker compose up --build`, `verify_all`, Playwright, `npm run test:report`, and `npm run test:tour`.
+Generated after Compose QA, then closed the open adjustments below.
 
 ## Pass
 
 | Gate | Result |
 |---|---|
 | Health | `ok` (postgres/neo4j/redis up) |
-| `verify_all.py` | All scripts passed |
-| Playwright | 21 passed (after e2e hardening for rate-limit + feedback copy) |
-| Screenshot report | Pass except vision camera = partial (expected) |
-| Interactive tour | EN/TH, locale on chat POST, Speak, Apply feedback, preview videos ×4 |
+| `verify_all.py` | All scripts passed (prior wave) |
+| Playwright | Hardened for rate-limit + feedback copy; admin forces EN locale |
+| Screenshot report | [index.html](./test-report/index.html) |
 
-Report: [index.html](./test-report/index.html)
+## Closed follow-ups
 
-## Fixed in this pass (P0)
+| Pri | Area | Change |
+|---|---|---|
+| P1 | Graph UI | Workspace hides Technology nodes that duplicate Skill labels; sync skips tech ids already covered by project skills; orphan tech prune after upsert/delete |
+| P1 | E2E ops | Nginx `admin_api_limit` 120r/m burst 60 for `/api/v1/admin/` (login still `auth_limit`) |
+| P2 | Admin i18n | Admin CMS chrome (nav, titles, primary actions) follows EN/TH locale |
+| P2 | Profile TH | Lite `profile.i18n.th` overlay for home headline/about/location/jobTitle when locale=th |
+| P2 | Vision e2e | Camera permission grant attempt; assert Start → running **or** readable error without crash |
+| P2 | Hero visual | Stronger contrast on `architecture-overview.svg` |
 
-- Chat e2e expected obsolete “Thanks — stored for review” → match reweight copy
-- Admin e2e flakes under Nginx `api_limit` after hardening burst → reload retries + `workers: 2`
-- TH home screenshot switched back to EN before capture → fixed in `capture-test-report.mjs`
+## Still intentional / out of scope
 
-## Open adjustments
-
-| Pri | Area | Issue | Suggested follow-up |
-|---|---|---|---|
-| P1 | Graph UI | Duplicate labels on canvas (e.g. Docker/Neo4j appear twice) | Dedupe Skill vs Technology display labels or merge sync extraction |
-| P1 | E2E ops | Running `verify_hardening` then full parallel Playwright trips API 429 | Prefer cool-down or `workers: 2` (done); optional raise admin whitelist |
-| P2 | i18n | After TH, CMS headline/experience stay English | Intentional ADR-013; bilingual CMS schema only if requested |
-| P2 | Admin | Admin chrome stays English when TH selected | Intentional; translate Admin only if requested |
-| P2 | Vision | Camera/inference not in automated/headless tour | Manual on Compose URL with mic/camera permission |
-| P2 | Hero visual | Architecture SVG can read as a faint empty panel on light paper | Increase SVG contrast or use a stronger cover for hero |
-
-## Out of scope
-
-Fine-tune cluster, bilingual Postgres fields, Kafka/pgvector/Genkit.
+- Full bilingual project CMS schema, fine-tune cluster, Kafka/pgvector/Genkit
+- Experience bullets remain English SoT (ADR-013)
+- Vision live inference still best verified manually with a real camera on Compose URL

@@ -5,6 +5,10 @@ const fixturePng = path.join(process.cwd(), 'tests', 'fixtures', 'upload-dot.png
 const adminEmail = process.env.ADMIN_EMAIL || 'admin@example.com';
 const adminPassword = process.env.ADMIN_PASSWORD || 'change-me';
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ai_portfolio_locale', 'en'));
+});
+
 async function adminLogin(page: import('@playwright/test').Page) {
   for (let attempt = 1; attempt <= 4; attempt++) {
     await page.goto('/admin/login');
@@ -20,6 +24,7 @@ async function adminLogin(page: import('@playwright/test').Page) {
     }
   }
 }
+
 
 test.describe('Admin CMS media', () => {
   test('login, upload image, see it in media library', async ({ page }) => {

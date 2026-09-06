@@ -1,8 +1,8 @@
 <section class="admin">
   <header class="admin__header">
     <div>
-      <h1>Media library</h1>
-      <p>Upload JPEG, PNG, WebP, GIF, or SVG (max 5&nbsp;MB). Served at <code>/media/…</code>.</p>
+      <h1>{{ 'admin.mediaTitle' | translate:locale.locale() }}</h1>
+      <p>{{ 'admin.mediaLede' | translate:locale.locale() }}</p>
     </div>
   </header>
 
@@ -17,11 +17,11 @@
 
   <div class="upload-bar">
     <label>
-      <span class="sr-only">Upload image</span>
+      <span class="sr-only">{{ 'admin.uploadImage' | translate:locale.locale() }}</span>
       <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml" (change)="onFile($event)" [disabled]="uploading()" />
     </label>
     @if (uploading()) {
-      <span>Uploading…</span>
+      <span>{{ 'admin.uploading' | translate:locale.locale() }}</span>
     }
   </div>
 
@@ -32,8 +32,12 @@
         <p>{{ asset.filename }}</p>
         <p>{{ asset.url }}</p>
         <div class="row-actions">
-          <button type="button" (click)="copyUrl(asset.url)">Copy URL</button>
-          <button type="button" class="danger" (click)="remove(asset)">Delete</button>
+          <button type="button" (click)="copyUrl(asset.url)">{{
+            'admin.copyUrl' | translate:locale.locale()
+          }}</button>
+          <button type="button" class="danger" (click)="remove(asset)">{{
+            'admin.delete' | translate:locale.locale()
+          }}</button>
         </div>
       </li>
     }

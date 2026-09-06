@@ -1,19 +1,30 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+
+import { LocaleService } from '../../core/locale.service';
+import { TranslatePipe } from '../../core/translate.pipe';
 
 @Component({
   selector: 'app-admin-nav',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, TranslatePipe],
   template: `
-    <nav class="admin-nav" aria-label="CMS">
+    <nav class="admin-nav" [attr.aria-label]="'admin.navAria' | translate:locale.locale()">
       <a routerLink="/admin" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }"
-        >Hub</a
+        >{{ 'admin.hub' | translate:locale.locale() }}</a
       >
-      <a routerLink="/admin/projects" routerLinkActive="is-active">Projects</a>
-      <a routerLink="/admin/skills" routerLinkActive="is-active">Skills</a>
-      <a routerLink="/admin/media" routerLinkActive="is-active">Media</a>
-      <a routerLink="/admin/profile" routerLinkActive="is-active">Profile</a>
+      <a routerLink="/admin/projects" routerLinkActive="is-active">{{
+        'admin.projects' | translate:locale.locale()
+      }}</a>
+      <a routerLink="/admin/skills" routerLinkActive="is-active">{{
+        'admin.skills' | translate:locale.locale()
+      }}</a>
+      <a routerLink="/admin/media" routerLinkActive="is-active">{{
+        'admin.media' | translate:locale.locale()
+      }}</a>
+      <a routerLink="/admin/profile" routerLinkActive="is-active">{{
+        'admin.profile' | translate:locale.locale()
+      }}</a>
     </nav>
   `,
   styles: `
@@ -37,4 +48,6 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
     }
   `,
 })
-export class AdminNavComponent {}
+export class AdminNavComponent {
+  readonly locale = inject(LocaleService);
+}

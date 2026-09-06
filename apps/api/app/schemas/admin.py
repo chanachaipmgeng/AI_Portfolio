@@ -92,6 +92,19 @@ class EducationItem(BaseModel):
     detail: str = ""
 
 
+class ProfileLocaleOverlay(BaseModel):
+    headline: str | None = None
+    jobTitle: str | None = None
+    location: str | None = None
+    company: str | None = None
+    about: list[str] | None = None
+
+
+class ProfileI18n(BaseModel):
+    th: ProfileLocaleOverlay | None = None
+    en: ProfileLocaleOverlay | None = None
+
+
 class ProfilePayload(BaseModel):
     name: str
     headline: str
@@ -105,3 +118,4 @@ class ProfilePayload(BaseModel):
     experience: list[ExperienceItem] = Field(default_factory=list)
     education: list[EducationItem] = Field(default_factory=list)
     certifications: list[str] = Field(default_factory=list)
+    i18n: ProfileI18n | None = None

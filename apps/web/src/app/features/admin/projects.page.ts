@@ -2,19 +2,22 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth.service';
+import { LocaleService } from '../../core/locale.service';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { AdminApi, AdminProject } from './admin.api';
 import { AdminNavComponent } from './admin-nav.component';
 
 @Component({
   selector: 'app-admin-projects-page',
   standalone: true,
-  imports: [RouterLink, AdminNavComponent],
+  imports: [RouterLink, AdminNavComponent, TranslatePipe],
   templateUrl: './projects.page.html',
   styleUrl: './admin-shared.scss',
 })
 export class AdminProjectsPage implements OnInit {
   private readonly adminApi = inject(AdminApi);
   private readonly auth = inject(AuthService);
+  readonly locale = inject(LocaleService);
 
   readonly projects = signal<AdminProject[]>([]);
   readonly error = signal<string | null>(null);

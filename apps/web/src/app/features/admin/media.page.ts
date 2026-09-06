@@ -1,17 +1,20 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 
+import { LocaleService } from '../../core/locale.service';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { AdminApi, MediaAsset } from './admin.api';
 import { AdminNavComponent } from './admin-nav.component';
 
 @Component({
   selector: 'app-admin-media-page',
   standalone: true,
-  imports: [AdminNavComponent],
+  imports: [AdminNavComponent, TranslatePipe],
   templateUrl: './media.page.html',
   styleUrl: './admin-shared.scss',
 })
 export class AdminMediaPage implements OnInit {
   private readonly adminApi = inject(AdminApi);
+  readonly locale = inject(LocaleService);
 
   readonly items = signal<MediaAsset[]>([]);
   readonly error = signal<string | null>(null);

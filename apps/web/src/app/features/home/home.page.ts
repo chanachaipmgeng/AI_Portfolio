@@ -1,4 +1,4 @@
-import { Component, OnInit, effect, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
@@ -7,7 +7,7 @@ import { ProfileApi } from '../../core/profile.api';
 import { ProjectsApi } from '../../core/projects.api';
 import { SeoService } from '../../core/seo.service';
 import { TranslatePipe } from '../../core/translate.pipe';
-import { PROFILE_FALLBACK, Profile } from '../../data/profile';
+import { PROFILE_FALLBACK, Profile, localizeProfile } from '../../data/profile';
 import { ProjectSummary } from '../../data/project.models';
 
 export interface Competency {
@@ -44,6 +44,11 @@ export class HomePage implements OnInit {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly projects = signal<ProjectSummary[]>([]);
+
+  /** Locale-aware public chrome fields (headline/about/location). */
+  readonly displayProfile = computed(() =>
+    localizeProfile(this.profile(), this.locale.locale()),
+  );
 
   readonly competencies: Competency[] = [
     {
@@ -110,7 +115,7 @@ export class HomePage implements OnInit {
       if (this.loading()) {
         return;
       }
-      this.seo.setHome(this.projects(), this.profile());
+      this.seo.setHome(this.projects(), this.displayProfile());
     });
   }
 
@@ -130,7 +135,7 @@ export class HomePage implements OnInit {
       next: ({ projects, profile }) => {
         this.projects.set(projects.items);
         this.profile.set(profile);
-        this.seo.setHome(projects.items, profile);
+        this.seo.setHome(projects.items, localizeProfile(profile, this.locale.locale()));
         this.loading.set(false);
         queueMicrotask(() => this.bindPreviewVideos());
       },

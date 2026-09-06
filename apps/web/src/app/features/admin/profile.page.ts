@@ -2,6 +2,8 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
+import { LocaleService } from '../../core/locale.service';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { Profile } from '../../data/profile';
 import { AdminApi } from './admin.api';
 import { AdminNavComponent } from './admin-nav.component';
@@ -9,13 +11,14 @@ import { AdminNavComponent } from './admin-nav.component';
 @Component({
   selector: 'app-admin-profile-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, AdminNavComponent],
+  imports: [ReactiveFormsModule, RouterLink, AdminNavComponent, TranslatePipe],
   templateUrl: './profile.page.html',
   styleUrl: './admin-shared.scss',
 })
 export class AdminProfilePage implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly adminApi = inject(AdminApi);
+  readonly locale = inject(LocaleService);
 
   readonly status = signal<string | null>(null);
   readonly error = signal<string | null>(null);

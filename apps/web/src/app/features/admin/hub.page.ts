@@ -2,19 +2,22 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth.service';
+import { LocaleService } from '../../core/locale.service';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { AdminApi } from './admin.api';
 import { AdminNavComponent } from './admin-nav.component';
 
 @Component({
   selector: 'app-admin-hub-page',
   standalone: true,
-  imports: [RouterLink, AdminNavComponent],
+  imports: [RouterLink, AdminNavComponent, TranslatePipe],
   templateUrl: './hub.page.html',
   styleUrl: './admin-shared.scss',
 })
 export class AdminHubPage implements OnInit {
   private readonly adminApi = inject(AdminApi);
   private readonly auth = inject(AuthService);
+  readonly locale = inject(LocaleService);
 
   readonly projectCount = signal(0);
   readonly skillCount = signal(0);

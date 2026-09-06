@@ -101,6 +101,16 @@ async def fetch_workspace() -> GraphWorkspace:
                 )
             )
 
+        # Hide Technology nodes that duplicate a Skill display name (Skill wins).
+        skill_labels = {n.label.lower() for n in nodes if n.type == "Skill"}
+        drop_ids = {
+            n.id
+            for n in nodes
+            if n.type == "Technology" and n.label.lower() in skill_labels
+        }
+        if drop_ids:
+            nodes = [n for n in nodes if n.id not in drop_ids]
+
         edges_result = await session.run(
             """
             MATCH (a)-[r]->(b)
@@ -117,6 +127,8 @@ async def fetch_workspace() -> GraphWorkspace:
         async for record in edges_result:
             source = str(record["source"])
             target = str(record["target"])
+            if source in drop_ids or target in drop_ids:
+                continue
             rel_type = str(record["type"])
             edges.append(
                 GraphEdge(

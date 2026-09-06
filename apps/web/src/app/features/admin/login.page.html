@@ -1,19 +1,21 @@
 <section class="login">
-  <h1>Admin CMS</h1>
-  <p>Sign in to manage projects, skills, and Neo4j sync.</p>
+  <h1>{{ 'admin.loginTitle' | translate:locale.locale() }}</h1>
+  <p>{{ 'admin.loginLede' | translate:locale.locale() }}</p>
 
   <form [formGroup]="form" (ngSubmit)="submit()">
     <label>
-      Email
+      {{ 'admin.email' | translate:locale.locale() }}
       <input type="email" formControlName="email" autocomplete="username" />
     </label>
     <label>
-      Password
+      {{ 'admin.password' | translate:locale.locale() }}
       <input type="password" formControlName="password" autocomplete="current-password" />
     </label>
     @if (error()) {
       <p class="error" role="alert">{{ error() }}</p>
     }
-    <button type="submit" [disabled]="submitting()">Sign in</button>
+    <button type="submit" [disabled]="submitting()">{{
+      'admin.signIn' | translate:locale.locale()
+    }}</button>
   </form>
 </section>

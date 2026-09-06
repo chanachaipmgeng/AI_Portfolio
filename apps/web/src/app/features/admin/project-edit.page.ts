@@ -2,13 +2,15 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
+import { LocaleService } from '../../core/locale.service';
+import { TranslatePipe } from '../../core/translate.pipe';
 import { AdminApi, AdminProject, ProjectWrite, Skill, SyncLog } from './admin.api';
 import { AdminNavComponent } from './admin-nav.component';
 
 @Component({
   selector: 'app-admin-project-edit-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, AdminNavComponent],
+  imports: [ReactiveFormsModule, RouterLink, AdminNavComponent, TranslatePipe],
   templateUrl: './project-edit.page.html',
   styleUrl: './project-edit.page.scss',
 })
@@ -17,6 +19,7 @@ export class AdminProjectEditPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly adminApi = inject(AdminApi);
+  readonly locale = inject(LocaleService);
 
   readonly isNew = signal(true);
   readonly projectId = signal<string | null>(null);

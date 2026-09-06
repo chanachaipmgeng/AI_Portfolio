@@ -1,12 +1,12 @@
 <section class="admin">
   <header class="admin__header">
     <div>
-      <h1>CMS Hub</h1>
-      <p>Manage portfolio content, media uploads, and Neo4j sync.</p>
+      <h1>{{ 'admin.hubTitle' | translate:locale.locale() }}</h1>
+      <p>{{ 'admin.hubLede' | translate:locale.locale() }}</p>
     </div>
     <div class="actions">
-      <a routerLink="/admin/projects/new">New project</a>
-      <button type="button" (click)="logout()">Log out</button>
+      <a routerLink="/admin/projects/new">{{ 'admin.newProject' | translate:locale.locale() }}</a>
+      <button type="button" (click)="logout()">{{ 'admin.logOut' | translate:locale.locale() }}</button>
     </div>
   </header>
 
@@ -20,42 +20,41 @@
     <li>
       <a routerLink="/admin/projects">
         <data [value]="projectCount()">{{ projectCount() }}</data>
-        <span>Projects</span>
+        <span>{{ 'admin.statProjects' | translate:locale.locale() }}</span>
       </a>
     </li>
     <li>
       <a routerLink="/admin/skills">
         <data [value]="skillCount()">{{ skillCount() }}</data>
-        <span>Skills</span>
+        <span>{{ 'admin.statSkills' | translate:locale.locale() }}</span>
       </a>
     </li>
     <li>
       <a routerLink="/admin/media">
         <data [value]="mediaCount()">{{ mediaCount() }}</data>
-        <span>Media</span>
+        <span>{{ 'admin.statMedia' | translate:locale.locale() }}</span>
       </a>
     </li>
     <li>
       <a routerLink="/admin/projects">
         <data [value]="pendingSync()">{{ pendingSync() }}</data>
-        <span>Sync pending / failed</span>
+        <span>{{ 'admin.statSync' | translate:locale.locale() }}</span>
       </a>
     </li>
     <li>
       <span>
         <data [value]="feedbackCount()">{{ feedbackCount() }}</data>
-        <span>Chat feedback</span>
+        <span>{{ 'admin.statFeedback' | translate:locale.locale() }}</span>
       </span>
     </li>
   </ul>
 
   <section class="feedback-preview" aria-labelledby="feedback-heading">
-    <h2 id="feedback-heading">Chat feedback → retrieval reweight</h2>
-    <p class="hint">
-      Downs soft-penalize cited sources in hybrid WRRF (not model training). Apply to refresh Redis
-      policy.
-    </p>
-    <button type="button" (click)="applyFeedbackPolicy()">Apply feedback policy</button>
+    <h2 id="feedback-heading">{{ 'admin.feedbackHeading' | translate:locale.locale() }}</h2>
+    <p class="hint">{{ 'admin.feedbackHint' | translate:locale.locale() }}</p>
+    <button type="button" (click)="applyFeedbackPolicy()">{{
+      'admin.applyFeedback' | translate:locale.locale()
+    }}</button>
     @if (applyStatus()) {
       <p class="hint" role="status">{{ applyStatus() }}</p>
     }
@@ -67,7 +66,7 @@
       </ul>
     }
     @if (recentFeedback().length) {
-      <h3>Recent</h3>
+      <h3>{{ 'admin.recent' | translate:locale.locale() }}</h3>
       <ul>
         @for (item of recentFeedback(); track item.createdAt + item.question) {
           <li>
@@ -79,8 +78,8 @@
   </section>
 
   <p class="hint">
-    <a routerLink="/admin/profile">Edit public profile</a>
+    <a routerLink="/admin/profile">{{ 'admin.editProfile' | translate:locale.locale() }}</a>
     ·
-    <a routerLink="/">View site</a>
+    <a routerLink="/">{{ 'admin.viewSite' | translate:locale.locale() }}</a>
   </p>
 </section>
