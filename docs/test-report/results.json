@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:18080",
-  "when": "2026-09-05T23:30:57.394Z",
+  "when": "2026-09-06T00:10:59.422421Z",
   "results": [
     {
       "id": "01-home",
@@ -17,8 +17,20 @@
       "file": "01-home.png"
     },
     {
+      "id": "01b-home-th",
+      "title": "Home (Thai locale)",
+      "url": "/",
+      "checks": [
+        "html[lang=th]",
+        "Thai nav Chat label"
+      ],
+      "status": "pass",
+      "notes": "TH active (html lang=th); recaptured after capture-script fix",
+      "file": "01b-home-th.png"
+    },
+    {
       "id": "02-case-hr",
-      "title": "Case study — HR / myHRPLUS",
+      "title": "Case study \u2014 HR / myHRPLUS",
       "url": "/work/enterprise-hr-dashboard",
       "checks": [
         "Six-Beat heading",
@@ -30,7 +42,7 @@
     },
     {
       "id": "03-case-ivap",
-      "title": "Case study — IVAP",
+      "title": "Case study \u2014 IVAP",
       "url": "/work/ai-vision-detection-pipelines",
       "checks": [
         "Six-Beat heading",
@@ -42,7 +54,7 @@
     },
     {
       "id": "04-case-graphrag",
-      "title": "Case study — GraphRAG",
+      "title": "Case study \u2014 GraphRAG",
       "url": "/work/graph-rag-portfolio-platform",
       "checks": [
         "Six-Beat heading",
@@ -54,7 +66,7 @@
     },
     {
       "id": "05-case-cicd",
-      "title": "Case study — CI/CD",
+      "title": "Case study \u2014 CI/CD",
       "url": "/work/testing-cicd-automation",
       "checks": [
         "Six-Beat heading",
@@ -70,7 +82,9 @@
       "url": "/graph",
       "checks": [
         "Workspace heading",
-        "Nodes counter"
+        "Nodes counter",
+        "Physics",
+        "Auto-Cluster"
       ],
       "status": "pass",
       "notes": "",
@@ -97,7 +111,7 @@
         "COOP/COEP isolation (manual note)"
       ],
       "status": "partial",
-      "notes": "UI OK — camera/inference not exercised in automated report",
+      "notes": "UI OK \u2014 camera/inference not exercised in automated report",
       "file": "08-vision.png"
     },
     {
@@ -115,7 +129,7 @@
     },
     {
       "id": "10-unknown-redirect",
-      "title": "Unknown path → home",
+      "title": "Unknown path \u2192 home",
       "url": "/this-route-does-not-exist-xyz",
       "checks": [
         "SPA fallback to home"
@@ -137,19 +151,32 @@
     },
     {
       "id": "12-admin-hub",
-      "title": "Admin — CMS Hub",
+      "title": "Admin \u2014 CMS Hub",
       "url": "/admin",
       "checks": [
         "Login",
-        "Hub heading"
+        "Hub heading",
+        "Apply feedback policy"
       ],
       "status": "pass",
       "notes": "",
       "file": "12-admin-hub.png"
     },
     {
+      "id": "12b-admin-project-new",
+      "title": "Admin \u2014 New project",
+      "url": "/admin/projects/new",
+      "checks": [
+        "Create form",
+        "Save control"
+      ],
+      "status": "pass",
+      "notes": "",
+      "file": "12b-admin-project-new.png"
+    },
+    {
       "id": "13-admin-projects",
-      "title": "Admin — Projects",
+      "title": "Admin \u2014 Projects",
       "url": "/admin/projects",
       "checks": [
         "Table",
@@ -161,7 +188,7 @@
     },
     {
       "id": "14-admin-project-edit",
-      "title": "Admin — Project edit",
+      "title": "Admin \u2014 Project edit",
       "url": "/admin/projects/:id",
       "checks": [
         "Edit form",
@@ -173,7 +200,7 @@
     },
     {
       "id": "15-admin-skills",
-      "title": "Admin — Skills",
+      "title": "Admin \u2014 Skills",
       "url": "/admin/skills",
       "checks": [
         "Create skill form",
@@ -185,7 +212,7 @@
     },
     {
       "id": "16-admin-media",
-      "title": "Admin — Media library",
+      "title": "Admin \u2014 Media library",
       "url": "/admin/media",
       "checks": [
         "Media heading",
@@ -197,7 +224,7 @@
     },
     {
       "id": "17-admin-profile",
-      "title": "Admin — Profile CMS",
+      "title": "Admin \u2014 Profile CMS",
       "url": "/admin/profile",
       "checks": [
         "Public profile form",

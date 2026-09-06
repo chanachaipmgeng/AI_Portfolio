@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Chat GraphRAG flow', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('ai_portfolio_locale', 'en');
+    });
+  });
+
   test('Ask yields assistant reply or readable rate-limit error', async ({ page }) => {
     await page.goto('/chat');
     await expect(page.getByRole('heading', { name: /Chat with my experience/i })).toBeVisible();
@@ -33,7 +39,7 @@ test.describe('Chat GraphRAG flow', () => {
       const helpful = page.getByRole('button', { name: 'Helpful' }).first();
       await expect(helpful).toBeVisible({ timeout: 10_000 });
       await helpful.click();
-      await expect(page.getByText(/Thanks — stored for review/i).first()).toBeVisible();
+      await expect(page.getByText(/Thanks — feeds retrieval reweight|Thanks — stored for review/i).first()).toBeVisible();
     } else {
       await expect(rateOrError).toContainText(/429|rate|limit|try again|too many/i);
     }

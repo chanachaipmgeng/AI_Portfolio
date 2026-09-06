@@ -99,4 +99,4 @@ These are **not** deferred backlog â€” they stay out of scope (see [roadmap.md](
 - Broader Playwright coverage (`chat-flow`, `admin-flow`, `admin-media`, `vision-isolation`)
 - Full CMS media + profile (Phase 8)
 - Micro-interactions + deferred wow (pose/SAB/TTS/server FA2/hover video/feedback loop)
-- Public EN/TH locale toggle + chat `locale` (ADR-013)
+- Public EN/TH locale toggle + chat `locale` (ADR-013)- Screenshot tour refresh includes TH home, graph Physics/Auto-Cluster, admin new + Apply feedback — see [qa-punch-list.md](./qa-punch-list.md)

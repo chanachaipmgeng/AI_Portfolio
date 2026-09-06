@@ -224,9 +224,27 @@ async function main() {
     url: '/',
     checks: ['Brand / hero', 'Featured work', 'Experience', 'Contact'],
   }, async () => {
+    await page.addInitScript(() => {
+      localStorage.setItem('ai_portfolio_locale', 'en');
+    });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { level: 1, name: /R&D Lead Developer/i }).waitFor();
     await page.getByRole('heading', { name: /Featured R&D work/i }).waitFor({ timeout: 15_000 });
+  });
+
+  await record(page, {
+    id: '01b-home-th',
+    title: 'Home (Thai locale)',
+    url: '/',
+    checks: ['html[lang=th]', 'Thai nav Chat label'],
+  }, async () => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.getByRole('button', { name: 'TH', exact: true }).click();
+    await page.waitForFunction(() => document.documentElement.lang === 'th');
+    await page.getByRole('link', { name: 'แชท', exact: true }).waitFor();
+    await page.getByRole('heading', { name: /สรุปผู้บริหาร|competencies|งาน R&D/i }).first().waitFor({
+      timeout: 10_000,
+    });
   });
 
   const caseStudies = [
@@ -254,11 +272,13 @@ async function main() {
     id: '06-graph',
     title: 'Knowledge graph',
     url: '/graph',
-    checks: ['Workspace heading', 'Nodes counter'],
+    checks: ['Workspace heading', 'Nodes counter', 'Physics', 'Auto-Cluster'],
   }, async () => {
     await page.goto('/graph', { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: /Skill|network/i }).waitFor({ timeout: 15_000 });
     await page.getByText('Nodes').waitFor();
+    await page.getByRole('button', { name: /Physics/i }).waitFor();
+    await page.getByRole('button', { name: /Auto-Cluster/i }).waitFor();
   });
 
   await record(page, {
@@ -332,9 +352,21 @@ async function main() {
     id: '12-admin-hub',
     title: 'Admin — CMS Hub',
     url: '/admin',
-    checks: ['Login', 'Hub heading'],
+    checks: ['Login', 'Hub heading', 'Apply feedback policy'],
   }, async () => {
     await adminLogin(page);
+    await page.getByRole('button', { name: /Apply feedback policy/i }).waitFor();
+  });
+
+  await record(page, {
+    id: '12b-admin-project-new',
+    title: 'Admin — New project',
+    url: '/admin/projects/new',
+    checks: ['Create form', 'Save control'],
+  }, async () => {
+    await page.goto('/admin/projects/new', { waitUntil: 'domcontentloaded' });
+    await page.getByRole('heading', { name: /New project|Create/i }).waitFor({ timeout: 15_000 });
+    await page.getByRole('button', { name: /Save|Create|sync/i }).first().waitFor();
   });
 
   await record(page, {
@@ -370,6 +402,13 @@ async function main() {
     await page.goto('/admin/skills', { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: 'Skills' }).waitFor();
     await page.getByRole('button', { name: /Create skill|Update skill/i }).waitFor();
+    for (let i = 0; i < 4; i += 1) {
+      const cell = page.getByRole('cell', { name: /Angular|FastAPI|TypeScript/i }).first();
+      if (await cell.isVisible().catch(() => false)) break;
+      await page.waitForTimeout(8_000);
+      await page.reload({ waitUntil: 'domcontentloaded' });
+      await page.getByRole('heading', { name: 'Skills' }).waitFor();
+    }
     await page.getByRole('cell', { name: /Angular|FastAPI|TypeScript/i }).first().waitFor({ timeout: 15_000 });
   });
 

@@ -11,6 +11,7 @@ Current system docs for **AI_Portfolio** (Phases 1–8 + polish: micro / deferre
 | [security.md](./security.md) | Ops / security | Isolation, headers, rate limits, media upload rules |
 | [runbook.md](./runbook.md) | Ops | Bring-up, volumes (`media_data`), verify, troubleshooting |
 | [testing.md](./testing.md) | QA | Smoke matrix, Playwright (lang toggle, admin-media), CI |
+| [qa-punch-list.md](./qa-punch-list.md) | QA | Latest Compose rebuild findings / open adjustments |
 | [test-report/index.html](./test-report/index.html) | QA | Browser screenshot tour (regenerate: `e2e` → `npm run test:report`) |
 | [roadmap.md](./roadmap.md) | Planning | Phase history (1–8) + polish waves |
 | [blueprint-alignment.md](./blueprint-alignment.md) | Reviewers | Vision-doc vs shipped stack (keep / skip / polish) |

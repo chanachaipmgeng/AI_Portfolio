@@ -74,14 +74,14 @@
     <p class="lede">เอกสารผลการทดสอบทุกหน้าจอผ่านเบราว์เซอร์ (Playwright Chromium) พร้อมแคปหน้าจอเต็มหน้า</p>
     <div class="summary">
       <span class="pill">Base: http://localhost:18080</span>
-      <span class="pill">เมื่อ: 2026-09-05T23:30:57.395Z</span>
-      <span class="pill pass">Pass 16</span>
+      <span class="pill">เมื่อ: 2026-09-06T00:06:16.461Z</span>
+      <span class="pill pass">Pass 18</span>
       <span class="pill partial">Partial 1</span>
       <span class="pill fail">Fail 0</span>
-      <span class="pill">Total 17</span>
+      <span class="pill">Total 19</span>
     </div>
     <nav class="toc" aria-label="สารบัญ">
-      <a href="#01-home">Home</a><a href="#02-case-hr">Case study — HR / myHRPLUS</a><a href="#03-case-ivap">Case study — IVAP</a><a href="#04-case-graphrag">Case study — GraphRAG</a><a href="#05-case-cicd">Case study — CI/CD</a><a href="#06-graph">Knowledge graph</a><a href="#07-chat">Chat (Ask flow)</a><a href="#08-vision">Vision playground (UI)</a><a href="#09-resume">Resume (print HTML)</a><a href="#10-unknown-redirect">Unknown path → home</a><a href="#11-admin-unauth">Admin guard (logged out)</a><a href="#12-admin-hub">Admin — CMS Hub</a><a href="#13-admin-projects">Admin — Projects</a><a href="#14-admin-project-edit">Admin — Project edit</a><a href="#15-admin-skills">Admin — Skills</a><a href="#16-admin-media">Admin — Media library</a><a href="#17-admin-profile">Admin — Profile CMS</a>
+      <a href="#01-home">Home</a><a href="#01b-home-th">Home (Thai locale)</a><a href="#02-case-hr">Case study — HR / myHRPLUS</a><a href="#03-case-ivap">Case study — IVAP</a><a href="#04-case-graphrag">Case study — GraphRAG</a><a href="#05-case-cicd">Case study — CI/CD</a><a href="#06-graph">Knowledge graph</a><a href="#07-chat">Chat (Ask flow)</a><a href="#08-vision">Vision playground (UI)</a><a href="#09-resume">Resume (print HTML)</a><a href="#10-unknown-redirect">Unknown path → home</a><a href="#11-admin-unauth">Admin guard (logged out)</a><a href="#12-admin-hub">Admin — CMS Hub</a><a href="#12b-admin-project-new">Admin — New project</a><a href="#13-admin-projects">Admin — Projects</a><a href="#14-admin-project-edit">Admin — Project edit</a><a href="#15-admin-skills">Admin — Skills</a><a href="#16-admin-media">Admin — Media library</a><a href="#17-admin-profile">Admin — Profile CMS</a>
     </nav>
     <article class="card" id="01-home">
   <header>
@@ -92,6 +92,16 @@
   <ul><li>Brand / hero</li><li>Featured work</li><li>Experience</li><li>Contact</li></ul>
   
   <div class="shot"><a href="screenshots/01-home.png" target="_blank" rel="noopener"><img src="screenshots/01-home.png" alt="Home" loading="lazy" /></a></div>
+</article>
+<article class="card" id="01b-home-th">
+  <header>
+    <span class="badge pass">pass</span>
+    <h2>Home (Thai locale)</h2>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/" target="_blank" rel="noopener">/</a></p>
+  <ul><li>html[lang=th]</li><li>Thai nav Chat label</li></ul>
+  
+  <div class="shot"><a href="screenshots/01b-home-th.png" target="_blank" rel="noopener"><img src="screenshots/01b-home-th.png" alt="Home (Thai locale)" loading="lazy" /></a></div>
 </article>
 <article class="card" id="02-case-hr">
   <header>
@@ -139,7 +149,7 @@
     <h2>Knowledge graph</h2>
   </header>
   <p class="meta"><a href="http://localhost:18080/graph" target="_blank" rel="noopener">/graph</a></p>
-  <ul><li>Workspace heading</li><li>Nodes counter</li></ul>
+  <ul><li>Workspace heading</li><li>Nodes counter</li><li>Physics</li><li>Auto-Cluster</li></ul>
   
   <div class="shot"><a href="screenshots/06-graph.png" target="_blank" rel="noopener"><img src="screenshots/06-graph.png" alt="Knowledge graph" loading="lazy" /></a></div>
 </article>
@@ -199,9 +209,19 @@
     <h2>Admin — CMS Hub</h2>
   </header>
   <p class="meta"><a href="http://localhost:18080/admin" target="_blank" rel="noopener">/admin</a></p>
-  <ul><li>Login</li><li>Hub heading</li></ul>
+  <ul><li>Login</li><li>Hub heading</li><li>Apply feedback policy</li></ul>
   
   <div class="shot"><a href="screenshots/12-admin-hub.png" target="_blank" rel="noopener"><img src="screenshots/12-admin-hub.png" alt="Admin — CMS Hub" loading="lazy" /></a></div>
+</article>
+<article class="card" id="12b-admin-project-new">
+  <header>
+    <span class="badge pass">pass</span>
+    <h2>Admin — New project</h2>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/admin/projects/new" target="_blank" rel="noopener">/admin/projects/new</a></p>
+  <ul><li>Create form</li><li>Save control</li></ul>
+  
+  <div class="shot"><a href="screenshots/12b-admin-project-new.png" target="_blank" rel="noopener"><img src="screenshots/12b-admin-project-new.png" alt="Admin — New project" loading="lazy" /></a></div>
 </article>
 <article class="card" id="13-admin-projects">
   <header>
