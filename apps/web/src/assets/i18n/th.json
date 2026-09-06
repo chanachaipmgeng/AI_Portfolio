@@ -158,7 +158,10 @@
     "project": "โปรเจกต์",
     "technology": "เทคโนโลยี",
     "hint": "ลากโหนด — เพื่อนบ้านยืดด้วย ForceAtlas2 สด ขนาด = degree centrality Auto-Cluster สลับสีชุมชน Leiden กับชนิด",
-    "community": "ชุมชน {{id}}"
+    "community": "ชุมชน {{id}}",
+    "projects": "โปรเจกต์",
+    "focusProject": "โฟกัส {{label}}",
+    "fitView": "จัดมุมมอง"
   },
   "vision": {
     "eyebrow": "คอมพิวเตอร์วิชันที่ขอบ",

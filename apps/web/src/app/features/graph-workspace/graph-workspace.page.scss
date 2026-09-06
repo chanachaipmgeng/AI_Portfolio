@@ -144,6 +144,51 @@ h1 {
   line-height: 1.5;
 }
 
+.project-jump {
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--brand) 12%, transparent);
+
+  h2 {
+    margin: 0 0 0.55rem;
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 1.05rem;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  li {
+    display: block;
+  }
+}
+
+.jump {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 0.35rem 0.15rem;
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--brand);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--accent);
+  }
+}
+
 .selection {
   margin-top: 1.25rem;
   padding-top: 1rem;

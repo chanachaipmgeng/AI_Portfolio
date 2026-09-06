@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-labelledby="title desc">
+  <title id="title">DGF YNEX architecture sketch</title>
+  <desc id="desc">Angular enterprise SPA with seven business modules calling four microservice APIs through a gateway under JWT RBAC.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eef2f6"/>
+      <stop offset="100%" stop-color="#e4ebe7"/>
+    </linearGradient>
+    <filter id="soft" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#15202b" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="960" height="640" fill="url(#bg)"/>
+  <g filter="url(#soft)">
+    <rect x="40" y="50" width="880" height="100" rx="6" fill="#f7faf8" stroke="#15202b" stroke-width="2.5"/>
+    <rect x="40" y="190" width="120" height="90" rx="6" fill="#f7faf8" stroke="#1f6b5c" stroke-width="2"/>
+    <rect x="175" y="190" width="120" height="90" rx="6" fill="#f7faf8" stroke="#1f6b5c" stroke-width="2"/>
+    <rect x="310" y="190" width="120" height="90" rx="6" fill="#f7faf8" stroke="#1f6b5c" stroke-width="2"/>
+    <rect x="445" y="190" width="120" height="90" rx="6" fill="#f7faf8" stroke="#1f6b5c" stroke-width="2"/>
+    <rect x="580" y="190" width="120" height="90" rx="6" fill="#f7faf8" stroke="#1f6b5c" stroke-width="2"/>
+    <rect x="715" y="190" width="100" height="90" rx="6" fill="#f7faf8" stroke="#1f6b5c" stroke-width="2"/>
+    <rect x="830" y="190" width="90" height="90" rx="6" fill="#f7faf8" stroke="#1f6b5c" stroke-width="2"/>
+    <rect x="200" y="330" width="560" height="80" rx="6" fill="#f7faf8" stroke="#b35c2a" stroke-width="2.5"/>
+    <rect x="80" y="460" width="180" height="110" rx="6" fill="#f7faf8" stroke="#3a6ea5" stroke-width="2.5"/>
+    <rect x="290" y="460" width="180" height="110" rx="6" fill="#f7faf8" stroke="#3a6ea5" stroke-width="2.5"/>
+    <rect x="500" y="460" width="180" height="110" rx="6" fill="#f7faf8" stroke="#3a6ea5" stroke-width="2.5"/>
+    <rect x="710" y="460" width="180" height="110" rx="6" fill="#f7faf8" stroke="#3a6ea5" stroke-width="2.5"/>
+  </g>
+  <g fill="none" stroke="#15202b" stroke-width="2" stroke-linecap="round">
+    <path d="M480 150v40"/>
+    <path d="M480 280v50"/>
+    <path d="M170 540h120M380 540h120M590 540h120"/>
+  </g>
+  <g font-family="Sora, system-ui, sans-serif" fill="#15202b">
+    <text x="60" y="95" font-size="20" font-weight="700">DGF / YNEX Angular 17 SPA</text>
+    <text x="60" y="122" font-size="13" fill="#243447">Tailwind + Angular Material · JWT RBAC · RxJS</text>
+    <text x="55" y="230" font-size="13" font-weight="700">Common</text>
+    <text x="190" y="230" font-size="13" font-weight="700">Install</text>
+    <text x="330" y="230" font-size="13" font-weight="700">Service</text>
+    <text x="475" y="230" font-size="13" font-weight="700">Sale</text>
+    <text x="600" y="230" font-size="13" font-weight="700">Product</text>
+    <text x="730" y="230" font-size="12" font-weight="700">Presale</text>
+    <text x="840" y="230" font-size="12" font-weight="700">Mkt</text>
+    <text x="230" y="378" font-size="18" font-weight="700">API Gateway</text>
+    <text x="420" y="378" font-size="13" fill="#243447">REST · interceptors · permissions</text>
+    <text x="100" y="505" font-size="15" font-weight="700">Common API</text>
+    <text x="115" y="530" font-size="12" fill="#243447">:8110</text>
+    <text x="310" y="505" font-size="15" font-weight="700">Installer API</text>
+    <text x="330" y="530" font-size="12" fill="#243447">:8120</text>
+    <text x="525" y="505" font-size="15" font-weight="700">Support API</text>
+    <text x="545" y="530" font-size="12" fill="#243447">:8130</text>
+    <text x="735" y="505" font-size="15" font-weight="700">Product API</text>
+    <text x="755" y="530" font-size="12" fill="#243447">:8140</text>
+  </g>
+  <text x="40" y="620" font-size="11" fill="#5a6a7a" font-family="Sora, system-ui, sans-serif">Public sketch only - SAP credentials and customer records stay private.</text>
+</svg>

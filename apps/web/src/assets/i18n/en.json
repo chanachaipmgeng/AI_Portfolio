@@ -158,7 +158,10 @@
     "project": "Project",
     "technology": "Technology",
     "hint": "Drag a node — neighbors spring via live ForceAtlas2. Size = degree centrality. Auto-Cluster tweens Leiden communities vs type colors.",
-    "community": "community {{id}}"
+    "community": "community {{id}}",
+    "projects": "Projects",
+    "focusProject": "Focus {{label}}",
+    "fitView": "Fit view"
   },
   "vision": {
     "eyebrow": "Edge computer vision",

@@ -35,6 +35,9 @@ DEFAULT_PROFILE = {
                 "Analyze and design solutions for customer satisfaction.",
                 "Design systems, UX/UI, databases, and web prototypes from requirements.",
                 "Develop web applications and lead Front-End R&D direction.",
+                "Delivered Planetarium eTicket (Angular + FastAPI + SQL Server) with seat-hold, QR payment, and admin recover flows.",
+                "Built IVAP multi-tenant video analytics (Angular zoneless + FastAPI + GPU workers) with YOLO/InsightFace pipelines and ops SLOs.",
+                "Led DGF/YNEX enterprise Angular frontend across 7 business modules with JWT RBAC and four backend microservice APIs.",
             ],
         },
         {
@@ -100,13 +103,54 @@ async def ensure_profile(session: AsyncSession) -> None:
         await session.commit()
         return
 
-    # Merge Thai i18n block when missing (existing DBs from earlier seeds).
+    from sqlalchemy.orm.attributes import flag_modified
+
     payload = dict(row.payload or {})
+    changed = False
+
+    # Merge Thai i18n block when missing (existing DBs from earlier seeds).
     th = (payload.get("i18n") or {}).get("th") if isinstance(payload.get("i18n"), dict) else None
     if not th:
-        from sqlalchemy.orm.attributes import flag_modified
-
         payload["i18n"] = DEFAULT_PROFILE.get("i18n", {})
+        changed = True
+
+    # Soft-merge new seed experience bullets (e.g. eTicket) without wiping CMS edits.
+    seed_jobs = DEFAULT_PROFILE.get("experience") or []
+    jobs = list(payload.get("experience") or [])
+    if isinstance(seed_jobs, list) and isinstance(jobs, list):
+        for seed_job in seed_jobs:
+            if not isinstance(seed_job, dict):
+                continue
+            title = str(seed_job.get("title") or "")
+            seed_bullets = [
+                str(b).strip()
+                for b in (seed_job.get("bullets") or [])
+                if str(b).strip()
+            ]
+            if not title or not seed_bullets:
+                continue
+            match = next(
+                (
+                    j
+                    for j in jobs
+                    if isinstance(j, dict) and str(j.get("title") or "") == title
+                ),
+                None,
+            )
+            if match is None:
+                continue
+            existing_bullets = [
+                str(b).strip() for b in (match.get("bullets") or []) if str(b).strip()
+            ]
+            merged = list(existing_bullets)
+            for bullet in seed_bullets:
+                if bullet not in merged:
+                    merged.append(bullet)
+                    changed = True
+            match["bullets"] = merged
+        payload["experience"] = jobs
+
+    if changed:
         row.payload = payload
         flag_modified(row, "payload")
         await session.commit()
@@ -271,6 +315,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             ("FastAPI", "fastapi", "Backend"),
             ("Spring Boot", "spring-boot", "Backend"),
             ("PostgreSQL", "postgresql", "Data"),
+            ("SQL Server", "sql-server", "Data"),
             ("Neo4j", "neo4j", "Data"),
             ("GraphRAG", "graphrag", "AI"),
             ("YOLOv8", "yolov8", "AI"),
@@ -279,6 +324,14 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             ("Docker", "docker", "DevOps"),
             ("Playwright", "playwright", "QA"),
             ("Azure AD", "azure-ad", "Security"),
+            ("Payment Gateway", "payment-gateway", "Integrations"),
+            ("Redis", "redis", "Data"),
+            ("pgvector", "pgvector", "Data"),
+            ("NVIDIA Triton", "triton", "AI"),
+            ("ECharts", "echarts", "Frontend"),
+            ("Angular Material", "angular-material", "Frontend"),
+            ("RxJS", "rxjs", "Frontend"),
+            ("Bitbucket Pipelines", "bitbucket", "DevOps"),
         ],
     )
 
@@ -340,36 +393,58 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         slug="ai-vision-detection-pipelines",
         title="Intelligent Video Analytics Platform (IVAP)",
         summary=(
-            "Multi-tenant video analytics SaaS — cascading YOLOv8/InsightFace pipelines, RBAC, "
-            "Zoneless Angular dashboards, camera streaming, and GPU-accelerated inference workers."
+            "Multi-tenant CCTV analytics SaaS (AI_VISION) - Angular 21 zoneless ops UI, FastAPI "
+            "gateway, GPU inference/training workers (YOLOv8 + InsightFace), Redis event path, and "
+            "optional Triton / MediaMTX / Kafka / ClickHouse behind feature flags."
         ),
         problem_context=(
-            "Situation: Product and security teams needed real-time detection and recognition "
-            "that could scale across tenants and camera protocols without saturating GPU capacity."
+            "Situation: Security and operations teams needed real-time detection and face recognition "
+            "across many camera protocols and tenants without saturating GPUs, plus RBAC, live wall/map "
+            "ops, retention, and outbound alerts that stay reliable under load."
         ),
         role_scope=(
-            "Task: R&D / full-stack owner — designed AI pipelines, multi-tenant security, frontend "
-            "operations UI, streaming playback, and infrastructure monitoring for production load."
+            "Task: Full-stack / R&D owner for IVAP - Angular Material shell and SignalStores, FastAPI "
+            "multi-tenant API + WebSocket, inference and training workers, AI Studio, Command Center "
+            "(map/wall), face enrollment, PPE/object pipelines, and Prometheus/Grafana observability."
         ),
         quantified_results=[
-            {"label": "Cascading models", "value": "2+", "unit": "YOLOv8 + InsightFace"},
-            {"label": "Camera protocols", "value": "4", "unit": "RTSP/RTMP/HTTP/GB28181"},
-            {"label": "Worker observability", "value": "Prom+Grafana", "unit": "GPU Docker workers"},
+            {"label": "API availability SLO", "value": "99.9%", "unit": "30-day window"},
+            {"label": "API latency SLO", "value": "95%", "unit": "requests <= 500ms"},
+            {"label": "Event e2e latency", "value": "p95 < 5s", "unit": "detect to persist/notify"},
+            {"label": "Product surface", "value": "~50", "unit": "screens; Alembic head 044"},
         ],
         methodology=(
-            "Action: Built cascading multi-model pipelines (YOLOv8, InsightFace) with JSONB configs "
-            "and an AI Studio for model management / YOLO fine-tuning. Frontend on Zoneless Angular "
-            "with Tailwind and ECharts. Multi-protocol cameras (RTSP, RTMP, HTTP, GB28181) with HLS.js "
-            "playback, clip buffers, and WebSocket alerts (LINE/Telegram/Discord). Docker Compose "
-            "workers with frame-skip optimization, pipeline scheduling, Prometheus/Grafana, and "
-            "automated retention. Embeddings/search via PostgreSQL (pgvector)."
+            "Action: Cameras (RTSP/RTMP/HTTP/file/browser ingest) feed pipelines with JSON ai_config, "
+            "ROI polygons, schedules, and cascade smart-crop. Redis carries task queues and an events "
+            "stream (XREADGROUP + fanout) into FastAPI event_consumer for partition inserts, heatmap MV "
+            "refresh, and notify channels (LINE/Telegram/Discord/webhook/email). Face enrollment stores "
+            "embeddings in PostgreSQL 16 + pgvector; YOLO/InsightFace run on GPU workers with shared "
+            "model cache, optional NVDEC, and optional NVIDIA Triton. AI Studio covers playground, "
+            "datasets, and YOLO training workers. Frontend is Angular 21 zoneless + Signals, NgRx "
+            "SignalStore, Tailwind/M3 shell, HLS.js / WebSocket JPEG / optional MediaMTX WHEP, ECharts, "
+            "and ngx-translate. Docker Compose ships api, workers, PgBouncer, Redis, MediaMTX, Prom/"
+            "Grafana; Kafka KRaft and ClickHouse stay feature-flagged for durable broker / OLAP - not "
+            "copied into this portfolio monorepo."
         ),
         lessons_learned=(
-            "Result: A production-shaped story from camera → GPU worker → embeddings → ops dashboard. "
-            "This portfolio also ships an on-device YOLOv8 playground so interviewers can feel "
-            "WebGPU/WASM trade-offs live without accessing proprietary IVAP source."
+            "Result: A production-shaped path from camera to GPU worker to events to ops dashboard, "
+            "with worker start/stop ack lifecycles and separate stream vs AI FPS to protect GPUs. "
+            "This portfolio ships an on-device YOLOv8 playground at /vision so interviewers can feel "
+            "WebGPU/WASM trade-offs without accessing proprietary IVAP source or tenant data."
         ),
-        skill_slugs=["yolov8", "insightface", "fastapi", "postgresql", "docker"],
+        skill_slugs=[
+            "angular",
+            "typescript",
+            "fastapi",
+            "postgresql",
+            "pgvector",
+            "redis",
+            "yolov8",
+            "insightface",
+            "triton",
+            "echarts",
+            "docker",
+        ],
         skills=skills,
         cover_image_url="/assets/architecture-vision.svg",
         preview_video_url="/assets/previews/feature-loop.webm",
@@ -377,15 +452,31 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         featured_rank=2,
         artifacts=[
             {
-                "title": "Vision pipeline schematic",
+                "title": "IVAP topology (public sketch)",
                 "kind": ArtifactKind.DIAGRAM.value,
                 "url": "/assets/architecture-vision.svg",
                 "alt_text": (
-                    "Flow from camera capture through edge inference models to backend embedding "
-                    "storage and dashboard consumers."
+                    "Public diagram of Angular ops UI, FastAPI gateway, PostgreSQL with pgvector, "
+                    "Redis queues, and GPU inference/training workers with optional Triton and MediaMTX."
                 ),
-                "caption": "Try the live /vision playground for browser-side YOLOv8 inference.",
-            }
+                "caption": (
+                    "Public architecture only - production secrets, tenant media, and customer PII stay private."
+                ),
+            },
+            {
+                "title": "On-device YOLO playground",
+                "kind": ArtifactKind.LINK.value,
+                "url": "/vision",
+                "alt_text": "Link to the portfolio browser-side YOLOv8 vision playground.",
+                "caption": "WebGPU/WASM inference demo for interviewers without IVAP source access.",
+            },
+            {
+                "title": "Six-Beat case study",
+                "kind": ArtifactKind.LINK.value,
+                "url": "/work/ai-vision-detection-pipelines",
+                "alt_text": "Case study page for the Intelligent Video Analytics Platform.",
+                "caption": "Narrative distilled from AI_VISION architecture, SLO, and full-stack docs.",
+            },
         ],
     )
 
@@ -483,8 +574,8 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         skills=skills,
         cover_image_url="/assets/architecture-cicd.svg",
         preview_video_url="/assets/previews/feature-loop.webm",
-        featured=True,
-        featured_rank=4,
+        featured=False,
+        featured_rank=None,
         artifacts=[
             {
                 "title": "CI / quality-gate topology",
@@ -502,6 +593,157 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
                 "url": "https://github.com/chanachaipmgeng/AI_Portfolio/actions",
                 "alt_text": "Link to GitHub Actions workflows for this portfolio repository.",
                 "caption": "verify_all + Playwright gate every push.",
+            },
+        ],
+    )
+
+    await _ensure_project(
+        session,
+        slug="dgf-enterprise-ynex",
+        title="DGF Enterprise Ops Platform (YNEX)",
+        summary=(
+            "Enterprise business-management SPA (DGF/YNEX) on Angular 17 - seven domain modules "
+            "for install, service tickets, sales, product, presale, and marketing, talking to four "
+            "microservice APIs behind JWT RBAC."
+        ),
+        problem_context=(
+            "Situation: An installation-and-service company needed one web ops console so install, "
+            "after-sales, sales, product, and marketing teams could work from shared masters without "
+            "losing role boundaries or duplicating SAP-fed data entry."
+        ),
+        role_scope=(
+            "Task: Frontend owner for the YNEX Angular app - feature modules, shared Material/"
+            "Tailwind UI, auth/guards/permissions, HTTP interceptors, dashboards, ticket workflows, "
+            "install file uploads, and Bitbucket pipeline delivery."
+        ),
+        quantified_results=[
+            {"label": "Business modules", "value": "7", "unit": "routed domains"},
+            {"label": "Backend APIs", "value": "4", "unit": "microservices via gateway"},
+            {"label": "Angular / Material", "value": "17.1", "unit": "TypeScript 5.2 SPA"},
+            {"label": "Access model", "value": "RBAC", "unit": "JWT + route guards"},
+        ],
+        methodology=(
+            "Action: Built a modular monolithic Angular 17 frontend (Tailwind + Angular Material, "
+            "RxJS/BehaviorSubject state) with lazy-loaded domains: Common (users/org/SAP import), "
+            "Install (projects, contractors, schedules, file upload), Service (tickets/claims), "
+            "Sale, Product, Presale, and Marketing (including lead-lost reasons). Integrated four "
+            "REST microservices (Common 8110, Installer 8120, Support 8130, Product 8140) through "
+            "shared HTTP services, JWT interceptors, and permission flags (view/create/edit/remove). "
+            "Ops surfaces include ECharts dashboards, ticket type/search/status rules, Google Maps/"
+            "Leaflet where needed, and Bitbucket Pipelines for CI. Bundle work moved heavy libs to "
+            "lazy routes and trimmed unused spreadsheet/moment weight."
+        ),
+        lessons_learned=(
+            "Result: Department workflows stay in one SPA while authorization stays route- and "
+            "permission-scoped. Interview story emphasizes modular FE boundaries against a multi-API "
+            "backend - without exposing customer data, SAP credentials, or proprietary templates."
+        ),
+        skill_slugs=[
+            "angular",
+            "typescript",
+            "angular-material",
+            "rxjs",
+            "echarts",
+            "bitbucket",
+        ],
+        skills=skills,
+        cover_image_url="/assets/architecture-dgf.svg",
+        preview_video_url="/assets/previews/feature-loop.webm",
+        featured=True,
+        featured_rank=4,
+        artifacts=[
+            {
+                "title": "DGF module topology",
+                "kind": ArtifactKind.DIAGRAM.value,
+                "url": "/assets/architecture-dgf.svg",
+                "alt_text": (
+                    "Public diagram of the Angular YNEX SPA with seven business modules calling "
+                    "four microservice APIs through a gateway under JWT RBAC."
+                ),
+                "caption": "Public architecture only - customer data and SAP credentials stay private.",
+            },
+            {
+                "title": "Six-Beat case study",
+                "kind": ArtifactKind.LINK.value,
+                "url": "/work/dgf-enterprise-ynex",
+                "alt_text": "Case study page for the DGF Enterprise Ops Platform.",
+                "caption": "Narrative distilled from DGF architecture and module docs.",
+            },
+        ],
+    )
+
+    await _ensure_project(
+        session,
+        slug="planetarium-eticket-booking",
+        title="eTicket - Planetarium Booking Platform",
+        summary=(
+            "Production eTicket booking for Planetarium shows — Angular seat maps, FastAPI booking "
+            "lifecycle, SQL Server domain model, and CPW QR payments with timed seat holds."
+        ),
+        problem_context=(
+            "Situation: Venue operators needed reliable online booking where seats cannot double-sell, "
+            "QR payment windows stay aligned with hold timeouts, and admins can recover paid bookings "
+            "without corrupting the seat map."
+        ),
+        role_scope=(
+            "Task: Full-stack owner across eTicket-Web (Angular) and eTicket-API (FastAPI) — booking "
+            "CRUD, seat hold/release, payment status handling, admin mark-paid/refund/restore, and "
+            "DEV/UAT/PRD delivery discipline."
+        ),
+        quantified_results=[
+            {"label": "Seat hold / QR TTL", "value": "10", "unit": "minutes (PAYMENT_TIMEOUT)"},
+            {"label": "Expire sweep", "value": "60s", "unit": "job + startup cleanup"},
+            {"label": "Environments", "value": "DEV/UAT/PRD", "unit": "branched API + Web"},
+            {"label": "Services", "value": "2", "unit": "Angular SPA + FastAPI"},
+        ],
+        methodology=(
+            "Action: Modeled Event → Showtime → Zone/Seat → Booking → Ticket/BookedSeat → Payment. "
+            "Only pending/paid bookings hold seats; cancel/expire/refund delete tickets and booked "
+            "seats rather than flipping status alone. FastAPI sets expires_at to match QR TTL, runs "
+            "expire_pending_bookings on a 60s cadence, and promotes gateway-completed payments to paid "
+            "instead of falsely expiring them. Angular covers seat selection, my-bookings, admin "
+            "booking manage (mark paid / refund / restore-paid), and QR modals. SQL Server is the "
+            "transactional store; CPW is the payment gateway. E2E screen guides and booking-hold "
+            "regression tests guard the seat invariants."
+        ),
+        lessons_learned=(
+            "Result: Seat inventory stays consistent under cancel, timeout, and admin recovery paths. "
+            "Interview story emphasizes hold invariants, payment/gateway race handling, and "
+            "environment-separated API/Web deploys — without exposing production secrets or customer data."
+        ),
+        skill_slugs=[
+            "angular",
+            "typescript",
+            "fastapi",
+            "sql-server",
+            "payment-gateway",
+            "playwright",
+            "docker",
+        ],
+        skills=skills,
+        cover_image_url="/assets/architecture-eticket.svg",
+        preview_video_url="/assets/previews/feature-loop.webm",
+        featured=True,
+        featured_rank=5,
+        artifacts=[
+            {
+                "title": "eTicket booking topology",
+                "kind": ArtifactKind.DIAGRAM.value,
+                "url": "/assets/architecture-eticket.svg",
+                "alt_text": (
+                    "Public diagram of Angular booking UI and FastAPI services with SQL Server, "
+                    "seat-hold lifecycle, and CPW QR payment."
+                ),
+                "caption": (
+                    "Public architecture only — production .env, CPW keys, and customer PII stay private."
+                ),
+            },
+            {
+                "title": "Booking lifecycle notes",
+                "kind": ArtifactKind.LINK.value,
+                "url": "/work/planetarium-eticket-booking",
+                "alt_text": "Case study page for the Planetarium eTicket platform.",
+                "caption": "Six-Beat narrative distilled from the eTicket SYSTEM docs.",
             },
         ],
     )

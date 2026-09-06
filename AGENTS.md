@@ -14,7 +14,7 @@ Guidance for coding agents working in this monorepo.
 | `e2e/` | Playwright |
 | `scripts/` | `verify_*.py`, model fetch |
 | `.cursor/rules/` | Persistent project rules |
-| `.cursor/skills/` | Project agent skills |
+| `.cursor/skills/` | Project agent skills (`enrich-case-study`, i18n, verify, OpenAPI sync) |
 
 ## Hard constraints
 
@@ -25,6 +25,7 @@ Guidance for coding agents working in this monorepo.
 - Public UI is EN/TH (ADR-013); Admin + CMS SoT content stay English unless a bilingual schema is requested.
 - Chat Voice = Gemini STT (preferred) or Whisper → text → GraphRAG Ask; do not ship audio→answer that skips retrieval.
 - Prefer editing OpenAPI + `docs/api.md` / `docs/frontend.md` when changing public contracts or chrome.
+- Importing experience from another local repo: follow [docs/case-study-intake.md](docs/case-study-intake.md) and skill `enrich-case-study`.
 - Default chat model: `GEMINI_MODEL=gemini-flash-latest` (retired `gemini-1.5-flash` returns 404 on current AI Studio keys).
 
 ## Local demo

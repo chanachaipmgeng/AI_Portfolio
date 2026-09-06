@@ -107,6 +107,8 @@ export class HomePage implements OnInit {
     'ai-vision-detection-pipelines': '/assets/architecture-vision.svg',
     'graph-rag-portfolio-platform': '/assets/architecture-overview.svg',
     'testing-cicd-automation': '/assets/architecture-cicd.svg',
+    'dgf-enterprise-ynex': '/assets/architecture-dgf.svg',
+    'planetarium-eticket-booking': '/assets/architecture-eticket.svg',
   };
 
   constructor() {

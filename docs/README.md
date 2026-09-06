@@ -4,6 +4,7 @@ Current system docs for **AI_Portfolio** (Phases 1–8 + polish: micro / deferre
 
 | Document | Audience | Contents |
 |---|---|---|
+| [case-study-intake.md](./case-study-intake.md) | You / agents | Checklist + Six-Beat template to import experience from other repos (e.g. eTicket) |
 | [architecture.md](./architecture.md) | Architects / reviewers | Topology, pillars, media volume, monorepo, ADRs (incl. ADR-013 i18n) |
 | [data-model.md](./data-model.md) | Backend | PostgreSQL ER (incl. media/profile/`preview_video_url`), Neo4j, Redis, sync |
 | [api.md](./api.md) | Frontend / integrators | HTTP endpoints, profile, media, feedback, chat `locale`, SSE `status`, Gemini/Whisper STT |

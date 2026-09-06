@@ -42,6 +42,9 @@
           : ('graph.clusterType' | translate:locale.locale())
       }}
     </button>
+    <button type="button" class="tool" (click)="fitView()">
+      {{ 'graph.fitView' | translate:locale.locale() }}
+    </button>
   </div>
 
   @if (loading()) {
@@ -102,6 +105,25 @@
         </ul>
       }
       <p class="hint">{{ 'graph.hint' | translate:locale.locale() }}</p>
+      @if (projectNodes().length) {
+        <div class="project-jump">
+          <h2>{{ 'graph.projects' | translate:locale.locale() }}</h2>
+          <ul>
+            @for (p of projectNodes(); track p.id) {
+              <li>
+                <button
+                  type="button"
+                  class="jump"
+                  (click)="focusProject(p.id)"
+                  [attr.aria-label]="'graph.focusProject' | translate:locale.locale():{ label: p.label }"
+                >
+                  {{ p.label }}
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      }
       @if (selected(); as node) {
         <div class="selection">
           <h3>{{ node.label }}</h3>

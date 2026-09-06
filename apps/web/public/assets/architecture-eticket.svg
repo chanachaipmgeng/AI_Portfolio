@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-labelledby="title desc">
+  <title id="title">Planetarium eTicket architecture</title>
+  <desc id="desc">Angular booking UI and FastAPI services with SQL Server, seat hold lifecycle, and CPW QR payment.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e4eef5"/>
+      <stop offset="100%" stop-color="#d5e8df"/>
+    </linearGradient>
+    <filter id="soft" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#15202b" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="960" height="640" fill="url(#bg)"/>
+  <g filter="url(#soft)">
+    <rect x="60" y="60" width="380" height="150" rx="6" fill="#f7faf8" stroke="#15202b" stroke-width="2.5"/>
+    <rect x="520" y="60" width="380" height="150" rx="6" fill="#f7faf8" stroke="#15202b" stroke-width="2.5"/>
+    <rect x="180" y="280" width="600" height="100" rx="6" fill="#f7faf8" stroke="#1f6b5c" stroke-width="2.5"/>
+    <rect x="80" y="460" width="240" height="110" rx="6" fill="#f7faf8" stroke="#3a6ea5" stroke-width="2.5"/>
+    <rect x="360" y="460" width="240" height="110" rx="6" fill="#f7faf8" stroke="#b35c2a" stroke-width="2.5"/>
+    <rect x="640" y="460" width="240" height="110" rx="6" fill="#f7faf8" stroke="#15202b" stroke-width="2.5"/>
+  </g>
+  <g fill="none" stroke="#15202b" stroke-width="2.5" stroke-linecap="round">
+    <path d="M250 210v70"/>
+    <path d="M710 210v70"/>
+    <path d="M480 380v80"/>
+    <path d="M200 515h160"/>
+    <path d="M600 515h40"/>
+  </g>
+  <g font-family="Sora, system-ui, sans-serif" fill="#15202b">
+    <text x="90" y="120" font-size="22" font-weight="700">eTicket-Web</text>
+    <text x="90" y="150" font-size="14" fill="#243447">Angular · seat map · admin</text>
+    <text x="90" y="175" font-size="14" fill="#243447">QR modal · my-bookings</text>
+    <text x="550" y="120" font-size="22" font-weight="700">eTicket-API</text>
+    <text x="550" y="150" font-size="14" fill="#243447">FastAPI · booking CRUD</text>
+    <text x="550" y="175" font-size="14" fill="#243447">expire job · layout</text>
+    <text x="210" y="325" font-size="20" font-weight="700">Booking lifecycle</text>
+    <text x="210" y="355" font-size="14" fill="#243447">pending ’ paid | cancelled | expired | refunded · hold seats</text>
+    <text x="110" y="510" font-size="17" font-weight="700">SQL Server</text>
+    <text x="110" y="538" font-size="13" fill="#243447">Events · seats · tickets</text>
+    <text x="390" y="510" font-size="17" font-weight="700">CPW QR</text>
+    <text x="390" y="538" font-size="13" fill="#243447">10 min payment TTL</text>
+    <text x="670" y="510" font-size="17" font-weight="700">Ops</text>
+    <text x="670" y="538" font-size="13" fill="#243447">DEV / UAT / PRD</text>
+  </g>
+</svg>

@@ -92,6 +92,8 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
   readonly selected = signal<{ label: string; type: string; community: number | null } | null>(null);
   readonly physicsOn = signal(true);
   readonly colorMode = signal<ColorMode>('leiden');
+  /** Project nodes for jump-to focus (label may be long on canvas). */
+  readonly projectNodes = signal<{ id: string; label: string }[]>([]);
 
   ngAfterViewInit(): void {
     this.graphApi.workspace().subscribe({
@@ -126,6 +128,28 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
     const next: ColorMode = this.colorMode() === 'leiden' ? 'type' : 'leiden';
     this.colorMode.set(next);
     this.tweenNodeColors(next);
+  }
+
+  fitView(): void {
+    this.sigma?.getCamera().animatedReset({ duration: 350 });
+  }
+
+  focusProject(id: string): void {
+    if (!this.sigma || !this.graph || !this.graph.hasNode(id)) {
+      return;
+    }
+    const attrs = this.graph.getNodeAttributes(id);
+    const x = Number(attrs['x']);
+    const y = Number(attrs['y']);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) {
+      return;
+    }
+    this.selected.set({
+      label: String(attrs['label'] ?? id),
+      type: String(attrs['nodeType'] ?? 'Project'),
+      community: (attrs['community'] as number | null) ?? null,
+    });
+    this.sigma.getCamera().animate({ x, y, ratio: 0.28 }, { duration: 420 });
   }
 
   private renderGraph(payload: GraphWorkspaceDto): void {
@@ -182,6 +206,12 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
 
     this.stats.set({ nodes: graph.order, edges: graph.size });
     this.colorMode.set('leiden');
+    this.projectNodes.set(
+      nodes
+        .filter((n) => n.type === 'Project')
+        .map((n) => ({ id: n.id, label: n.label }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    );
 
     if (graph.order === 0) {
       this.graph = null;
@@ -247,6 +277,11 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
 
     this.graph = graph;
     this.sigma = sigma;
+
+    // Ensure newly synced outliers (e.g. eTicket) are inside the initial camera.
+    queueMicrotask(() => {
+      this.sigma?.getCamera().animatedReset({ duration: 0 });
+    });
 
     this.resizeObserver = new ResizeObserver(() => {
       this.sigma?.refresh();
