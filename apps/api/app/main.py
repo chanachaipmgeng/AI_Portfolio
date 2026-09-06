@@ -16,6 +16,7 @@ from app.persistence.neo4j.client import close_neo4j_driver
 from app.persistence.neo4j.indexes import ensure_vector_indexes
 from app.persistence.postgres.database import Base, SessionLocal, engine
 from app.persistence.postgres import models as _models  # noqa: F401
+from app.domain.enums import Neo4jSyncStatus
 from app.persistence.postgres.models import Project
 from app.persistence.postgres.schema_patches import ensure_schema_patches
 from app.persistence.postgres.seed import seed_all
@@ -26,11 +27,15 @@ from app.services.sync.project_sync import run_project_sync
 logger = logging.getLogger(__name__)
 
 
-async def _sync_published_projects() -> None:
-    """Re-sync all published projects so Neo4j picks up grounding field upgrades."""
+async def _sync_pending_projects() -> None:
+    """Only PENDING/FAILED — avoid re-embedding every publish on restart (Gemini quota)."""
     async with SessionLocal() as session:
         result = await session.execute(
-            select(Project.id).where(Project.published.is_(True))
+            select(Project.id).where(
+                Project.neo4j_sync_status.in_(
+                    [Neo4jSyncStatus.PENDING.value, Neo4jSyncStatus.FAILED.value]
+                )
+            )
         )
         project_ids = list(result.scalars().all())
 
@@ -59,8 +64,8 @@ async def lifespan(_app: FastAPI):
     except Exception:  # noqa: BLE001
         logger.exception("Failed to ensure Neo4j vector indexes on startup")
 
-    # Full published re-sync so Six-Beat / profile grounding props stay current.
-    await _sync_published_projects()
+    # Await pending sync before serving so graph metrics are ready for smoke/CI.
+    await _sync_pending_projects()
 
     try:
         await recompute_graph_metrics()

@@ -21,6 +21,8 @@ def gemini_stt_available() -> bool:
 # Prefer configured model, then aliases known to work with AI Studio keys after 1.5 retirement.
 _STT_MODEL_FALLBACKS = (
     "gemini-flash-latest",
+    "gemini-flash-lite-latest",
+    "gemini-2.5-flash-lite",
     "gemini-2.5-flash",
     "gemini-2.0-flash",
 )

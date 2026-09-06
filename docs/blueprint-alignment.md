@@ -66,5 +66,6 @@ Nginx terminates HTTP at the Compose edge for local demo. For public hosts, term
 - CWV: deferred Noto Thai, hero SVG preload, aspect-ratio shells; documented lab metrics in [frontend.md](./frontend.md)
 - Deferred wave: yolov8n-pose skeleton, SAB frame ring, server ForceAtlas2 (`networkx.forceatlas2_layout`), home `preview_video_url` hover clips
 - Bilingual EN/TH public chrome + chat `locale` (ADR-013); Admin chrome follows locale; CMS body SoT English with optional `profile.i18n.th`
+- Rich GraphRAG grounding: Project Six-Beat + quantified + evidence + Person profile in retrieve context; Gemini tries fallback models on 429/5xx
 
 Use this page to explain trade-offs (Neo4j vectors vs pgvector; sync_logs vs RabbitMQ; reweight vs fine-tune; Karma vs Vitest) — that critical-thinking story is what the blueprints reward.

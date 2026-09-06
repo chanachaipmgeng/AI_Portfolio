@@ -187,7 +187,9 @@ On each successful project write (`app.services.sync.project_sync` → `upsert_p
 5. Recompute `degreeCentrality` and **Leiden** → `leidenCommunity`
 6. Set `projects.neo4j_sync_status = SYNCED` (or `FAILED` + `sync_error` + `sync_logs` row)
 
-Admin `PUT /admin/profile` also upserts the Person node via `upsert_person_profile`. API startup re-syncs **all published** projects so Neo4j grounding props stay current after schema upgrades.
+Admin `PUT /admin/profile` also upserts the Person node via `upsert_person_profile`. API startup re-syncs **PENDING/FAILED** only (full published re-embed on every restart burns embedding quota). After grounding schema upgrades, Admin Retry or project save refreshes Neo4j props.
+
+Evidence artifact titles/captions are packed into Project `contextText` on sync (with Six-Beat + quantified).
 
 Delete path: admin delete enqueues Neo4j project subgraph cleanup.
 

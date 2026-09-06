@@ -66,7 +66,7 @@ Semantic cache: list key `semcache:chat:entries` (max 100, TTL 24h). Hit when co
 
 Without `GOOGLE_API_KEY`, the generator streams a grounded template from retrieved graph hits (no Gemini call).
 
-Retrieval context includes Project Six-Beat fields (`contextText` / methodology / quantified) and a prepended Person profile hit when available. Hybrid fused top-k defaults to **8**; Gemini `maxOutputTokens` is **1200**.
+Retrieval context includes Project Six-Beat fields (`contextText` / methodology / quantified / evidence) and a prepended Person profile hit when available. Hybrid fused top-k defaults to **8**; Gemini `maxOutputTokens` is **1200**. Transient Gemini failures (429/5xx/404) try the next model in the cascade before grounded fallback.
 
 ---
 

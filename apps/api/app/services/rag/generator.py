@@ -78,6 +78,13 @@ def _preview_snippet(text: str, limit: int = 160) -> str:
     return cleaned[: limit - 1].rstrip() + "…"
 
 
+def _hit_blurb(hit: RetrievalHit, limit: int = 420) -> str:
+    text = (hit.text or "").strip().replace("\n", " ")
+    if len(text) > limit:
+        text = text[: limit - 1].rstrip() + "…"
+    return text
+
+
 def build_grounded_fallback(
     question: str,
     hits: list[RetrievalHit],
@@ -94,43 +101,72 @@ def build_grounded_fallback(
             "I could not find matching experience nodes in the knowledge graph for that question. "
             "Try asking about skills, projects, architecture trade-offs, or technologies in the portfolio."
         )
+
+    person = next((h for h in hits if h.kind == "Person"), None)
+    projects = [h for h in hits if h.kind == "Project"][:3]
+    skills = [h for h in hits if h.kind == "Skill"][:4]
+    shown = {h.id for h in projects}
+    shown.update(h.id for h in skills)
+    if person is not None:
+        shown.add(person.id)
+    other = [h for h in hits if h.id not in shown][:2]
+
     if lang == "th":
         lines = [
-            "จากกราฟความรู้ของพอร์ตโฟลิโอ (dense + sparse + multi-hop):",
+            f"สรุปจากกราฟความรู้สำหรับ “{question.strip()}” "
+            "(Gemini ชั่วคราวใช้ไม่ได้ — คำตอบนี้ grounded จาก retrieve โดยตรง):",
             "",
         ]
-        for hit in hits:
-            lines.append(f"- ({hit.kind}) {hit.label}: {hit.text[:480]}")
-        lines.extend(
-            [
-                "",
-                f"สรุปสั้น ๆ ต่อ “{question.strip()}”:",
-                "บริบทที่ดึงมาเชื่อมทักษะกับโปรเจกต์ผ่าน GraphRAG และสถาปัตยกรรมที่เกี่ยวข้อง "
-                "โดยไม่อ้างข้อเท็จจริงนอก Context ที่ได้รับ",
-            ]
+        if person:
+            lines.append(f"โปรไฟล์: {_hit_blurb(person, 360)}")
+            lines.append("")
+        if projects:
+            lines.append("โปรเจกต์ที่เกี่ยวข้อง:")
+            for hit in projects:
+                lines.append(f"- {hit.label}: {_hit_blurb(hit)}")
+            lines.append("")
+        if skills:
+            lines.append(
+                "ทักษะที่เชื่อมโยง: "
+                + ", ".join(f"{h.label}" for h in skills)
+            )
+            lines.append("")
+        for hit in other:
+            lines.append(f"- ({hit.kind}) {hit.label}: {_hit_blurb(hit, 240)}")
+        lines.append(
+            "รายละเอียดเต็มอยู่ใน Six-Beat ของแต่ละเคสและหน้า Graph workspace"
         )
         return "\n".join(lines)
 
     lines = [
-        "Based on the portfolio knowledge graph (dense + sparse + multi-hop retrieval):",
+        f"Direct answer to “{question.strip()}” from the portfolio knowledge graph "
+        "(Gemini temporarily unavailable — this reply is retrieval-grounded only):",
         "",
     ]
-    for hit in hits:
-        lines.append(f"- ({hit.kind}) {hit.label}: {hit.text[:480]}")
-    lines.extend(
-        [
-            "",
-            f"Direct answer to “{question.strip()}”:",
-            "These connected skills and projects show how the portfolio demonstrates GraphRAG, "
-            "polyglot persistence, and lead-level architecture decisions without inventing facts "
-            "outside the retrieved graph context.",
-        ]
+    if person:
+        lines.append(f"Profile: {_hit_blurb(person, 360)}")
+        lines.append("")
+    if projects:
+        lines.append("Relevant projects:")
+        for hit in projects:
+            lines.append(f"- {hit.label}: {_hit_blurb(hit)}")
+        lines.append("")
+    if skills:
+        lines.append("Linked skills: " + ", ".join(h.label for h in skills))
+        lines.append("")
+    for hit in other:
+        lines.append(f"- ({hit.kind}) {hit.label}: {_hit_blurb(hit, 240)}")
+    lines.append(
+        "See each case study’s Six-Beat page and the Graph workspace for the full connected trail."
     )
     return "\n".join(lines)
 
 
+# Prefer configured model, then lite/latest aliases that often remain callable on AI Studio keys.
 _CHAT_MODEL_FALLBACKS = (
     "gemini-flash-latest",
+    "gemini-flash-lite-latest",
+    "gemini-2.5-flash-lite",
     "gemini-2.5-flash",
     "gemini-2.0-flash",
 )
@@ -191,54 +227,77 @@ async def _stream_gemini(
     answer_parts: list[str] = []
     async with httpx.AsyncClient(timeout=60.0) as client:
         for candidate in _chat_models(model):
-            url = (
-                f"https://generativelanguage.googleapis.com/v1beta/models/{candidate}"
-                f":streamGenerateContent?alt=sse"
-            )
-            async with client.stream(
-                "POST",
-                url,
-                json=body,
-                headers={"x-goog-api-key": api_key},
-            ) as response:
-                if response.status_code == 404:
-                    logger.warning(
-                        "Gemini stream model unavailable; trying next model=%s",
-                        candidate,
-                    )
-                    continue
-                if response.status_code >= 400:
-                    logger.warning("Gemini stream failed status=%s", response.status_code)
-                    break
-
-                async for line in response.aiter_lines():
-                    if not line.startswith("data:"):
-                        continue
-                    payload = line[5:].strip()
-                    if not payload or payload == "[DONE]":
-                        continue
-                    try:
-                        data = json.loads(payload)
-                    except json.JSONDecodeError:
-                        continue
-                    for cand in data.get("candidates", []):
-                        parts = cand.get("content", {}).get("parts", [])
-                        for part in parts:
-                            text = part.get("text")
-                            if text:
-                                answer_parts.append(text)
-                                yield {"type": "token", "text": text}
-
-                answer = "".join(answer_parts).strip() or build_grounded_fallback(
-                    question, hits, locale
+            retried_429 = False
+            while True:
+                url = (
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{candidate}"
+                    f":streamGenerateContent?alt=sse"
                 )
-                yield {
-                    "type": "done",
-                    "answer": answer,
-                    "cached": False,
-                    "sources": _sources_payload(hits),
-                }
-                return
+                async with client.stream(
+                    "POST",
+                    url,
+                    json=body,
+                    headers={"x-goog-api-key": api_key},
+                ) as response:
+                    if response.status_code == 404:
+                        logger.warning(
+                            "Gemini stream model unavailable; trying next model=%s",
+                            candidate,
+                        )
+                        break
+                    if response.status_code == 429 and not retried_429:
+                        retried_429 = True
+                        logger.warning(
+                            "Gemini stream 429 model=%s; brief retry then cascade",
+                            candidate,
+                        )
+                        await asyncio.sleep(1.5)
+                        continue
+                    if response.status_code in (429, 500, 502, 503, 504):
+                        logger.warning(
+                            "Gemini stream transient failure status=%s model=%s; trying next",
+                            response.status_code,
+                            candidate,
+                        )
+                        break
+                    if response.status_code >= 400:
+                        logger.warning(
+                            "Gemini stream failed status=%s model=%s",
+                            response.status_code,
+                            candidate,
+                        )
+                        break
+
+                    async for line in response.aiter_lines():
+                        if not line.startswith("data:"):
+                            continue
+                        payload = line[5:].strip()
+                        if not payload or payload == "[DONE]":
+                            continue
+                        try:
+                            data = json.loads(payload)
+                        except json.JSONDecodeError:
+                            continue
+                        for cand in data.get("candidates", []):
+                            parts = cand.get("content", {}).get("parts", [])
+                            for part in parts:
+                                text = part.get("text")
+                                if text:
+                                    answer_parts.append(text)
+                                    yield {"type": "token", "text": text}
+
+                    answer = "".join(answer_parts).strip() or build_grounded_fallback(
+                        question, hits, locale
+                    )
+                    yield {
+                        "type": "done",
+                        "answer": answer,
+                        "cached": False,
+                        "sources": _sources_payload(hits),
+                    }
+                    return
+                # exhausted retries / non-success for this candidate → next model
+                break
 
     fallback = build_grounded_fallback(question, hits, locale)
     for i in range(0, len(fallback), 24):

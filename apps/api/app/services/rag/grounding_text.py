@@ -32,6 +32,28 @@ def join_nonempty(*parts: str, sep: str = "\n") -> str:
     return sep.join(p.strip() for p in parts if p and str(p).strip())
 
 
+def format_evidence(artifacts: list | None) -> str:
+    """Compact evidence titles/captions for grounding (skip empty / URL-only noise)."""
+    if not artifacts:
+        return ""
+    parts: list[str] = []
+    for item in artifacts:
+        if not isinstance(item, dict):
+            continue
+        title = str(item.get("title") or "").strip()
+        caption = str(item.get("caption") or "").strip()
+        kind = str(item.get("kind") or "").strip()
+        if not title and not caption:
+            continue
+        label = title or caption
+        if title and caption and caption.lower() != title.lower():
+            label = f"{title} — {caption}"
+        if kind:
+            label = f"{label} ({kind})"
+        parts.append(label)
+    return "; ".join(parts)
+
+
 def format_project_context(
     *,
     summary: str = "",
@@ -40,6 +62,7 @@ def format_project_context(
     role_scope: str = "",
     lessons_learned: str = "",
     quantified_text: str = "",
+    evidence_text: str = "",
 ) -> str:
     """Full Six-Beat-ish pack for embeddings and LLM context (no coalesce drop)."""
     blocks: list[str] = []
@@ -53,6 +76,8 @@ def format_project_context(
         blocks.append(f"Role & scope: {role_scope.strip()}")
     if methodology.strip():
         blocks.append(f"Methodology: {methodology.strip()}")
+    if evidence_text.strip():
+        blocks.append(f"Evidence: {evidence_text.strip()}")
     if lessons_learned.strip():
         blocks.append(f"Lessons: {lessons_learned.strip()}")
     return "\n".join(blocks)

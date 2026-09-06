@@ -150,7 +150,7 @@ Project retrieve text joins Six-Beat fields via packed `contextText` (not summar
 2. `BackgroundTasks`: embeddings (Google or local), Neo4j upsert (Six-Beat + quantified + Person from profile), degree centrality + **Leiden** + force-directed `layoutX`/`layoutY`
 3. Status → `SYNCED` or `FAILED` (+ `sync_error` / `sync_logs`); Admin Retry
 
-API startup re-syncs **all published** projects (grounding prop upgrades) then `recompute_graph_metrics()`. Admin `PUT /admin/profile` upserts the Person node without requiring a project write.
+API startup re-syncs **PENDING/FAILED** projects then `recompute_graph_metrics()` (avoids re-embedding every publish on restart). Admin `PUT /admin/profile` upserts the Person node without requiring a project write. Grounding field upgrades: mark projects PENDING or use Admin Retry.
 
 ### Media pipeline
 

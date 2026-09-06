@@ -63,6 +63,14 @@ async def run_project_sync(project_id: UUID, triggered_by: UUID | None = None) -
                 role_scope=project.role_scope,
                 lessons_learned=project.lessons_learned,
                 quantified_results=list(project.quantified_results or []),
+                artifacts=[
+                    {
+                        "title": art.title,
+                        "caption": art.caption,
+                        "kind": art.kind,
+                    }
+                    for art in (project.artifacts or [])
+                ],
                 skills=[
                     {
                         "id": str(skill.id),

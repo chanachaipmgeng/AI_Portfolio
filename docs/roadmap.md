@@ -175,6 +175,7 @@ Not new numbered phases — polish on top of the Phase 1–8 stack (`c18d297` an
 | Chat perceived latency | Done | Early SSE `status`, parallel WRRF channels, single query embed, chip/Voice auto-Ask |
 | Deferred wow | Done | Pose overlay, SAB ring, Speak TTS, server FA2, hover `preview_video_url`, feedback→Redis soft-reweight |
 | Bilingual EN/TH | Done | Public + Admin chrome + chat `locale` (ADR-013); CMS body English; lite `profile.i18n.th` |
+| Rich GraphRAG grounding | Done | Six-Beat + quantified + evidence + Person profile in Neo4j; Gemini model cascade on 429 |
 
 **Still intentional skips:** full fine-tune MLOps cluster, `rxResource`, GitLab CI, pgvector migration, Genkit, Kafka/Debezium, S3/WYSIWYG, bilingual CMS schema.
 

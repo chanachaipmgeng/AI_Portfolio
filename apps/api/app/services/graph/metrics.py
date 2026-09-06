@@ -14,6 +14,7 @@ from app.services.embeddings.service import (
     embedding_provider,
 )
 from app.services.rag.grounding_text import (
+    format_evidence,
     format_person_profile,
     format_project_context,
     format_quantified_results,
@@ -372,10 +373,12 @@ async def build_sync_payload(
     role_scope: str,
     lessons_learned: str,
     quantified_results: list | None = None,
+    artifacts: list | None = None,
     skills: list[dict],
     profile_payload: dict | None = None,
 ) -> dict:
     quantified_text = format_quantified_results(quantified_results)
+    evidence_text = format_evidence(artifacts)
     context_text = format_project_context(
         summary=summary or "",
         methodology=methodology,
@@ -383,6 +386,7 @@ async def build_sync_payload(
         role_scope=role_scope,
         lessons_learned=lessons_learned,
         quantified_text=quantified_text,
+        evidence_text=evidence_text,
     )
     text_blob = " ".join(
         filter(
@@ -394,6 +398,7 @@ async def build_sync_payload(
                 problem_context,
                 role_scope,
                 methodology,
+                evidence_text,
                 lessons_learned,
             ],
         )
