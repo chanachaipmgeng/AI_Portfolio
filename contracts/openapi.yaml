@@ -128,7 +128,8 @@ paths:
       description: |
         Hybrid search (dense + sparse + Cypher) fused with WRRF, then Gemini when configured
         (otherwise a grounded template stream). Rate limited to 5 requests per minute per IP
-        (Redis sliding window + Nginx). Semantic cache hit (cosine >= 0.92) may short-circuit generation.
+        (Redis sliding window + Nginx). Semantic cache hit (cosine >= 0.92 and matching
+        `locale`) may short-circuit generation.
       parameters: []
       requestBody:
         required: true
@@ -157,6 +158,73 @@ paths:
                   and a final `data: {"type":"done"}`.
         "429":
           description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /chat/stt:
+    get:
+      tags: [chat]
+      operationId: getChatSttStatus
+      summary: Whether OpenAI Whisper STT is configured
+      responses:
+        "200":
+          description: STT capability
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SttStatusOut"
+
+  /chat/transcribe:
+    post:
+      tags: [chat]
+      operationId: transcribeChatAudio
+      summary: Transcribe short voice audio with OpenAI Whisper
+      description: |
+        Multipart `file` (webm/wav/mp3/…) plus optional `locale` (`en`|`th`) language hint.
+        Shares the chat rate limit (5/min/IP). Requires `OPENAI_API_KEY`. Max body ~4 MiB.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                locale:
+                  type: string
+                  enum: [en, th]
+      responses:
+        "200":
+          description: Transcript
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SttTranscriptOut"
+        "400":
+          description: Invalid audio
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "413":
+          description: Audio too large
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Whisper not configured
           content:
             application/json:
               schema:
@@ -1167,6 +1235,32 @@ components:
           description: >
             UI locale for reply language. When `th`, the assistant answers in Thai;
             otherwise English. Client-only TTS/Voice use matching BCP-47 tags.
+
+    SttStatusOut:
+      type: object
+      required: [available, provider, maxBytes]
+      properties:
+        available:
+          type: boolean
+        provider:
+          type: string
+          enum: [whisper, none]
+        maxBytes:
+          type: integer
+
+    SttTranscriptOut:
+      type: object
+      required: [text, provider]
+      properties:
+        text:
+          type: string
+        provider:
+          type: string
+          enum: [whisper]
+        language:
+          type: string
+          enum: [en, th]
+          nullable: true
 
     LoginRequest:
       type: object

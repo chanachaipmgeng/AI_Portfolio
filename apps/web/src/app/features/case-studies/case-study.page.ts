@@ -38,9 +38,7 @@ export class CaseStudyPage implements OnInit {
         },
         error: () => {
           this.project.set(null);
-          this.error.set(
-            this.locale.locale() === 'th' ? 'ไม่พบเคสสตั๊ด' : 'Case study not found.',
-          );
+          this.error.set(this.locale.t('caseStudy.notFound'));
           this.loading.set(false);
         },
       });

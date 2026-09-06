@@ -1,6 +1,6 @@
 # Frontend
 
-Angular **19** SPA — **zoneless** change detection, **Signals**, Tailwind, Fraunces + Sora.
+Angular **19** SPA — **zoneless** change detection, **Signals**, Tailwind, Fraunces + Sora with **Noto Sans Thai** fallback.
 
 App root: `apps/web/`.
 
@@ -26,7 +26,7 @@ Lazy-loaded feature chunks keep the initial bundle small (~250 KB raw JS/CSS). A
 
 ### Locale (EN / TH)
 
-Public chrome is bilingual via `LocaleService` + `assets/i18n/{en,th}.json` (header **EN | TH** toggle; persists `ai_portfolio_locale`). CMS profile/project body text and Admin UI stay English. Chat POSTs `locale` with the stream request; Voice/Speak use `en-US` / `th-TH`.
+Public chrome (and Admin CMS chrome) is bilingual via `LocaleService` + `assets/i18n/{en,th}.json` (header **EN | TH** toggle; persists `ai_portfolio_locale`). CMS project body text stays English; public home may apply lite `profile.i18n.th` overlays. Chat POSTs `locale` with the stream request; Speak TTS uses `en-US` / `th-TH`. Voice prefers OpenAI Whisper (`GET /chat/stt` + `POST /chat/transcribe`) when `OPENAI_API_KEY` is set; otherwise browser Web Speech. Chat empty state shows locale-specific suggested prompt chips. Semantic cache entries are keyed by question embedding **and** `locale` so EN/TH answers do not cross-hit.
 
 ### Admin CMS notes
 
@@ -75,7 +75,8 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 - `POST /api/v1/chat/stream` via `fetch` + `ReadableStream` (not `EventSource`); body includes `locale` from the UI toggle
 - Angular Signals for transcript / streaming / errors
 - Citation chips: hover or keyboard focus shows a preview tooltip (`snippet` + kind/channel/score)
-- Voice button: browser `SpeechRecognition` / `webkitSpeechRecognition` (no backend STT); lang follows UI locale; Permissions-Policy allows `microphone=(self)`
+- Suggested prompt chips (locale-aware) fill the composer without auto-Ask
+- Voice button: prefers OpenAI Whisper via `MediaRecorder` → `POST /api/v1/chat/transcribe` when configured; otherwise `SpeechRecognition` / `webkitSpeechRecognition`; lang/`locale` follows UI; Permissions-Policy allows `microphone=(self)`
 - Speak / Stop: browser `speechSynthesis` after an assistant turn completes (client-only TTS; lang follows UI locale)
 - Thumbs feedback → admin can **Apply feedback policy** to soft-reweight retrieval (not training)
 - Surfaces rate-limit errors (429), cache-hit badge, and readable SSE failures

@@ -249,15 +249,22 @@ async def graph_retrieve(question: str, limit: int = 8) -> list[RetrievalHit]:
     return list(by_project.values())[:limit]
 
 
-async def hybrid_retrieve(question: str, limit: int = 6) -> list[RetrievalHit]:
+async def hybrid_retrieve(
+    question: str,
+    limit: int = 6,
+    locale: str | None = None,
+) -> list[RetrievalHit]:
     from app.services.rag.feedback_policy import load_penalty_factors
 
     dense = await dense_retrieve(question)
     sparse = await sparse_retrieve(question)
     graph = await graph_retrieve(question)
+    # Thai UI questions: lean on multilingual dense embeddings (CMS body stays English).
+    loc = (locale or "en").lower()
+    weights = [0.70, 0.10, 0.20] if loc.startswith("th") else [0.45, 0.25, 0.30]
     fused = weighted_rrf(
         [dense, sparse, graph],
-        weights=[0.45, 0.25, 0.30],
+        weights=weights,
     )
     penalties = await load_penalty_factors()
     if penalties:

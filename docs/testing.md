@@ -45,8 +45,8 @@ GitHub Actions (`.github/workflows/ci.yml`) on `push` / `pull_request` to `maste
 
 1. **Angular production build** (`apps/web`)
 2. **API compile + import** (`apps/api`)
-3. **Compose smoke** — `docker compose up --build` then `python scripts/verify_all.py`
-4. **Playwright e2e** — `e2e/` Chromium: smoke routes, chat Ask, admin hub/login, **admin-media** upload, vision COOP/COEP
+3. **Compose smoke** ? `docker compose up --build` then `python scripts/verify_all.py`
+4. **Playwright e2e** ? `e2e/` Chromium: smoke routes, chat Ask, admin hub/login, **admin-media** upload, vision COOP/COEP
 
 Local equivalent:
 
@@ -62,10 +62,10 @@ cd e2e && npm ci && npx playwright install chromium && \
 
 | Section | Detail matrix |
 |---|---|
-| API / Chat / Sync | [api.md § Test & improve](./api.md#test--improve) |
-| Frontend | [frontend.md § Test & improve](./frontend.md#test--improve) |
-| Data / Sync | [data-model.md § Test & improve](./data-model.md#test--improve) |
-| Security / Edge | [security.md § Test & improve](./security.md#test--improve) |
+| API / Chat / Sync | [api.md � Test & improve](./api.md#test--improve) |
+| Frontend | [frontend.md � Test & improve](./frontend.md#test--improve) |
+| Data / Sync | [data-model.md � Test & improve](./data-model.md#test--improve) |
+| Security / Edge | [security.md � Test & improve](./security.md#test--improve) |
 | Ops | [runbook.md](./runbook.md) |
 
 ## Manual checklist (cross-cutting)
@@ -74,21 +74,21 @@ cd e2e && npm ci && npx playwright install chromium && \
 - [ ] `/` EN|TH toggle sets `html[lang]` and flips nav chrome; featured hover plays muted `previewVideoUrl` when present; high-contrast toggle sets `html[data-contrast=high]`
 - [ ] `/work/graph-rag-portfolio-platform` six beats visible; View-source has JSON-LD
 - [ ] `/graph` interactive; **Auto-Cluster** button visible; empty state if no nodes
-- [ ] `/chat` streams tokens; Voice + Speak controls present; `locale` sent with Ask; 429 message readable; SSE error readable
+- [ ] `/chat` streams tokens; Voice (Whisper when `OPENAI_API_KEY`, else Web Speech) + Speak; `locale` sent with Ask; Thai Ask yields Thai script (or readable 429); 429 message readable; SSE error readable
 - [ ] `/vision` (Compose URL): camera, worker mode smooth, dropped frames rise under load; meters show COOP/COEP / SAB path; pose/both overlay modes available
-- [ ] `/admin`: login → hub; projects sync badge PENDING→SYNCED; Retry on FAILED
+- [ ] `/admin`: login ? hub; projects sync badge PENDING?SYNCED; Retry on FAILED
 - [ ] `/admin`: chat feedback list; **Apply feedback policy** refreshes penalties (soft-reweight, not training)
 - [ ] `/admin/media`: upload PNG fixture; list shows asset; `/media/...` returns 200
 - [ ] `/admin/profile`: edit headline; public `GET /api/v1/profile` reflects change
 - [ ] `/resume.html`: shows name/experience from profile API; Selected impact lists published projects with metrics blurbs
-- [ ] Unknown path redirects to home; unauth `/admin` → login
+- [ ] Unknown path redirects to home; unauth `/admin` ? login
 - [ ] Admin Skills / Profile / project Edit forms load after login
 
 ## Explicitly out of v1
 
-These are **not** deferred backlog — they stay out of scope (see [roadmap.md](./roadmap.md)):
+These are **not** deferred backlog ? they stay out of scope (see [roadmap.md](./roadmap.md)):
 
-- Kafka / Debezium CDC (ADR-003 — lean BackgroundTasks)
+- Kafka / Debezium CDC (ADR-003 ? lean BackgroundTasks)
 - Separate hosted vector DB product (Neo4j native vector indexes cover dense retrieve)
 - S3/CDN transforms, multi-admin roles, WYSIWYG
 - Full fine-tune / training cluster (feedback apply = Redis soft-reweight only)
@@ -99,4 +99,4 @@ These are **not** deferred backlog — they stay out of scope (see [roadmap.md](
 - Broader Playwright coverage (`chat-flow`, `admin-flow`, `admin-media`, `vision-isolation`)
 - Full CMS media + profile (Phase 8)
 - Micro-interactions + deferred wow (pose/SAB/TTS/server FA2/hover video/feedback loop)
-- Public EN/TH locale toggle + chat `locale` (ADR-013)- Screenshot tour refresh includes TH home, graph Physics/Auto-Cluster, admin new + Apply feedback � see [qa-punch-list.md](./qa-punch-list.md)
+- Public EN/TH locale toggle + chat `locale` (ADR-013)- Screenshot tour refresh includes TH home, graph Physics/Auto-Cluster, admin new + Apply feedback ? see [qa-punch-list.md](./qa-punch-list.md)

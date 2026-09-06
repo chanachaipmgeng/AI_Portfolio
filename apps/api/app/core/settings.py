@@ -41,6 +41,11 @@ class Settings(BaseSettings):
     embedding_provider: str = "auto"  # auto | google | local
     embedding_model: str = "text-embedding-004"
 
+    # OpenAI Whisper STT for chat Voice (optional; Web Speech used when empty)
+    openai_api_key: str = ""
+    whisper_model: str = "whisper-1"
+    stt_max_bytes: int = 4 * 1024 * 1024
+
     media_root: str = "/app/media"
     media_url_prefix: str = "/media"
     media_max_bytes: int = 20 * 1024 * 1024

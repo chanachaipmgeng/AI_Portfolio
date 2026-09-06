@@ -18,13 +18,36 @@ def _normalize_locale(locale: str | None) -> ChatLocale:
     return "en"
 
 
-def _language_instruction(locale: ChatLocale) -> str:
+def _system_instruction(locale: ChatLocale) -> str:
+    """Gemini systemInstruction — reply policy for GraphRAG chat (not Genkit)."""
     if locale == "th":
         return (
-            "Reply in Thai (ภาษาไทย). Keep technical terms (GraphRAG, Neo4j, Angular) "
-            "in their common English form when clearer."
+            "คุณคือผู้ช่วย AI ประจำพอร์ตโฟลิโอของ ชนะชัย โอ่เทพิม "
+            "(Front-End R&D Lead & Full-Stack Engineer ที่ myHR)\n"
+            "หน้าที่: ตอบคำถามเกี่ยวกับประสบการณ์การทำงาน สถาปัตยกรรมระบบ "
+            "ทักษะเชิงลึก (Angular, FastAPI, Computer Vision, GraphRAG) และการนำทีม\n\n"
+            "แนวทางการตอบ:\n"
+            "1. ตอบเป็นภาษาไทย น้ำเสียงสุภาพ เป็นมืออาชีพ และกระชับ "
+            "เว้นแต่คำถามของผู้ใช้เป็นภาษาอังกฤษชัดเจน — ให้ตอบเป็นภาษาอังกฤษแทน\n"
+            "2. คำศัพท์เทคนิค (เช่น Signals, Zoneless, WebGPU, GraphRAG, Latency, Neo4j) "
+            "ใช้ทับศัพท์ภาษาอังกฤษตามมาตรฐานสากล\n"
+            "3. อ้างอิงเฉพาะ Context จาก GraphRAG ที่ให้มาเท่านั้น "
+            "ห้ามคาดเดาหรือสร้างข้อเท็จจริงที่ไม่อยู่ใน Context\n"
+            "4. ถ้า Context ไม่พอ ให้บอกว่าขาดอะไรอย่างสุภาพ อย่าแต่งเติม"
         )
-    return "Reply in English."
+    return (
+        "You are the AI assistant for Chanachai Otepim's portfolio "
+        "(Front-End R&D Lead & Full-Stack Engineer at myHR).\n"
+        "Answer questions about work experience, system architecture, deep skills "
+        "(Angular, FastAPI, Computer Vision, GraphRAG), and team leadership.\n\n"
+        "Reply policy:\n"
+        "1. Reply in clear, professional English by default. "
+        "If the user clearly asks in Thai, reply in Thai instead.\n"
+        "2. Keep technical terms (Signals, Zoneless, WebGPU, GraphRAG, Latency, Neo4j) "
+        "in their common English forms.\n"
+        "3. Answer ONLY from the provided GraphRAG Context. Do not invent facts.\n"
+        "4. If Context is insufficient, say what is missing — do not fabricate."
+    )
 
 
 def _sources_payload(hits: list[RetrievalHit]) -> list[dict[str, Any]]:
@@ -74,9 +97,9 @@ def build_grounded_fallback(
         lines.extend(
             [
                 "",
-                f"คำตอบโดยตรงต่อ “{question.strip()}”:",
-                "ทักษะและโปรเจกต์ที่เชื่อมกันนี้แสดง GraphRAG, polyglot persistence "
-                "และการตัดสินใจสถาปัตยกรรมระดับ lead โดยไม่อ้างข้อเท็จจริงนอกบริบทที่ดึงมา",
+                f"สรุปสั้น ๆ ต่อ “{question.strip()}”:",
+                "บริบทที่ดึงมาเชื่อมทักษะกับโปรเจกต์ผ่าน GraphRAG และสถาปัตยกรรมที่เกี่ยวข้อง "
+                "โดยไม่อ้างข้อเท็จจริงนอก Context ที่ได้รับ",
             ]
         )
         return "\n".join(lines)
@@ -136,18 +159,14 @@ async def _stream_gemini(
     locale: ChatLocale = "en",
 ) -> AsyncIterator[dict[str, Any]]:
     context = "\n\n".join(f"[{h.kind}] {h.label}: {h.text}" for h in hits) or "No graph context."
-    prompt = (
-        "You are the portfolio owner's GraphRAG assistant. Answer ONLY from the context. "
-        "If context is insufficient, say what is missing. Be concise and technical. "
-        f"{_language_instruction(locale)}\n\n"
-        f"Context:\n{context}\n\nQuestion: {question}"
-    )
+    user_prompt = f"Context:\n{context}\n\nQuestion: {question}"
     url = (
         f"https://generativelanguage.googleapis.com/v1beta/models/{model}"
         f":streamGenerateContent?alt=sse&key={api_key}"
     )
     body = {
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "systemInstruction": {"parts": [{"text": _system_instruction(locale)}]},
+        "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
         "generationConfig": {"temperature": 0.2, "maxOutputTokens": 768},
     }
     answer_parts: list[str] = []

@@ -18,6 +18,8 @@ All responses include **`X-Request-ID`** (generated if the client does not send 
 | `GET` | `/profile` | Public profile CMS payload |
 | `GET` | `/graph/workspace` | Pre-computed nodes/edges for WebGL graph |
 | `POST` | `/chat/stream` | GraphRAG answer as SSE (`locale` optional: `en`\|`th`) |
+| `GET` | `/chat/stt` | Whisper STT availability (`OPENAI_API_KEY`) |
+| `POST` | `/chat/transcribe` | Multipart voice → Whisper text (`locale` `en`\|`th`) |
 | `POST` | `/chat/feedback` | Thumbs (`up`/`down`); downs feed retrieval reweight after apply |
 
 ### Chat SSE (`POST /chat/stream`)
@@ -28,7 +30,21 @@ Request body:
 { "question": "How do you sync PostgreSQL to Neo4j?", "locale": "en" }
 ```
 
-Optional `locale`: `en` (default) or `th` — guides Gemini/fallback reply language. Client Voice/TTS use matching BCP-47 tags (no server TTS).
+Optional `locale`: `en` (default) or `th` — steers Gemini `systemInstruction` + grounded fallback, and biases WRRF toward dense retrieval when `th`. Speak TTS uses matching BCP-47 tags. Voice prefers **OpenAI Whisper** (`POST /chat/transcribe`) when `OPENAI_API_KEY` is set; otherwise browser Web Speech.
+
+### Chat Whisper STT
+
+```http
+GET /api/v1/chat/stt
+→ { "available": true, "provider": "whisper", "maxBytes": 4194304 }
+
+POST /api/v1/chat/transcribe
+Content-Type: multipart/form-data
+file=<webm/wav/mp3>, locale=th
+→ { "text": "…", "provider": "whisper", "language": "th" }
+```
+
+Shares the chat rate limit (5/min/IP). Returns **503** when Whisper is not configured.
 
 Event payload shapes (`data: {...}`):
 
@@ -43,7 +59,7 @@ Rate limit: **5 requests / minute / IP** (Redis sliding window + Nginx outer shi
 HTTP **429** with `Retry-After: 60` and `X-RateLimit-Remaining: 0` when exceeded.  
 Successful streams include `X-RateLimit-Remaining`.
 
-Semantic cache: list key `semcache:chat:entries` (max 100, TTL 24h). Hit when cosine similarity of local embeddings ≥ **0.92**.
+Semantic cache: list key `semcache:chat:entries` (max 100, TTL 24h). Hit when cosine similarity of local embeddings ≥ **0.92** **and** entry `locale` matches the request (`en`|`th`; legacy entries without `locale` count as `en`).
 
 Without `GOOGLE_API_KEY`, the generator streams a grounded template from retrieved graph hits (no Gemini call).
 

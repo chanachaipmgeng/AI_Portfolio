@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, Literal
 
 from app.core.redis_client import get_redis
 from app.core.settings import get_settings
@@ -10,10 +10,17 @@ from app.services.embeddings.service import cosine_similarity, embed_text, embed
 _CACHE_KEY = "semcache:chat:entries"
 _MAX_ENTRIES = 100
 
+ChatLocale = Literal["en", "th"]
 
-async def lookup_semantic_cache(question: str) -> dict[str, Any] | None:
+
+def _normalize_locale(locale: str | None) -> ChatLocale:
+    return "th" if locale == "th" else "en"
+
+
+async def lookup_semantic_cache(question: str, locale: str | None = None) -> dict[str, Any] | None:
     settings = get_settings()
     threshold = settings.semantic_cache_similarity_threshold
+    want_locale = _normalize_locale(locale)
     query_vec = await embed_text(question)
     provider = embedding_provider()
     redis = get_redis()
@@ -28,6 +35,10 @@ async def lookup_semantic_cache(question: str) -> dict[str, Any] | None:
             continue
         if entry.get("provider") and entry.get("provider") != provider:
             continue
+        # Legacy entries without locale are treated as English only.
+        entry_locale = _normalize_locale(entry.get("locale"))
+        if entry_locale != want_locale:
+            continue
         embedding = entry.get("embedding")
         if not isinstance(embedding, list):
             continue
@@ -39,17 +50,24 @@ async def lookup_semantic_cache(question: str) -> dict[str, Any] | None:
                 "sources": entry.get("sources", []),
                 "score": score,
                 "question": entry.get("question"),
+                "locale": entry_locale,
             }
     return best
 
 
-async def store_semantic_cache(question: str, answer: str, sources: list[dict[str, Any]]) -> None:
+async def store_semantic_cache(
+    question: str,
+    answer: str,
+    sources: list[dict[str, Any]],
+    locale: str | None = None,
+) -> None:
     redis = get_redis()
     payload = json.dumps(
         {
             "question": question,
             "answer": answer,
             "sources": sources,
+            "locale": _normalize_locale(locale),
             "embedding": await embed_text(question),
             "provider": embedding_provider(),
         }

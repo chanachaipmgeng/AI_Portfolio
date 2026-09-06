@@ -9,7 +9,7 @@ from uuid import UUID
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -18,10 +18,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_admin
 from app.core.rate_limit import allow_chat_request
 from app.core.semantic_cache import lookup_semantic_cache, store_semantic_cache
+from app.core.settings import get_settings
 from app.persistence.postgres.database import get_db
 from app.persistence.postgres.models import ChatFeedback, User
 from app.services.rag.generator import stream_answer
 from app.services.rag.hybrid import hybrid_retrieve
+from app.services.stt.whisper import whisper_available, transcribe_whisper
 
 router = APIRouter(tags=["chat"])
 logger = logging.getLogger(__name__)
@@ -58,6 +60,18 @@ class ChatFeedbackListResponse(BaseModel):
     total: int
 
 
+class SttStatusOut(BaseModel):
+    available: bool
+    provider: Literal["whisper", "none"]
+    maxBytes: int
+
+
+class SttTranscriptOut(BaseModel):
+    text: str
+    provider: Literal["whisper"]
+    language: Literal["en", "th"] | None = None
+
+
 def _client_ip(request: Request) -> str:
     forwarded = request.headers.get("x-forwarded-for")
     if forwarded:
@@ -73,6 +87,76 @@ def _ip_hash(ip: str) -> str:
 
 def _sse(data: dict) -> str:
     return f"data: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+
+@router.get("/chat/stt", response_model=SttStatusOut)
+async def chat_stt_status() -> SttStatusOut:
+    settings = get_settings()
+    available = whisper_available()
+    return SttStatusOut(
+        available=available,
+        provider="whisper" if available else "none",
+        maxBytes=settings.stt_max_bytes,
+    )
+
+
+@router.post("/chat/transcribe", response_model=SttTranscriptOut)
+async def chat_transcribe(
+    request: Request,
+    file: UploadFile = File(...),
+    locale: Literal["en", "th"] | None = Form(default=None),
+) -> SttTranscriptOut:
+    if not whisper_available():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Whisper STT is not configured (set OPENAI_API_KEY)",
+        )
+
+    ip = _client_ip(request)
+    request_id = getattr(request.state, "request_id", None)
+    allowed, _remaining = await allow_chat_request(ip)
+    if not allowed:
+        logger.warning(
+            "Chat STT rate limit exceeded",
+            extra={"request_id": request_id, "client_ip": ip, "event": "chat_stt_rate_limited"},
+        )
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Rate limit exceeded: max 5 chat requests per minute per IP",
+            headers={"Retry-After": "60", "X-RateLimit-Remaining": "0"},
+        )
+
+    settings = get_settings()
+    audio = await file.read()
+    if not audio:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Empty audio upload")
+    if len(audio) > settings.stt_max_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"Audio exceeds {settings.stt_max_bytes} bytes",
+        )
+
+    filename = file.filename or "audio.webm"
+    try:
+        text = await transcribe_whisper(
+            audio=audio,
+            filename=filename,
+            content_type=file.content_type,
+            language=locale,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        logger.exception(
+            "Chat STT failed",
+            extra={"request_id": request_id, "client_ip": ip, "event": "chat_stt_error"},
+        )
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Speech transcription failed",
+        ) from exc
+
+    return SttTranscriptOut(text=text, provider="whisper", language=locale)
 
 
 @router.post("/chat/feedback", status_code=status.HTTP_201_CREATED)
@@ -158,7 +242,7 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
         )
 
     question = body.question.strip()
-    cached = await lookup_semantic_cache(question)
+    cached = await lookup_semantic_cache(question, body.locale)
 
     async def event_generator() -> AsyncIterator[str]:
         try:
@@ -179,7 +263,7 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
                 yield _sse({"type": "done", "answer": answer, "cached": True, "sources": sources})
                 return
 
-            hits = await hybrid_retrieve(question)
+            hits = await hybrid_retrieve(question, locale=body.locale)
             final_answer = ""
             final_sources: list = []
             async for event in stream_answer(question, hits, body.locale):
@@ -189,7 +273,7 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
                 yield _sse(event)
 
             if final_answer:
-                await store_semantic_cache(question, final_answer, final_sources)
+                await store_semantic_cache(question, final_answer, final_sources, body.locale)
         except Exception as exc:  # noqa: BLE001
             logger.exception(
                 "Chat stream failed",

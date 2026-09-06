@@ -1,29 +1,51 @@
-# QA punch list (2026-09-06 Compose rebuild + follow-ups)
+# QA punch list
 
-Generated after Compose QA, then closed the open adjustments below.
+## Gemini Thai tuning (2026-09-06)
 
-## Pass
-
-| Gate | Result |
+| Change | Result |
 |---|---|
-| Health | `ok` (postgres/neo4j/redis up) |
-| `verify_all.py` | All scripts passed (prior wave) |
-| Playwright | Hardened for rate-limit + feedback copy; admin forces EN locale |
-| Screenshot report | [index.html](./test-report/index.html) |
+| Gemini `systemInstruction` (TH/EN professional + GraphRAG-only) | Shipped in `generator.py` |
+| WRRF dense bias when `locale=th` (0.70/0.10/0.20) | Shipped in `hybrid.py` |
+| Noto Sans Thai + bubble `overflow-wrap` + suggested chips | Shipped on `/chat` |
+| PyThaiNLP / Genkit / bilingual CMS | Out of scope (ADR-013) |
 
-## Closed follow-ups
+## Public pages audit (2026-09-06)
+
+Live check on `http://localhost:18080` after Compose rebuild.
+
+| Page | Result | Notes |
+|---|---|---|
+| `/` Home EN→TH | Pass | Nav/chrome Thai; headline/about from `profile.i18n.th`; experience bullets stay EN (ADR-013) |
+| `/work/:slug` | Pass | Case study HTTP 200; 404 copy via `caseStudy.notFound` i18n |
+| `/graph` | Pass | Workspace API 200; prior wave: no duplicate Skill/Technology labels |
+| `/chat` EN | Pass | SSE answer English; feedback path covered by e2e |
+| `/chat` TH | Pass | Thai script answers after cache locale fix; repeat hit caches same locale only |
+| `/vision` | Pass | Route + Start camera e2e (running or readable error) |
+
+### Fixes shipped in this pass
+
+- Semantic cache matches **question similarity + `locale`** (legacy entries = `en`) — was cross-serving EN answers to TH
+- Chat `defaultQuestion` refreshes on locale toggle when still on a stock prompt
+- Playwright TH Ask assertion; docs/OpenAPI cache note
+
+### Libs
+
+No new frontend libs. Keep `LocaleService` + Web Speech; graph/vision deps already sufficient.
+
+## Prior follow-ups (closed)
 
 | Pri | Area | Change |
 |---|---|---|
-| P1 | Graph UI | Workspace hides Technology nodes that duplicate Skill labels; sync skips tech ids already covered by project skills; orphan tech prune after upsert/delete |
-| P1 | E2E ops | Nginx `admin_api_limit` 120r/m burst 60 for `/api/v1/admin/` (login still `auth_limit`) |
-| P2 | Admin i18n | Admin CMS chrome (nav, titles, primary actions) follows EN/TH locale |
-| P2 | Profile TH | Lite `profile.i18n.th` overlay for home headline/about/location/jobTitle when locale=th |
-| P2 | Vision e2e | Camera permission grant attempt; assert Start → running **or** readable error without crash |
-| P2 | Hero visual | Stronger contrast on `architecture-overview.svg` |
+| P1 | Graph UI | Hide Technology nodes that duplicate Skill labels |
+| P1 | E2E ops | Nginx `admin_api_limit` 120r/m burst 60 |
+| P2 | Admin i18n | CMS chrome follows EN/TH |
+| P2 | Profile TH | Lite `profile.i18n.th` on home |
+| P2 | Vision e2e | Camera grant + Start assertion |
+| P2 | Hero SVG | Stronger contrast |
 
 ## Still intentional / out of scope
 
 - Full bilingual project CMS schema, fine-tune cluster, Kafka/pgvector/Genkit
-- Experience bullets remain English SoT (ADR-013)
-- Vision live inference still best verified manually with a real camera on Compose URL
+- Markdown renderer in chat bubbles (add only if Gemini markdown becomes hard to read)
+- PyThaiNLP / Neo4j English full-text analyzers (CMS SoT remains English; dense multilingual covers Thai queries)
+- Server STT/TTS → **Whisper STT shipped** (`OPENAI_API_KEY`); Speak remains browser TTS

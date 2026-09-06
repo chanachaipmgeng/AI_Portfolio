@@ -49,8 +49,12 @@ export class LocaleService {
   }
 
   t(key: string, params?: Record<string, string | number>): string {
-    const locale = this._locale();
-    const raw = this.lookup(DICTS[locale], key) ?? this.lookup(DICTS.en, key) ?? key;
+    return this.tIn(this._locale(), key, params);
+  }
+
+  /** Translate a key for an explicit locale (defaults / comparisons). */
+  tIn(locale: AppLocale, key: string, params?: Record<string, string | number>): string {
+    const raw = this.lookupString(DICTS[locale], key) ?? this.lookupString(DICTS.en, key) ?? key;
     if (!params) {
       return raw;
     }
@@ -59,7 +63,22 @@ export class LocaleService {
     );
   }
 
-  private lookup(dict: Dict, key: string): string | null {
+  /** String list from i18n (e.g. suggested prompt chips). */
+  list(key: string): string[] {
+    const locale = this._locale();
+    const raw = this.lookupValue(DICTS[locale], key) ?? this.lookupValue(DICTS.en, key);
+    if (!Array.isArray(raw)) {
+      return [];
+    }
+    return raw.filter((item): item is string => typeof item === 'string');
+  }
+
+  private lookupString(dict: Dict, key: string): string | null {
+    const cur = this.lookupValue(dict, key);
+    return typeof cur === 'string' ? cur : null;
+  }
+
+  private lookupValue(dict: Dict, key: string): unknown {
     const parts = key.split('.');
     let cur: unknown = dict;
     for (const part of parts) {
@@ -68,7 +87,7 @@ export class LocaleService {
       }
       cur = (cur as Dict)[part];
     }
-    return typeof cur === 'string' ? cur : null;
+    return cur;
   }
 
   private readInitial(): AppLocale {

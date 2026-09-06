@@ -8,6 +8,17 @@
   <div class="transcript" aria-live="polite">
     @if (!messages().length) {
       <p class="empty">{{ 'chat.empty' | translate:locale.locale() }}</p>
+      @if (suggestedPrompts().length) {
+        <ul class="suggestions" [attr.aria-label]="'chat.suggestedAria' | translate:locale.locale()">
+          @for (prompt of suggestedPrompts(); track prompt) {
+            <li>
+              <button type="button" class="suggestion" (click)="useSuggestedPrompt(prompt)">
+                {{ prompt }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
     }
     @for (message of messages(); track $index) {
       <article class="bubble" [attr.data-role]="message.role">
@@ -122,13 +133,15 @@
         type="button"
         class="mic"
         [class.mic--listening]="micState() === 'listening'"
-        [disabled]="streaming() || micState() === 'unsupported' || micState() === 'denied'"
+        [disabled]="streaming() || micState() === 'unsupported' || micState() === 'denied' || micState() === 'transcribing'"
         [attr.aria-pressed]="micState() === 'listening'"
         [attr.aria-label]="micAriaLabel()"
         (click)="toggleVoice()"
       >
         @if (micState() === 'listening') {
           {{ 'chat.listening' | translate:locale.locale() }}
+        } @else if (micState() === 'transcribing') {
+          {{ 'chat.transcribing' | translate:locale.locale() }}
         } @else if (micState() === 'unsupported') {
           {{ 'chat.micUnavailable' | translate:locale.locale() }}
         } @else if (micState() === 'denied') {
@@ -137,7 +150,7 @@
           {{ 'chat.voice' | translate:locale.locale() }}
         }
       </button>
-      <button type="submit" [disabled]="streaming() || !question().trim() || micState() === 'listening'">
+      <button type="submit" [disabled]="streaming() || !question().trim() || micState() === 'listening' || micState() === 'transcribing'">
         {{
           streaming()
             ? ('chat.streaming' | translate:locale.locale())
@@ -146,7 +159,14 @@
       </button>
     </div>
     @if (micState() === 'listening') {
-      <p class="mic-hint" role="status">{{ 'chat.micHint' | translate:locale.locale() }}</p>
+      <p class="mic-hint" role="status">{{
+        sttEngine() === 'whisper'
+          ? ('chat.micHintWhisper' | translate:locale.locale())
+          : ('chat.micHint' | translate:locale.locale())
+      }}</p>
+    }
+    @if (micState() === 'transcribing') {
+      <p class="mic-hint" role="status">{{ 'chat.transcribingHint' | translate:locale.locale() }}</p>
     }
   </form>
 </section>

@@ -21,7 +21,7 @@ module.exports = {
       },
       fontFamily: {
         display: ['"Fraunces"', 'Georgia', 'serif'],
-        sans: ['"Sora"', 'ui-sans-serif', 'sans-serif'],
+        sans: ['"Sora"', '"Noto Sans Thai"', 'ui-sans-serif', 'sans-serif'],
       },
       keyframes: {
         rise: {

@@ -84,7 +84,7 @@
   "chat": {
     "eyebrow": "GraphRAG",
     "title": "Chat with my experience",
-    "lede": "Hybrid retrieval (dense + sparse + Cypher) fused with WRRF, streamed over SSE. Redis caps traffic and reuses near-duplicate answers. Hover or focus a citation to preview the retrieved node. Use Voice for browser SpeechRecognition — mic stays same-origin via Permissions-Policy.",
+    "lede": "Hybrid retrieval (dense + sparse + Cypher) fused with WRRF, streamed over SSE. Redis caps traffic and reuses near-duplicate answers. Hover or focus a citation to preview the retrieved node. Voice uses OpenAI Whisper when configured, otherwise browser SpeechRecognition.",
     "empty": "Ask about architecture decisions, skills, or project trade-offs.",
     "cacheHit": "semantic cache hit",
     "feedbackGroup": "Answer feedback",
@@ -101,6 +101,7 @@
     "streaming": "Streaming…",
     "voice": "Voice",
     "listening": "Listening…",
+    "transcribing": "Transcribing…",
     "micUnavailable": "Mic unavailable",
     "micBlocked": "Mic blocked",
     "stopVoice": "Stop voice input",
@@ -108,6 +109,10 @@
     "voiceUnsupported": "Voice input not supported in this browser",
     "micDeniedAria": "Microphone permission denied",
     "micHint": "Speak your question — transcript fills the box; press Ask when ready.",
+    "micHintWhisper": "Recording… tap Voice again to stop; Whisper will fill the box (works well for Thai).",
+    "transcribingHint": "Sending audio to Whisper…",
+    "audioTooLarge": "Recording is too long. Try a shorter question.",
+    "sttUnavailable": "Server speech-to-text is offline. You can type, or try again later.",
     "rateLimit": "Too many questions from this network — limit is 5 per minute. Wait about a minute and try again.",
     "streamError": "The assistant could not finish that answer. Please try a shorter question in a moment.",
     "noAnswer": "No answer was returned. Please try again.",
@@ -116,7 +121,14 @@
     "voiceFailed": "Voice input failed. You can still type your question.",
     "unavailable": "Chat is temporarily unavailable. Please try again shortly.",
     "invalidQuestion": "That question could not be accepted. Try rephrasing it.",
-    "requestFailed": "Chat request failed ({{status}}). Please try again."
+    "requestFailed": "Chat request failed ({{status}}). Please try again.",
+    "suggestedAria": "Suggested questions",
+    "suggestedPrompts": [
+      "Summarize core experience and skills",
+      "How do Face Scan and vision pipelines work?",
+      "What enterprise-scale delivery have you led?",
+      "How does GraphRAG connect skills to projects?"
+    ]
   },
   "graph": {
     "eyebrow": "Knowledge graph",
@@ -191,7 +203,8 @@
     "crumb": "Breadcrumb",
     "work": "Work",
     "caseStudy": "Case study",
-    "loading": "Loading case study…"
+    "loading": "Loading case study…",
+    "notFound": "Case study not found."
   },
   "seo": {
     "homeTitle": "{{name}} — R&D Lead Developer | myHR",
