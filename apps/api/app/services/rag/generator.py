@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import AsyncIterator
 from typing import Any, Literal
 
@@ -8,6 +9,8 @@ import httpx
 
 from app.core.settings import get_settings
 from app.services.rag.hybrid import RetrievalHit
+
+logger = logging.getLogger(__name__)
 
 ChatLocale = Literal["en", "th"]
 
@@ -162,7 +165,7 @@ async def _stream_gemini(
     user_prompt = f"Context:\n{context}\n\nQuestion: {question}"
     url = (
         f"https://generativelanguage.googleapis.com/v1beta/models/{model}"
-        f":streamGenerateContent?alt=sse&key={api_key}"
+        f":streamGenerateContent?alt=sse"
     )
     body = {
         "systemInstruction": {"parts": [{"text": _system_instruction(locale)}]},
@@ -171,8 +174,14 @@ async def _stream_gemini(
     }
     answer_parts: list[str] = []
     async with httpx.AsyncClient(timeout=60.0) as client:
-        async with client.stream("POST", url, json=body) as response:
+        async with client.stream(
+            "POST",
+            url,
+            json=body,
+            headers={"x-goog-api-key": api_key},
+        ) as response:
             if response.status_code >= 400:
+                logger.warning("Gemini stream failed status=%s", response.status_code)
                 # Fall back to grounded local answer
                 fallback = build_grounded_fallback(question, hits, locale)
                 for i in range(0, len(fallback), 24):

@@ -1,4 +1,4 @@
-"""Embedding providers: Google text-embedding-004 when keyed, else local hashing."""
+"""Embedding providers: Google gemini-embedding-001 when keyed, else local hashing."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from app.services.embeddings.local import cosine_similarity, embed_text as embed
 
 logger = logging.getLogger(__name__)
 
-GOOGLE_EMBEDDING_MODEL = "text-embedding-004"
+GOOGLE_EMBEDDING_MODEL = "gemini-embedding-001"
 GOOGLE_EMBEDDING_DIM = 768
 LOCAL_EMBEDDING_DIM = 64
 
@@ -54,10 +54,7 @@ async def _embed_google(texts: list[str]) -> list[list[float]]:
     settings = get_settings()
     api_key = settings.google_api_key
     model = settings.embedding_model or GOOGLE_EMBEDDING_MODEL
-    url = (
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}"
-        f":batchEmbedContents?key={api_key}"
-    )
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:batchEmbedContents"
     # batchEmbedContents expects requests[] each with model + content
     payload = {
         "requests": [
@@ -65,12 +62,18 @@ async def _embed_google(texts: list[str]) -> list[list[float]]:
                 "model": f"models/{model}",
                 "content": {"parts": [{"text": text or " "}]},
                 "taskType": "RETRIEVAL_DOCUMENT",
+                # Keep 768-d to match existing Neo4j vector indexes.
+                "outputDimensionality": GOOGLE_EMBEDDING_DIM,
             }
             for text in texts
         ]
     }
     async with httpx.AsyncClient(timeout=60.0) as client:
-        response = await client.post(url, json=payload)
+        response = await client.post(
+            url,
+            json=payload,
+            headers={"x-goog-api-key": api_key},
+        )
         response.raise_for_status()
         data = response.json()
 

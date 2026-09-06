@@ -22,7 +22,7 @@ Enterprise-grade interactive portfolio that serves three goals:
 | Cache / rate limit | Redis (semantic cache list + sliding-window chat limit) |
 | Media files | Docker volume `media_data` (no S3); Nginx serves `/media/` |
 | Profile CMS | Singleton `profile_settings` row; public `GET /profile` |
-| Embeddings | `auto`: Google `text-embedding-004` when `GOOGLE_API_KEY` set, else local hashing (64-d) |
+| Embeddings | `auto`: Google `gemini-embedding-001` (768-d via `outputDimensionality`) when `GOOGLE_API_KEY` set, else local hashing (64-d) |
 | Browser ↔ Neo4j | Never direct; all graph access via FastAPI |
 | Admin surface | Same Angular SPA under `/admin` (JWT); hub + projects/skills/media/profile |
 | Edge ML | YOLOv8 ONNX in-browser; frames never leave the device |

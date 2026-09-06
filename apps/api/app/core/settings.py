@@ -37,9 +37,9 @@ class Settings(BaseSettings):
     semantic_cache_similarity_threshold: float = 0.92
 
     google_api_key: str = ""
-    gemini_model: str = "gemini-2.0-flash"
+    gemini_model: str = "gemini-flash-latest"
     embedding_provider: str = "auto"  # auto | google | local
-    embedding_model: str = "text-embedding-004"
+    embedding_model: str = "gemini-embedding-001"
 
     # OpenAI Whisper STT for chat Voice (optional; Web Speech used when empty)
     openai_api_key: str = ""
