@@ -1,29 +1,31 @@
-<nav class="crumb" [attr.aria-label]="'caseStudy.crumb' | translate:locale.locale()">
-  <a routerLink="/">{{ 'caseStudy.work' | translate:locale.locale() }}</a>
-  <span aria-hidden="true">/</span>
-  <span>{{ 'caseStudy.caseStudy' | translate:locale.locale() }}</span>
-</nav>
+<div class="case-study page-enter">
+  <nav class="crumb" [attr.aria-label]="'caseStudy.crumb' | translate:locale.locale()">
+    <a routerLink="/">{{ 'caseStudy.work' | translate:locale.locale() }}</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ 'caseStudy.caseStudy' | translate:locale.locale() }}</span>
+  </nav>
 
-@if (loading()) {
-  <div class="skeleton-stack" role="status" [attr.aria-label]="'caseStudy.loading' | translate:locale.locale()">
-    <div class="skeleton skeleton--title" style="width: 40%" aria-hidden="true"></div>
-    <div class="skeleton skeleton--block" aria-hidden="true"></div>
-    <div class="skeleton skeleton--line" style="width: 88%" aria-hidden="true"></div>
-    <div class="skeleton skeleton--line" style="width: 72%" aria-hidden="true"></div>
-    <div class="skeleton skeleton--media" aria-hidden="true"></div>
-  </div>
-} @else if (error()) {
-  <p class="status status--error" role="alert">{{ error() }}</p>
-} @else {
-  @if (project(); as current) {
-    <app-six-beat
-      [title]="current.title"
-      [problemContext]="current.problemContext"
-      [roleScope]="current.roleScope"
-      [quantifiedResults]="current.quantifiedResults"
-      [methodology]="current.methodology"
-      [evidence]="current.evidence"
-      [lessonsLearned]="current.lessonsLearned"
-    />
+  @if (loading()) {
+    <div class="skeleton-stack" role="status" [attr.aria-label]="'caseStudy.loading' | translate:locale.locale()">
+      <div class="skeleton skeleton--title" style="width: 40%" aria-hidden="true"></div>
+      <div class="skeleton skeleton--block" aria-hidden="true"></div>
+      <div class="skeleton skeleton--line" style="width: 88%" aria-hidden="true"></div>
+      <div class="skeleton skeleton--line" style="width: 72%" aria-hidden="true"></div>
+      <div class="skeleton skeleton--media" aria-hidden="true"></div>
+    </div>
+  } @else if (error()) {
+    <p class="status status--error" role="alert">{{ error() }}</p>
+  } @else {
+    @if (project(); as current) {
+      <app-six-beat
+        [title]="current.title"
+        [problemContext]="current.problemContext"
+        [roleScope]="current.roleScope"
+        [quantifiedResults]="current.quantifiedResults"
+        [methodology]="current.methodology"
+        [evidence]="current.evidence"
+        [lessonsLearned]="current.lessonsLearned"
+      />
+    }
   }
-}
+</div>

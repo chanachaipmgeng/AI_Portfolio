@@ -1,22 +1,20 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { AuthService } from '../../core/auth.service';
 import { LocaleService } from '../../core/locale.service';
 import { TranslatePipe } from '../../core/translate.pipe';
+import { ADMIN_CRUD_ICONS } from '../../shared/icons';
 import { AdminApi, AdminProject } from './admin.api';
-import { AdminNavComponent } from './admin-nav.component';
 
 @Component({
   selector: 'app-admin-projects-page',
   standalone: true,
-  imports: [RouterLink, AdminNavComponent, TranslatePipe],
+  imports: [RouterLink, TranslatePipe, ...ADMIN_CRUD_ICONS],
   templateUrl: './projects.page.html',
   styleUrl: './admin-shared.scss',
 })
 export class AdminProjectsPage implements OnInit {
   private readonly adminApi = inject(AdminApi);
-  private readonly auth = inject(AuthService);
   readonly locale = inject(LocaleService);
 
   readonly projects = signal<AdminProject[]>([]);
@@ -72,10 +70,5 @@ export class AdminProjectsPage implements OnInit {
       next: () => this.reload(),
       error: () => this.error.set(this.locale.t('admin.deleteFailed')),
     });
-  }
-
-  logout(): void {
-    this.auth.clear();
-    location.href = '/admin/login';
   }
 }

@@ -36,3 +36,12 @@ async def allow_stt_request(ip: str) -> tuple[bool, int]:
         ip=ip,
         limit=settings.stt_rate_limit_per_minute,
     )
+
+
+async def allow_face_login_request(ip: str) -> tuple[bool, int]:
+    settings = get_settings()
+    return await allow_rate_limited(
+        bucket="face-login",
+        ip=ip,
+        limit=settings.face_login_rate_limit_per_minute,
+    )

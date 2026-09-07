@@ -11,8 +11,6 @@
     }}</span>
   </nav>
 
-  <app-admin-nav />
-
   <h1>{{
     isNew()
       ? ('admin.newProjectTitle' | translate:locale.locale())
@@ -41,6 +39,29 @@
       Summary
       <textarea formControlName="summary" rows="2"></textarea>
     </label>
+
+    <fieldset>
+      <legend>Portfolio metadata</legend>
+      <label>
+        Category (drives the “By type” filter on /work)
+        <input formControlName="category" list="project-categories" placeholder="e.g. Enterprise Platform" />
+      </label>
+      <datalist id="project-categories">
+        <option value="Enterprise Platform"></option>
+        <option value="AI &amp; Computer Vision"></option>
+        <option value="Applied AI &amp; Knowledge Graph"></option>
+        <option value="Platform Engineering"></option>
+        <option value="Booking &amp; Payments"></option>
+      </datalist>
+      <label>
+        Client / organization
+        <input formControlName="client" placeholder="e.g. myHR Corporation Limited" />
+      </label>
+      <label>
+        Period
+        <input formControlName="period" placeholder="e.g. 2023 – Present" />
+      </label>
+    </fieldset>
 
     <fieldset>
       <legend>Cover image</legend>
@@ -133,6 +154,47 @@
     </fieldset>
 
     <fieldset>
+      <legend>Image gallery (slideshow on /work)</legend>
+      <div formArrayName="gallery">
+        @for (group of gallery.controls; track $index; let i = $index) {
+          <div class="stack" [formGroupName]="i">
+            <input formControlName="url" placeholder="/media/… or /assets/…" />
+            <input formControlName="altText" placeholder="Alt text" />
+            <input formControlName="caption" placeholder="Caption" />
+            <label>
+              Upload image
+              <input type="file" accept="image/*" (change)="uploadGalleryImage(i, $event)" />
+            </label>
+            @if (group.value.url) {
+              <img
+                class="preview"
+                [src]="group.value.url"
+                [alt]="group.value.altText || ''"
+                width="320"
+                height="180"
+              />
+            }
+            <div class="row-actions">
+              <button type="button" class="ghost" (click)="moveGalleryImage(i, -1)" [disabled]="i === 0">
+                Up
+              </button>
+              <button
+                type="button"
+                class="ghost"
+                (click)="moveGalleryImage(i, 1)"
+                [disabled]="i === gallery.length - 1"
+              >
+                Down
+              </button>
+              <button type="button" class="danger" (click)="removeGalleryImage(i)">Remove</button>
+            </div>
+          </div>
+        }
+      </div>
+      <button type="button" class="ghost" (click)="addGalleryImage()">Add image</button>
+    </fieldset>
+
+    <fieldset>
       <legend>{{ 'admin.skillsLegend' | translate:locale.locale() }}</legend>
       <div class="skills">
         @for (skill of skills(); track skill.id) {
@@ -162,11 +224,15 @@
     </label>
 
     <div class="footer-actions">
-      <button type="submit" [disabled]="saving()">{{
-        'admin.saveSync' | translate:locale.locale()
-      }}</button>
+      <button type="submit" class="icon-btn" [disabled]="saving()">
+        <svg lucideCheck [size]="15" aria-hidden="true"></svg>
+        {{ 'admin.saveSync' | translate:locale.locale() }}
+      </button>
       @if (!isNew()) {
-        <button type="button" class="ghost" (click)="retry()">Retry sync</button>
+        <button type="button" class="ghost icon-btn" (click)="retry()">
+          <svg lucideRefreshCw [size]="14" aria-hidden="true"></svg>
+          Retry sync
+        </button>
       }
       <a routerLink="/admin/projects">Back</a>
     </div>
@@ -176,7 +242,8 @@
     <section class="logs" aria-labelledby="sync-logs-heading">
       <div class="logs__header">
         <h2 id="sync-logs-heading">Sync logs</h2>
-        <button type="button" class="ghost refresh" (click)="refreshLogs()" [disabled]="logsLoading()">
+        <button type="button" class="ghost refresh icon-btn" (click)="refreshLogs()" [disabled]="logsLoading()">
+          <svg lucideRefreshCw [size]="14" aria-hidden="true" [class.spin-slow]="logsLoading()"></svg>
           {{ logsLoading() ? 'Refreshing…' : 'Refresh logs' }}
         </button>
       </div>

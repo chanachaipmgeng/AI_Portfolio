@@ -9,10 +9,7 @@ import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/
 
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth.interceptor';
-
-function preferReducedMotion(): boolean {
-  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+import { preferReducedMotion } from './shared/motion';
 
 export const appConfig: ApplicationConfig = {
   providers: [

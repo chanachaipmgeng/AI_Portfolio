@@ -4,13 +4,13 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { LocaleService } from '../../core/locale.service';
 import { TranslatePipe } from '../../core/translate.pipe';
+import { ADMIN_CRUD_ICONS } from '../../shared/icons';
 import { AdminApi, AdminProject, ProjectWrite, Skill, SyncLog } from './admin.api';
-import { AdminNavComponent } from './admin-nav.component';
 
 @Component({
   selector: 'app-admin-project-edit-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, AdminNavComponent, TranslatePipe],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, ...ADMIN_CRUD_ICONS],
   templateUrl: './project-edit.page.html',
   styleUrl: './project-edit.page.scss',
 })
@@ -37,6 +37,9 @@ export class AdminProjectEditPage implements OnInit {
     slug: ['', [Validators.required, Validators.pattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)]],
     title: ['', Validators.required],
     summary: [''],
+    category: [''],
+    client: [''],
+    period: [''],
     coverImageUrl: [''],
     previewVideoUrl: [''],
     problemContext: ['', Validators.required],
@@ -48,6 +51,7 @@ export class AdminProjectEditPage implements OnInit {
     featuredRank: [null as number | null],
     quantifiedResults: this.fb.array([this.resultGroup()]),
     evidence: this.fb.array([this.evidenceGroup()]),
+    gallery: this.fb.array([] as ReturnType<AdminProjectEditPage['galleryGroup']>[]),
   });
 
   get quantifiedResults(): FormArray {
@@ -56,6 +60,10 @@ export class AdminProjectEditPage implements OnInit {
 
   get evidence(): FormArray {
     return this.form.controls.evidence;
+  }
+
+  get gallery(): FormArray {
+    return this.form.controls.gallery;
   }
 
   ngOnInit(): void {
@@ -127,8 +135,57 @@ export class AdminProjectEditPage implements OnInit {
     });
   }
 
+  galleryGroup() {
+    return this.fb.nonNullable.group({
+      url: ['', Validators.required],
+      altText: [''],
+      caption: [''],
+    });
+  }
+
   addResult(): void {
     this.quantifiedResults.push(this.resultGroup());
+  }
+
+  addGalleryImage(): void {
+    this.gallery.push(this.galleryGroup());
+  }
+
+  moveGalleryImage(index: number, delta: number): void {
+    const target = index + delta;
+    if (target < 0 || target >= this.gallery.length) {
+      return;
+    }
+    const ctrl = this.gallery.at(index);
+    this.gallery.removeAt(index);
+    this.gallery.insert(target, ctrl);
+  }
+
+  removeGalleryImage(index: number): void {
+    this.gallery.removeAt(index);
+  }
+
+  uploadGalleryImage(index: number, event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) {
+      return;
+    }
+    this.uploading.set(true);
+    this.adminApi.uploadMedia(file, 'Project image').subscribe({
+      next: (asset) => {
+        const group = this.gallery.at(index);
+        group.patchValue({
+          url: asset.url,
+          altText: group.value.altText || asset.filename,
+        });
+        this.uploading.set(false);
+        this.status.set(this.locale.t('admin.galleryUploaded'));
+      },
+      error: () => {
+        this.uploading.set(false);
+        this.error.set(this.locale.t('admin.galleryUploadFailed'));
+      },
+    });
   }
 
   addEvidence(): void {
@@ -222,6 +279,16 @@ export class AdminProjectEditPage implements OnInit {
       slug: raw.slug,
       title: raw.title,
       summary: raw.summary || null,
+      category: raw.category.trim() || null,
+      client: raw.client.trim() || null,
+      period: raw.period.trim() || null,
+      gallery: raw.gallery
+        .filter((image) => image.url.trim())
+        .map((image) => ({
+          url: image.url.trim(),
+          altText: image.altText || null,
+          caption: image.caption || null,
+        })),
       coverImageUrl: raw.coverImageUrl || null,
       previewVideoUrl: raw.previewVideoUrl || null,
       problemContext: raw.problemContext,
@@ -340,10 +407,26 @@ export class AdminProjectEditPage implements OnInit {
       this.evidence.push(group);
     }
 
+    while (this.gallery.length) {
+      this.gallery.removeAt(0);
+    }
+    for (const image of project.gallery ?? []) {
+      const group = this.galleryGroup();
+      group.patchValue({
+        url: image.url,
+        altText: image.altText ?? '',
+        caption: image.caption ?? '',
+      });
+      this.gallery.push(group);
+    }
+
     this.form.patchValue({
       slug: project.slug,
       title: project.title,
       summary: project.summary ?? '',
+      category: project.category ?? '',
+      client: project.client ?? '',
+      period: project.period ?? '',
       coverImageUrl: project.coverImageUrl ?? '',
       previewVideoUrl: project.previewVideoUrl ?? '',
       problemContext: project.problemContext,

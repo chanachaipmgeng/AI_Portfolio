@@ -12,18 +12,56 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.getByRole('link', { name: /AI Portfolio home/i })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1, name: /R&D Lead Developer/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Executive summary & core competencies/i })).toBeVisible();
-    await expect(page.getByRole('heading', { name: /Featured R&D work/i })).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText(/selectable copy|30–60s|30-60s|AI resume/i).first()).toBeVisible();
-    await expect(page.getByRole('heading', { name: /^Experience$/i })).toBeVisible();
-    await expect(page.getByRole('heading', { name: /Education & certifications/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Featured work/i })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('link', { name: /See all work/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /About me/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /View full profile/i })).toBeVisible();
     await expect(page.getByText(/myHR Corporation Limited/i).first()).toBeVisible();
-    await expect(page.getByText(/Dhurakij Pundit University/i).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: /Ask my AI about my experience/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /^Contact$/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /chanachai\.pmg\.eng@gmail\.com/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /Resume \(print/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /^LinkedIn$/i }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: /Ask AI about my experience/i })).toBeVisible();
+  });
+
+  test('work index lists all projects and filters by type', async ({ page }) => {
+    await page.goto('/work');
+    await expect(page.getByRole('heading', { level: 1, name: /All work/i })).toBeVisible({
+      timeout: 15_000,
+    });
+
+    const cards = page.locator('.project-card').filter({ has: page.getByRole('heading', { level: 2 }) });
+    await expect(cards.first()).toBeVisible({ timeout: 15_000 });
+    const allCount = await cards.count();
+    expect(allCount).toBeGreaterThan(1);
+
+    const typeFilter = page
+      .getByRole('group', { name: /By type/i })
+      .getByRole('button')
+      .first();
+    await typeFilter.click();
+    await expect(typeFilter).toHaveAttribute('aria-pressed', 'true');
+    await expect(cards.first()).toBeVisible({ timeout: 15_000 });
+    expect(await cards.count()).toBeLessThanOrEqual(allCount);
+
+    await page.getByRole('button', { name: /Clear filters/i }).click();
+    await expect(page.locator('.project-card').first()).toBeVisible({ timeout: 15_000 });
+  });
+
+  test('profile page shows experience, education and skills', async ({ page }) => {
+    await page.goto('/profile');
+    await expect(page.getByRole('heading', { level: 1, name: /Chanachai Otepim/i })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByRole('heading', { name: /^Experience$/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^Education$/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Certifications/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Skills & tools/i })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText(/Dhurakij Pundit University/i).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: /View my work/i })).toBeVisible();
   });
 
   test('language toggle switches html lang and nav copy', async ({ page }) => {
@@ -85,17 +123,17 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.getByRole('heading', { name: /Skill & project network|Skill/i })).toBeVisible({
       timeout: 15_000,
     });
-    await expect(page.getByText('Nodes')).toBeVisible();
+    await expect(page.getByText('Nodes', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: /Auto-Cluster/i })).toBeVisible();
     await expect(page.getByRole('button', { name: /Physics/i })).toBeVisible();
   });
 
-  test('vision playground shows controls', async ({ page }) => {
+  test('vision page shows controls', async ({ page }) => {
     await page.goto('/vision');
-    await expect(page.getByRole('heading', { name: /YOLOv8 on-device playground/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Real-time vision in your browser/i })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Start camera' })).toBeVisible();
     await expect(page.getByLabel(/UI FPS sparkline/i)).toBeVisible();
-    await expect(page.getByText(/COOP\/COEP|SAB path/i).first()).toBeVisible();
+    await expect(page.getByText(/Isolation|Shared memory/i).first()).toBeVisible();
   });
 
   test('chat page composer is ready', async ({ page }) => {
@@ -117,7 +155,8 @@ test.describe('AI Portfolio smoke', () => {
   test('admin login form is reachable', async ({ page }) => {
     await page.goto('/admin/login');
     await expect(page.getByRole('heading', { name: 'Admin CMS' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+    await expect(page.getByTestId('admin-face-login')).toBeVisible();
   });
 
   test('resume.html hydrates from profile API', async ({ page }) => {

@@ -20,7 +20,7 @@ Chat page, SSE contract, retrieval embeddings for queries, or follow-up chips.
 4. **Frontend** — Track messages by `id`; `AbortController` for Stop; `MarkdownPipe` for assistant HTML; send `history` from last completed turns; handle `suggestions` as auto-Ask chips; highlight cited source chips.
 5. **Safety** — Escape HTML before markdown transforms; SSE errors stay generic client-facing copy.
 6. **Limits** — Chat and STT use separate Redis buckets (`allow_chat_request` / `allow_stt_request`).
-7. **Verify** — `python scripts/verify_chat.py` (status/meta/token/done + 429). Keep follow-up Gemini calls short (`asyncio.wait_for` ~3.5s) so rate probes still fit a 60s window.
+7. **Verify** — `python scripts/verify_chat.py` (status/meta/token/done + 429). Keep follow-up Gemini calls short (`asyncio.wait_for` ~3.5s) so rate probes still fit a 60s window. After OpenAPI edits also run `python scripts/verify_contract.py`.
 
 ## Do not
 

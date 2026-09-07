@@ -18,6 +18,8 @@ erDiagram
     string email UK
     string password_hash
     string role
+    jsonb face_embedding
+    timestamptz face_enrolled_at
     timestamptz created_at
     timestamptz updated_at
   }
@@ -34,6 +36,10 @@ erDiagram
     text lessons_learned
     string cover_image_url
     string preview_video_url
+    string category
+    string client
+    string period
+    jsonb gallery
     boolean featured
     int featured_rank
     boolean published
@@ -102,15 +108,17 @@ erDiagram
 
 | Table | Notes |
 |---|---|
-| `users` | Admin CMS accounts; `role` initially `admin` |
+| `users` | Admin CMS accounts; `role` initially `admin`; optional `face_embedding` JSONB for Face Login |
 | `projects` | Six-Beat fields; `quantified_results` is JSON array of `{label, value, unit?}` |
 | `projects.cover_image_url` | Optional public path/URL for home featured + admin list thumbs; seed fills `/assets/architecture-*.svg` when empty or still an `/assets/` path |
 | `projects.preview_video_url` | Optional muted hover loop on home featured cards (`/assets/previews/*.webm` or `/media/...`) |
-| `projects.featured` / `featured_rank` | Home recruiter-scan gate; public `?featured=true` returns at most 5 ordered by rank |
+| `projects.category` / `client` / `period` | Work-index browse metadata; indexed on `category` |
+| `projects.gallery` | JSONB array of `{url, altText?, caption?}` for `/work` slideshow (falls back to cover when empty) |
+| `projects.featured` / `featured_rank` | Home featured gate; public `?featured=true` returns at most 5 ordered by rank |
 | `projects.neo4j_sync_status` | Enum: `PENDING` \| `SYNCED` \| `FAILED` |
 | `artifacts` | Evidence beat; `kind` ∈ `image`, `diagram`, `code`, `link`; `url` may be `/media/...` or external |
-| `media_assets` | Uploaded files metadata; `url_path` like `/media/{uuid}.webp`; reusable across evidence/covers |
-| `profile_settings` | Singleton CMS profile (`key=default`); JSON payload matches public `ProfilePayload` |
+| `media_assets` | Uploaded files metadata; `url_path` like `/media/{uuid}.webp`; reusable across evidence/covers/gallery/avatar |
+| `profile_settings` | Singleton CMS profile (`key=default`); JSON payload matches public `ProfilePayload` (incl. `avatarUrl`, `resumeUrl`, `availability`, `yearsExperience`, optional `i18n`) |
 | `project_skills` | Many-to-many join |
 | `sync_logs` | Audit trail for BackgroundTasks sync attempts |
 | `chat_feedback` | Thumbs; downs feed retrieval reweight (ADR-012) |
@@ -236,3 +244,5 @@ Master index: [testing.md](./testing.md)
 | P2 | Real vector index / embeddings | Done — Google/local embeddings + Neo4j vector indexes (`queryNodes`) |
 | P2 | True Leiden | Done — `leidenalg` Leiden; Louvain fallback only if import fails |
 | P2 | Media + profile tables | Done — `media_assets`, `profile_settings`, `cover_image_url`, `preview_video_url` |
+| P2 | Work index browse fields | Done — `category` / `client` / `period` / `gallery` + `/projects/facets`; profile `avatarUrl` in JSONB |
+| P2 | Schema/contract drift guards | Done — `verify_schema.py` + `verify_contract.py` in `verify_all` |

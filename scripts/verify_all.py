@@ -9,6 +9,8 @@ import sys
 
 SCRIPTS = [
     "verify_health",
+    "verify_schema",
+    "verify_contract",
     "verify_projects",
     "verify_graph",
     "verify_vector_index",

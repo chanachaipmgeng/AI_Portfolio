@@ -10,6 +10,7 @@ from fastapi import (
     File,
     Form,
     HTTPException,
+    Request,
     Response,
     UploadFile,
     status,
@@ -19,6 +20,7 @@ from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_admin
+from app.core.rate_limit import allow_face_login_request
 from app.core.security import create_access_token, verify_password
 from app.core.settings import get_settings
 from app.domain.enums import Neo4jSyncStatus
@@ -36,8 +38,15 @@ from app.schemas.admin import (
     SkillWrite,
     SyncLogOut,
 )
-from app.schemas.auth import LoginRequest, LoginResponse
-from app.schemas.projects import EvidenceItem, QuantifiedResult
+from app.schemas.auth import (
+    FaceDescriptorRequest,
+    FaceLoginRequest,
+    FaceStatusResponse,
+    LoginRequest,
+    LoginResponse,
+)
+from app.schemas.projects import EvidenceItem, GalleryImage, QuantifiedResult
+from app.services.auth.face_match import is_face_match
 from app.services.graph.metrics import upsert_person_profile
 from app.services.media.storage import delete_stored_file, public_url, store_upload
 from app.services.sync.project_sync import enqueue_project_delete_sync, enqueue_project_sync
@@ -45,6 +54,21 @@ from app.services.sync.project_sync import enqueue_project_delete_sync, enqueue_
 router = APIRouter(prefix="/admin", tags=["admin"])
 
 PROFILE_KEY = "default"
+
+
+def _client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def _issue_token(user: User) -> LoginResponse:
+    token, expires_in = create_access_token(
+        subject=str(user.id),
+        extra_claims={"email": user.email, "role": user.role},
+    )
+    return LoginResponse(accessToken=token, tokenType="bearer", expiresIn=expires_in)
 
 
 def _to_admin_project(project: Project) -> AdminProject:
@@ -69,6 +93,10 @@ def _to_admin_project(project: Project) -> AdminProject:
         previewVideoUrl=project.preview_video_url,
         featured=bool(project.featured),
         featuredRank=project.featured_rank,
+        category=project.category,
+        client=project.client,
+        period=project.period,
+        gallery=[GalleryImage.model_validate(item) for item in (project.gallery or [])],
         problemContext=project.problem_context,
         roleScope=project.role_scope,
         methodology=project.methodology,
@@ -127,6 +155,10 @@ async def _apply_write(db: AsyncSession, project: Project, body: ProjectWrite) -
     project.lessons_learned = body.lessonsLearned
     project.cover_image_url = body.coverImageUrl
     project.preview_video_url = body.previewVideoUrl
+    project.category = (body.category or "").strip() or None
+    project.client = (body.client or "").strip() or None
+    project.period = (body.period or "").strip() or None
+    project.gallery = [item.model_dump() for item in body.gallery]
     project.published = body.published
     project.featured = body.featured
     project.featured_rank = body.featuredRank if body.featured else None
@@ -165,12 +197,74 @@ async def admin_login(body: LoginRequest, db: AsyncSession = Depends(get_db)) ->
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
         )
+    return _issue_token(user)
 
-    token, expires_in = create_access_token(
-        subject=str(user.id),
-        extra_claims={"email": user.email, "role": user.role},
+
+@router.post("/auth/face-login", response_model=LoginResponse)
+async def admin_face_login(
+    body: FaceLoginRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> LoginResponse:
+    allowed, remaining = await allow_face_login_request(_client_ip(request))
+    if not allowed:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Face login rate limit exceeded",
+            headers={"X-RateLimit-Remaining": str(remaining)},
+        )
+
+    result = await db.execute(select(User).where(User.email == body.email))
+    user = result.scalar_one_or_none()
+    settings = get_settings()
+    gallery = user.face_embedding if user is not None else None
+    if (
+        user is None
+        or not isinstance(gallery, list)
+        or len(gallery) != len(body.descriptor)
+        or not is_face_match(body.descriptor, [float(x) for x in gallery], settings.face_match_threshold)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Face login failed",
+        )
+    return _issue_token(user)
+
+
+@router.get("/auth/face", response_model=FaceStatusResponse)
+async def admin_face_status(
+    admin: User = Depends(get_current_admin),
+) -> FaceStatusResponse:
+    enrolled = isinstance(admin.face_embedding, list) and len(admin.face_embedding) > 0
+    enrolled_at = admin.face_enrolled_at.isoformat() if admin.face_enrolled_at else None
+    return FaceStatusResponse(enrolled=enrolled, enrolledAt=enrolled_at)
+
+
+@router.post("/auth/face/enroll", response_model=FaceStatusResponse)
+async def admin_face_enroll(
+    body: FaceDescriptorRequest,
+    db: AsyncSession = Depends(get_db),
+    admin: User = Depends(get_current_admin),
+) -> FaceStatusResponse:
+    admin.face_embedding = [float(x) for x in body.descriptor]
+    admin.face_enrolled_at = datetime.now(UTC)
+    await db.commit()
+    await db.refresh(admin)
+    return FaceStatusResponse(
+        enrolled=True,
+        enrolledAt=admin.face_enrolled_at.isoformat() if admin.face_enrolled_at else None,
     )
-    return LoginResponse(accessToken=token, tokenType="bearer", expiresIn=expires_in)
+
+
+@router.delete("/auth/face", response_model=FaceStatusResponse)
+async def admin_face_clear(
+    db: AsyncSession = Depends(get_db),
+    admin: User = Depends(get_current_admin),
+) -> FaceStatusResponse:
+    admin.face_embedding = None
+    admin.face_enrolled_at = None
+    await db.commit()
+    return FaceStatusResponse(enrolled=False, enrolledAt=None)
 
 
 @router.get("/projects", response_model=AdminProjectListResponse)
@@ -392,7 +486,12 @@ async def admin_delete_media(
     cover_refs = await db.execute(
         select(func.count()).select_from(Project).where(Project.cover_image_url == asset.url_path)
     )
-    in_use = int(refs.scalar_one()) + int(cover_refs.scalar_one())
+    gallery_refs = await db.execute(
+        select(func.count())
+        .select_from(Project)
+        .where(Project.gallery.contains([{"url": asset.url_path}]))
+    )
+    in_use = int(refs.scalar_one()) + int(cover_refs.scalar_one()) + int(gallery_refs.scalar_one())
     if in_use:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

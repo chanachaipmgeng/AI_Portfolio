@@ -9,7 +9,8 @@ test.describe('Vision isolation', () => {
     const response = await page.goto('/vision');
     expect(response).not.toBeNull();
 
-    await expect(page.getByRole('heading', { name: /YOLOv8 on-device playground/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Real-time vision in your browser/i })).toBeVisible();
+    await expect(page.getByRole('option', { name: /Face enroll/i })).toBeAttached();
 
     const isolated = await page.evaluate(() => globalThis.crossOriginIsolated === true);
     if (isolated) {
@@ -29,7 +30,7 @@ test.describe('Vision isolation', () => {
     await page.goto('/vision');
     await context.grantPermissions(['camera']).catch(() => undefined);
 
-    await expect(page.getByRole('heading', { name: /YOLOv8 on-device playground/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Real-time vision in your browser/i })).toBeVisible();
     const start = page.getByRole('button', { name: /Start camera/i });
     await expect(start).toBeVisible();
     await start.click();
@@ -48,6 +49,6 @@ test.describe('Vision isolation', () => {
       )
       .toBe('ok');
 
-    await expect(page.getByRole('heading', { name: /YOLOv8 on-device playground/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Real-time vision in your browser/i })).toBeVisible();
   });
 });

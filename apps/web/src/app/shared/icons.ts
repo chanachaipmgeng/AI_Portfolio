@@ -1,0 +1,149 @@
+/**
+ * Lucide icon component sets per surface.
+ * Import from `@lucide/angular` (standalone / signal / zoneless).
+ * Template usage: `<svg lucideSun aria-hidden="true"></svg>`
+ * (Library already sets aria-hidden when no [title] is provided.)
+ */
+import {
+  LucideActivity,
+  LucideArrowUpRight,
+  LucideAward,
+  LucideBriefcase,
+  LucideBuilding2,
+  LucideCalendar,
+  LucideCamera,
+  LucideCameraOff,
+  LucideCheck,
+  LucideCircleX,
+  LucideContrast,
+  LucideDownload,
+  LucideExternalLink,
+  LucideFileText,
+  LucideFolderKanban,
+  LucideGauge,
+  LucideGitBranch,
+  LucideGraduationCap,
+  LucideImage,
+  LucideLayers,
+  LucideLayoutDashboard,
+  LucideLogIn,
+  LucideLogOut,
+  LucideMail,
+  LucideMapPin,
+  LucideMenu,
+  LucideMic,
+  LucideMicOff,
+  LucideMoon,
+  LucideNetwork,
+  LucidePencil,
+  LucidePlus,
+  LucideRefreshCw,
+  LucideScanEye,
+  LucideScanFace,
+  LucideSearch,
+  LucideSend,
+  LucideSlidersHorizontal,
+  LucideSparkles,
+  LucideSquare,
+  LucideSun,
+  LucideTags,
+  LucideThumbsDown,
+  LucideThumbsUp,
+  LucideTrash,
+  LucideUser,
+  LucideUserCog,
+  LucideUserPlus,
+  LucideVolume2,
+  LucideWaypoints,
+  LucideWrench,
+  LucideX,
+  LucideZap,
+} from '@lucide/angular';
+
+export const SHELL_ICONS = [
+  LucideSun,
+  LucideMoon,
+  LucideMenu,
+  LucideX,
+  LucideSparkles,
+  LucideArrowUpRight,
+  LucideContrast,
+] as const;
+
+export const WORK_ICONS = [
+  LucideArrowUpRight,
+  LucideBuilding2,
+  LucideCalendar,
+  LucideCircleX,
+  LucideFolderKanban,
+  LucideLayers,
+  LucideSearch,
+  LucideTags,
+  LucideWrench,
+] as const;
+
+export const PROFILE_ICONS = [
+  LucideArrowUpRight,
+  LucideAward,
+  LucideBriefcase,
+  LucideBuilding2,
+  LucideDownload,
+  LucideGraduationCap,
+  LucideMail,
+  LucideMapPin,
+  LucideSparkles,
+  LucideTags,
+  LucideUser,
+] as const;
+
+export const HOME_ICONS = [
+  LucideNetwork,
+  LucideScanEye,
+  LucideGitBranch,
+  LucideLayoutDashboard,
+  LucideWaypoints,
+  LucideCamera,
+  LucideArrowUpRight,
+] as const;
+
+export const CHAT_ICONS = [
+  LucideMic,
+  LucideMicOff,
+  LucideSend,
+  LucideSquare,
+  LucideThumbsUp,
+  LucideThumbsDown,
+  LucideVolume2,
+  LucideFileText,
+  LucideZap,
+] as const;
+
+export const VISION_ICONS = [
+  LucideCamera,
+  LucideCameraOff,
+  LucideScanFace,
+  LucideUserPlus,
+  LucideTrash,
+] as const;
+
+export const GRAPH_ICONS = [LucideWaypoints, LucideActivity, LucideNetwork] as const;
+
+export const ADMIN_NAV_ICONS = [
+  LucideGauge,
+  LucideFolderKanban,
+  LucideTags,
+  LucideImage,
+  LucideUserCog,
+] as const;
+
+export const ADMIN_SHELL_ICONS = [LucideLogOut, LucideExternalLink] as const;
+
+export const ADMIN_CRUD_ICONS = [
+  LucidePencil,
+  LucidePlus,
+  LucideRefreshCw,
+  LucideTrash,
+  LucideCheck,
+  LucideLogIn,
+  LucideScanFace,
+] as const;

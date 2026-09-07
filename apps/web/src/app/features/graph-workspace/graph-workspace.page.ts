@@ -16,6 +16,8 @@ import { GraphApi } from '../../core/graph.api';
 import { LocaleService } from '../../core/locale.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { GraphWorkspaceDto } from '../../data/graph.models';
+import { GRAPH_ICONS } from '../../shared/icons';
+import { RevealDirective } from '../../shared/reveal.directive';
 
 type ColorMode = 'leiden' | 'type';
 
@@ -68,7 +70,7 @@ function mixHex(from: string, to: string, t: number): string {
 @Component({
   selector: 'app-graph-workspace-page',
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, RevealDirective, ...GRAPH_ICONS],
   templateUrl: './graph-workspace.page.html',
   styleUrl: './graph-workspace.page.scss',
 })

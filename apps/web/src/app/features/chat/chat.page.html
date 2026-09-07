@@ -1,4 +1,4 @@
-<section class="chat" aria-labelledby="chat-title">
+<section class="chat page-enter" aria-labelledby="chat-title">
   <header>
     <p class="eyebrow">{{ 'chat.eyebrow' | translate:locale.locale() }}</p>
     <h1 id="chat-title">{{ 'chat.title' | translate:locale.locale() }}</h1>
@@ -46,7 +46,10 @@
           </p>
         }
         @if (message.role === 'assistant' && message.cached) {
-          <p class="badge">{{ 'chat.cacheHit' | translate:locale.locale() }}</p>
+          <p class="badge icon-inline">
+            <svg lucideZap [size]="14" aria-hidden="true"></svg>
+            {{ 'chat.cacheHit' | translate:locale.locale() }}
+          </p>
         }
         @if (message.role === 'assistant' && message.sources?.length) {
           <ul class="sources">
@@ -54,7 +57,7 @@
               <li class="source" [class.source--cited]="sourceCited(message, source)">
                 <button
                   type="button"
-                  class="source__chip"
+                  class="source__chip icon-inline"
                   [attr.aria-describedby]="'cite-preview-' + message.id + '-' + source.id"
                   [attr.aria-expanded]="previewSourceId() === source.id"
                   (mouseenter)="showSourcePreview(source.id)"
@@ -62,6 +65,7 @@
                   (focus)="showSourcePreview(source.id)"
                   (blur)="hideSourcePreview(source.id)"
                 >
+                  <svg lucideFileText [size]="13" aria-hidden="true"></svg>
                   {{ source.kind }} · {{ source.label }}
                 </button>
                 @if (previewSourceId() === source.id) {
@@ -111,29 +115,32 @@
             <span class="feedback__label">{{ 'chat.feedbackLabel' | translate:locale.locale() }}</span>
             <button
               type="button"
-              class="feedback__btn"
+              class="feedback__btn icon-btn"
               [disabled]="!!message.feedback"
               [attr.aria-pressed]="message.feedback === 'up'"
               (click)="sendFeedback(message, 'up')"
             >
+              <svg lucideThumbsUp [size]="14" aria-hidden="true"></svg>
               {{ 'chat.helpful' | translate:locale.locale() }}
             </button>
             <button
               type="button"
-              class="feedback__btn"
+              class="feedback__btn icon-btn"
               [disabled]="!!message.feedback"
               [attr.aria-pressed]="message.feedback === 'down'"
               (click)="sendFeedback(message, 'down')"
             >
+              <svg lucideThumbsDown [size]="14" aria-hidden="true"></svg>
               {{ 'chat.notHelpful' | translate:locale.locale() }}
             </button>
             @if (ttsSupported) {
               <button
                 type="button"
-                class="feedback__btn"
+                class="feedback__btn icon-btn"
                 [attr.aria-pressed]="speakingId() === message.id"
                 (click)="toggleSpeak(message)"
               >
+                <svg lucideVolume2 [size]="14" aria-hidden="true"></svg>
                 {{
                   speakingId() === message.id
                     ? ('chat.stop' | translate:locale.locale())
@@ -167,7 +174,7 @@
     <div class="composer__actions">
       <button
         type="button"
-        class="mic"
+        class="mic icon-btn"
         [class.mic--listening]="micState() === 'listening'"
         [disabled]="streaming() || micState() === 'unsupported' || micState() === 'denied' || micState() === 'transcribing'"
         [attr.aria-pressed]="micState() === 'listening'"
@@ -175,23 +182,34 @@
         (click)="toggleVoice()"
       >
         @if (micState() === 'listening') {
+          <svg lucideMicOff [size]="16" aria-hidden="true"></svg>
           {{ 'chat.listening' | translate:locale.locale() }}
         } @else if (micState() === 'transcribing') {
+          <svg lucideMic [size]="16" aria-hidden="true"></svg>
           {{ 'chat.transcribing' | translate:locale.locale() }}
         } @else if (micState() === 'unsupported') {
+          <svg lucideMicOff [size]="16" aria-hidden="true"></svg>
           {{ 'chat.micUnavailable' | translate:locale.locale() }}
         } @else if (micState() === 'denied') {
+          <svg lucideMicOff [size]="16" aria-hidden="true"></svg>
           {{ 'chat.micBlocked' | translate:locale.locale() }}
         } @else {
+          <svg lucideMic [size]="16" aria-hidden="true"></svg>
           {{ 'chat.voice' | translate:locale.locale() }}
         }
       </button>
       @if (streaming()) {
-        <button type="button" class="stop-stream" (click)="stopStreaming()">
+        <button type="button" class="stop-stream icon-btn" (click)="stopStreaming()">
+          <svg lucideSquare [size]="14" aria-hidden="true"></svg>
           {{ 'chat.stopStream' | translate:locale.locale() }}
         </button>
       } @else {
-        <button type="submit" [disabled]="!question().trim() || micState() === 'listening' || micState() === 'transcribing'">
+        <button
+          type="submit"
+          class="icon-btn"
+          [disabled]="!question().trim() || micState() === 'listening' || micState() === 'transcribing'"
+        >
+          <svg lucideSend [size]="15" aria-hidden="true"></svg>
           {{ 'chat.ask' | translate:locale.locale() }}
         </button>
       }

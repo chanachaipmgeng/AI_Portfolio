@@ -21,16 +21,16 @@
     <text x="70" y="285" font-size="16" font-weight="700">Git push</text>
     <text x="55" y="310" font-size="12" fill="#3a4a5a">feature branch</text>
     <text x="290" y="205" font-size="15" font-weight="700">Vitest / unit</text>
-    <text x="280" y="230" font-size="12" fill="#3a4a5a">Angular · API checks</text>
+    <text x="280" y="230" font-size="12" fill="#3a4a5a">Angular Â· API checks</text>
     <text x="285" y="365" font-size="15" font-weight="700">Playwright</text>
-    <text x="280" y="390" font-size="12" fill="#3a4a5a">E2E smoke · flows</text>
+    <text x="280" y="390" font-size="12" fill="#3a4a5a">E2E smoke Â· flows</text>
     <text x="545" y="285" font-size="15" font-weight="700">CI pipeline</text>
     <text x="535" y="310" font-size="12" fill="#3a4a5a">GitLab / Actions</text>
     <text x="790" y="185" font-size="15" font-weight="700">Docker</text>
-    <text x="775" y="210" font-size="12" fill="#3a4a5a">images · compose</text>
+    <text x="775" y="210" font-size="12" fill="#3a4a5a">images Â· compose</text>
     <text x="790" y="385" font-size="15" font-weight="700">Edge</text>
-    <text x="775" y="410" font-size="12" fill="#3a4a5a">Nginx · IIS</text>
+    <text x="775" y="410" font-size="12" fill="#3a4a5a">Nginx Â· IIS</text>
   </g>
-  <text x="40" y="80" font-size="18" font-weight="700" font-family="Sora, sans-serif" fill="#15202b">Quality gates · shared team contract</text>
+  <text x="40" y="80" font-size="18" font-weight="700" font-family="Sora, sans-serif" fill="#15202b">Quality gates Â· shared team contract</text>
   <text x="40" y="620" font-size="11" fill="#5a6a7a" font-family="Sora, sans-serif">verify_all + Playwright gate every push on this monorepo.</text>
 </svg>

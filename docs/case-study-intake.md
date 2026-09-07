@@ -1,6 +1,6 @@
 # Case study intake (for other projects)
 
-Use this when adding experience from another codebase (for example `D:\Project\myProject\eticket`) into **AI_Portfolio** so GraphRAG chat, featured home cards, and Six-Beat pages stay complete.
+Use this when adding experience from another codebase (for example `D:\Project\myProject\eticket`) into **AI_Portfolio** so GraphRAG chat, featured home cards, the `/work` index, and Six-Beat pages stay complete.
 
 Agents: follow [`.cursor/skills/enrich-case-study/SKILL.md`](../.cursor/skills/enrich-case-study/SKILL.md).
 
@@ -19,8 +19,10 @@ Agents: follow [`.cursor/skills/enrich-case-study/SKILL.md`](../.cursor/skills/e
 | `skillSlugs` | Graph edges Skill→Project | Yes — reuse existing or add new |
 | `artifacts` | Evidence titles/captions (diagram/link/image) | Strongly recommended |
 | `coverImageUrl` / `previewVideoUrl` | Home featured media | Optional |
-| `featured` / `featuredRank` | Home recruiter-scan gate | Optional (default featured) |
-| Profile bullets | `profile_settings` experience/about | Optional — only if role story changes |
+| `category` / `client` / `period` | `/work` filters + card meta | Recommended |
+| `gallery` | Slideshow slides `{url, altText?, caption?}` | Recommended (falls back to cover) |
+| `featured` / `featuredRank` | Home featured gate (max 5) | Optional (default featured) |
+| Profile bullets / `avatarUrl` | `profile_settings` payload | Optional — only if role story or headshot changes |
 
 CMS body stays **English** (ADR-013). Thai chrome is separate; do not duplicate full Six-Beat into `i18n` unless asked.
 
@@ -56,13 +58,20 @@ quantifiedResults:
   - { label: API + Web, value: "2", unit: services }
   - { label: Environments, value: "DEV/UAT/PRD", unit: branches }
 lessonsLearned: >
-  Result: outcome + interview-ready lesson (without inventing metrics).
+  Result: outcome and takeaway (without inventing metrics).
 skillSlugs: [angular, fastapi, sql-server, playwright]
+category: Booking & Payments
+client: Planetarium venue operator
+period: 2024
+gallery:
+  - url: /assets/architecture-….svg
+    altText: High-level booking topology
+    caption: Booking and payment topology
 artifacts:
-  - title: Public architecture sketch
+  - title: Booking topology
     kind: diagram   # image | diagram | code | link
     url: /assets/architecture-….svg
-    caption: Browser never sees secrets; describe the safe story.
+    caption: Public architecture only — production secrets stay private.
 featured: true
 featuredRank: 5
 ```
@@ -70,9 +79,9 @@ featuredRank: 5
 ## How to land it in this repo
 
 1. Add/update skills + `_ensure_project(...)` in [`apps/api/app/persistence/postgres/seed.py`](../apps/api/app/persistence/postgres/seed.py) **or** create via Admin CMS (`/admin/projects`).  
-2. Add public diagram under `apps/web/public/assets/` when you have a non-confidential sketch.  
-3. Rebuild/restart API so seed refresh + Neo4j sync run (`neo4j_sync_status` → SYNCED).  
-4. Spot-check: `/work/{slug}`, home featured, `/chat` question about the product, graph nodes for new skills.  
+2. Add public diagram under `apps/web/public/assets/` when you have a non-confidential sketch (**UTF-8** SVG XML).  
+3. Rebuild API so seed refresh + Neo4j sync run (`docker compose up -d --build api` → `neo4j_sync_status` SYNCED).  
+4. Spot-check: `/work`, `/work/{slug}`, home featured, `/profile` skill chips, `/chat` about the product, graph nodes for new skills.  
 5. Update this intake note / roadmap only if the wave is material.
 
 Do **not** paste production `.env`, payment keys, or customer data into seed or Neo4j.
@@ -85,4 +94,10 @@ Do **not** paste production `.env`, payment keys, or customer data into seed or 
 | `D:\Project\myProject\AI_VISION` (IVAP multi-tenant CCTV analytics — Angular 21 + FastAPI + GPU workers) | `ai-vision-detection-pipelines` |
 | `D:\Project\myProject\DGF` (YNEX enterprise ops SPA — Angular 17 + 7 modules + 4 microservice APIs) | `dgf-enterprise-ynex` |
 
-See seed entries and covers `architecture-eticket.svg` / `architecture-vision.svg` / `architecture-dgf.svg`. Portfolio `/vision` is the public browser YOLO demo for the IVAP story.
+See seed entries and covers `architecture-eticket.svg` / `architecture-vision.svg` / `architecture-dgf.svg`. Portfolio `/vision` is the on-device YOLO + face-api companion for the IVAP story; Admin Face Login stores a face-api descriptor as JSONB (not InsightFace/pgvector).
+
+## IVAP / AI_VISION notes
+
+- Prefer public numbers from `docs/slo.md` and architecture docs only — never invent metrics.
+- Do **not** copy `.env`, customer InsightFace weights, tenant media, or proprietary pipeline code (`PORTFOLIO_HANDOFF.md`).
+- Skill slugs often include `yolov8`, `insightface`, `face-api-js`, `triton`, `pgvector`, `redis` — pgvector is narrative of IVAP, not a GraphRAG migration in this monorepo.

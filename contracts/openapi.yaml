@@ -63,6 +63,29 @@ paths:
           description: When true, only featured projects (capped at 5)
           schema:
             type: boolean
+        - name: category
+          in: query
+          description: Exact project category, e.g. "Enterprise Platform"
+          schema:
+            type: string
+        - name: skill
+          in: query
+          description: Skill slug; repeat the parameter to require all of them
+          schema:
+            type: array
+            items:
+              type: string
+        - name: skillCategory
+          in: query
+          description: Skill grouping, e.g. "AI" or "Frontend"
+          schema:
+            type: string
+        - name: q
+          in: query
+          description: Free-text match over title and summary
+          schema:
+            type: string
+            maxLength: 120
       responses:
         "200":
           description: Paginated project summaries
@@ -70,6 +93,20 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProjectListResponse"
+
+  /projects/facets:
+    get:
+      tags: [projects]
+      operationId: listProjectFacets
+      summary: Filter options for the work index
+      description: Categories, skills, and skill groupings counted over published projects.
+      responses:
+        "200":
+          description: Available filters with counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectFacetsResponse"
 
   /projects/{slug}:
     get:
@@ -733,6 +770,90 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
 
+  /admin/auth/face-login:
+    post:
+      tags: [admin]
+      operationId: adminFaceLogin
+      summary: Obtain bearer token via face descriptor match (demo biometric)
+      description: |
+        Public demo path — client extracts a 128-d face-api.js descriptor and the API
+        compares cosine similarity against `users.face_embedding` (JSONB). Password login
+        remains the primary fallback. Rate-limited separately from chat.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FaceLoginRequest"
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+
+  /admin/auth/face:
+    get:
+      tags: [admin]
+      operationId: adminFaceStatus
+      summary: Whether the current admin has a face embedding enrolled
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Face enrollment status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FaceStatusResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      tags: [admin]
+      operationId: adminFaceClear
+      summary: Clear enrolled face embedding
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Face cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FaceStatusResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /admin/auth/face/enroll:
+    post:
+      tags: [admin]
+      operationId: adminFaceEnroll
+      summary: Enroll or replace the admin face descriptor
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FaceDescriptorRequest"
+      responses:
+        "200":
+          description: Face enrolled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FaceStatusResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
 components:
   securitySchemes:
     bearerAuth:
@@ -785,6 +906,12 @@ components:
             $ref: "#/components/schemas/ErrorResponse"
     ValidationError:
       description: Request validation failed
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    TooManyRequests:
+      description: Rate limit exceeded
       content:
         application/json:
           schema:
@@ -882,6 +1009,83 @@ components:
         featuredRank:
           type: integer
           nullable: true
+        category:
+          type: string
+          nullable: true
+          description: Grouping shown as the "By type" filter on /work
+        client:
+          type: string
+          nullable: true
+          description: Client or organization the work was delivered for
+        period:
+          type: string
+          nullable: true
+          description: Human-readable engagement period, e.g. "2023 – Present"
+        gallery:
+          type: array
+          description: Ordered images for the slideshow on project cards
+          items:
+            $ref: "#/components/schemas/GalleryImage"
+
+    GalleryImage:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+        altText:
+          type: string
+          nullable: true
+        caption:
+          type: string
+          nullable: true
+
+    FacetValue:
+      type: object
+      required: [value, label, count]
+      properties:
+        value:
+          type: string
+        label:
+          type: string
+        count:
+          type: integer
+          minimum: 0
+
+    SkillFacet:
+      type: object
+      required: [slug, name, count]
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+          nullable: true
+        count:
+          type: integer
+          minimum: 0
+
+    ProjectFacetsResponse:
+      type: object
+      required: [categories, skills, skillCategories, total]
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/FacetValue"
+        skills:
+          type: array
+          items:
+            $ref: "#/components/schemas/SkillFacet"
+        skillCategories:
+          type: array
+          items:
+            $ref: "#/components/schemas/FacetValue"
+        total:
+          type: integer
+          minimum: 0
 
     ProjectDetail:
       allOf:
@@ -980,6 +1184,19 @@ components:
         featuredRank:
           type: integer
           nullable: true
+        category:
+          type: string
+          nullable: true
+        client:
+          type: string
+          nullable: true
+        period:
+          type: string
+          nullable: true
+        gallery:
+          type: array
+          items:
+            $ref: "#/components/schemas/GalleryImage"
 
     AdminProject:
       allOf:
@@ -1121,6 +1338,16 @@ components:
           type: string
         company:
           type: string
+        avatarUrl:
+          type: string
+          description: Headshot URL from the media library; empty renders initials
+        resumeUrl:
+          type: string
+        availability:
+          type: string
+        yearsExperience:
+          type: integer
+          nullable: true
         about:
           type: array
           items:
@@ -1137,6 +1364,40 @@ components:
           type: array
           items:
             type: string
+        i18n:
+          $ref: "#/components/schemas/ProfileI18n"
+
+    ProfileLocaleOverlay:
+      type: object
+      description: >
+        Optional per-locale overrides for public chrome. Unset fields fall back to the
+        base ProfilePayload; CMS body copy stays English.
+      properties:
+        headline:
+          type: string
+          nullable: true
+        jobTitle:
+          type: string
+          nullable: true
+        location:
+          type: string
+          nullable: true
+        company:
+          type: string
+          nullable: true
+        about:
+          type: array
+          nullable: true
+          items:
+            type: string
+
+    ProfileI18n:
+      type: object
+      properties:
+        th:
+          $ref: "#/components/schemas/ProfileLocaleOverlay"
+        en:
+          $ref: "#/components/schemas/ProfileLocaleOverlay"
 
     SyncLog:
       type: object
@@ -1292,6 +1553,43 @@ components:
         password:
           type: string
           format: password
+
+    FaceDescriptorRequest:
+      type: object
+      required: [descriptor]
+      properties:
+        descriptor:
+          type: array
+          minItems: 128
+          maxItems: 128
+          items:
+            type: number
+          description: face-api.js FaceRecognitionNet 128-d descriptor
+
+    FaceLoginRequest:
+      type: object
+      required: [email, descriptor]
+      properties:
+        email:
+          type: string
+          format: email
+        descriptor:
+          type: array
+          minItems: 128
+          maxItems: 128
+          items:
+            type: number
+
+    FaceStatusResponse:
+      type: object
+      required: [enrolled]
+      properties:
+        enrolled:
+          type: boolean
+        enrolledAt:
+          type: string
+          format: date-time
+          nullable: true
 
     LoginResponse:
       type: object

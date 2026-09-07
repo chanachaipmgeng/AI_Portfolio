@@ -67,18 +67,19 @@ Shared snippet: [`infra/nginx/security-headers.conf`](../infra/nginx/security-he
 | Nginx `chat_limit` + Redis | `POST /api/v1/chat/stream` | 5/min/IP (`ratelimit:chat:{ip}`) |
 | Redis STT bucket | `POST /api/v1/chat/transcribe` | 10/min/IP default (`STT_RATE_LIMIT_PER_MINUTE`, `ratelimit:stt:{ip}`) |
 | Nginx `auth_limit` | `POST /api/v1/admin/auth/login` | 10/min/IP |
+| Redis face-login bucket | `POST /api/v1/admin/auth/face-login` | 10/min/IP default (`FACE_LOGIN_RATE_LIMIT_PER_MINUTE`, `ratelimit:face-login:{ip}`) |
 | Nginx `api_limit` | `/api/*` | 60/min/IP |
 | Nginx `limit_conn` | all | 40 concurrent/IP |
 
-Redis chat and STT limiters are **fixed-window counters** (`ratelimit:chat:{ip}` / `ratelimit:stt:{ip}`, 60s TTL).
+Redis chat, STT, and face-login limiters are **fixed-window counters** (`ratelimit:{bucket}:{ip}`, 60s TTL).
 
 ## Vision privacy
 
-- YOLOv8 runs entirely client-side (Web Worker / WASM / WebGPU).
-- Frames are not uploaded to the API.
+- YOLOv8 and the `/vision` Face playground run entirely client-side (Web Worker / WASM / WebGPU / face-api.js).
+- Public playground frames are not uploaded to the API; Face gallery uses IndexedDB on-device.
+- Admin Face Login sends only a **128-d float descriptor** (not raw frames) for cosine match against `users.face_embedding` JSONB — demo biometric for the portfolio, not InsightFace+challenge of IVAP.
 - Camera permission is required only in the browser; Permissions-Policy allows `camera=(self)`.
 - Chat voice input prefers server STT (Gemini/Whisper) then Web Speech; Permissions-Policy allows `microphone=(self)` (same deliberate self-origin stance as the vision camera).
-
 ## Production posture
 
 `docker-compose.prod.yml` sets `APP_ENV=production` which:

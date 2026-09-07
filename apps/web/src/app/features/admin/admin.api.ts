@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { EvidenceItem, QuantifiedResult } from '../../data/project.models';
+import { EvidenceItem, GalleryImage, QuantifiedResult } from '../../data/project.models';
 import { Profile } from '../../data/profile';
 
 export interface Skill {
@@ -33,6 +33,10 @@ export interface AdminProject {
   neo4jSyncStatus: 'PENDING' | 'SYNCED' | 'FAILED' | string;
   syncError?: string | null;
   updatedAt?: string | null;
+  category?: string | null;
+  client?: string | null;
+  period?: string | null;
+  gallery?: GalleryImage[];
 }
 
 export interface ProjectWrite {
@@ -51,6 +55,10 @@ export interface ProjectWrite {
   previewVideoUrl?: string | null;
   featured?: boolean;
   featuredRank?: number | null;
+  category?: string | null;
+  client?: string | null;
+  period?: string | null;
+  gallery?: GalleryImage[];
 }
 
 export interface SyncLog {
@@ -82,6 +90,31 @@ export class AdminApi {
       email,
       password,
     });
+  }
+
+  faceLogin(
+    email: string,
+    descriptor: number[],
+  ): Observable<{ accessToken: string; expiresIn: number }> {
+    return this.http.post<{ accessToken: string; expiresIn: number }>(
+      `${this.base}/auth/face-login`,
+      { email, descriptor },
+    );
+  }
+
+  faceStatus(): Observable<{ enrolled: boolean; enrolledAt?: string | null }> {
+    return this.http.get<{ enrolled: boolean; enrolledAt?: string | null }>(`${this.base}/auth/face`);
+  }
+
+  faceEnroll(descriptor: number[]): Observable<{ enrolled: boolean; enrolledAt?: string | null }> {
+    return this.http.post<{ enrolled: boolean; enrolledAt?: string | null }>(
+      `${this.base}/auth/face/enroll`,
+      { descriptor },
+    );
+  }
+
+  faceClear(): Observable<{ enrolled: boolean; enrolledAt?: string | null }> {
+    return this.http.delete<{ enrolled: boolean; enrolledAt?: string | null }>(`${this.base}/auth/face`);
   }
 
   listProjects(): Observable<{ items: AdminProject[]; total: number }> {

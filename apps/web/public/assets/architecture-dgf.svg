@@ -33,7 +33,7 @@
   </g>
   <g font-family="Sora, system-ui, sans-serif" fill="#15202b">
     <text x="60" y="95" font-size="20" font-weight="700">DGF / YNEX Angular 17 SPA</text>
-    <text x="60" y="122" font-size="13" fill="#243447">Tailwind + Angular Material · JWT RBAC · RxJS</text>
+    <text x="60" y="122" font-size="13" fill="#243447">Tailwind + Angular Material Â· JWT RBAC Â· RxJS</text>
     <text x="55" y="230" font-size="13" font-weight="700">Common</text>
     <text x="190" y="230" font-size="13" font-weight="700">Install</text>
     <text x="330" y="230" font-size="13" font-weight="700">Service</text>
@@ -42,7 +42,7 @@
     <text x="730" y="230" font-size="12" font-weight="700">Presale</text>
     <text x="840" y="230" font-size="12" font-weight="700">Mkt</text>
     <text x="230" y="378" font-size="18" font-weight="700">API Gateway</text>
-    <text x="420" y="378" font-size="13" fill="#243447">REST · interceptors · permissions</text>
+    <text x="420" y="378" font-size="13" fill="#243447">REST Â· interceptors Â· permissions</text>
     <text x="100" y="505" font-size="15" font-weight="700">Common API</text>
     <text x="115" y="530" font-size="12" fill="#243447">:8110</text>
     <text x="310" y="505" font-size="15" font-weight="700">Installer API</text>

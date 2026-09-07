@@ -1,0 +1,199 @@
+<section class="profile page-enter" aria-labelledby="profile-title">
+  <header class="profile__hero" appReveal>
+    <div class="avatar">
+      @if (avatarUrl()) {
+        <img
+          [src]="avatarUrl()"
+          [alt]="displayProfile().name"
+          width="176"
+          height="176"
+          decoding="async"
+        />
+      } @else {
+        <span class="avatar__monogram" aria-hidden="true">{{ monogram() }}</span>
+      }
+    </div>
+
+    <div class="profile__intro">
+      <p class="eyebrow icon-inline">
+        <svg lucideUser [size]="16" aria-hidden="true"></svg>
+        {{ 'profile.eyebrow' | translate:locale.locale() }}
+      </p>
+      <h1 id="profile-title">{{ displayProfile().name }}</h1>
+      <p class="profile__headline">{{ displayProfile().headline }}</p>
+
+      <ul class="profile__facts">
+        <li class="icon-inline">
+          <svg lucideBriefcase [size]="14" aria-hidden="true"></svg>
+          {{ displayProfile().jobTitle }}
+        </li>
+        <li class="icon-inline">
+          <svg lucideBuilding2 [size]="14" aria-hidden="true"></svg>
+          {{ displayProfile().company }}
+        </li>
+        <li class="icon-inline">
+          <svg lucideMapPin [size]="14" aria-hidden="true"></svg>
+          {{ displayProfile().location }}
+        </li>
+        @if (displayProfile().availability) {
+          <li class="icon-inline">
+            <svg lucideSparkles [size]="14" aria-hidden="true"></svg>
+            {{ displayProfile().availability }}
+          </li>
+        }
+      </ul>
+
+      <div class="cta-row">
+        <a class="cta" routerLink="/work" appMagnetic>
+          {{ 'profile.viewWork' | translate:locale.locale() }}
+        </a>
+        <a
+          class="cta cta--ghost icon-inline"
+          [href]="'mailto:' + displayProfile().email"
+          appMagnetic
+        >
+          <svg lucideMail [size]="15" aria-hidden="true"></svg>
+          {{ 'profile.contactMe' | translate:locale.locale() }}
+        </a>
+        <a
+          class="cta cta--ghost icon-inline"
+          [href]="resumeUrl()"
+          appMagnetic
+        >
+          <svg lucideDownload [size]="15" aria-hidden="true"></svg>
+          {{ 'common.resume' | translate:locale.locale() }}
+        </a>
+      </div>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="status status--error" role="alert">{{ error() }}</p>
+  }
+
+  <dl class="profile__stats" appReveal>
+    @if (yearsExperience()) {
+      <div>
+        <dt>{{ 'profile.statYears' | translate:locale.locale() }}</dt>
+        <dd><data appCountUp>{{ yearsExperience() }}+</data></dd>
+      </div>
+    }
+    <div>
+      <dt>{{ 'profile.statProjects' | translate:locale.locale() }}</dt>
+      <dd><data appCountUp>{{ projectCount() }}</data></dd>
+    </div>
+    <div>
+      <dt>{{ 'profile.statSkills' | translate:locale.locale() }}</dt>
+      <dd><data appCountUp>{{ skills().length }}</data></dd>
+    </div>
+  </dl>
+
+  <section class="section" aria-labelledby="about-heading" appReveal>
+    <h2 id="about-heading">{{ 'profile.aboutHeading' | translate:locale.locale() }}</h2>
+    @for (paragraph of displayProfile().about; track paragraph) {
+      <p class="body-text">{{ paragraph }}</p>
+    }
+  </section>
+
+  @if (skillGroups().length) {
+    <section class="section" aria-labelledby="skills-heading" appReveal>
+      <h2 id="skills-heading" class="icon-inline">
+        <svg lucideTags [size]="18" aria-hidden="true"></svg>
+        {{ 'profile.skillsHeading' | translate:locale.locale() }}
+      </h2>
+      <p class="section-lede">{{ 'profile.skillsLede' | translate:locale.locale() }}</p>
+      <div class="skill-matrix">
+        @for (group of skillGroups(); track group.category) {
+          <div class="skill-matrix__group">
+            <h3>{{ group.category }}</h3>
+            <ul class="tags">
+              @for (skill of group.skills; track skill.slug) {
+                <li>
+                  <a [routerLink]="['/work']" [queryParams]="{ skill: skill.slug }">
+                    {{ skill.name }}<span class="tag__count">{{ skill.count }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="section" aria-labelledby="experience-heading" appReveal>
+    <h2 id="experience-heading" class="icon-inline">
+      <svg lucideBriefcase [size]="18" aria-hidden="true"></svg>
+      {{ 'profile.experienceHeading' | translate:locale.locale() }}
+    </h2>
+    <ol class="timeline">
+      @for (job of displayProfile().experience; track job.title + job.period) {
+        <li appReveal>
+          <h3>{{ job.title }}</h3>
+          <p class="timeline__meta">{{ job.org }} · {{ job.period }} · {{ job.location }}</p>
+          <ul>
+            @for (bullet of job.bullets; track bullet) {
+              <li>{{ bullet }}</li>
+            }
+          </ul>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section class="section" aria-labelledby="education-heading" appReveal>
+    <h2 id="education-heading" class="icon-inline">
+      <svg lucideGraduationCap [size]="18" aria-hidden="true"></svg>
+      {{ 'profile.educationHeading' | translate:locale.locale() }}
+    </h2>
+    <ul class="timeline">
+      @for (ed of displayProfile().education; track ed.school) {
+        <li>
+          <h3>{{ ed.school }}</h3>
+          <p class="timeline__meta">
+            {{ ed.credential }}
+            @if (ed.period) {
+              · {{ ed.period }}
+            }
+          </p>
+          <p class="body-text">{{ ed.detail }}</p>
+        </li>
+      }
+    </ul>
+  </section>
+
+  @if (displayProfile().certifications.length) {
+    <section class="section" aria-labelledby="certs-heading" appReveal>
+      <h2 id="certs-heading" class="icon-inline">
+        <svg lucideAward [size]="18" aria-hidden="true"></svg>
+        {{ 'profile.certificationsHeading' | translate:locale.locale() }}
+      </h2>
+      <ul class="cert-list">
+        @for (cert of displayProfile().certifications; track cert) {
+          <li>{{ cert }}</li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="section contact" aria-labelledby="profile-contact-heading" appReveal>
+    <h2 id="profile-contact-heading">{{ 'profile.contactHeading' | translate:locale.locale() }}</h2>
+    <ul class="contact-links">
+      <li>
+        <a [href]="'mailto:' + displayProfile().email">{{ displayProfile().email }}</a>
+      </li>
+      <li>
+        <a class="icon-inline" [href]="displayProfile().linkedIn" rel="noopener noreferrer" target="_blank">
+          {{ 'common.linkedin' | translate:locale.locale() }}
+          <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
+        </a>
+      </li>
+      <li>
+        <a class="icon-inline" [href]="displayProfile().github" rel="noopener noreferrer" target="_blank">
+          {{ 'common.github' | translate:locale.locale() }}
+          <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
+        </a>
+      </li>
+    </ul>
+  </section>
+</section>

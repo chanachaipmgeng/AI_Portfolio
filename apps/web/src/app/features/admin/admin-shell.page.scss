@@ -1,0 +1,154 @@
+:host {
+  display: block;
+}
+
+.admin-shell {
+  --admin-rail: 15.5rem;
+  min-height: calc(100vh - 4.5rem);
+  display: grid;
+  grid-template-columns: var(--admin-rail) minmax(0, 1fr);
+  gap: 0;
+  max-width: 90rem;
+  margin: 0 auto;
+  position: relative;
+}
+
+.admin-shell__rail {
+  position: sticky;
+  top: 3.6rem;
+  align-self: start;
+  min-height: calc(100vh - 3.6rem);
+  padding: 1.35rem 1rem 1.5rem;
+  border-right: 1px solid color-mix(in srgb, var(--brand) 12%, transparent);
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(120px 80px at 10% 8%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--panel) 92%, var(--accent)) 0%,
+      var(--panel) 40%,
+      var(--panel) 100%
+    );
+  backdrop-filter: blur(8px);
+}
+
+.admin-shell__brand {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0 0 1.25rem;
+  padding: 0 0.35rem 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--brand) 10%, transparent);
+}
+
+.admin-shell__kicker {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.admin-shell__title {
+  margin: 0;
+  font-family: theme('fontFamily.display');
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+}
+
+.admin-shell__motif {
+  position: absolute;
+  inset: auto 0.75rem 5.5rem;
+  height: 4.5rem;
+  pointer-events: none;
+  opacity: 0.45;
+  background-image:
+    radial-gradient(circle at 12% 40%, var(--accent) 0 2px, transparent 3px),
+    radial-gradient(circle at 38% 70%, var(--accent) 0 2px, transparent 3px),
+    radial-gradient(circle at 62% 28%, var(--accent) 0 2px, transparent 3px),
+    radial-gradient(circle at 86% 58%, var(--accent) 0 2px, transparent 3px),
+    linear-gradient(
+      115deg,
+      transparent 0 18%,
+      color-mix(in srgb, var(--accent) 55%, transparent) 18% 19%,
+      transparent 19% 42%,
+      color-mix(in srgb, var(--accent) 45%, transparent) 42% 43%,
+      transparent 43% 68%,
+      color-mix(in srgb, var(--accent) 40%, transparent) 68% 69%,
+      transparent 69%
+    );
+  animation: admin-motif-drift 10s ease-in-out infinite;
+}
+
+.admin-shell__foot {
+  margin-top: auto;
+  padding: 1rem 0.35rem 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.admin-shell__foot a,
+.admin-shell__foot button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 0.75rem;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.admin-shell__foot a {
+  color: var(--ink-muted);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 16%, transparent);
+}
+
+.admin-shell__foot button {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.admin-shell__main {
+  min-width: 0;
+  padding: 0.25rem 0.5rem 2rem;
+  animation: page-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (max-width: 900px) {
+  .admin-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-shell__rail {
+    position: static;
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--brand) 12%, transparent);
+  }
+
+  .admin-shell__motif {
+    display: none;
+  }
+
+  .admin-shell__foot {
+    grid-template-columns: 1fr 1fr;
+    margin-top: 0.75rem;
+  }
+}
+
+@keyframes admin-motif-drift {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translateY(-6px);
+    opacity: 0.65;
+  }
+}

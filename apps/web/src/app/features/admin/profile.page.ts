@@ -5,13 +5,13 @@ import { RouterLink } from '@angular/router';
 import { LocaleService } from '../../core/locale.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { Profile } from '../../data/profile';
+import { ADMIN_CRUD_ICONS } from '../../shared/icons';
 import { AdminApi } from './admin.api';
-import { AdminNavComponent } from './admin-nav.component';
 
 @Component({
   selector: 'app-admin-profile-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, AdminNavComponent, TranslatePipe],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, ...ADMIN_CRUD_ICONS],
   templateUrl: './profile.page.html',
   styleUrl: './admin-shared.scss',
 })
@@ -23,6 +23,10 @@ export class AdminProfilePage implements OnInit {
   readonly status = signal<string | null>(null);
   readonly error = signal<string | null>(null);
   readonly saving = signal(false);
+  readonly uploading = signal(false);
+
+  /** Keeps locale overlays and any future CMS-only keys from being dropped on save. */
+  private loaded: Profile | null = null;
 
   readonly form = this.fb.nonNullable.group({
     name: ['', Validators.required],
@@ -33,6 +37,10 @@ export class AdminProfilePage implements OnInit {
     linkedIn: [''],
     github: [''],
     company: [''],
+    avatarUrl: [''],
+    resumeUrl: [''],
+    availability: [''],
+    yearsExperience: [null as number | null],
     about: this.fb.nonNullable.array<string>([]),
     experience: this.fb.array([this.experienceGroup()]),
     education: this.fb.array([this.educationGroup()]),
@@ -91,6 +99,25 @@ export class AdminProfilePage implements OnInit {
     this.certifications.push(this.fb.nonNullable.control(''));
   }
 
+  uploadAvatar(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) {
+      return;
+    }
+    this.uploading.set(true);
+    this.adminApi.uploadMedia(file, 'Profile photo').subscribe({
+      next: (asset) => {
+        this.form.patchValue({ avatarUrl: asset.url });
+        this.uploading.set(false);
+        this.status.set(this.locale.t('admin.avatarUploaded'));
+      },
+      error: () => {
+        this.uploading.set(false);
+        this.error.set(this.locale.t('admin.avatarUploadFailed'));
+      },
+    });
+  }
+
   save(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -100,6 +127,7 @@ export class AdminProfilePage implements OnInit {
     this.error.set(null);
     const raw = this.form.getRawValue();
     const body: Profile = {
+      ...this.loaded,
       name: raw.name,
       headline: raw.headline,
       jobTitle: raw.jobTitle,
@@ -108,6 +136,10 @@ export class AdminProfilePage implements OnInit {
       linkedIn: raw.linkedIn,
       github: raw.github,
       company: raw.company,
+      avatarUrl: raw.avatarUrl.trim(),
+      resumeUrl: raw.resumeUrl.trim(),
+      availability: raw.availability.trim(),
+      yearsExperience: raw.yearsExperience ?? null,
       about: raw.about.map((s) => s.trim()).filter(Boolean),
       experience: raw.experience.map((job) => ({
         title: job.title,
@@ -140,6 +172,7 @@ export class AdminProfilePage implements OnInit {
   }
 
   private patch(profile: Profile): void {
+    this.loaded = profile;
     while (this.about.length) {
       this.about.removeAt(0);
     }
@@ -187,6 +220,10 @@ export class AdminProfilePage implements OnInit {
       linkedIn: profile.linkedIn,
       github: profile.github,
       company: profile.company,
+      avatarUrl: profile.avatarUrl ?? '',
+      resumeUrl: profile.resumeUrl ?? '',
+      availability: profile.availability ?? '',
+      yearsExperience: profile.yearsExperience ?? null,
     });
   }
 }

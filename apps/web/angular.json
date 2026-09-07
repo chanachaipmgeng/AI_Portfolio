@@ -63,7 +63,8 @@
               "graphology-utils/is-graph",
               "onnxruntime-web",
               "onnxruntime-web/webgpu",
-              "onnxruntime-web/wasm"
+              "onnxruntime-web/wasm",
+              "@vladmandic/face-api"
             ]
           },
           "configurations": {

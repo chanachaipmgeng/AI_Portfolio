@@ -1,4 +1,4 @@
-<section class="vision" aria-labelledby="vision-title">
+<section class="vision page-enter" aria-labelledby="vision-title">
   <header>
     <p class="eyebrow">{{ 'vision.eyebrow' | translate:locale.locale() }}</p>
     <h1 id="vision-title">{{ 'vision.title' | translate:locale.locale() }}</h1>
@@ -27,16 +27,65 @@
         <option value="detect">{{ 'vision.detect' | translate:locale.locale() }}</option>
         <option value="pose">{{ 'vision.pose' | translate:locale.locale() }}</option>
         <option value="both">{{ 'vision.both' | translate:locale.locale() }}</option>
+        <option value="face">{{ 'vision.face' | translate:locale.locale() }}</option>
       </select>
     </label>
     @if (!running()) {
-      <button type="button" (click)="start()">{{ 'vision.start' | translate:locale.locale() }}</button>
+      <button type="button" class="icon-btn" (click)="start()">
+        <svg lucideCamera [size]="16" aria-hidden="true"></svg>
+        {{ 'vision.start' | translate:locale.locale() }}
+      </button>
     } @else {
-      <button type="button" class="ghost" (click)="stop()">{{
-        'vision.stop' | translate:locale.locale()
-      }}</button>
+      <button type="button" class="ghost icon-btn" (click)="stop()">
+        <svg lucideCameraOff [size]="16" aria-hidden="true"></svg>
+        {{ 'vision.stop' | translate:locale.locale() }}
+      </button>
     }
   </div>
+
+  @if (overlay() === 'face') {
+    <div class="face-panel" aria-label="Face gallery">
+      <label>
+        {{ 'vision.faceEnrollName' | translate:locale.locale() }}
+        <input
+          type="text"
+          [ngModel]="enrollName()"
+          (ngModelChange)="enrollName.set($event)"
+          [disabled]="!running() || faceBusy()"
+        />
+      </label>
+      <button
+        type="button"
+        class="icon-btn"
+        (click)="enrollCurrentFace()"
+        [disabled]="!running() || faceBusy() || !enrollName().trim()"
+      >
+        <svg lucideUserPlus [size]="15" aria-hidden="true"></svg>
+        {{ 'vision.faceEnroll' | translate:locale.locale() }}
+      </button>
+      <button type="button" class="ghost icon-btn" (click)="clearGallery()" [disabled]="!gallery().length">
+        <svg lucideTrash [size]="15" aria-hidden="true"></svg>
+        {{ 'vision.faceClear' | translate:locale.locale() }}
+      </button>
+      <p class="hint icon-inline">
+        <svg lucideScanFace [size]="14" aria-hidden="true"></svg>
+        {{ 'vision.faceHint' | translate:locale.locale() }}
+      </p>
+      @if (gallery().length) {
+        <ul class="face-gallery">
+          @for (entry of gallery(); track entry.id) {
+            <li>
+              <span>{{ entry.name }}</span>
+              <button type="button" class="ghost icon-btn" (click)="removeGalleryEntry(entry.id)">
+                <svg lucideTrash [size]="14" aria-hidden="true"></svg>
+                {{ 'vision.faceRemove' | translate:locale.locale() }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
 
   @if (error()) {
     <p class="error" role="alert">{{ error() }}</p>

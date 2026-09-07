@@ -14,7 +14,9 @@ Individual scripts:
 | Script | Area |
 |---|---|
 | `scripts/verify_health.py` | Health + dependency fields |
-| `scripts/verify_projects.py` | Public projects + Six-Beat seed |
+| `scripts/verify_schema.py` | Mapped model columns vs live Postgres (catches a missing `schema_patches` entry) |
+| `scripts/verify_contract.py` | `contracts/openapi.yaml` vs the schema FastAPI actually serves |
+| `scripts/verify_projects.py` | Public projects + Six-Beat seed, work-index facets/filters, cover & slideshow media (SVGs must be valid UTF-8 XML) |
 | `scripts/verify_graph.py` | Graph workspace contract |
 | `scripts/verify_vector_index.py` | Neo4j `project_embedding` / `skill_embedding` via cypher-shell |
 | `scripts/verify_chat.py` | SSE stream + cache + 429 |
@@ -76,7 +78,8 @@ cd e2e && npm ci && npx playwright install chromium && \
 - [ ] `/graph` interactive; **Auto-Cluster** button visible; empty state if no nodes
 - [ ] `/chat` streams tokens; early status before first token; Stop aborts stream; safe markdown in assistant bubble; follow-up chips after `suggestions`; Project citation preview links to `/work/{slug}`; Voice (Gemini when `GOOGLE_API_KEY`, else Whisper/`OPENAI_API_KEY`, else Web Speech) auto-asks after transcript + Speak; `locale` (+ optional `history`) sent with Ask; Thai Ask yields Thai script (or readable 429); 429 message readable in bubble; SSE error readable
 - [ ] Public shell: mobile hamburger nav; skeleton loaders on home/work/graph/admin; Six-Beat evidence lightbox
-- [ ] `/vision` (Compose URL): camera, worker mode smooth, dropped frames rise under load; meters show COOP/COEP / SAB path; pose/both overlay modes available
+- [ ] `/vision` (Compose URL): camera, worker mode smooth, dropped frames rise under load; meters show COOP/COEP / SAB path; pose/both/**face** overlay modes available; Face gallery stays local (IndexedDB)
+- [ ] `/admin/login`: password login + Face Sign-in button present; hub Enroll face / Clear face after password login
 - [ ] `/admin`: login ? hub; projects sync badge PENDING?SYNCED; Retry on FAILED
 - [ ] `/admin`: chat feedback list; **Apply feedback policy** refreshes penalties (soft-reweight, not training)
 - [ ] `/admin/media`: upload PNG fixture; list shows asset; `/media/...` returns 200

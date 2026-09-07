@@ -89,6 +89,28 @@ export class SeoService {
     });
   }
 
+  setWorkIndex(total: number): void {
+    this.title.setTitle(this.locale.t('seo.workTitle'));
+    this.meta.updateTag({
+      name: 'description',
+      content: this.locale.t('seo.workDescription', { total }),
+    });
+  }
+
+  setProfilePage(profile: { name: string; jobTitle?: string; headline?: string; location?: string }): void {
+    const name = profile.name;
+    const jobTitle = profile.jobTitle || profile.headline || '';
+    this.title.setTitle(this.locale.t('seo.profileTitle', { name }));
+    this.meta.updateTag({
+      name: 'description',
+      content: this.locale.t('seo.profileDescription', {
+        name,
+        jobTitle,
+        location: profile.location ?? '',
+      }),
+    });
+  }
+
   setCaseStudy(project: ProjectDetail): void {
     this.title.setTitle(this.locale.t('seo.caseTitle', { title: project.title }));
     this.meta.updateTag({

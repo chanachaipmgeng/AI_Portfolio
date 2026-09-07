@@ -13,7 +13,8 @@ All responses include **`X-Request-ID`** (generated if the client does not send 
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/health` | Liveness + dependency probes (Postgres / Redis / Neo4j) |
-| `GET` | `/projects` | Published projects (`limit`, `offset`, optional `featured=true` caps at 5) |
+| `GET` | `/projects` | Published projects (`limit`, `offset`, `featured=true` caps at 5, plus `category` / `skill` / `skillCategory` / `q` filters) |
+| `GET` | `/projects/facets` | Filter options for the work index (categories, skills grouped by category, totals) |
 | `GET` | `/projects/{slug}` | Six-Beat case study detail |
 | `GET` | `/profile` | Public profile CMS payload |
 | `GET` | `/graph/workspace` | Pre-computed nodes/edges for WebGL graph |
@@ -21,6 +22,25 @@ All responses include **`X-Request-ID`** (generated if the client does not send 
 | `GET` | `/chat/stt` | Server STT availability (`gemini` \| `whisper` \| `none`) |
 | `POST` | `/chat/transcribe` | Multipart voice → text (Gemini preferred, Whisper fallback) |
 | `POST` | `/chat/feedback` | Thumbs (`up`/`down`); downs feed retrieval reweight after apply |
+
+### Work index (`GET /projects`, `GET /projects/facets`)
+
+`/projects` powers both the home page (`featured=true`) and the full work index. Filters combine with AND; repeat `skill` to require every listed slug:
+
+```http
+GET /api/v1/projects?category=Enterprise%20Platform&skill=angular&skill=fastapi&q=dashboard
+```
+
+| Param | Notes |
+|---|---|
+| `category` | Exact `Project.category`, e.g. `Enterprise Platform` |
+| `skill` | Skill slug, repeatable (all must match) |
+| `skillCategory` | Skill grouping, e.g. `AI`, `Frontend` |
+| `q` | Free text over title + summary (max 120 chars) |
+
+Each `ProjectSummary` carries the browse metadata used by the index cards: `category`, `client`, `period`, and `gallery` (ordered `{ url, altText, caption }` slides; falls back to `coverImageUrl` when empty).
+
+`/projects/facets` returns the option lists — `categories`, `skills` (each with its `category`), `skillCategories`, and `total` — each with a project `count` so the UI can render chips without scanning the whole list.
 
 ### Chat SSE (`POST /chat/stream`)
 
@@ -82,11 +102,25 @@ Content-Type: application/json
 { "email": "admin@example.com", "password": "change-me" }
 ```
 
+Optional **demo** face login (after hub enroll):
+
+```http
+POST /api/v1/admin/auth/face-login
+Content-Type: application/json
+
+{ "email": "admin@example.com", "descriptor": [ /* 128 floats from face-api.js */ ] }
+```
+
+Cosine similarity must be ≥ `FACE_MATCH_THRESHOLD` (default `0.55`). Password login always remains available. This is a portfolio biometric demo — not a PDPA production enrollment path.
 Then: `Authorization: Bearer <access_token>`.
 
 | Method | Path | Description |
 |---|---|---|
-| `POST` | `/admin/auth/login` | Issue JWT |
+| `POST` | `/admin/auth/login` | Issue JWT (password) |
+| `POST` | `/admin/auth/face-login` | Issue JWT via face descriptor (demo biometric; rate-limited) |
+| `GET` | `/admin/auth/face` | Face enrollment status (JWT) |
+| `POST` | `/admin/auth/face/enroll` | Store 128-d descriptor as JSONB (JWT) |
+| `DELETE` | `/admin/auth/face` | Clear face embedding (JWT) |
 | `GET` | `/admin/projects` | All projects + sync status |
 | `GET` | `/admin/projects/{projectId}` | Single project |
 | `POST` | `/admin/projects` | Create → enqueue Neo4j sync |
@@ -177,7 +211,9 @@ Master index: [testing.md](./testing.md)
 | Case | Script / check | Pass when |
 |---|---|---|
 | Health | `verify_health.py` | `status` is `ok`; postgres/neo4j/redis are `up` |
-| Projects list + seed | `verify_projects.py` | seed slug present; Six-Beat fields non-empty |
+| Contract drift | `verify_contract.py` | every served operation documented in `contracts/openapi.yaml` with matching property names (path-param and schema naming normalised) |
+| Schema drift | `verify_schema.py` | every mapped column exists in Postgres — see [runbook › Schema changes](runbook.md#schema-changes-no-alembic) |
+| Projects list + seed | `verify_projects.py` | seed slug present; Six-Beat fields non-empty; facets + `category`/`skill` filters; every cover/slide URL serves and SVGs parse as UTF-8 XML |
 | Graph workspace | `verify_graph.py` | nodes/edges; centrality + community + layout `x`/`y` |
 | Chat SSE | `verify_chat.py` | `meta`/`token`/`done`; near-dup may cache; 429 within burst |
 | Admin + sync | `verify_admin_sync.py` | JWT login; projects list; sync status in PENDING/SYNCED/FAILED |

@@ -31,26 +31,26 @@
   </g>
   <g font-family="Sora, system-ui, sans-serif" fill="#15202b">
     <text x="60" y="115" font-size="18" font-weight="700">Angular 21 ops UI</text>
-    <text x="60" y="142" font-size="13" fill="#243447">Zoneless · Signals · M3 shell</text>
-    <text x="60" y="165" font-size="13" fill="#243447">Command Center · AI Studio</text>
+    <text x="60" y="142" font-size="13" fill="#243447">Zoneless Â· Signals Â· M3 shell</text>
+    <text x="60" y="165" font-size="13" fill="#243447">Command Center Â· AI Studio</text>
     <text x="380" y="115" font-size="18" font-weight="700">FastAPI gateway</text>
-    <text x="380" y="142" font-size="13" fill="#243447">REST + WebSocket · RBAC</text>
-    <text x="380" y="165" font-size="13" fill="#243447">event_consumer · notify</text>
+    <text x="380" y="142" font-size="13" fill="#243447">REST + WebSocket Â· RBAC</text>
+    <text x="380" y="165" font-size="13" fill="#243447">event_consumer Â· notify</text>
     <text x="700" y="115" font-size="18" font-weight="700">Cameras</text>
     <text x="700" y="142" font-size="13" fill="#243447">RTSP/RTMP/HTTP/file</text>
     <text x="700" y="165" font-size="13" fill="#243447">browser ingest</text>
     <text x="100" y="325" font-size="17" font-weight="700">PostgreSQL 16</text>
-    <text x="100" y="352" font-size="13" fill="#243447">pgvector · partitions</text>
+    <text x="100" y="352" font-size="13" fill="#243447">pgvector Â· partitions</text>
     <text x="380" y="325" font-size="17" font-weight="700">Redis 7</text>
-    <text x="380" y="352" font-size="13" fill="#243447">queues · events stream</text>
+    <text x="380" y="352" font-size="13" fill="#243447">queues Â· events stream</text>
     <text x="660" y="325" font-size="17" font-weight="700">Optional edge</text>
-    <text x="660" y="352" font-size="13" fill="#243447">Triton · MediaMTX</text>
+    <text x="660" y="352" font-size="13" fill="#243447">Triton Â· MediaMTX</text>
     <text x="660" y="375" font-size="13" fill="#243447">Kafka / ClickHouse flags</text>
     <text x="140" y="520" font-size="17" font-weight="700">Inference worker</text>
-    <text x="140" y="548" font-size="13" fill="#243447">YOLOv8 · InsightFace · GPU</text>
+    <text x="140" y="548" font-size="13" fill="#243447">YOLOv8 Â· InsightFace Â· GPU</text>
     <text x="540" y="520" font-size="17" font-weight="700">Training worker</text>
     <text x="540" y="548" font-size="13" fill="#243447">AI Studio YOLO fine-tune</text>
   </g>
-  <text x="40" y="40" font-size="16" font-weight="700" font-family="Sora, system-ui, sans-serif" fill="#15202b">IVAP · camera to GPU worker to events</text>
+  <text x="40" y="40" font-size="16" font-weight="700" font-family="Sora, system-ui, sans-serif" fill="#15202b">IVAP Â· camera to GPU worker to events</text>
   <text x="40" y="620" font-size="11" fill="#5a6a7a" font-family="Sora, system-ui, sans-serif">Live browser YOLO demo at /vision on this portfolio (no proprietary IVAP source).</text>
 </svg>

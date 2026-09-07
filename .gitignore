@@ -21,6 +21,7 @@ e2e/blob-report/
 apps/api/media/
 **/media_uploads/
 
-# Large binary assets — fetch via scripts/fetch-yolo-model.js or Docker build
+# Large binary assets — fetch via scripts/fetch-yolo-model.js / fetch-face-api-models.js or Docker build
 apps/web/public/models/*.onnx
+apps/web/public/models/face-api/*.bin
 apps/web/public/ort/*.wasm

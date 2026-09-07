@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { LocaleService } from '../../core/locale.service';
 import { MarkdownPipe } from '../../core/markdown.pipe';
 import { TranslatePipe } from '../../core/translate.pipe';
+import { CHAT_ICONS } from '../../shared/icons';
 
 interface ChatSource {
   id: string;
@@ -61,7 +62,7 @@ function createSpeechRecognition(): SpeechRecognitionLike | null {
 @Component({
   selector: 'app-chat-page',
   standalone: true,
-  imports: [FormsModule, TranslatePipe, RouterLink, MarkdownPipe],
+  imports: [FormsModule, TranslatePipe, RouterLink, MarkdownPipe, ...CHAT_ICONS],
   templateUrl: './chat.page.html',
   styleUrl: './chat.page.scss',
 })

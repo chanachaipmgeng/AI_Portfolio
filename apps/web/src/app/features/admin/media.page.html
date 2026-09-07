@@ -6,8 +6,6 @@
     </div>
   </header>
 
-  <app-admin-nav />
-
   @if (error()) {
     <p class="error" role="alert">{{ error() }}</p>
   }
@@ -32,12 +30,14 @@
         <p>{{ asset.filename }}</p>
         <p>{{ asset.url }}</p>
         <div class="row-actions">
-          <button type="button" (click)="copyUrl(asset.url)">{{
-            'admin.copyUrl' | translate:locale.locale()
-          }}</button>
-          <button type="button" class="danger" (click)="remove(asset)">{{
-            'admin.delete' | translate:locale.locale()
-          }}</button>
+          <button type="button" class="icon-btn" (click)="copyUrl(asset.url)">
+            <svg lucideCheck [size]="14" aria-hidden="true"></svg>
+            {{ 'admin.copyUrl' | translate:locale.locale() }}
+          </button>
+          <button type="button" class="danger icon-btn" (click)="remove(asset)">
+            <svg lucideTrash [size]="14" aria-hidden="true"></svg>
+            {{ 'admin.delete' | translate:locale.locale() }}
+          </button>
         </div>
       </li>
     }

@@ -12,7 +12,7 @@ async function adminLogin(page: import('@playwright/test').Page) {
     await page.goto('/admin/login');
     await page.getByLabel('Email').fill(adminEmail);
     await page.getByLabel('Password').fill(adminPassword);
-    await page.getByRole('button', { name: 'Sign in' }).click();
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     try {
       await expect(page.getByRole('heading', { name: /CMS Hub/i })).toBeVisible({ timeout: 12_000 });
       return;
@@ -23,6 +23,11 @@ async function adminLogin(page: import('@playwright/test').Page) {
   }
 }
 
+
+/** The public site nav is also rendered on /admin, so scope CMS links to the admin nav. */
+function cmsNav(page: import('@playwright/test').Page) {
+  return page.getByRole('navigation', { name: 'CMS' });
+}
 
 /** Reload a few times when Nginx api_limit returns 429 after parallel smoke. */
 async function reloadUntil(
@@ -54,10 +59,20 @@ test.describe('Admin CMS flow', () => {
     await expect(page.getByRole('heading', { name: 'Admin CMS' })).toBeVisible();
   });
 
+  test('login page exposes face sign-in control without requiring webcam', async ({ page }) => {
+    await page.goto('/admin/login');
+    await expect(page.getByRole('heading', { name: 'Admin CMS' })).toBeVisible();
+    await expect(page.getByTestId('admin-face-login')).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Sign in with face/i })).toBeVisible();
+  });
+
   test('login shows hub then projects table with sync badge', async ({ page }) => {
     await adminLogin(page);
 
-    await page.getByRole('link', { name: 'Projects' }).first().click();
+    await expect(page.getByRole('heading', { name: /Admin face login/i })).toBeVisible();
+    await expect(page.getByTestId('admin-face-enroll')).toBeVisible();
+
+    await cmsNav(page).getByRole('link', { name: 'Projects' }).click();
     await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible({ timeout: 10_000 });
     await expect(page.locator('table')).toBeVisible();
     await reloadUntil(page, async () => {
@@ -69,7 +84,7 @@ test.describe('Admin CMS flow', () => {
   test('skills and profile pages load after login', async ({ page }) => {
     await adminLogin(page);
 
-    await page.getByRole('link', { name: 'Skills' }).first().click();
+    await cmsNav(page).getByRole('link', { name: 'Skills' }).click();
     await expect(page.getByRole('heading', { name: 'Skills' })).toBeVisible({ timeout: 10_000 });
     await expect(page.getByRole('button', { name: /Create skill|Update skill/i })).toBeVisible();
     await expect(page.locator('table')).toBeVisible();
@@ -79,7 +94,7 @@ test.describe('Admin CMS flow', () => {
       });
     });
 
-    await page.getByRole('link', { name: 'Profile' }).first().click();
+    await cmsNav(page).getByRole('link', { name: 'Profile' }).click();
     await expect(page.getByRole('heading', { name: 'Public profile' })).toBeVisible({
       timeout: 10_000,
     });
@@ -92,7 +107,7 @@ test.describe('Admin CMS flow', () => {
   test('project edit form opens from projects table', async ({ page }) => {
     await adminLogin(page);
 
-    await page.getByRole('link', { name: 'Projects' }).first().click();
+    await cmsNav(page).getByRole('link', { name: 'Projects' }).click();
     await reloadUntil(page, async () => {
       await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 10_000 });
     });

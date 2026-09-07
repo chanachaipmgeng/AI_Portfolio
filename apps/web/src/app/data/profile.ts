@@ -31,6 +31,11 @@ export interface Profile {
   linkedIn: string;
   github: string;
   company: string;
+  /** Headshot URL from Admin → Media; empty renders a monogram instead. */
+  avatarUrl?: string;
+  resumeUrl?: string;
+  availability?: string;
+  yearsExperience?: number | null;
   about: string[];
   experience: ProfileExperience[];
   education: ProfileEducation[];
@@ -68,6 +73,10 @@ export const PROFILE_FALLBACK: Profile = {
   linkedIn: 'https://www.linkedin.com/in/chanachai-otepim-715890373',
   github: 'https://github.com/chanachaipmgeng',
   company: 'myHR Corporation Limited',
+  avatarUrl: '',
+  resumeUrl: '/resume.html',
+  availability: '',
+  yearsExperience: 8,
   about: [
     'Seasoned software developer with 8+ years in tech, currently Front-End R&D Lead at myHR Thailand.',
     'Full-stack focus on Angular, Python FastAPI, and Java Spring Boot; CI/CD with Jenkins (including automated pipeline cloning), Docker, pgvector, and GitHub.',

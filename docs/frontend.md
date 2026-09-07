@@ -8,21 +8,29 @@ App root: `apps/web/`.
 
 | Route | Feature folder | Notes |
 |---|---|---|
-| `/` | `features/home` | Profile from `GET /profile` (fallback seed); featured covers use `coverImageUrl`; optional `previewVideoUrl` muted hover loop |
+| `/` | `features/home` | Featured work only (`featured=true`); profile teaser links to `/profile`; covers use `coverImageUrl`; optional `previewVideoUrl` muted hover loop |
+| `/work` | `features/work` | Full work index — search + category / skill / tool-group chips, per-project slideshow; deep links via `?skill=&category=` |
 | `/work/:slug` | `features/case-studies` | Six-Beat case study + JSON-LD; evidence may be `/media/...` |
+| `/profile` | `features/profile` | Avatar (or monogram), stats, about, skill matrix, experience / education / certs |
 | `/graph` | `features/graph-workspace` | sigma.js + graphology; server ForceAtlas2 `x`/`y` + live physics / Auto-Cluster |
 | `/chat` | `features/chat` | SSE GraphRAG client (Voice + Speak TTS + thumbs) |
-| `/vision` | `features/vision` | On-device YOLOv8 detect/pose playground (SAB when isolated) |
+| `/vision` | `features/vision` | On-device YOLOv8 detect/pose + face-api Face enroll/match (IndexedDB) |
 | `/admin/login` | `features/admin` | JWT login |
 | `/admin` | `features/admin` | CMS hub — counts + sync status |
 | `/admin/projects` | `features/admin` | Project table + cover thumbs |
-| `/admin/projects/new\|:id` | `features/admin` | Six-Beat form, cover upload, evidence gallery + reorder |
+| `/admin/projects/new\|:id` | `features/admin` | Six-Beat form, category / client / period, cover + slideshow gallery upload & reorder, evidence gallery |
 | `/admin/skills` | `features/admin` | Skills full CRUD |
 | `/admin/media` | `features/admin` | Media library (grid, upload, delete) |
-| `/admin/profile` | `features/admin` | Profile / experience / education / certs |
+| `/admin/profile` | `features/admin` | Profile / avatar + resume URL / availability / years / experience / education / certs |
 | `/resume.html` | `public/resume.html` | Print/PDF resume — hydrates from `GET /profile` + projects (static competencies) |
 
-Lazy-loaded feature chunks keep the initial bundle small (~320 KB raw / **~86 KB estimated gzip** initial JS+CSS — under the Frontend Blueprint &lt;150 KB compressed target). Admin uses the same Fraunces/Sora light editorial theme (not a dark dashboard). Router uses `withComponentInputBinding` + `withViewTransitions` (skipped when `prefers-reduced-motion`).
+Lazy-loaded feature chunks keep the initial bundle small (~486 KB raw / **~100 KB estimated gzip** initial JS+CSS — under the Frontend Blueprint &lt;150 KB compressed target). Theme tokens support **light / dark** (`ThemeService`, `data-theme`, persist `ai-portfolio-theme`) plus high-contrast; Admin uses a sidebar **control-room** shell (GraphRAG motif) with shared rail navigation. Router uses `withComponentInputBinding` + `withViewTransitions` (skipped when `prefers-reduced-motion`).
+
+### Icons + signature motion
+
+- Icons: **`@lucide/angular`** (standalone / signal / zoneless). Import per-icon components from `shared/icons.ts` surface sets (`SHELL_ICONS`, `HOME_ICONS`, `CHAT_ICONS`, …). Template: `<svg lucideMic [size]="16" aria-hidden="true"></svg>` beside visible labels — never replace accessible names that Playwright asserts.
+- Motion primitives in `shared/`: `appReveal` (IntersectionObserver once), `appCountUp`, `appSpotlight`, `appMagnetic`, plus `app-constellation` canvas behind the home hero. All respect `prefers-reduced-motion` and high-contrast (`data-contrast="high"` disables constellation / spotlight / scroll-progress).
+- Global CSS in `styles.scss`: `.reveal` / `.is-revealed`, spotlight overlay, sticky-header scroll-progress (`@supports (animation-timeline: scroll())`), mic listening pulse.
 
 ### Locale (EN / TH)
 
@@ -42,11 +50,11 @@ Standalone HTML (not an Angular route) so print CSS stays clean without SPA chro
 
 IA adapted from the Front-End R&D Lead UI blueprint — **without** dark cyan/Inter styling or tech claims outside this stack:
 
-1. Brand-first hero (`AI Portfolio`) + role headline + CTAs to `#work` / `/chat`
+1. Brand-first hero (`AI Portfolio`) + role headline + CTAs to `/work` / `/chat`
 2. Architecture competencies grid (links to case study, graph, vision, chat)
-3. Featured work Z-pattern (CMS projects + live graph/vision demos)
-4. Leadership presence (ADRs / verify / runnable demos)
-5. Ask AI panel → real GraphRAG `/chat` (not a mocked widget)
+3. Featured work Z-pattern (CMS projects marked `featured`) + **See all work** link to `/work`
+4. Profile teaser (years, projects, location) → `/profile`
+5. Ask AI panel → GraphRAG `/chat`
 6. Fixed Ask AI launcher (bottom-right) on public pages; hidden on `/chat` and `/admin`
 
 Visual language stays Fraunces + Sora on the existing light paper palette.
@@ -92,17 +100,18 @@ Public shell: hamburger nav under ~720px; Ask AI FAB cleared from content with b
 | Worker | `features/vision/yolo.worker.ts` |
 | Session | `features/vision/yolo-session.ts` (WebGPU → WASM; `numThreads` gated on isolation) |
 | Pre/post | `features/vision/yolo-core.ts` (detect NMS + pose COCO-17) |
+| Face | `features/vision/face-session.ts` + `face-gallery.ts` (face-api.js + IndexedDB) |
 
 UI FPS sparkline (~60 samples) sits beside numeric meters to show Proxy Worker vs main-thread smoothness. Meters also show COOP/COEP isolation and SAB path on/off.
 
 Behavior:
 
 - Camera frames stay in the browser
-- Overlay modes: bounding boxes, skeleton/keypoints (`yolov8n-pose`), or both
+- Overlay modes: bounding boxes, skeleton/keypoints (`yolov8n-pose`), both, or **Face** (local enroll/match)
 - Adaptive frame drop while inference is busy
-- Concurrency switch: **Web Worker** vs **main thread** (intentional jank demo)
+- Concurrency switch: **Web Worker** vs **main thread** (intentional jank demo; ignored in Face mode)
 - When `crossOriginIsolated`, worker mode prefers a **SharedArrayBuffer** RGBA ring (ImageBitmap fallback)
-- Assets: `/models/yolov8n.onnx`, `/models/yolov8n-pose.onnx`, `/ort/*.wasm`
+- Assets: `/models/yolov8n.onnx`, `/models/yolov8n-pose.onnx`, `/models/face-api/*`, `/ort/*.wasm`
 
 Requires COOP/COEP (Compose site). Local `ng serve` alone is not cross-origin isolated.
 
@@ -110,9 +119,11 @@ Requires COOP/COEP (Compose site). Local `ng serve` alone is not cross-origin is
 
 ```bash
 cd apps/web
-npm run sync-ort      # copy ORT WASM into public/ort
-npm run fetch-model  # download yolov8n.onnx into public/models
+npm run sync-ort           # copy ORT WASM into public/ort
+npm run fetch-model        # download yolov8n.onnx into public/models
+npm run fetch-face-models  # copy face-api weights into public/models/face-api
 ```
+
 
 ## Core Web Vitals posture
 
@@ -120,7 +131,7 @@ Blueprint targets ([Frontend Architecture Blueprint](https://docs.google.com/doc
 
 | Metric | Lab note (Compose `localhost:18080`, Lighthouse mobile, 2026-09-06) |
 |---|---|
-| Initial JS+CSS (gzip) | **~86–111 KB** — meets &lt;150 KB compressed |
+| Initial JS+CSS (gzip) | **~100 KB** — meets &lt;150 KB compressed |
 | TBT | ~10 ms (INP proxy in lab; good) |
 | LCP | ~2.9 s lab — fonts/network; mitigations: Fraunces+Sora only on critical path, hero SVG preload + `fetchpriority`, aspect-ratio reserved |
 | CLS | Improve with hero/feature `aspect-ratio`; still monitor font swap on cold cache |

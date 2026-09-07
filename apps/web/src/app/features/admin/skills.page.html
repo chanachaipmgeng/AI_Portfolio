@@ -9,8 +9,6 @@
     </div>
   </header>
 
-  <app-admin-nav />
-
   @if (error()) {
     <p class="error" role="alert">{{ error() }}</p>
   }
@@ -29,11 +27,15 @@
       <input [(ngModel)]="category" name="category" />
     </label>
     <div class="actions">
-      <button type="submit">{{
-        editingId()
-          ? ('admin.updateSkill' | translate:locale.locale())
-          : ('admin.createSkill' | translate:locale.locale())
-      }}</button>
+      <button type="submit" class="icon-btn">
+        @if (editingId()) {
+          <svg lucideCheck [size]="15" aria-hidden="true"></svg>
+          {{ 'admin.updateSkill' | translate:locale.locale() }}
+        } @else {
+          <svg lucidePlus [size]="15" aria-hidden="true"></svg>
+          {{ 'admin.createSkill' | translate:locale.locale() }}
+        }
+      </button>
       @if (editingId()) {
         <button type="button" class="ghost" (click)="cancelEdit()">{{
           'admin.cancel' | translate:locale.locale()
@@ -58,12 +60,14 @@
           <td class="slug">{{ skill.slug }}</td>
           <td>{{ skill.category || '—' }}</td>
           <td class="row-actions">
-            <button type="button" (click)="startEdit(skill)">{{
-              'admin.edit' | translate:locale.locale()
-            }}</button>
-            <button type="button" class="danger" (click)="remove(skill)">{{
-              'admin.delete' | translate:locale.locale()
-            }}</button>
+            <button type="button" class="icon-btn" (click)="startEdit(skill)">
+              <svg lucidePencil [size]="14" aria-hidden="true"></svg>
+              {{ 'admin.edit' | translate:locale.locale() }}
+            </button>
+            <button type="button" class="danger icon-btn" (click)="remove(skill)">
+              <svg lucideTrash [size]="14" aria-hidden="true"></svg>
+              {{ 'admin.delete' | translate:locale.locale() }}
+            </button>
           </td>
         </tr>
       }

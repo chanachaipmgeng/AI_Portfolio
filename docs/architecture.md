@@ -217,7 +217,7 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 ### ADR-007: Edge vision stays on-device
 
 - **Status:** Accepted (updated)
-- **Decision:** YOLOv8 ONNX in Worker; detect + pose (`yolov8n-pose`) overlays; WebGPU → WASM; adaptive frame drop; COOP/COEP required. When `crossOriginIsolated`, Prefer SharedArrayBuffer frame ring to the Proxy Worker (ImageBitmap fallback).
+- **Decision:** YOLOv8 ONNX in Worker; detect + pose (`yolov8n-pose`) overlays; WebGPU → WASM; adaptive frame drop; COOP/COEP required. When `crossOriginIsolated`, Prefer SharedArrayBuffer frame ring to the Proxy Worker (ImageBitmap fallback). **Face playground** uses face-api.js (TinyFaceDetector + FaceRecognitionNet) entirely on-device with an IndexedDB gallery — frames are never uploaded. Admin Face Login is a separate demo path (client descriptor → API cosine vs Postgres JSONB); it is not the IVAP InsightFace+pgvector production path.
 
 ### ADR-008: Embeddings for GraphRAG
 

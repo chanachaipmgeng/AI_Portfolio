@@ -8,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "fetch-model": "node ../../scripts/fetch-yolo-model.js",
+    "fetch-face-models": "node ../../scripts/fetch-face-api-models.js",
     "sync-ort": "node ../../scripts/sync-ort-assets.js"
   },
   "private": true,
@@ -19,6 +20,8 @@
     "@angular/platform-browser": "^19.2.0",
     "@angular/platform-browser-dynamic": "^19.2.0",
     "@angular/router": "^19.2.0",
+    "@lucide/angular": "^1.42.0",
+    "@vladmandic/face-api": "^1.7.15",
     "graphology": "^0.26.0",
     "graphology-layout-forceatlas2": "^0.10.1",
     "graphology-types": "^0.24.8",

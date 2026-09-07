@@ -12,6 +12,12 @@ export interface EvidenceItem {
   caption?: string | null;
 }
 
+export interface GalleryImage {
+  url: string;
+  altText?: string | null;
+  caption?: string | null;
+}
+
 export interface ProjectSummary {
   id: string;
   slug: string;
@@ -23,6 +29,10 @@ export interface ProjectSummary {
   previewVideoUrl?: string | null;
   featured?: boolean;
   featuredRank?: number | null;
+  category?: string | null;
+  client?: string | null;
+  period?: string | null;
+  gallery?: GalleryImage[];
 }
 
 export interface ProjectDetail extends ProjectSummary {
@@ -36,5 +46,25 @@ export interface ProjectDetail extends ProjectSummary {
 
 export interface ProjectListResponse {
   items: ProjectSummary[];
+  total: number;
+}
+
+export interface FacetValue {
+  value: string;
+  label: string;
+  count: number;
+}
+
+export interface SkillFacet {
+  slug: string;
+  name: string;
+  category?: string | null;
+  count: number;
+}
+
+export interface ProjectFacets {
+  categories: FacetValue[];
+  skills: SkillFacet[];
+  skillCategories: FacetValue[];
   total: number;
 }

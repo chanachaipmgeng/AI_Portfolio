@@ -19,6 +19,11 @@ DEFAULT_PROFILE = {
     "linkedIn": "https://www.linkedin.com/in/chanachai-otepim-715890373",
     "github": "https://github.com/chanachaipmgeng",
     "company": "myHR Corporation Limited",
+    # Upload a headshot in Admin → Media, then paste its URL in Admin → Profile.
+    "avatarUrl": "",
+    "resumeUrl": "/resume.html",
+    "availability": "",
+    "yearsExperience": 8,
     "about": [
         "Seasoned software developer with 8+ years in tech, currently Front-End R&D Lead at myHR Thailand.",
         "Full-stack focus on Angular, Python FastAPI, and Java Spring Boot; CI/CD with Jenkins (including automated pipeline cloning), Docker, pgvector, and GitHub.",
@@ -107,6 +112,12 @@ async def ensure_profile(session: AsyncSession) -> None:
 
     payload = dict(row.payload or {})
     changed = False
+
+    # Backfill profile keys added after the first seed (avatar, resume link, headline facts).
+    for key in ("avatarUrl", "resumeUrl", "availability", "yearsExperience"):
+        if key not in payload:
+            payload[key] = DEFAULT_PROFILE[key]
+            changed = True
 
     # Merge Thai i18n block when missing (existing DBs from earlier seeds).
     th = (payload.get("i18n") or {}).get("th") if isinstance(payload.get("i18n"), dict) else None
@@ -205,7 +216,12 @@ async def _ensure_project(
     preview_video_url: str | None = None,
     featured: bool = True,
     featured_rank: int | None = None,
+    category: str | None = None,
+    client: str | None = None,
+    period: str | None = None,
+    gallery: list[dict[str, Any]] | None = None,
 ) -> None:
+    gallery = gallery or []
     existing = await session.execute(
         select(Project)
         .options(selectinload(Project.skills))
@@ -228,6 +244,10 @@ async def _ensure_project(
             preview_video_url=preview_video_url,
             featured=featured,
             featured_rank=featured_rank,
+            category=category,
+            client=client,
+            period=period,
+            gallery=gallery,
             published=True,
             neo4j_sync_status=Neo4jSyncStatus.PENDING.value,
             published_at=datetime.now(UTC),
@@ -270,7 +290,15 @@ async def _ensure_project(
     project.published = True
     project.featured = featured
     project.featured_rank = featured_rank if featured else None
+    project.category = category
+    project.client = client
+    project.period = period
     project.skills = linked
+    # Seed the slideshow only while it still holds seeded /assets images (keep admin uploads).
+    if gallery and all(
+        str(item.get("url", "")).startswith("/assets/") for item in (project.gallery or [])
+    ):
+        project.gallery = gallery
     # Seed architecture covers when empty or still the previous seeded /assets path;
     # preserve admin uploads under /media/.
     if cover_image_url and (
@@ -328,6 +356,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             ("Redis", "redis", "Data"),
             ("pgvector", "pgvector", "Data"),
             ("NVIDIA Triton", "triton", "AI"),
+            ("face-api.js", "face-api-js", "AI"),
             ("ECharts", "echarts", "Frontend"),
             ("Angular Material", "angular-material", "Frontend"),
             ("RxJS", "rxjs", "Frontend"),
@@ -366,7 +395,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         lessons_learned=(
             "Result: The platform handles high-volume HR data with organization-grade security and "
             "dashboards that remain usable under dense operational reporting. Confidential source "
-            "stays internal — architecture narrative and diagrams carry the interview story."
+            "stays internal — the architecture narrative and diagrams carry the story."
         ),
         skill_slugs=["angular", "typescript", "syncfusion", "azure-ad", "docker"],
         skills=skills,
@@ -374,6 +403,21 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         preview_video_url="/assets/previews/feature-loop.webm",
         featured=True,
         featured_rank=1,
+        category="Enterprise Platform",
+        client="myHR Corporation Limited",
+        period="2018 – Present",
+        gallery=[
+            {
+                "url": "/assets/architecture-hr.svg",
+                "altText": "HR platform topology linking the Angular SPA, Azure AD SSO, API services, and reporting databases.",
+                "caption": "Platform topology",
+            },
+            {
+                "url": "/assets/architecture-overview.svg",
+                "altText": "Reverse proxy fronting the SPA and API with PostgreSQL, graph, and cache tiers.",
+                "caption": "Delivery topology shared across myHR services",
+            },
+        ],
         artifacts=[
             {
                 "title": "High-level HR platform topology",
@@ -419,18 +463,17 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "stream (XREADGROUP + fanout) into FastAPI event_consumer for partition inserts, heatmap MV "
             "refresh, and notify channels (LINE/Telegram/Discord/webhook/email). Face enrollment stores "
             "embeddings in PostgreSQL 16 + pgvector; YOLO/InsightFace run on GPU workers with shared "
-            "model cache, optional NVDEC, and optional NVIDIA Triton. AI Studio covers playground, "
+            "model cache, optional NVDEC, and optional NVIDIA Triton. AI Studio covers model trials, "
             "datasets, and YOLO training workers. Frontend is Angular 21 zoneless + Signals, NgRx "
             "SignalStore, Tailwind/M3 shell, HLS.js / WebSocket JPEG / optional MediaMTX WHEP, ECharts, "
             "and ngx-translate. Docker Compose ships api, workers, PgBouncer, Redis, MediaMTX, Prom/"
-            "Grafana; Kafka KRaft and ClickHouse stay feature-flagged for durable broker / OLAP - not "
-            "copied into this portfolio monorepo."
+            "Grafana; Kafka KRaft and ClickHouse stay feature-flagged for durable broker / OLAP."
         ),
         lessons_learned=(
-            "Result: A production-shaped path from camera to GPU worker to events to ops dashboard, "
-            "with worker start/stop ack lifecycles and separate stream vs AI FPS to protect GPUs. "
-            "This portfolio ships an on-device YOLOv8 playground at /vision so interviewers can feel "
-            "WebGPU/WASM trade-offs without accessing proprietary IVAP source or tenant data."
+            "Result: A production path from camera to GPU worker to events to ops dashboard, with "
+            "worker start/stop ack lifecycles and separate stream vs AI FPS to protect GPUs. The "
+            "detection work is reproduced on this site at /vision, where object, pose, and face "
+            "recognition run entirely in the browser — no tenant media or GPU workers involved."
         ),
         skill_slugs=[
             "angular",
@@ -441,6 +484,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "redis",
             "yolov8",
             "insightface",
+            "face-api-js",
             "triton",
             "echarts",
             "docker",
@@ -450,9 +494,24 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         preview_video_url="/assets/previews/feature-loop.webm",
         featured=True,
         featured_rank=2,
+        category="AI & Computer Vision",
+        client="myHR Corporation Limited",
+        period="2023 – Present",
+        gallery=[
+            {
+                "url": "/assets/architecture-vision.svg",
+                "altText": "Angular ops UI, FastAPI gateway, PostgreSQL with pgvector, Redis queues, and GPU inference workers.",
+                "caption": "IVAP platform topology",
+            },
+            {
+                "url": "/assets/architecture-overview.svg",
+                "altText": "Reverse proxy fronting the SPA and API with PostgreSQL, graph, and cache tiers.",
+                "caption": "Service and edge layout",
+            },
+        ],
         artifacts=[
             {
-                "title": "IVAP topology (public sketch)",
+                "title": "IVAP platform topology",
                 "kind": ArtifactKind.DIAGRAM.value,
                 "url": "/assets/architecture-vision.svg",
                 "alt_text": (
@@ -464,11 +523,23 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
                 ),
             },
             {
-                "title": "On-device YOLO playground",
+                "title": "On-device vision and face recognition",
                 "kind": ArtifactKind.LINK.value,
                 "url": "/vision",
-                "alt_text": "Link to the portfolio browser-side YOLOv8 vision playground.",
-                "caption": "WebGPU/WASM inference demo for interviewers without IVAP source access.",
+                "alt_text": "Link to browser-side object, pose, and face recognition on this site.",
+                "caption": (
+                    "Object detection, pose estimation, and face enroll/match — frames never leave the browser."
+                ),
+            },
+            {
+                "title": "Face sign-in for the CMS",
+                "kind": ArtifactKind.LINK.value,
+                "url": "/admin/login",
+                "alt_text": "Admin CMS sign-in with optional face scan.",
+                "caption": (
+                    "The face descriptor is computed in the browser and matched server-side; "
+                    "password sign-in remains available."
+                ),
             },
             {
                 "title": "Six-Beat case study",
@@ -489,8 +560,8 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "dense/sparse retrieval, Gemini streaming, and lean PG→graph sync."
         ),
         problem_context=(
-            "Situation: Recruiters and hiring managers need multi-hop answers about experience "
-            "(skills ↔ projects ↔ tech) that naive vector RAG cannot ground reliably."
+            "Situation: Answering questions about experience requires multi-hop reasoning across "
+            "skills, projects, and technologies that plain vector search cannot ground reliably."
         ),
         role_scope=(
             "Task: Lead / System Architect — owned Angular zoneless UI, FastAPI orchestration, "
@@ -508,10 +579,10 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "and server layout. Experience with Gemini API / Genkit informs the assistant design."
         ),
         lessons_learned=(
-            "Result: Ask-my-AI is a real GraphRAG path, not a mocked widget. Prefer lean "
-            "BackgroundTasks over Kafka at portfolio scale; keep Neo4j behind the API; push graph "
-            "math to sync time. Data Science / IT foundations show up in embedding strategy and "
-            "graph topology choices."
+            "Result: Every answer is retrieved from the published case studies and cites its sources. "
+            "Lean BackgroundTasks beat Kafka at this scale; Neo4j stays behind the API; graph math runs "
+            "at sync time. Data Science / IT foundations show up in embedding strategy and graph "
+            "topology choices."
         ),
         skill_slugs=["angular", "fastapi", "neo4j", "graphrag", "gemini", "postgresql"],
         skills=skills,
@@ -519,6 +590,16 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         preview_video_url="/assets/previews/feature-loop.webm",
         featured=True,
         featured_rank=3,
+        category="Applied AI & Knowledge Graph",
+        client="Independent R&D",
+        period="2025 – Present",
+        gallery=[
+            {
+                "url": "/assets/architecture-overview.svg",
+                "altText": "Reverse proxy in front of the Angular SPA and FastAPI, with PostgreSQL as source of truth, a derived graph, cache, and the language model.",
+                "caption": "Balanced distributed architecture",
+            },
+        ],
         artifacts=[
             {
                 "title": "Balanced distributed architecture",
@@ -568,7 +649,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         ),
         lessons_learned=(
             "Result: Quality becomes a shared contract. Mentorship includes CI/CD training and "
-            "standard Git workflows. This repo’s verify_all + Playwright jobs are the public proof."
+            "standard Git workflows, and the same gates run on the public repository behind this site."
         ),
         skill_slugs=["playwright", "docker", "angular", "fastapi"],
         skills=skills,
@@ -576,6 +657,16 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         preview_video_url="/assets/previews/feature-loop.webm",
         featured=False,
         featured_rank=None,
+        category="Platform Engineering",
+        client="myHR Corporation Limited",
+        period="2019 – Present",
+        gallery=[
+            {
+                "url": "/assets/architecture-cicd.svg",
+                "altText": "Git push flowing through unit and browser gates into containerized Nginx or IIS deployment edges.",
+                "caption": "Quality-gate topology",
+            },
+        ],
         artifacts=[
             {
                 "title": "CI / quality-gate topology",
@@ -585,7 +676,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
                     "Diagram of git push through unit and Playwright gates into Dockerized "
                     "Nginx or IIS deployment edges."
                 ),
-                "caption": "Enterprise teams used GitLab CI; this public monorepo uses GitHub Actions.",
+                "caption": "Enterprise teams used GitLab CI; the public repository uses GitHub Actions.",
             },
             {
                 "title": "GitHub Actions workflows",
@@ -635,8 +726,8 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         ),
         lessons_learned=(
             "Result: Department workflows stay in one SPA while authorization stays route- and "
-            "permission-scoped. Interview story emphasizes modular FE boundaries against a multi-API "
-            "backend - without exposing customer data, SAP credentials, or proprietary templates."
+            "permission-scoped. The engineering focus was modular front-end boundaries against a "
+            "multi-API backend - without exposing customer data, SAP credentials, or proprietary templates."
         ),
         skill_slugs=[
             "angular",
@@ -651,6 +742,16 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         preview_video_url="/assets/previews/feature-loop.webm",
         featured=True,
         featured_rank=4,
+        category="Enterprise Platform",
+        client="Installation & service enterprise (DGF)",
+        period="2023 – 2024",
+        gallery=[
+            {
+                "url": "/assets/architecture-dgf.svg",
+                "altText": "Angular YNEX SPA with seven business modules calling four microservice APIs through a gateway under JWT RBAC.",
+                "caption": "Module and API topology",
+            },
+        ],
         artifacts=[
             {
                 "title": "DGF module topology",
@@ -708,7 +809,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         ),
         lessons_learned=(
             "Result: Seat inventory stays consistent under cancel, timeout, and admin recovery paths. "
-            "Interview story emphasizes hold invariants, payment/gateway race handling, and "
+            "The hard parts were hold invariants, payment/gateway race handling, and "
             "environment-separated API/Web deploys — without exposing production secrets or customer data."
         ),
         skill_slugs=[
@@ -725,6 +826,16 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         preview_video_url="/assets/previews/feature-loop.webm",
         featured=True,
         featured_rank=5,
+        category="Booking & Payments",
+        client="Planetarium venue operator",
+        period="2024 – 2025",
+        gallery=[
+            {
+                "url": "/assets/architecture-eticket.svg",
+                "altText": "Angular booking UI and FastAPI services with SQL Server, seat-hold lifecycle, and QR payment.",
+                "caption": "Booking and payment topology",
+            },
+        ],
         artifacts=[
             {
                 "title": "eTicket booking topology",

@@ -1,0 +1,203 @@
+<section class="work-index page-enter" aria-labelledby="work-index-title">
+  <header class="work-index__header" appReveal>
+    <p class="eyebrow icon-inline">
+      <svg lucideFolderKanban [size]="16" aria-hidden="true"></svg>
+      {{ 'work.eyebrow' | translate:locale.locale() }}
+    </p>
+    <h1 id="work-index-title">{{ 'work.title' | translate:locale.locale() }}</h1>
+    <p class="lede">{{ 'work.lede' | translate:locale.locale() }}</p>
+  </header>
+
+  <form
+    class="filters"
+    role="search"
+    [attr.aria-label]="'work.filtersAria' | translate:locale.locale()"
+    (submit)="$event.preventDefault()"
+    appReveal
+  >
+    <div class="filters__search">
+      <label class="sr-only" for="work-search">
+        {{ 'work.searchLabel' | translate:locale.locale() }}
+      </label>
+      <svg lucideSearch [size]="16" aria-hidden="true"></svg>
+      <input
+        id="work-search"
+        type="search"
+        autocomplete="off"
+        [value]="query()"
+        [placeholder]="'work.searchPlaceholder' | translate:locale.locale()"
+        (input)="onSearch($any($event.target).value)"
+      />
+    </div>
+
+    @if (facets().categories.length) {
+      <fieldset class="filters__group">
+        <legend class="icon-inline">
+          <svg lucideLayers [size]="14" aria-hidden="true"></svg>
+          {{ 'work.byType' | translate:locale.locale() }}
+        </legend>
+        <div class="chips">
+          @for (item of facets().categories; track item.value) {
+            <button
+              type="button"
+              class="chip"
+              [class.is-active]="category() === item.value"
+              [attr.aria-pressed]="category() === item.value"
+              (click)="toggleCategory(item.value)"
+            >
+              {{ item.label }}<span class="chip__count">{{ item.count }}</span>
+            </button>
+          }
+        </div>
+      </fieldset>
+    }
+
+    @if (facets().skillCategories.length) {
+      <fieldset class="filters__group">
+        <legend class="icon-inline">
+          <svg lucideWrench [size]="14" aria-hidden="true"></svg>
+          {{ 'work.byToolGroup' | translate:locale.locale() }}
+        </legend>
+        <div class="chips">
+          @for (item of facets().skillCategories; track item.value) {
+            <button
+              type="button"
+              class="chip"
+              [class.is-active]="skillCategory() === item.value"
+              [attr.aria-pressed]="skillCategory() === item.value"
+              (click)="toggleSkillCategory(item.value)"
+            >
+              {{ item.label }}<span class="chip__count">{{ item.count }}</span>
+            </button>
+          }
+        </div>
+      </fieldset>
+    }
+
+    @if (skillGroups().length) {
+      <fieldset class="filters__group">
+        <legend class="icon-inline">
+          <svg lucideTags [size]="14" aria-hidden="true"></svg>
+          {{ 'work.bySkill' | translate:locale.locale() }}
+        </legend>
+        @for (group of skillGroups(); track group.category) {
+          <div class="skill-group">
+            <p class="skill-group__label">{{ group.category }}</p>
+            <div class="chips">
+              @for (skill of group.skills; track skill.slug) {
+                <button
+                  type="button"
+                  class="chip chip--sm"
+                  [class.is-active]="selectedSkills().includes(skill.slug)"
+                  [attr.aria-pressed]="selectedSkills().includes(skill.slug)"
+                  (click)="toggleSkill(skill.slug)"
+                >
+                  {{ skill.name }}<span class="chip__count">{{ skill.count }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </fieldset>
+    }
+
+    <div class="filters__footer">
+      <p class="filters__count" role="status">
+        {{ 'work.resultCount' | translate:locale.locale():{ count: total(), total: facets().total } }}
+      </p>
+      @if (hasFilters()) {
+        <button type="button" class="chip chip--reset icon-inline" (click)="clearFilters()">
+          <svg lucideCircleX [size]="14" aria-hidden="true"></svg>
+          {{ 'work.clearFilters' | translate:locale.locale() }}
+        </button>
+      }
+    </div>
+  </form>
+
+  @if (loading()) {
+    <div
+      class="project-grid"
+      role="status"
+      [attr.aria-label]="'work.loading' | translate:locale.locale()"
+    >
+      @for (_ of [1, 2, 3]; track $index) {
+        <div class="project-card project-card--skeleton">
+          <div class="skeleton skeleton--media" aria-hidden="true"></div>
+          <div class="skeleton skeleton--title" aria-hidden="true"></div>
+          <div class="skeleton skeleton--line" aria-hidden="true"></div>
+          <div class="skeleton skeleton--line" style="width: 70%" aria-hidden="true"></div>
+        </div>
+      }
+    </div>
+  } @else if (error()) {
+    <p class="status status--error" role="alert">{{ error() }}</p>
+  } @else if (!projects().length) {
+    <p class="status" role="status">{{ 'work.empty' | translate:locale.locale() }}</p>
+  } @else {
+    <ul class="project-grid">
+      @for (project of projects(); track project.id; let i = $index) {
+        <li class="project-card" appReveal [appRevealDelay]="i * 50" appSpotlight>
+          <app-project-gallery
+            [images]="project.gallery"
+            [fallbackUrl]="coverFor(project)"
+            [previousLabel]="'work.galleryPrev' | translate:locale.locale()"
+            [nextLabel]="'work.galleryNext' | translate:locale.locale()"
+            [dotsLabel]="'work.galleryDots' | translate:locale.locale()"
+          />
+
+          <div class="project-card__body">
+            <p class="project-card__meta">
+              @if (project.category) {
+                <span class="badge">{{ project.category }}</span>
+              }
+              @if (project.period) {
+                <span class="icon-inline">
+                  <svg lucideCalendar [size]="13" aria-hidden="true"></svg>
+                  {{ project.period }}
+                </span>
+              }
+              @if (project.client) {
+                <span class="icon-inline">
+                  <svg lucideBuilding2 [size]="13" aria-hidden="true"></svg>
+                  {{ project.client }}
+                </span>
+              }
+            </p>
+
+            <h2>
+              <a [routerLink]="['/work', project.slug]">{{ project.title }}</a>
+            </h2>
+            <p class="project-card__summary">{{ project.summary }}</p>
+
+            @if (project.quantifiedResults.length) {
+              <ul
+                class="project-card__stats"
+                [attr.aria-label]="'work.resultsAria' | translate:locale.locale()"
+              >
+                @for (result of project.quantifiedResults.slice(0, 3); track result.label) {
+                  <li>
+                    <data [value]="result.value">{{ result.value }}</data>
+                    <span>{{ result.label }}</span>
+                  </li>
+                }
+              </ul>
+            }
+
+            @if (project.skillNames.length) {
+              <ul class="tags" [attr.aria-label]="'common.tech' | translate:locale.locale()">
+                @for (skill of project.skillNames.slice(0, 8); track skill) {
+                  <li>{{ skill }}</li>
+                }
+              </ul>
+            }
+
+            <a class="text-link icon-inline" [routerLink]="['/work', project.slug]">
+              {{ 'work.openCaseStudy' | translate:locale.locale() }}
+              <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
+            </a>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>

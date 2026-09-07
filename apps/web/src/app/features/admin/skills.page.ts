@@ -4,13 +4,13 @@ import { RouterLink } from '@angular/router';
 
 import { LocaleService } from '../../core/locale.service';
 import { TranslatePipe } from '../../core/translate.pipe';
+import { ADMIN_CRUD_ICONS } from '../../shared/icons';
 import { AdminApi, Skill } from './admin.api';
-import { AdminNavComponent } from './admin-nav.component';
 
 @Component({
   selector: 'app-admin-skills-page',
   standalone: true,
-  imports: [FormsModule, RouterLink, AdminNavComponent, TranslatePipe],
+  imports: [FormsModule, RouterLink, TranslatePipe, ...ADMIN_CRUD_ICONS],
   templateUrl: './skills.page.html',
   styleUrl: './admin-shared.scss',
 })

@@ -6,7 +6,7 @@ COPY apps/web/package.json apps/web/package-lock.json ./
 RUN npm ci
 COPY apps/web/ ./
 # Ensure ORT WASM assets exist for onnxruntime-web
-RUN mkdir -p public/ort public/models \
+RUN mkdir -p public/ort public/models public/models/face-api \
   && cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm \
         node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs \
         node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm \
@@ -21,7 +21,11 @@ RUN mkdir -p public/ort public/models \
        apk add --no-cache curl \
        && curl -fsSL -o public/models/yolov8n-pose.onnx \
             https://huggingface.co/Xenova/yolov8-pose-onnx/resolve/main/yolov8n-pose.onnx; \
-     fi
+     fi \
+  && cp node_modules/@vladmandic/face-api/model/tiny_face_detector_model* \
+        node_modules/@vladmandic/face-api/model/face_landmark_68_tiny_model* \
+        node_modules/@vladmandic/face-api/model/face_recognition_model* \
+        public/models/face-api/
 RUN npm run build -- --configuration=production
 
 FROM nginx:1.27-alpine

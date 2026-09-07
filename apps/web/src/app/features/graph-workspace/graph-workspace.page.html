@@ -1,17 +1,26 @@
-<section class="workspace" aria-labelledby="graph-title">
-  <header class="workspace__header">
+<section class="workspace page-enter" aria-labelledby="graph-title">
+  <header class="workspace__header" appReveal>
     <div>
-      <p class="eyebrow">{{ 'graph.eyebrow' | translate:locale.locale() }}</p>
+      <p class="eyebrow icon-inline">
+        <svg lucideWaypoints [size]="16" aria-hidden="true"></svg>
+        {{ 'graph.eyebrow' | translate:locale.locale() }}
+      </p>
       <h1 id="graph-title">{{ 'graph.title' | translate:locale.locale() }}</h1>
       <p class="lede">{{ 'graph.lede' | translate:locale.locale() }}</p>
     </div>
     <dl class="meta">
       <div>
-        <dt>{{ 'graph.nodes' | translate:locale.locale() }}</dt>
+        <dt class="icon-inline">
+          <svg lucideNetwork [size]="14" aria-hidden="true"></svg>
+          {{ 'graph.nodes' | translate:locale.locale() }}
+        </dt>
         <dd>{{ stats().nodes }}</dd>
       </div>
       <div>
-        <dt>{{ 'graph.edges' | translate:locale.locale() }}</dt>
+        <dt class="icon-inline">
+          <svg lucideActivity [size]="14" aria-hidden="true"></svg>
+          {{ 'graph.edges' | translate:locale.locale() }}
+        </dt>
         <dd>{{ stats().edges }}</dd>
       </div>
     </dl>

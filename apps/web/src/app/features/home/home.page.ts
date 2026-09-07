@@ -9,6 +9,12 @@ import { SeoService } from '../../core/seo.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { PROFILE_FALLBACK, Profile, localizeProfile } from '../../data/profile';
 import { ProjectSummary } from '../../data/project.models';
+import { ConstellationComponent } from '../../shared/constellation.component';
+import { CountUpDirective } from '../../shared/count-up.directive';
+import { HOME_ICONS } from '../../shared/icons';
+import { MagneticDirective } from '../../shared/magnetic.directive';
+import { RevealDirective } from '../../shared/reveal.directive';
+import { SpotlightDirective } from '../../shared/spotlight.directive';
 
 export interface Competency {
   titleKey: string;
@@ -16,6 +22,8 @@ export interface Competency {
   tags: string[];
   link: string;
   linkLabelKey: string;
+  /** Lucide attribute name used in template (e.g. lucideLayoutDashboard). */
+  icon: 'layoutDashboard' | 'gitBranch' | 'scanEye' | 'network';
 }
 
 export interface LiveDemo {
@@ -30,7 +38,16 @@ export interface LiveDemo {
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [RouterLink, TranslatePipe],
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    ConstellationComponent,
+    RevealDirective,
+    CountUpDirective,
+    SpotlightDirective,
+    MagneticDirective,
+    ...HOME_ICONS,
+  ],
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss',
 })
@@ -50,6 +67,8 @@ export class HomePage implements OnInit {
     localizeProfile(this.profile(), this.locale.locale()),
   );
 
+  readonly topEducation = computed(() => this.displayProfile().education[0]?.school ?? '');
+
   readonly competencies: Competency[] = [
     {
       titleKey: 'home.compFeTitle',
@@ -57,6 +76,7 @@ export class HomePage implements OnInit {
       tags: ['Angular 14–22', 'Signals', 'Zoneless', 'TypeScript', 'Tailwind', 'Syncfusion'],
       link: '/work/enterprise-hr-dashboard',
       linkLabelKey: 'home.compFeLink',
+      icon: 'layoutDashboard',
     },
     {
       titleKey: 'home.compBeTitle',
@@ -64,6 +84,7 @@ export class HomePage implements OnInit {
       tags: ['FastAPI', 'Spring Boot', 'Node.js', 'PostgreSQL', 'Oracle', 'pgvector'],
       link: '/work/graph-rag-portfolio-platform',
       linkLabelKey: 'home.compBeLink',
+      icon: 'gitBranch',
     },
     {
       titleKey: 'home.compAiTitle',
@@ -71,6 +92,7 @@ export class HomePage implements OnInit {
       tags: ['YOLOv8', 'InsightFace', 'face-api.js', 'Gemini', 'GraphRAG', 'pgvector'],
       link: '/work/ai-vision-detection-pipelines',
       linkLabelKey: 'home.compAiLink',
+      icon: 'scanEye',
     },
     {
       titleKey: 'home.compOpsTitle',
@@ -78,6 +100,7 @@ export class HomePage implements OnInit {
       tags: ['Jenkins', 'Docker', 'Azure AD', 'RBAC', 'Playwright', 'Vitest'],
       link: '/work/testing-cicd-automation',
       linkLabelKey: 'home.compOpsLink',
+      icon: 'network',
     },
   ];
 

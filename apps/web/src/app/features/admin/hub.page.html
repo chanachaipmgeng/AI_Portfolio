@@ -5,45 +5,45 @@
       <p>{{ 'admin.hubLede' | translate:locale.locale() }}</p>
     </div>
     <div class="actions">
-      <a routerLink="/admin/projects/new">{{ 'admin.newProject' | translate:locale.locale() }}</a>
-      <button type="button" (click)="logout()">{{ 'admin.logOut' | translate:locale.locale() }}</button>
+      <a routerLink="/admin/projects/new" class="icon-inline">
+        <svg lucidePlus [size]="15" aria-hidden="true"></svg>
+        {{ 'admin.newProject' | translate:locale.locale() }}
+      </a>
     </div>
   </header>
-
-  <app-admin-nav />
 
   @if (error()) {
     <p class="error" role="alert">{{ error() }}</p>
   }
 
-  <ul class="stat-grid">
+  <ul class="stat-grid stagger-children">
     <li>
       <a routerLink="/admin/projects">
-        <data [value]="projectCount()">{{ projectCount() }}</data>
+        <data [value]="projectCount()" appCountUp>{{ projectCount() }}</data>
         <span>{{ 'admin.statProjects' | translate:locale.locale() }}</span>
       </a>
     </li>
     <li>
       <a routerLink="/admin/skills">
-        <data [value]="skillCount()">{{ skillCount() }}</data>
+        <data [value]="skillCount()" appCountUp>{{ skillCount() }}</data>
         <span>{{ 'admin.statSkills' | translate:locale.locale() }}</span>
       </a>
     </li>
     <li>
       <a routerLink="/admin/media">
-        <data [value]="mediaCount()">{{ mediaCount() }}</data>
+        <data [value]="mediaCount()" appCountUp>{{ mediaCount() }}</data>
         <span>{{ 'admin.statMedia' | translate:locale.locale() }}</span>
       </a>
     </li>
     <li>
       <a routerLink="/admin/projects">
-        <data [value]="pendingSync()">{{ pendingSync() }}</data>
+        <data [value]="pendingSync()" appCountUp>{{ pendingSync() }}</data>
         <span>{{ 'admin.statSync' | translate:locale.locale() }}</span>
       </a>
     </li>
     <li>
       <span>
-        <data [value]="feedbackCount()">{{ feedbackCount() }}</data>
+        <data [value]="feedbackCount()" appCountUp>{{ feedbackCount() }}</data>
         <span>{{ 'admin.statFeedback' | translate:locale.locale() }}</span>
       </span>
     </li>
@@ -77,9 +77,31 @@
     }
   </section>
 
+  <section class="face-enroll" aria-labelledby="face-heading">
+    <h2 id="face-heading">{{ 'admin.faceEnrollHeading' | translate:locale.locale() }}</h2>
+    <p class="hint">{{ 'admin.faceEnrollHint' | translate:locale.locale() }}</p>
+    @if (faceStatus()) {
+      <p class="hint" role="status">{{ faceStatus() }}</p>
+    }
+    <video #enrollVideo playsinline muted class="face-preview" [hidden]="!facePreview()"></video>
+    <div class="actions">
+      <button type="button" class="icon-btn" data-testid="admin-face-enroll" (click)="enrollFace()" [disabled]="faceBusy()">
+        <svg lucideScanFace [size]="15" aria-hidden="true"></svg>
+        {{ 'admin.faceEnrollBtn' | translate:locale.locale() }}
+      </button>
+      <button
+        type="button"
+        class="ghost icon-btn"
+        (click)="clearFace()"
+        [disabled]="faceBusy() || !faceEnrolled()"
+      >
+        <svg lucideTrash [size]="15" aria-hidden="true"></svg>
+        {{ 'admin.faceClearBtn' | translate:locale.locale() }}
+      </button>
+    </div>
+  </section>
+
   <p class="hint">
     <a routerLink="/admin/profile">{{ 'admin.editProfile' | translate:locale.locale() }}</a>
-    ·
-    <a routerLink="/">{{ 'admin.viewSite' | translate:locale.locale() }}</a>
   </p>
 </section>

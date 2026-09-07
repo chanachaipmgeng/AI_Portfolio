@@ -69,6 +69,7 @@ Snippet: [`infra/nginx/security-headers.conf`](../infra/nginx/security-headers.c
 |---|---|---|
 | `POST /api/v1/chat/stream` | Nginx `chat_limit` + Redis | 5 req/min/IP (burst 2) |
 | `POST /api/v1/admin/auth/login` | Nginx `auth_limit` | 10 req/min/IP (burst 3) |
+| `POST /api/v1/admin/auth/face-login` | Nginx `auth_limit` + Redis | 10 req/min/IP |
 | `/api/*` | Nginx `api_limit` | 60 req/min/IP (burst 30) |
 | Any client | Nginx `limit_conn` | 40 concurrent/IP |
 
@@ -119,12 +120,39 @@ Production overlay disables FastAPI `/docs` and OpenAPI HTTP routes.
 
 Back up `media_data` with Postgres dumps when migrating hosts (`docker run --rm -v ai_portfolio_media_data:/data -v ${PWD}:/backup alpine tar czf /backup/media.tgz -C /data .`).
 
+## Schema changes (no Alembic)
+
+Startup runs `Base.metadata.create_all` then `ensure_schema_patches`. `create_all`
+only creates **missing tables** — it never alters one that already exists, so a
+column added to `models.py` reaches fresh databases only. Long-lived volumes
+(`postgres_data`) keep the old shape until an explicit `ALTER TABLE` ships.
+
+Adding a field to an existing table:
+
+1. Add the column to `apps/api/app/persistence/postgres/models.py`.
+2. Add `ALTER TABLE … ADD COLUMN IF NOT EXISTS …` to `PATCH_STATEMENTS` in
+   `schema_patches.py`. `NOT NULL` needs a `DEFAULT` so existing rows backfill
+   (`gallery JSONB NOT NULL DEFAULT '[]'::jsonb`). Add `CREATE INDEX IF NOT
+   EXISTS` in the same list when the column is filtered on.
+3. Mirror it through Pydantic → `contracts/openapi.yaml` → the Angular interface.
+4. `docker compose up -d --build api` (the image bakes the source; `restart`
+   alone keeps the old code), then `python scripts/verify_schema.py`.
+
+Both directions are guarded: startup logs `Schema drift after patches` when a
+mapped column is absent, and `verify_schema.py` fails the smoke suite on it.
+
+Fields on `profile_settings.payload` (avatar, resume URL, availability, years)
+live inside JSONB and need no DDL — Pydantic defaults cover rows saved before
+the field existed.
+
 ## Verify
 
 ```bash
 python scripts/verify_all.py
 # or individually:
 python scripts/verify_health.py
+python scripts/verify_schema.py
+python scripts/verify_contract.py
 python scripts/verify_projects.py
 python scripts/verify_graph.py
 python scripts/verify_admin_sync.py

@@ -14,8 +14,28 @@
     @if (error()) {
       <p class="error" role="alert">{{ error() }}</p>
     }
-    <button type="submit" [disabled]="submitting()">{{
-      'admin.signIn' | translate:locale.locale()
-    }}</button>
+    <button type="submit" class="icon-btn" [disabled]="submitting()">
+      <svg lucideLogIn [size]="15" aria-hidden="true"></svg>
+      {{ 'admin.signIn' | translate:locale.locale() }}
+    </button>
   </form>
+
+  <div class="face-login">
+    <h2>{{ 'admin.faceLoginTitle' | translate:locale.locale() }}</h2>
+    <p class="hint">{{ 'admin.faceLoginLede' | translate:locale.locale() }}</p>
+    <video #faceVideo playsinline muted class="face-preview" [hidden]="!faceScanning()"></video>
+    @if (faceHint()) {
+      <p class="hint" role="status">{{ faceHint() }}</p>
+    }
+    <button
+      type="button"
+      class="ghost icon-btn"
+      data-testid="admin-face-login"
+      (click)="startFaceLogin()"
+      [disabled]="submitting() || faceScanning()"
+    >
+      <svg lucideScanFace [size]="15" aria-hidden="true"></svg>
+      {{ 'admin.faceSignIn' | translate:locale.locale() }}
+    </button>
+  </div>
 </section>

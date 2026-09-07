@@ -3,6 +3,8 @@ import { Component, HostListener, computed, inject, input, signal } from '@angul
 import { LocaleService } from '../core/locale.service';
 import { TranslatePipe } from '../core/translate.pipe';
 import { QuantifiedResult } from '../data/project.models';
+import { CountUpDirective } from './count-up.directive';
+import { RevealDirective } from './reveal.directive';
 
 type EvidenceItem = {
   title: string;
@@ -15,7 +17,7 @@ type EvidenceItem = {
 @Component({
   selector: 'app-six-beat',
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, RevealDirective, CountUpDirective],
   templateUrl: './six-beat.component.html',
   styleUrl: './six-beat.component.scss',
 })

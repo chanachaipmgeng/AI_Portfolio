@@ -6,15 +6,15 @@ Guidance for coding agents working in this monorepo.
 
 | Path | Role |
 |---|---|
-| `apps/web` | Angular 19 zoneless SPA (Signals, Tailwind) |
+| `apps/web` | Angular 19 zoneless SPA (Signals, Tailwind, Lucide, dark theme) |
 | `apps/api` | FastAPI GraphRAG + admin CMS |
 | `contracts/openapi.yaml` | HTTP contract (source of truth) |
 | `docs/` | Architecture, API, frontend, runbook, testing |
 | `infra/` | Docker / Nginx |
 | `e2e/` | Playwright |
-| `scripts/` | `verify_*.py`, model fetch |
+| `scripts/` | `verify_*.py` (incl. schema + contract drift), model fetch |
 | `.cursor/rules/` | Persistent project rules |
-| `.cursor/skills/` | Project agent skills (`enrich-case-study`, i18n, verify, OpenAPI sync, `polish-chat-ux`) |
+| `.cursor/skills/` | `enrich-case-study`, `add-i18n-string`, `verify-stack`, `sync-docs-openapi`, `polish-chat-ux` |
 
 ## Hard constraints
 
@@ -25,16 +25,19 @@ Guidance for coding agents working in this monorepo.
 - Public UI is EN/TH (ADR-013); Admin chrome follows locale; CMS body SoT English unless a bilingual schema is requested.
 - Chat Voice = Gemini STT (preferred) or Whisper → text → GraphRAG Ask; do not ship audio→answer that skips retrieval.
 - Chat SSE: `status` / `meta` / `token` / `done` / `suggestions` / `error`; optional multi-turn `history` (skips semantic cache).
-- Prefer editing OpenAPI + `docs/api.md` / `docs/frontend.md` when changing public contracts or chrome.
-- Importing experience from another local repo: follow [docs/case-study-intake.md](docs/case-study-intake.md) and skill `enrich-case-study`.
+- Schema: no Alembic — pair `models.py` changes with `schema_patches.PATCH_STATEMENTS`; guard with `scripts/verify_schema.py`.
+- Prefer editing OpenAPI + `docs/api.md` / `docs/frontend.md` when changing public contracts or chrome; guard with `scripts/verify_contract.py`.
+- Importing experience from another local repo: follow [docs/case-study-intake.md](docs/case-study-intake.md) and skill `enrich-case-study` (include `category` / `client` / `period` / `gallery`).
 - Default chat model: `GEMINI_MODEL=gemini-flash-latest` (retired `gemini-1.5-flash` returns 404 on current AI Studio keys).
+- Public IA: home = featured work; `/work` = full filterable index; `/profile` = person page. Avoid demo/playground wording in UI chrome.
 
 ## Local demo
 
 - Compose site: `http://localhost:18080` (`NGINX_PORT`)
 - Verify: `python scripts/verify_all.py`
 - E2E: `cd e2e && npm test` (force `ai_portfolio_locale=en` in smoke `beforeEach`; install Chromium if needed: `npx playwright install chromium`)
+- After seed/schema code changes: `docker compose up -d --build api` (not bare `restart`)
 
 ## Docs index
 
-Start at [docs/README.md](docs/README.md). Interview trade-offs: [docs/blueprint-alignment.md](docs/blueprint-alignment.md).
+Start at [docs/README.md](docs/README.md). Interview trade-offs: [docs/blueprint-alignment.md](docs/blueprint-alignment.md). Schema patches: [docs/runbook.md](docs/runbook.md#schema-changes-no-alembic).

@@ -20,8 +20,19 @@ Site: `http://localhost:18080`
 python scripts/verify_all.py
 ```
 
-Expect exit code **0**. Individual scripts live under `scripts/verify_*.py`.
-`verify_chat.py` asserts early SSE `status` plus `meta` / `token` / `done`.
+Expect exit code **0**. Suite order includes:
+
+| Script | Guards |
+|---|---|
+| `verify_health` | Postgres / Neo4j / Redis |
+| `verify_schema` | Mapped columns vs live DB (`schema_patches`) |
+| `verify_contract` | `contracts/openapi.yaml` vs `/openapi.json` (skips if `APP_ENV=production`) |
+| `verify_projects` | Seed + facets/filters + cover/gallery media (SVGs parse as UTF-8 XML) |
+| `verify_graph` / `verify_vector_index` / `verify_admin_sync` / `verify_chat` / `verify_hardening` | As named |
+
+`verify_chat.py` asserts early SSE `status` plus `meta` / `token` / `done` + chat 429.
+
+After seed or schema edits, rebuild the API image (`docker compose up -d --build api`) — `restart` alone keeps the baked image.
 
 ## Chat Voice note
 
@@ -36,7 +47,7 @@ npx playwright install chromium
 BASE_URL=http://localhost:18080 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=change-me npm test
 ```
 
-Smoke forces `ai_portfolio_locale=en` then asserts EN|TH toggle flips `html[lang]`.
+Smoke forces `ai_portfolio_locale=en` then asserts EN|TH toggle flips `html[lang]`. Also covers `/work` filters, `/profile`, featured home, graph, vision, chat, admin CMS (scope CMS nav with `aria-label="CMS"` so public Profile does not steal clicks).
 
 ## Vision note
 

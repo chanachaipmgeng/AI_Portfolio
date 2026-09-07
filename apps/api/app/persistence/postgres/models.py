@@ -16,6 +16,8 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(320), unique=True, nullable=False, index=True)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     role: Mapped[str] = mapped_column(String(32), nullable=False, default=UserRole.ADMIN.value)
+    face_embedding: Mapped[list | None] = mapped_column(JSONB, nullable=True)
+    face_enrolled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -38,6 +40,11 @@ class Project(Base):
     lessons_learned: Mapped[str] = mapped_column(Text, nullable=False, default="")
     cover_image_url: Mapped[str | None] = mapped_column(String(1024))
     preview_video_url: Mapped[str | None] = mapped_column(String(1024))
+    # Portfolio browse facets + slideshow media.
+    category: Mapped[str | None] = mapped_column(String(80), index=True)
+    client: Mapped[str | None] = mapped_column(String(160))
+    period: Mapped[str | None] = mapped_column(String(64))
+    gallery: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
     published: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     featured: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     featured_rank: Mapped[int | None] = mapped_column(Integer)

@@ -18,6 +18,12 @@ class EvidenceItem(BaseModel):
     caption: str | None = None
 
 
+class GalleryImage(BaseModel):
+    url: str
+    altText: str | None = None
+    caption: str | None = None
+
+
 class ProjectSummary(BaseModel):
     id: UUID
     slug: str
@@ -29,6 +35,10 @@ class ProjectSummary(BaseModel):
     previewVideoUrl: str | None = None
     featured: bool = False
     featuredRank: int | None = None
+    category: str | None = None
+    client: str | None = None
+    period: str | None = None
+    gallery: list[GalleryImage] = Field(default_factory=list)
 
 
 class ProjectDetail(ProjectSummary):
@@ -43,3 +53,25 @@ class ProjectDetail(ProjectSummary):
 class ProjectListResponse(BaseModel):
     items: list[ProjectSummary]
     total: int
+
+
+class FacetValue(BaseModel):
+    value: str
+    label: str
+    count: int
+
+
+class SkillFacet(BaseModel):
+    slug: str
+    name: str
+    category: str | None = None
+    count: int
+
+
+class ProjectFacetsResponse(BaseModel):
+    """Filter options for the work index (categories + skills/tools)."""
+
+    categories: list[FacetValue] = Field(default_factory=list)
+    skills: list[SkillFacet] = Field(default_factory=list)
+    skillCategories: list[FacetValue] = Field(default_factory=list)
+    total: int = 0

@@ -1,6 +1,6 @@
 ---
 name: add-i18n-string
-description: Add or update EN/TH UI strings for AI_Portfolio public pages. Use when translating UI chrome, adding nav/home/chat/graph/vision labels, or fixing missing Thai keys.
+description: Add or update EN/TH UI strings for AI_Portfolio public pages. Use when translating UI chrome, adding nav/home/work/profile/chat/graph/vision labels, or fixing missing Thai keys.
 ---
 
 # Add EN/TH i18n string
@@ -14,7 +14,20 @@ description: Add or update EN/TH UI strings for AI_Portfolio public pages. Use w
 3. Component must `inject(LocaleService)` as `locale` and import `TranslatePipe`.
 4. Params: `locale.t('key', { name })` or pipe third arg `{ name: value }` for `{{name}}` placeholders.
 5. Chat-facing copy used from TS: `this.locale.t('chat....')` so errors follow locale.
-6. Do **not** translate Admin CMS strings or API-seeded profile/project body text.
+6. Do **not** translate Admin CMS *project body* text or API-seeded Six-Beat fields (English SoT). Admin **chrome** (nav, buttons, status) **does** use i18n.
+7. Prefer professional portfolio tone — avoid demo / playground / simulated / interview-ready phrasing in public chrome.
+
+## Sections to keep in sync
+
+| Area | Key prefix examples |
+|---|---|
+| Shell | `nav.work`, `nav.profile`, `shell.*` |
+| Home | `home.*` (featured + profile teaser) |
+| Work index | `work.*` (filters, gallery a11y, empty state) |
+| Profile | `profile.*` |
+| SEO | `seo.workTitle`, `seo.profileTitle`, … |
+| Chat / Voice | `chat.micHint`, `chat.lookingCache`, `chat.stopStream`, … |
+| Admin / vision / graph runtime | `admin.loadFailed`, `vision.*`, `graph.*` |
 
 ## Speech / Voice
 
@@ -22,5 +35,3 @@ description: Add or update EN/TH UI strings for AI_Portfolio public pages. Use w
 `LocaleService` also loads Noto Sans Thai stylesheet on demand when locale is `th`.
 
 Chat Voice keys to keep in sync when changing mic UX: `chat.micHint`, `chat.micHintServer`, `chat.transcribingHint`, `chat.lookingCache`, `chat.searching`, `chat.sttUnavailable`, `chat.voiceFailed`, `chat.openCaseStudy`, `chat.stopStream`, `chat.followUpsAria`.
-
-Admin / vision / graph **runtime** errors should also use i18n keys (e.g. `admin.loadFailed`, `graph.loadError`, `vision.statusStopped`) — not hardcoded English in `.ts`.

@@ -1,0 +1,23 @@
+<div class="admin-shell">
+  <aside class="admin-shell__rail" aria-label="CMS">
+    <div class="admin-shell__brand">
+      <p class="admin-shell__kicker">{{ 'admin.shellKicker' | translate:locale.locale() }}</p>
+      <p class="admin-shell__title">{{ 'admin.shellTitle' | translate:locale.locale() }}</p>
+    </div>
+    <app-admin-nav />
+    <div class="admin-shell__motif" aria-hidden="true"></div>
+    <div class="admin-shell__foot">
+      <a routerLink="/" class="icon-inline">
+        <svg lucideExternalLink [size]="14" aria-hidden="true"></svg>
+        {{ 'admin.viewSite' | translate:locale.locale() }}
+      </a>
+      <button type="button" class="icon-btn" (click)="logout()">
+        <svg lucideLogOut [size]="14" aria-hidden="true"></svg>
+        {{ 'admin.logOut' | translate:locale.locale() }}
+      </button>
+    </div>
+  </aside>
+  <div class="admin-shell__main">
+    <router-outlet />
+  </div>
+</div>

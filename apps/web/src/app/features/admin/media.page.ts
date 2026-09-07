@@ -2,13 +2,13 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 
 import { LocaleService } from '../../core/locale.service';
 import { TranslatePipe } from '../../core/translate.pipe';
+import { ADMIN_CRUD_ICONS } from '../../shared/icons';
 import { AdminApi, MediaAsset } from './admin.api';
-import { AdminNavComponent } from './admin-nav.component';
 
 @Component({
   selector: 'app-admin-media-page',
   standalone: true,
-  imports: [AdminNavComponent, TranslatePipe],
+  imports: [TranslatePipe, ...ADMIN_CRUD_ICONS],
   templateUrl: './media.page.html',
   styleUrl: './admin-shared.scss',
 })

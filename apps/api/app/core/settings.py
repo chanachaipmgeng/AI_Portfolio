@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     chat_rate_limit_per_minute: int = 5
     stt_rate_limit_per_minute: int = 10
+    face_login_rate_limit_per_minute: int = 10
+    face_match_threshold: float = 0.55
     semantic_cache_similarity_threshold: float = 0.92
 
     google_api_key: str = ""

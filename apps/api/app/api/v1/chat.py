@@ -75,6 +75,27 @@ class ChatFeedbackListResponse(BaseModel):
     total: int
 
 
+class ChatFeedbackAck(BaseModel):
+    ok: bool
+    id: str
+
+
+class PenalizedSource(BaseModel):
+    id: str
+    downs: int
+
+
+class FeedbackPenaltyList(BaseModel):
+    items: list[PenalizedSource]
+
+
+class FeedbackApplyResult(BaseModel):
+    ok: bool
+    downVotes: int
+    penalizedSources: int
+    top: list[PenalizedSource]
+
+
 class SttStatusOut(BaseModel):
     available: bool
     provider: SttProvider
@@ -196,12 +217,16 @@ async def chat_transcribe(
     return SttTranscriptOut(text=text, provider=provider, language=locale)
 
 
-@router.post("/chat/feedback", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/chat/feedback",
+    status_code=status.HTTP_201_CREATED,
+    response_model=ChatFeedbackAck,
+)
 async def submit_chat_feedback(
     body: ChatFeedbackRequest,
     request: Request,
     db: AsyncSession = Depends(get_db),
-) -> dict:
+) -> ChatFeedbackAck:
     row = ChatFeedback(
         message_id=body.messageId,
         rating=body.rating,
@@ -213,7 +238,7 @@ async def submit_chat_feedback(
     )
     db.add(row)
     await db.commit()
-    return {"ok": True, "id": str(row.id)}
+    return ChatFeedbackAck(ok=True, id=str(row.id))
 
 
 @router.get("/admin/chat-feedback", response_model=ChatFeedbackListResponse)
@@ -239,23 +264,23 @@ async def list_chat_feedback(
     )
 
 
-@router.post("/admin/chat-feedback/apply")
+@router.post("/admin/chat-feedback/apply", response_model=FeedbackApplyResult)
 async def apply_chat_feedback_policy(
     db: AsyncSession = Depends(get_db),
     _: User = Depends(get_current_admin),
-) -> dict:
+) -> FeedbackApplyResult:
     from app.services.rag.feedback_policy import apply_feedback_penalties
 
-    return await apply_feedback_penalties(db)
+    return FeedbackApplyResult(**await apply_feedback_penalties(db))
 
 
-@router.get("/admin/chat-feedback/penalties")
+@router.get("/admin/chat-feedback/penalties", response_model=FeedbackPenaltyList)
 async def get_chat_feedback_penalties(
     _: User = Depends(get_current_admin),
-) -> dict:
+) -> FeedbackPenaltyList:
     from app.services.rag.feedback_policy import list_top_penalties
 
-    return {"items": await list_top_penalties()}
+    return FeedbackPenaltyList(items=await list_top_penalties())
 
 
 @router.post("/chat/stream")

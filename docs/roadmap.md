@@ -48,7 +48,7 @@ flowchart LR
 | OpenAPI | [contracts/openapi.yaml](../contracts/openapi.yaml) |
 | Docker Compose | `api`, `web`, `postgres`, `redis`, `neo4j`, `nginx` |
 | PostgreSQL models | `users`, `projects`, `skills`, `project_skills`, `artifacts`, `sync_logs` |
-| Admin auth | `POST /admin/auth/login` + JWT bearer |
+| Admin auth | `POST /admin/auth/login` + optional face-login + JWT bearer |
 | Health | `GET /health` |
 
 **Exit criteria:** Compose healthy; admin can obtain a token.

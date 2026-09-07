@@ -26,17 +26,17 @@
     <path d="M190 420v-30h440"/>
   </g>
   <g font-family="Sora, system-ui, sans-serif" fill="#15202b">
-    <text x="90" y="118" font-size="24" font-weight="700">Nginx · COOP/COEP · SSE · rate limit</text>
+    <text x="90" y="118" font-size="24" font-weight="700">Nginx Â· COOP/COEP Â· SSE Â· rate limit</text>
     <text x="130" y="278" font-size="22" font-weight="700">Angular SPA</text>
-    <text x="130" y="310" font-size="15" fill="#243447">Zoneless · Six-Beat · JSON-LD</text>
+    <text x="130" y="310" font-size="15" fill="#243447">Zoneless Â· Six-Beat Â· JSON-LD</text>
     <text x="490" y="278" font-size="22" font-weight="700">FastAPI</text>
-    <text x="490" y="310" font-size="15" fill="#243447">GraphRAG · Sync · Gateway</text>
+    <text x="490" y="310" font-size="15" fill="#243447">GraphRAG Â· Sync Â· Gateway</text>
     <text x="120" y="475" font-size="17" font-weight="700">PostgreSQL</text>
     <text x="120" y="502" font-size="13" fill="#243447">Source of truth</text>
     <text x="345" y="475" font-size="17" font-weight="700">Neo4j</text>
     <text x="345" y="502" font-size="13" fill="#243447">Derived graph</text>
     <text x="575" y="475" font-size="17" font-weight="700">Redis</text>
-    <text x="575" y="502" font-size="13" fill="#243447">Cache · limit</text>
+    <text x="575" y="502" font-size="13" fill="#243447">Cache Â· limit</text>
     <text x="780" y="475" font-size="17" font-weight="700">Gemini</text>
     <text x="780" y="502" font-size="13" fill="#243447">LLM stream</text>
   </g>

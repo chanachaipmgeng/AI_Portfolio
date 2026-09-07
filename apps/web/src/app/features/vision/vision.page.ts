@@ -11,19 +11,33 @@ import { FormsModule } from '@angular/forms';
 
 import { LocaleService } from '../../core/locale.service';
 import { TranslatePipe } from '../../core/translate.pipe';
+import { VISION_ICONS } from '../../shared/icons';
+import {
+  clearFaceGallery,
+  deleteFaceGalleryEntry,
+  FaceGalleryEntry,
+  listFaceGallery,
+  upsertFaceGalleryEntry,
+} from './face-gallery';
+import {
+  detectFaces,
+  ensureFaceModels,
+  FaceMatch,
+  matchDescriptor,
+} from './face-session';
 import { Detection, OrtBackend, POSE_EDGES, PoseDetection } from './yolo-core';
 import { YoloSession, YoloTask } from './yolo-session';
 import type { WorkerInMessage, WorkerOutMessage } from './yolo.worker';
 
 type ConcurrencyMode = 'worker' | 'main';
-type OverlayMode = 'detect' | 'pose' | 'both';
+type OverlayMode = 'detect' | 'pose' | 'both' | 'face';
 
 const HEADER_INTS = 2;
 
 @Component({
   selector: 'app-vision-page',
   standalone: true,
-  imports: [FormsModule, TranslatePipe],
+  imports: [FormsModule, TranslatePipe, ...VISION_ICONS],
   templateUrl: './vision.page.html',
   styleUrl: './vision.page.scss',
 })
@@ -37,7 +51,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   readonly overlay = signal<OverlayMode>('pose');
   readonly running = signal(false);
   readonly busy = signal(false);
-  readonly backend = signal<OrtBackend | 'starting' | 'idle'>('idle');
+  readonly backend = signal<OrtBackend | 'face-api' | 'starting' | 'idle'>('idle');
   readonly fps = signal(0);
   readonly inferMs = signal(0);
   readonly dropped = signal(0);
@@ -48,6 +62,9 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   readonly sabPath = signal(false);
   readonly status = signal('');
   readonly error = signal<string | null>(null);
+  readonly enrollName = signal('');
+  readonly gallery = signal<FaceGalleryEntry[]>([]);
+  readonly faceBusy = signal(false);
 
   private worker: Worker | null = null;
   private mainSession: YoloSession | null = null;
@@ -56,6 +73,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   private stream: MediaStream | null = null;
   private boxes: Detection[] = [];
   private poses: PoseDetection[] = [];
+  private faces: FaceMatch[] = [];
   private frames = 0;
   private fpsWindowStart = 0;
   private destroyed = false;
@@ -69,6 +87,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     this.isolated.set(!!crossOriginIsolated);
     this.status.set(this.locale.t('vision.statusReady'));
+    void this.refreshGallery();
   }
 
   ngOnDestroy(): void {
@@ -79,8 +98,9 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   async start(): Promise<void> {
     this.error.set(null);
     try {
+      const facing = this.overlay() === 'face' ? 'user' : 'environment';
       this.stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+        video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
         audio: false,
       });
       const video = this.videoRef.nativeElement;
@@ -96,7 +116,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
       this.loop();
       this.status.set(
         this.locale.t('vision.statusRunning', {
-          mode: this.sabPath() ? 'SAB' : this.mode(),
+          mode: this.overlay() === 'face' ? 'face' : this.sabPath() ? 'SAB' : this.mode(),
         }),
       );
     } catch (err) {
@@ -113,6 +133,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     this.busy.set(false);
     this.boxes = [];
     this.poses = [];
+    this.faces = [];
     this.detections.set(0);
     this.backend.set('idle');
     this.sabPath.set(false);
@@ -137,7 +158,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
 
   async onModeChange(mode: ConcurrencyMode): Promise<void> {
     this.mode.set(mode);
-    if (!this.running()) {
+    if (!this.running() || this.overlay() === 'face') {
       return;
     }
     this.busy.set(false);
@@ -151,6 +172,45 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     }
     this.busy.set(false);
     await this.prepareEngine();
+  }
+
+  async enrollCurrentFace(): Promise<void> {
+    const name = this.enrollName().trim();
+    if (!name || !this.running() || this.overlay() !== 'face') {
+      return;
+    }
+    this.faceBusy.set(true);
+    this.error.set(null);
+    try {
+      const faces = await detectFaces(this.videoRef.nativeElement);
+      if (!faces.length) {
+        this.error.set(this.locale.t('vision.faceNoFace'));
+        return;
+      }
+      faces.sort((a, b) => b.box.width * b.box.height - a.box.width * a.box.height);
+      await upsertFaceGalleryEntry(name, Array.from(faces[0]!.descriptor));
+      this.enrollName.set('');
+      await this.refreshGallery();
+      this.status.set(this.locale.t('vision.faceEnrolled', { name }));
+    } catch (err) {
+      this.error.set(err instanceof Error ? err.message : String(err));
+    } finally {
+      this.faceBusy.set(false);
+    }
+  }
+
+  async removeGalleryEntry(id: string): Promise<void> {
+    await deleteFaceGalleryEntry(id);
+    await this.refreshGallery();
+  }
+
+  async clearGallery(): Promise<void> {
+    await clearFaceGallery();
+    await this.refreshGallery();
+  }
+
+  private async refreshGallery(): Promise<void> {
+    this.gallery.set(await listFaceGallery());
   }
 
   private taskForOverlay(): YoloTask {
@@ -168,6 +228,15 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     this.mainSession = null;
     this.sab = null;
     this.sabPath.set(false);
+    this.boxes = [];
+    this.poses = [];
+    this.faces = [];
+
+    if (this.overlay() === 'face') {
+      await ensureFaceModels();
+      this.backend.set('face-api');
+      return;
+    }
 
     const task = this.taskForOverlay();
     const modelUrl = this.modelUrlForTask(task);
@@ -319,6 +388,27 @@ export class VisionPage implements AfterViewInit, OnDestroy {
 
     this.busy.set(true);
     try {
+      if (this.overlay() === 'face') {
+        const started = performance.now();
+        const faces = await detectFaces(this.videoRef.nativeElement);
+        const gallery = this.gallery();
+        for (const face of faces) {
+          const hit = matchDescriptor(face.descriptor, gallery);
+          if (hit) {
+            face.label = hit.name;
+            face.score = hit.score;
+          } else {
+            face.label = this.locale.t('vision.faceUnknown');
+          }
+        }
+        this.faces = faces;
+        this.detections.set(faces.length);
+        this.inferMs.set(Math.round(performance.now() - started));
+        this.backend.set('face-api');
+        this.busy.set(false);
+        return;
+      }
+
       if (this.mode() === 'worker' && this.worker) {
         const requestId = ++this.requestId;
         const sab = this.sabPath() ? this.ensureSab(canvas.width, canvas.height) : null;
@@ -378,11 +468,32 @@ export class VisionPage implements AfterViewInit, OnDestroy {
 
   private drawOverlay(ctx: CanvasRenderingContext2D): void {
     const mode = this.overlay();
+    if (mode === 'face') {
+      this.drawFaces(ctx);
+      return;
+    }
     if (mode === 'detect' || mode === 'both') {
       this.drawBoxes(ctx);
     }
     if (mode === 'pose' || mode === 'both') {
       this.drawPoses(ctx);
+    }
+  }
+
+  private drawFaces(ctx: CanvasRenderingContext2D): void {
+    for (const face of this.faces) {
+      const { x, y, width, height } = face.box;
+      ctx.strokeStyle = '#1f6b5c';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, width, height);
+      const pct = (face.score * 100).toFixed(0);
+      const label = `${face.label} ${pct}%`;
+      ctx.font = '600 12px Sora, sans-serif';
+      const tw = ctx.measureText(label).width + 8;
+      ctx.fillStyle = 'rgba(21, 32, 43, 0.85)';
+      ctx.fillRect(x, Math.max(0, y - 18), tw, 18);
+      ctx.fillStyle = '#f7f4ef';
+      ctx.fillText(label, x + 4, Math.max(12, y - 5));
     }
   }
 

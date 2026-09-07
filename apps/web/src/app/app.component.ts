@@ -5,14 +5,16 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map, startWith } from 'rxjs';
 
 import { AppLocale, LocaleService } from './core/locale.service';
+import { ThemeService } from './core/theme.service';
 import { TranslatePipe } from './core/translate.pipe';
+import { SHELL_ICONS } from './shared/icons';
 
 const CONTRAST_KEY = 'ai-portfolio-contrast';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, ...SHELL_ICONS],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
@@ -21,6 +23,7 @@ export class AppComponent implements OnInit {
   readonly highContrast = signal(false);
   readonly navOpen = signal(false);
   readonly locale = inject(LocaleService);
+  readonly theme = inject(ThemeService);
 
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
@@ -46,6 +49,7 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.theme.init();
     try {
       const stored = localStorage.getItem(CONTRAST_KEY) === 'high';
       this.applyContrast(stored);
@@ -64,6 +68,10 @@ export class AppComponent implements OnInit {
 
   closeNav(): void {
     this.navOpen.set(false);
+  }
+
+  toggleTheme(): void {
+    this.theme.toggle();
   }
 
   toggleContrast(): void {

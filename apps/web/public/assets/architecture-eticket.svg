@@ -28,15 +28,15 @@
   </g>
   <g font-family="Sora, system-ui, sans-serif" fill="#15202b">
     <text x="90" y="120" font-size="22" font-weight="700">eTicket-Web</text>
-    <text x="90" y="150" font-size="14" fill="#243447">Angular · seat map · admin</text>
-    <text x="90" y="175" font-size="14" fill="#243447">QR modal · my-bookings</text>
+    <text x="90" y="150" font-size="14" fill="#243447">Angular Â· seat map Â· admin</text>
+    <text x="90" y="175" font-size="14" fill="#243447">QR modal Â· my-bookings</text>
     <text x="550" y="120" font-size="22" font-weight="700">eTicket-API</text>
-    <text x="550" y="150" font-size="14" fill="#243447">FastAPI · booking CRUD</text>
-    <text x="550" y="175" font-size="14" fill="#243447">expire job · layout</text>
+    <text x="550" y="150" font-size="14" fill="#243447">FastAPI Â· booking CRUD</text>
+    <text x="550" y="175" font-size="14" fill="#243447">expire job Â· layout</text>
     <text x="210" y="325" font-size="20" font-weight="700">Booking lifecycle</text>
-    <text x="210" y="355" font-size="14" fill="#243447">pending ’ paid | cancelled | expired | refunded · hold seats</text>
+    <text x="210" y="355" font-size="14" fill="#243447">pending â€™ paid | cancelled | expired | refunded Â· hold seats</text>
     <text x="110" y="510" font-size="17" font-weight="700">SQL Server</text>
-    <text x="110" y="538" font-size="13" fill="#243447">Events · seats · tickets</text>
+    <text x="110" y="538" font-size="13" fill="#243447">Events Â· seats Â· tickets</text>
     <text x="390" y="510" font-size="17" font-weight="700">CPW QR</text>
     <text x="390" y="538" font-size="13" fill="#243447">10 min payment TTL</text>
     <text x="670" y="510" font-size="17" font-weight="700">Ops</text>

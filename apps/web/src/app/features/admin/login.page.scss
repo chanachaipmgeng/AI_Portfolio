@@ -1,12 +1,14 @@
 .login {
-  max-width: 24rem;
+  max-width: 26rem;
   margin: 3rem auto;
-  padding: 0 1.25rem;
+  padding: 0 1.25rem 3rem;
+  animation: page-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 h1 {
   font-family: "Fraunces", Georgia, serif;
   margin: 0 0 0.5rem;
+  letter-spacing: -0.03em;
 }
 
 p {
@@ -17,6 +19,11 @@ form {
   display: grid;
   gap: 1rem;
   margin-top: 1.5rem;
+  padding: 1.2rem 1.15rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  box-shadow: var(--shadow-soft);
 }
 
 label {
@@ -29,20 +36,86 @@ label {
 input {
   padding: 0.65rem 0.75rem;
   border: 1px solid color-mix(in srgb, var(--brand) 18%, transparent);
-  background: #fff;
+  background: var(--surface);
+  color: var(--brand);
   font: inherit;
+  border-radius: 0.25rem;
 }
 
 button {
   padding: 0.7rem 1rem;
   border: 0;
   background: var(--brand);
-  color: #f7f4ef;
+  color: var(--on-brand);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--glow);
+}
+
+.error {
+  color: #c45b5b;
+  margin: 0;
+}
+
+.face-login {
+  margin-top: 1.5rem;
+  padding: 1.2rem 1.15rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 0.4rem;
+  box-shadow: var(--shadow-soft);
+  display: grid;
+  gap: 0.75rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.face-login::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent 70%);
+}
+
+.face-login h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-family: "Fraunces", Georgia, serif;
+}
+
+.hint {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.face-preview {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  background: #111;
+  border-radius: 0.25rem;
+}
+
+.ghost {
+  padding: 0.7rem 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--brand);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 25%, transparent);
   font-weight: 600;
   cursor: pointer;
 }
 
-.error {
-  color: #8b2e2e;
-  margin: 0;
+.ghost:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }

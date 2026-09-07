@@ -8,10 +8,13 @@ alwaysApply: false
 
 - Routes under `app/api/v1/`; Pydantic schemas camelCase in JSON where OpenAPI already uses camelCase.
 - Admin auth: `get_current_admin` requires `User.role == admin` (403 otherwise).
+- Public projects: `GET /projects` supports `featured`, `category`, `skill` (repeatable), `skillCategory`, `q`; `GET /projects/facets` powers the work index chips. Summaries include `category` / `client` / `period` / `gallery`.
+- Schema: new columns on existing tables need both `models.py` and `schema_patches.PATCH_STATEMENTS`. Prefer typed `response_model=` over bare `dict` so `/openapi.json` stays complete. After changes: `verify_schema.py` + `verify_contract.py`.
 - Chat stream: early SSE `status`; optional `history` skips semantic cache; embed questions with `taskType=RETRIEVAL_QUERY`; reuse one query vec for cache + dense; `asyncio.gather` dense/sparse/graph.
 - Chat reply: `locale` → systemInstruction + WRRF weights; cite Context labels inline; yield `suggestions` after `done` (≤3.5s timeout → fallback chips); SSE `error.detail` must be generic (log internals with `request_id`).
 - Model cascade: use `app.services.gemini_models.gemini_model_cascade` for chat + STT (do not duplicate fallback lists).
 - STT: separate `allow_stt_request` bucket (`STT_RATE_LIMIT_PER_MINUTE`); Gemini → Whisper → none; never skip GraphRAG for voice.
 - Sync success: call `invalidate_semantic_cache()` so answers cannot lag CMS 24h.
-- Feedback: Redis soft-reweight after WRRF — never claim model fine-tuning.
+- Feedback: Redis soft-reweight after WRRF — never claim model fine-tuning. Typed ack/apply/penalties responses (`ChatFeedbackAck`, etc.).
+- Seed: `_ensure_project` may set category/client/period/gallery; preserve admin `/media/` uploads when refreshing seed. Rebuild API image after seed edits (`compose up -d --build api`), not bare `restart`.
 - After contract changes, update `contracts/openapi.yaml` and `docs/api.md` in the same change set.

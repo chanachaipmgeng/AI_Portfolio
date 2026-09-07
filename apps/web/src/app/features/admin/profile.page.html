@@ -6,8 +6,6 @@
     </div>
   </header>
 
-  <app-admin-nav />
-
   @if (error()) {
     <p class="error" role="alert">{{ error() }}</p>
   }
@@ -24,6 +22,34 @@
     <label>Email <input formControlName="email" /></label>
     <label>LinkedIn <input formControlName="linkedIn" /></label>
     <label>GitHub <input formControlName="github" /></label>
+
+    <fieldset>
+      <legend>Profile photo</legend>
+      <label>
+        Photo URL
+        <input formControlName="avatarUrl" placeholder="/media/… (leave empty to show initials)" />
+      </label>
+      <label>
+        Upload photo
+        <input type="file" accept="image/*" (change)="uploadAvatar($event)" />
+      </label>
+      @if (form.controls.avatarUrl.value) {
+        <img class="preview" [src]="form.controls.avatarUrl.value" alt="" width="160" height="160" />
+      }
+    </fieldset>
+
+    <fieldset>
+      <legend>Profile facts</legend>
+      <label>Resume URL <input formControlName="resumeUrl" placeholder="/resume.html" /></label>
+      <label>
+        Availability
+        <input formControlName="availability" placeholder="e.g. Open to senior / lead roles" />
+      </label>
+      <label>
+        Years of experience
+        <input type="number" min="0" max="60" formControlName="yearsExperience" />
+      </label>
+    </fieldset>
 
     <fieldset>
       <legend>About</legend>
@@ -73,12 +99,15 @@
     </fieldset>
 
     <div class="actions">
-      <button type="submit" [disabled]="saving()">{{
-        saving()
-          ? ('admin.saving' | translate:locale.locale())
-          : ('admin.saveProfile' | translate:locale.locale())
-      }}</button>
-      <a routerLink="/" class="ghost" style="display: inline-flex; align-items: center; padding: 0.55rem 0.9rem"
+      <button type="submit" class="icon-btn" [disabled]="saving()">
+        <svg lucideCheck [size]="15" aria-hidden="true"></svg>
+        {{
+          saving()
+            ? ('admin.saving' | translate:locale.locale())
+            : ('admin.saveProfile' | translate:locale.locale())
+        }}
+      </button>
+      <a routerLink="/" class="ghost icon-inline" style="display: inline-flex; align-items: center; padding: 0.55rem 0.9rem"
         >{{ 'admin.viewSite' | translate:locale.locale() }}</a
       >
     </div>

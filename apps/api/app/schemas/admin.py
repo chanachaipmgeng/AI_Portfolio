@@ -3,7 +3,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from app.schemas.projects import EvidenceItem, ProjectDetail, QuantifiedResult
+from app.schemas.projects import EvidenceItem, GalleryImage, ProjectDetail, QuantifiedResult
 
 
 class ProjectWrite(BaseModel):
@@ -22,6 +22,10 @@ class ProjectWrite(BaseModel):
     previewVideoUrl: str | None = None
     featured: bool = False
     featuredRank: int | None = None
+    category: str | None = None
+    client: str | None = None
+    period: str | None = None
+    gallery: list[GalleryImage] = Field(default_factory=list)
 
 
 class AdminProject(ProjectDetail):
@@ -114,6 +118,10 @@ class ProfilePayload(BaseModel):
     linkedIn: str = ""
     github: str = ""
     company: str = ""
+    avatarUrl: str = ""
+    resumeUrl: str = ""
+    availability: str = ""
+    yearsExperience: int | None = None
     about: list[str] = Field(default_factory=list)
     experience: list[ExperienceItem] = Field(default_factory=list)
     education: list[EducationItem] = Field(default_factory=list)

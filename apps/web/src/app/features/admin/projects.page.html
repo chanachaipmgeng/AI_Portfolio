@@ -5,12 +5,12 @@
       <p>{{ 'admin.projectsLede' | translate:locale.locale() }}</p>
     </div>
     <div class="actions">
-      <a routerLink="/admin/projects/new">{{ 'admin.newProject' | translate:locale.locale() }}</a>
-      <button type="button" (click)="logout()">{{ 'admin.logOut' | translate:locale.locale() }}</button>
+      <a routerLink="/admin/projects/new" class="icon-inline">
+        <svg lucidePlus [size]="15" aria-hidden="true"></svg>
+        {{ 'admin.newProject' | translate:locale.locale() }}
+      </a>
     </div>
   </header>
-
-  <app-admin-nav />
 
   @if (error()) {
     <p class="error" role="alert">{{ error() }}</p>
@@ -64,11 +64,23 @@
               }
             </td>
             <td class="row-actions">
-              <a [routerLink]="['/admin/projects', project.id]">{{
-                'admin.edit' | translate:locale.locale()
-              }}</a>
+              <a class="icon-inline" [routerLink]="['/admin/projects', project.id]">
+                <svg lucidePencil [size]="14" aria-hidden="true"></svg>
+                {{ 'admin.edit' | translate:locale.locale() }}
+              </a>
               @if (project.neo4jSyncStatus !== 'SYNCED') {
-                <button type="button" (click)="retry(project)" [disabled]="retryingId() === project.id">
+                <button
+                  type="button"
+                  class="icon-btn"
+                  (click)="retry(project)"
+                  [disabled]="retryingId() === project.id"
+                >
+                  <svg
+                    lucideRefreshCw
+                    [size]="14"
+                    aria-hidden="true"
+                    [class.spin-slow]="retryingId() === project.id"
+                  ></svg>
                   {{
                     retryingId() === project.id
                       ? ('admin.retrying' | translate:locale.locale())
@@ -76,9 +88,10 @@
                   }}
                 </button>
               }
-              <button type="button" class="danger" (click)="remove(project)">{{
-                'admin.delete' | translate:locale.locale()
-              }}</button>
+              <button type="button" class="danger icon-btn" (click)="remove(project)">
+                <svg lucideTrash [size]="14" aria-hidden="true"></svg>
+                {{ 'admin.delete' | translate:locale.locale() }}
+              </button>
             </td>
           </tr>
         }
