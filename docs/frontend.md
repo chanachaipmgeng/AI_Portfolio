@@ -11,7 +11,7 @@ App root: `apps/web/`.
 | `/` | `features/home` | Featured work only (`featured=true`); profile teaser links to `/profile`; covers use `coverImageUrl`; optional `previewVideoUrl` muted hover loop |
 | `/work` | `features/work` | Full work index — sticky filter rail (desktop) / collapsible Filters (mobile); search + category / skill / tool-group chips (skills preview + show more); active filter strip; deep links via `?skill=&category=` |
 | `/work/:slug` | `features/case-studies` | Cover/gallery hero + meta row + Six-Beat + JSON-LD; evidence may be `/media/...` |
-| `/profile` | `features/profile` | Avatar (or monogram), stats, about, SVG skill radar + skill matrix, experience / education / certs |
+| `/profile` | `features/profile` | Seeded headshot (`/assets/avatar-chanachai.jpg`) or CMS avatar; stats; about; SVG skill radar + skill matrix; experience / education / certs |
 | `/graph` | `features/graph-workspace` | sigma.js + graphology; server ForceAtlas2 `x`/`y` + live physics / Auto-Cluster |
 | `/chat` | `features/chat` | SSE GraphRAG client (Voice + Speak TTS + thumbs) |
 | `/vision` | `features/vision` | On-device YOLOv8 detect/pose + face-api Face enroll/match (IndexedDB) |
@@ -55,7 +55,7 @@ Standalone HTML (not an Angular route) so print CSS stays clean without SPA chro
 IA adapted from the Front-End R&D Lead UI blueprint — **without** dark cyan/Inter styling or tech claims outside this stack:
 
 1. Brand-first hero (`AI Portfolio`) + role headline + CTAs to `/work` / `/chat`
-2. Architecture competencies grid (links to case study, graph, vision, chat)
+2. Architecture competencies grid (2×2 from `≥720px`; links to case study, graph, vision, chat)
 3. Featured work Z-pattern (CMS projects marked `featured`) + **See all work** link to `/work`
 4. Profile teaser (years, projects, location) → `/profile`
 5. Ask AI panel → GraphRAG `/chat`

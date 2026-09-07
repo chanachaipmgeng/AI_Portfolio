@@ -20,7 +20,8 @@ DEFAULT_PROFILE = {
     "github": "https://github.com/chanachaipmgeng",
     "company": "myHR Corporation Limited",
     # Upload a headshot in Admin → Media, then paste its URL in Admin → Profile.
-    "avatarUrl": "",
+    # Seed default ships a web-optimized headshot under /assets for reproducible demos.
+    "avatarUrl": "/assets/avatar-chanachai.jpg",
     "resumeUrl": "/resume.html",
     "availability": "",
     "yearsExperience": 8,
@@ -118,6 +119,12 @@ async def ensure_profile(session: AsyncSession) -> None:
         if key not in payload:
             payload[key] = DEFAULT_PROFILE[key]
             changed = True
+
+    # Prefer seeded headshot when CMS still has an empty avatarUrl.
+    seed_avatar = str(DEFAULT_PROFILE.get("avatarUrl") or "").strip()
+    if seed_avatar and not str(payload.get("avatarUrl") or "").strip():
+        payload["avatarUrl"] = seed_avatar
+        changed = True
 
     # Merge Thai i18n block when missing (existing DBs from earlier seeds).
     th = (payload.get("i18n") or {}).get("th") if isinstance(payload.get("i18n"), dict) else None
