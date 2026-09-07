@@ -13,11 +13,26 @@ import { CountUpDirective } from '../../shared/count-up.directive';
 import { PROFILE_ICONS } from '../../shared/icons';
 import { MagneticDirective } from '../../shared/magnetic.directive';
 import { RevealDirective } from '../../shared/reveal.directive';
+import { SkillRadarAxis, SkillRadarComponent } from '../../shared/skill-radar.component';
 
 interface SkillGroup {
   category: string;
   skills: SkillFacet[];
 }
+
+/** Preferred axis order so the radar stays stable across refreshes. */
+const RADAR_CATEGORY_ORDER = [
+  'Frontend',
+  'Backend',
+  'Data',
+  'AI',
+  'DevOps',
+  'QA',
+  'Security',
+  'Integrations',
+] as const;
+
+const RADAR_MAX_AXES = 6;
 
 @Component({
   selector: 'app-profile-page',
@@ -28,6 +43,7 @@ interface SkillGroup {
     RevealDirective,
     CountUpDirective,
     MagneticDirective,
+    SkillRadarComponent,
     ...PROFILE_ICONS,
   ],
   templateUrl: './profile.page.html',
@@ -75,6 +91,28 @@ export class ProfilePage implements OnInit {
       }
     }
     return [...groups.entries()].map(([category, skills]) => ({ category, skills }));
+  });
+
+  /** Relative project coverage per skill category for the SVG radar. */
+  readonly radarAxes = computed<SkillRadarAxis[]>(() => {
+    const scored = this.skillGroups().map((group) => ({
+      label: group.category,
+      raw: group.skills.reduce((sum, skill) => sum + Math.max(1, skill.count), 0),
+    }));
+    if (scored.length < 3) {
+      return [];
+    }
+    const ranked = [...scored].sort((a, b) => b.raw - a.raw).slice(0, RADAR_MAX_AXES);
+    ranked.sort((a, b) => {
+      const ao = RADAR_CATEGORY_ORDER.findIndex((name) => name === a.label);
+      const bo = RADAR_CATEGORY_ORDER.findIndex((name) => name === b.label);
+      return (ao === -1 ? 99 : ao) - (bo === -1 ? 99 : bo) || a.label.localeCompare(b.label);
+    });
+    const max = Math.max(...ranked.map((item) => item.raw), 1);
+    return ranked.map((item) => ({
+      label: item.label,
+      value: Math.sqrt(item.raw / max),
+    }));
   });
 
   constructor() {

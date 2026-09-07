@@ -60,6 +60,8 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.getByRole('heading', { name: /Skills & tools/i })).toBeVisible({
       timeout: 15_000,
     });
+    await expect(page.getByText(/Coverage by discipline/i)).toBeVisible();
+    await expect(page.getByRole('img', { name: /Radar chart of skill coverage/i })).toBeVisible();
     await expect(page.getByText(/Dhurakij Pundit University/i).first()).toBeVisible();
     await expect(page.getByRole('link', { name: /View my work/i })).toBeVisible();
   });

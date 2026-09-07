@@ -102,21 +102,33 @@
         {{ 'profile.skillsHeading' | translate:locale.locale() }}
       </h2>
       <p class="section-lede">{{ 'profile.skillsLede' | translate:locale.locale() }}</p>
-      <div class="skill-matrix">
-        @for (group of skillGroups(); track group.category) {
-          <div class="skill-matrix__group">
-            <h3>{{ group.category }}</h3>
-            <ul class="tags">
-              @for (skill of group.skills; track skill.slug) {
-                <li>
-                  <a [routerLink]="['/work']" [queryParams]="{ skill: skill.slug }">
-                    {{ skill.name }}<span class="tag__count">{{ skill.count }}</span>
-                  </a>
-                </li>
-              }
-            </ul>
+      <div class="skills-layout" [class.skills-layout--with-radar]="radarAxes().length >= 3">
+        @if (radarAxes().length >= 3) {
+          <div class="skills-layout__radar">
+            <p class="skills-layout__radar-title">{{ 'profile.radarHeading' | translate:locale.locale() }}</p>
+            <p class="skills-layout__radar-lede">{{ 'profile.radarLede' | translate:locale.locale() }}</p>
+            <app-skill-radar
+              [axes]="radarAxes()"
+              [ariaLabel]="'profile.radarAria' | translate:locale.locale()"
+            />
           </div>
         }
+        <div class="skill-matrix">
+          @for (group of skillGroups(); track group.category) {
+            <div class="skill-matrix__group">
+              <h3>{{ group.category }}</h3>
+              <ul class="tags">
+                @for (skill of group.skills; track skill.slug) {
+                  <li>
+                    <a [routerLink]="['/work']" [queryParams]="{ skill: skill.slug }">
+                      {{ skill.name }}<span class="tag__count">{{ skill.count }}</span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
       </div>
     </section>
   }

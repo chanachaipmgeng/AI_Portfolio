@@ -153,6 +153,39 @@ h1 {
   color: var(--ink-muted);
 }
 
+.skills-layout {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.skills-layout--with-radar {
+  @media (min-width: 960px) {
+    grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 2rem;
+  }
+}
+
+.skills-layout__radar {
+  max-width: 18rem;
+}
+
+.skills-layout__radar-title {
+  margin: 0 0 0.25rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.skills-layout__radar-lede {
+  margin: 0 0 0.75rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
 .skill-matrix {
   display: grid;
   gap: 1.1rem;
