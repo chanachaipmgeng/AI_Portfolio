@@ -78,6 +78,7 @@ Expect HTTP **429** on chat when exceeded (`Retry-After: 60`).
 ## Caching & SSE
 
 - Hashed static / WASM / ONNX: `Cache-Control: public, max-age=604800, immutable`
+- Non-hashed `*.svg` (architecture diagrams): `max-age=3600` **without** `immutable` (edge + web Nginx); SPA also bumps via `mediaUrl(?v=)`
 - HTML / SPA shell: `no-cache`
 - Chat SSE: `proxy_buffering off`, `X-Accel-Buffering: no`, long read timeout
 

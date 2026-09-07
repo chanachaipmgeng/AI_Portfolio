@@ -7,12 +7,14 @@ alwaysApply: true
 
 - Monorepo: `apps/web` (Angular 19 zoneless), `apps/api` (FastAPI), `contracts/openapi.yaml`, `docs/`, Compose + Nginx.
 - Demo URL: `http://localhost:18080`. Media volume `media_data`; Nginx `client_max_body_size 22m`.
-- Public routes: `/` (featured), `/work` (filterable index), `/work/:slug` (Six-Beat), `/profile`, `/graph`, `/chat`, `/vision`, `/admin`.
+- Public routes: `/` (featured), `/work` (filterable index), `/work/:slug` (Six-Beat + gallery hero), `/profile`, `/graph`, `/chat`, `/vision`, `/admin`.
+- Public nav IA: Work · Profile · Chat primary; Explore = Graph · Vision · Contact; Admin in footer only. `/admin/**` hides public header/footer/Ask FAB.
+- Shared layout: `.page-shell` + `--page-max` / `--page-gutter` / `--danger` in `styles.scss` (see `docs/frontend.md`).
 - Do **not** introduce Kafka, Genkit-as-RAG-core, pgvector migration, GitLab CI, S3, or fine-tune training unless the user explicitly asks.
 - Keep OpenAPI + `docs/api.md` / `docs/frontend.md` in sync with shipped public APIs and UI chrome. After API/schema edits run `python scripts/verify_contract.py` (and `verify_schema.py` when Postgres columns change).
 - Schema evolution: no Alembic — add columns to `models.py` **and** `schema_patches.PATCH_STATEMENTS` (`ADD COLUMN IF NOT EXISTS`). Profile extras (`avatarUrl`, etc.) live in `profile_settings.payload` JSONB (no DDL). See `docs/runbook.md` § Schema changes.
 - Public EN/TH via `LocaleService` + `assets/i18n/{en,th}.json`; CMS project body stays English; chat sends `locale` (+ optional multi-turn `history`).
-- Avoid user-facing “demo / playground / simulated / interview-ready” wording; prefer portfolio/professional copy. Architecture SVGs must be valid UTF-8 XML.
+- Avoid user-facing “demo / playground / simulated / interview-ready” wording; prefer portfolio/professional copy. Architecture SVGs must be valid UTF-8 XML (short cache / `mediaUrl` rev for `/assets/*.svg`).
 - Chat Voice: Gemini STT via `GOOGLE_API_KEY` preferred (Whisper if only `OPENAI_API_KEY`); then GraphRAG Ask — not audio→answer bypass. Default `GEMINI_MODEL=gemini-flash-latest` (avoid retired `gemini-1.5-flash`).
 - Chat SSE events: `status` / `meta` / `token` / `done` / `suggestions` / `error` (generic detail only). Separate Redis rate buckets for chat vs STT.
 - Prefer Signals / zoneless patterns on the web; icons via `@lucide/angular` + `shared/icons.ts`; do not add NgZone or heavy i18n libraries without request.

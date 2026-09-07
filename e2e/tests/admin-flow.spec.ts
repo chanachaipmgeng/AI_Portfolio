@@ -24,7 +24,7 @@ async function adminLogin(page: import('@playwright/test').Page) {
 }
 
 
-/** The public site nav is also rendered on /admin, so scope CMS links to the admin nav. */
+/** CMS sidebar only — public site chrome is hidden on /admin. */
 function cmsNav(page: import('@playwright/test').Page) {
   return page.getByRole('navigation', { name: 'CMS' });
 }

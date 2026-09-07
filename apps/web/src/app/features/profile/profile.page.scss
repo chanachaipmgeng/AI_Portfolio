@@ -1,7 +1,5 @@
 .profile {
-  max-width: 64rem;
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem 3.5rem;
+  /* shell via .page-shell--profile */
 }
 
 .profile__hero {
@@ -300,6 +298,6 @@ h1 {
   color: var(--ink-muted);
 
   &--error {
-    color: #8b2e2e;
+    color: var(--danger);
   }
 }

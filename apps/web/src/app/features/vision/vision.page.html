@@ -1,4 +1,4 @@
-<section class="vision page-enter" aria-labelledby="vision-title">
+<section class="vision page-shell page-enter" aria-labelledby="vision-title">
   <header>
     <p class="eyebrow">{{ 'vision.eyebrow' | translate:locale.locale() }}</p>
     <h1 id="vision-title">{{ 'vision.title' | translate:locale.locale() }}</h1>
@@ -99,65 +99,68 @@
       [attr.aria-label]="'vision.canvasAria' | translate:locale.locale()"
     ></canvas>
     <aside class="meters" [attr.aria-label]="'vision.meters' | translate:locale.locale()">
-      <dl>
-        <div>
-          <dt>{{ 'vision.backend' | translate:locale.locale() }}</dt>
-          <dd>{{ backend() }}</dd>
-        </div>
-        <div>
-          <dt>{{ 'vision.uiFps' | translate:locale.locale() }}</dt>
-          <dd>{{ fps() }}</dd>
-        </div>
-        <div class="spark">
-          <dt>{{ 'vision.fpsTrend' | translate:locale.locale() }}</dt>
-          <dd>
-            <canvas
-              #fpsSpark
-              class="sparkline"
-              width="160"
-              height="40"
-              [attr.aria-label]="'vision.sparkAria' | translate:locale.locale()"
-            ></canvas>
-          </dd>
-        </div>
-        <div>
-          <dt>{{ 'vision.infer' | translate:locale.locale() }}</dt>
-          <dd>{{ inferMs() }} ms</dd>
-        </div>
-        <div>
-          <dt>{{ 'vision.detections' | translate:locale.locale() }}</dt>
-          <dd>{{ detections() }}</dd>
-        </div>
-        <div>
-          <dt>{{ 'vision.dropped' | translate:locale.locale() }}</dt>
-          <dd>{{ dropped() }}</dd>
-        </div>
-        <div>
-          <dt>{{ 'vision.workerBusy' | translate:locale.locale() }}</dt>
-          <dd>{{
-            busy()
-              ? ('vision.yes' | translate:locale.locale())
-              : ('vision.no' | translate:locale.locale())
-          }}</dd>
-        </div>
-        <div>
-          <dt>{{ 'vision.coop' | translate:locale.locale() }}</dt>
-          <dd>{{
-            isolated()
-              ? ('vision.isolated' | translate:locale.locale())
-              : ('vision.notIsolated' | translate:locale.locale())
-          }}</dd>
-        </div>
-        <div>
-          <dt>{{ 'vision.sab' | translate:locale.locale() }}</dt>
-          <dd>{{
-            sabPath()
-              ? ('vision.sabOn' | translate:locale.locale())
-              : ('vision.sabFallback' | translate:locale.locale())
-          }}</dd>
-        </div>
-      </dl>
-      <p class="hint">{{ 'vision.hint' | translate:locale.locale() }}</p>
+      <details class="meters__details" open>
+        <summary>{{ 'vision.details' | translate:locale.locale() }}</summary>
+        <dl>
+          <div>
+            <dt>{{ 'vision.backend' | translate:locale.locale() }}</dt>
+            <dd>{{ backend() }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'vision.uiFps' | translate:locale.locale() }}</dt>
+            <dd>{{ fps() }}</dd>
+          </div>
+          <div class="spark">
+            <dt>{{ 'vision.fpsTrend' | translate:locale.locale() }}</dt>
+            <dd>
+              <canvas
+                #fpsSpark
+                class="sparkline"
+                width="160"
+                height="40"
+                [attr.aria-label]="'vision.sparkAria' | translate:locale.locale()"
+              ></canvas>
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'vision.infer' | translate:locale.locale() }}</dt>
+            <dd>{{ inferMs() }} ms</dd>
+          </div>
+          <div>
+            <dt>{{ 'vision.detections' | translate:locale.locale() }}</dt>
+            <dd>{{ detections() }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'vision.dropped' | translate:locale.locale() }}</dt>
+            <dd>{{ dropped() }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'vision.workerBusy' | translate:locale.locale() }}</dt>
+            <dd>{{
+              busy()
+                ? ('vision.yes' | translate:locale.locale())
+                : ('vision.no' | translate:locale.locale())
+            }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'vision.coop' | translate:locale.locale() }}</dt>
+            <dd>{{
+              isolated()
+                ? ('vision.isolated' | translate:locale.locale())
+                : ('vision.notIsolated' | translate:locale.locale())
+            }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'vision.sab' | translate:locale.locale() }}</dt>
+            <dd>{{
+              sabPath()
+                ? ('vision.sabOn' | translate:locale.locale())
+                : ('vision.sabFallback' | translate:locale.locale())
+            }}</dd>
+          </div>
+        </dl>
+        <p class="hint">{{ 'vision.hint' | translate:locale.locale() }}</p>
+      </details>
     </aside>
   </div>
 </section>

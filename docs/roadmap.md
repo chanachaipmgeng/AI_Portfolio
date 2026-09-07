@@ -178,6 +178,7 @@ Not new numbered phases — polish on top of the Phase 1–8 stack (`c18d297` an
 | Rich GraphRAG grounding | Done | Six-Beat + quantified + evidence + Person profile in Neo4j; Gemini model cascade on 429 |
 | External case-study intake | Done | `docs/case-study-intake.md` + `enrich-case-study` skill; eTicket seed `planetarium-eticket-booking` |
 | UX + GraphRAG polish | Done | Skeletons, mobile nav, markdown chat, lightbox; multi-turn `history`, SSE `suggestions`, Stop stream, `RETRIEVAL_QUERY`, admin role check, STT rate split, cache invalidate on sync |
+| Layout polish | Done | Page-shell tokens, `/work` filter rail, nav IA trim, hide public chrome on `/admin`, case gallery hero, theme `--danger` / vision Details |
 
 **Still intentional skips:** full fine-tune MLOps cluster, `rxResource`, GitLab CI, pgvector migration, Genkit, Kafka/Debezium, S3/WYSIWYG, bilingual CMS schema.
 

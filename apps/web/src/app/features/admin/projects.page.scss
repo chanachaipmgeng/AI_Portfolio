@@ -82,7 +82,7 @@ table {
 }
 
 .error {
-  color: #8b2e2e;
+  color: var(--danger);
 }
 
 .badge {
@@ -98,7 +98,7 @@ table {
     color: #8a6d1d;
   }
   &[data-status="FAILED"] {
-    color: #8b2e2e;
+    color: var(--danger);
   }
 }
 
@@ -128,7 +128,7 @@ table {
   }
 
   .danger {
-    color: #8b2e2e;
+    color: var(--danger);
   }
 }
 

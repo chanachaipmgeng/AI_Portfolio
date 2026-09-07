@@ -1,7 +1,5 @@
 .chat {
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem 4rem;
+  /* shell via .page-shell--narrow */
 }
 
 .eyebrow {
@@ -272,7 +270,7 @@ h1 {
   }
 
   .stop-stream {
-    background: #8b2e2e;
+    background: var(--danger);
   }
 }
 
@@ -295,7 +293,7 @@ h1 {
 }
 
 .error {
-  color: #8b2e2e;
+  color: var(--danger);
   margin: 1rem 0 0;
 
   &.rate {

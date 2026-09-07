@@ -8,13 +8,14 @@ description: Sync OpenAPI and docs after API or public UI changes in AI_Portfoli
 ## Checklist
 
 1. Diff code vs `contracts/openapi.yaml` (paths + schemas). Prefer typed FastAPI `response_model=` so `/openapi.json` is complete.
-2. Update narrative: `docs/api.md`, and `docs/frontend.md` if UI-facing (`/work`, `/profile`, galleries, filters).
-3. Data shape changes → `docs/data-model.md`; column patches → `docs/runbook.md` § Schema changes; ADRs → `docs/architecture.md`.
+2. Update narrative: `docs/api.md`, and `docs/frontend.md` if UI-facing (`/work`, `/profile`, galleries, filters, nav IA, page-shell tokens, admin chrome).
+3. Data shape changes → `docs/data-model.md`; column patches → `docs/runbook.md` § Schema changes; ADRs → `docs/architecture.md` (e.g. admin hides public shell).
 4. New shipped wave → `docs/roadmap.md` + `docs/blueprint-alignment.md` polish list.
-5. New e2e assertion → `docs/testing.md` checklist.
-6. Chat-specific: keep SSE event types (`status` / `meta` / `token` / `done` / `suggestions` / `error`), optional `history`, STT schemas (`provider`: `gemini`|`whisper`|`none`), and separate chat vs STT rate limits aligned; mention markdown bubbles, Stop, follow-ups, and Voice auto-Ask in frontend.md.
-7. Profile CMS: `ProfilePayload` includes `avatarUrl` / `resumeUrl` / `availability` / `yearsExperience` / optional `i18n`.
-8. Parse + drift-check:
+5. New e2e assertion → `docs/testing.md` checklist (nav primary links, admin without public banner).
+6. Shell/layout-only changes: still update `docs/frontend.md` + `.cursor/rules/angular-web.mdc` / `AGENTS.md`; no OpenAPI change required.
+7. Chat-specific: keep SSE event types (`status` / `meta` / `token` / `done` / `suggestions` / `error`), optional `history`, STT schemas (`provider`: `gemini`|`whisper`|`none`), and separate chat vs STT rate limits aligned; mention markdown bubbles, Stop, follow-ups, and Voice auto-Ask in frontend.md.
+8. Profile CMS: `ProfilePayload` includes `avatarUrl` / `resumeUrl` / `availability` / `yearsExperience` / optional `i18n`.
+9. Parse + drift-check:
 
 ```bash
 python -c "import yaml; yaml.safe_load(open('contracts/openapi.yaml', encoding='utf-8')); print('ok')"
@@ -22,7 +23,7 @@ python scripts/verify_contract.py
 python scripts/verify_schema.py   # if models / schema_patches changed
 ```
 
-9. Commit docs/contract with the feature (or docs-only) when the user asks; push only when asked.
+10. Commit docs/contract with the feature (or docs-only) when the user asks; push only when asked.
 
 ## Do not claim
 

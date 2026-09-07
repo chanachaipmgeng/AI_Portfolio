@@ -1,6 +1,6 @@
 import { Component, ElementRef, OnDestroy, ViewChild, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth.service';
 import { LocaleService } from '../../core/locale.service';
@@ -12,7 +12,7 @@ import { AdminApi } from './admin.api';
 @Component({
   selector: 'app-admin-login-page',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, ...ADMIN_CRUD_ICONS],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, ...ADMIN_CRUD_ICONS],
   templateUrl: './login.page.html',
   styleUrl: './login.page.scss',
 })

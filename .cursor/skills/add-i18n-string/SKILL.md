@@ -21,13 +21,13 @@ description: Add or update EN/TH UI strings for AI_Portfolio public pages. Use w
 
 | Area | Key prefix examples |
 |---|---|
-| Shell | `nav.work`, `nav.profile`, `shell.*` |
+| Shell | `nav.work`, `nav.profile`, `nav.chat`, `nav.explore`, `nav.admin`, `shell.*` |
 | Home | `home.*` (featured + profile teaser) |
-| Work index | `work.*` (filters, gallery a11y, empty state) |
+| Work index | `work.*` (filtersToggle, showMoreSkills, activeFilters, gallery a11y, empty state) |
 | Profile | `profile.*` |
 | SEO | `seo.workTitle`, `seo.profileTitle`, … |
 | Chat / Voice | `chat.micHint`, `chat.lookingCache`, `chat.stopStream`, … |
-| Admin / vision / graph runtime | `admin.loadFailed`, `vision.*`, `graph.*` |
+| Admin / vision / graph runtime | `admin.viewSite`, `admin.loadFailed`, `vision.details`, `vision.*`, `graph.*` |
 
 ## Speech / Voice
 

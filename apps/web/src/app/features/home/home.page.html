@@ -41,19 +41,13 @@
     <app-constellation />
 
     <img
-
-      src="/assets/architecture-overview.svg"
-
+      [src]="heroDiagram"
       alt=""
-
       width="960"
-
       height="640"
-
       fetchpriority="high"
-
       decoding="async"
-
+      (error)="onDiagramError($event)"
     />
 
   </div>
@@ -215,21 +209,14 @@
             <div class="feature__media">
 
               <img
-
                 class="feature__diagram"
-
                 [src]="diagramFor(project)"
-
                 alt=""
-
                 width="960"
-
                 height="640"
-
                 loading="lazy"
-
                 decoding="async"
-
+                (error)="onDiagramError($event)"
               />
 
               @if (project.previewVideoUrl) {

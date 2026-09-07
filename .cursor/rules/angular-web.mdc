@@ -12,12 +12,16 @@ alwaysApply: false
 - Chat stream body: `{ question, locale, history? }` — send last ≤6 completed turns; track messages by `id`.
 - Chat UX: SSE `status` before tokens; safe markdown via `MarkdownPipe` (escape then limited markup); Stop uses `AbortController`; follow-up chips from SSE `suggestions`; citation chips highlight when label appears in answer; Project `slug` → `/work/{slug}`.
 - Voice/TTS: `locale.speechLang()`; prefer server STT when `GET /chat/stt` available; successful transcript **auto-Ask**; do not hard-code Whisper in UI.
-- Shell: hamburger nav under 720px; Ask AI FAB with mobile bottom padding; skeleton loaders instead of plain “Loading…”; Six-Beat evidence lightbox (Escape closes). Public nav includes Work + Profile; admin CMS links must be scoped to `nav[aria-label=CMS]` in Playwright (public Profile also renders on `/admin`).
+- Layout tokens in `styles.scss`: `--page-max` (72rem), `--page-max-narrow` (48rem), `--page-max-profile` (64rem), `--page-gutter`, `--danger`; use `.page-shell` / `--narrow` / `--profile` on feature pages. Prefer breakpoints `sm ≤719`, `md ≤959`, `lg ≥960`.
+- Shell IA: primary nav **Work · Profile · Chat**; **Explore** disclosure for Graph · Vision · Contact; **Admin** footer-only (+ `/admin/login`). Hamburger under ~720px; Ask AI FAB with mobile bottom padding (hidden on `/chat` and `/admin/**`). Skeleton loaders; Six-Beat evidence lightbox (Escape closes).
+- Admin chrome: when URL starts with `/admin`, hide public header/footer/FAB — CMS uses `admin-shell` only. Playwright: scope CMS links to `nav[aria-label=CMS]`; assert no public banner/contentinfo on admin routes.
+- Media URLs: prefer `shared/media-url.ts` (`mediaUrl`) for `/assets` SVG cache-bust; `<img>` should handle `(error)` fallbacks. Non-hashed `*.svg` must not rely on long `immutable` Nginx cache.
 - Router: `withComponentInputBinding` + `withViewTransitions` (omit when `prefers-reduced-motion`).
 - Fonts: Fraunces + Sora on critical path; Noto Sans Thai on demand for `th`.
-- Prefer existing light editorial theme (ink + teal + chalk) with optional **dark mode** via `ThemeService` / `data-theme`; keep high-contrast toggle for a11y. Avoid purple-on-white neon AI clichés.
+- Prefer existing light editorial theme (ink + teal + chalk) with optional **dark mode** via `ThemeService` / `data-theme`; keep high-contrast toggle for a11y. Avoid purple-on-white neon AI clichés. Prefer theme tokens (`--surface` / `--ink` / `--danger`) over hard-coded `#fff` / `#8b2e2e`.
 - Icons: **`@lucide/angular` only** (no icon fonts / CDN). Import from `shared/icons.ts` sets; use `<svg lucideX … aria-hidden="true">` beside visible text — never replace Playwright-facing accessible names. Brand icons are not in Lucide v1 — use `ArrowUpRight` / `ExternalLink` for outbound links.
 - Motion: use shared `appReveal` / `appCountUp` / `appSpotlight` / `appMagnetic` / `app-constellation`; every new effect must no-op under `prefers-reduced-motion` and high-contrast.
-- Project cards: `app-project-gallery` for slideshow (`gallery` + cover fallback). Architecture SVGs under `public/assets/` must be UTF-8.
-- Vision: YOLO detect/pose/both + Face mode (`face-session.ts`); public Face gallery is IndexedDB-only. Admin Face Login sends descriptors only — never upload camera frames as media.
+- Project cards / case hero: `app-project-gallery` for slideshow (`gallery` + cover fallback). Case study page: gallery + meta row above Six-Beat. Architecture SVGs under `public/assets/` must be UTF-8.
+- Work index: sticky filter rail (desktop) / collapsible Filters (mobile); skill chips preview + show more; active filter strip. Avoid arrow functions in templates (use computed helpers).
+- Vision: YOLO detect/pose/both + Face mode (`face-session.ts`); public Face gallery is IndexedDB-only. Admin Face Login sends descriptors only — never upload camera frames as media. Narrow viewports: meters in a Details disclosure.
 - Admin CMS: nested `admin-shell` sidebar layout; project edit supports category/client/period + gallery upload/reorder; profile edit supports avatar/resume/availability/yearsExperience (preserve `i18n` on save).

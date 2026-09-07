@@ -5,6 +5,17 @@
   animation: page-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.login__back {
+  margin: 0 0 1rem;
+
+  a {
+    color: var(--ink-muted);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    font-size: 0.875rem;
+  }
+}
+
 h1 {
   font-family: "Fraunces", Georgia, serif;
   margin: 0 0 0.5rem;

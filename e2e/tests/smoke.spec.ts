@@ -45,7 +45,7 @@ test.describe('AI Portfolio smoke', () => {
     await expect(cards.first()).toBeVisible({ timeout: 15_000 });
     expect(await cards.count()).toBeLessThanOrEqual(allCount);
 
-    await page.getByRole('button', { name: /Clear filters/i }).click();
+    await page.getByRole('search', { name: /Filter work/i }).getByRole('button', { name: /Clear filters/i }).click();
     await expect(page.locator('.project-card').first()).toBeVisible({ timeout: 15_000 });
   });
 
@@ -150,6 +150,24 @@ test.describe('AI Portfolio smoke', () => {
     await toggle.click();
     await expect(page.locator('html')).toHaveAttribute('data-contrast', 'high');
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('primary nav keeps Work Profile Chat; Admin lives in footer', async ({ page }) => {
+    await page.goto('/');
+    const primary = page.getByRole('navigation', { name: /Primary/i });
+    await expect(primary.getByRole('link', { name: /^Work$/i })).toBeVisible();
+    await expect(primary.getByRole('link', { name: /^Profile$/i })).toBeVisible();
+    await expect(primary.getByRole('link', { name: /^Chat$/i })).toBeVisible();
+    await expect(primary.getByRole('link', { name: /^Admin$/i })).toHaveCount(0);
+    await expect(page.getByRole('contentinfo').getByRole('link', { name: /^Admin$/i })).toBeVisible();
+  });
+
+  test('admin routes hide public header and footer', async ({ page }) => {
+    await page.goto('/admin/login');
+    await expect(page.getByRole('heading', { name: 'Admin CMS' })).toBeVisible();
+    await expect(page.getByRole('banner')).toHaveCount(0);
+    await expect(page.getByRole('contentinfo')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /View site/i })).toBeVisible();
   });
 
   test('admin login form is reachable', async ({ page }) => {

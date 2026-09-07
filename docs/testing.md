@@ -77,10 +77,11 @@ cd e2e && npm ci && npx playwright install chromium && \
 - [ ] `/work/graph-rag-portfolio-platform` six beats visible; View-source has JSON-LD
 - [ ] `/graph` interactive; **Auto-Cluster** button visible; empty state if no nodes
 - [ ] `/chat` streams tokens; early status before first token; Stop aborts stream; safe markdown in assistant bubble; follow-up chips after `suggestions`; Project citation preview links to `/work/{slug}`; Voice (Gemini when `GOOGLE_API_KEY`, else Whisper/`OPENAI_API_KEY`, else Web Speech) auto-asks after transcript + Speak; `locale` (+ optional `history`) sent with Ask; Thai Ask yields Thai script (or readable 429); 429 message readable in bubble; SSE error readable
-- [ ] Public shell: mobile hamburger nav; skeleton loaders on home/work/graph/admin; Six-Beat evidence lightbox
-- [ ] `/vision` (Compose URL): camera, worker mode smooth, dropped frames rise under load; meters show COOP/COEP / SAB path; pose/both/**face** overlay modes available; Face gallery stays local (IndexedDB)
-- [ ] `/admin/login`: password login + Face Sign-in button present; hub Enroll face / Clear face after password login
-- [ ] `/admin`: login ? hub; projects sync badge PENDING?SYNCED; Retry on FAILED
+- [ ] Public shell: primary Work · Profile · Chat; Explore holds Graph/Vision/Contact; Admin in footer only; hamburger under ~720px; skeleton loaders; Six-Beat evidence lightbox
+- [ ] `/work`: filter rail + cards visible without scrolling on desktop; Clear filters scoped to filter form when active strip also shows Clear
+- [ ] `/vision` (Compose URL): camera, worker mode smooth, dropped frames rise under load; meters show COOP/COEP / SAB path (Details disclosure on narrow); pose/both/**face** overlay modes available; Face gallery stays local (IndexedDB)
+- [ ] `/admin/login`: no public banner/footer; View site link; password login + Face Sign-in; hub Enroll face / Clear face after password login
+- [ ] `/admin`: login → hub; projects sync badge PENDING→SYNCED; Retry on FAILED; CMS nav only (`aria-label=CMS`)
 - [ ] `/admin`: chat feedback list; **Apply feedback policy** refreshes penalties (soft-reweight, not training)
 - [ ] `/admin/media`: upload PNG fixture; list shows asset; `/media/...` returns 200
 - [ ] `/admin/profile`: edit headline; public `GET /api/v1/profile` reflects change

@@ -29,14 +29,15 @@ Guidance for coding agents working in this monorepo.
 - Prefer editing OpenAPI + `docs/api.md` / `docs/frontend.md` when changing public contracts or chrome; guard with `scripts/verify_contract.py`.
 - Importing experience from another local repo: follow [docs/case-study-intake.md](docs/case-study-intake.md) and skill `enrich-case-study` (include `category` / `client` / `period` / `gallery`).
 - Default chat model: `GEMINI_MODEL=gemini-flash-latest` (retired `gemini-1.5-flash` returns 404 on current AI Studio keys).
-- Public IA: home = featured work; `/work` = full filterable index; `/profile` = person page. Avoid demo/playground wording in UI chrome.
+- Public IA: home = featured work; `/work` = full filterable index (sticky filter rail); `/profile` = person page; case study = gallery/meta + Six-Beat. Avoid demo/playground wording in UI chrome.
+- Shell: primary **Work · Profile · Chat**; Explore holds Graph · Vision · Contact; Admin footer-only. Hide public chrome on `/admin/**`. Layout tokens: `--page-max` / `.page-shell` (see `docs/frontend.md`).
 
 ## Local demo
 
 - Compose site: `http://localhost:18080` (`NGINX_PORT`)
 - Verify: `python scripts/verify_all.py`
 - E2E: `cd e2e && npm test` (force `ai_portfolio_locale=en` in smoke `beforeEach`; install Chromium if needed: `npx playwright install chromium`)
-- After seed/schema code changes: `docker compose up -d --build api` (not bare `restart`)
+- After seed/schema **or web/nginx** code changes: `docker compose up -d --build` the affected services (not bare `restart`)
 
 ## Docs index
 

@@ -1,7 +1,5 @@
 .workspace {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 1.5rem 1.25rem 3rem;
+  /* shell via .page-shell */
 }
 
 .workspace__header {
@@ -102,8 +100,8 @@ h1 {
   min-height: min(65vh, 580px);
   height: 100%;
   background:
-    radial-gradient(800px 400px at 20% 0%, rgba(31, 107, 92, 0.08), transparent 55%),
-    linear-gradient(180deg, #fbfaf7 0%, #eef3f7 100%);
+    radial-gradient(800px 400px at 20% 0%, var(--accent-soft), transparent 55%),
+    linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
   border: 1px solid color-mix(in srgb, var(--brand) 12%, transparent);
   overflow: hidden;
 }
@@ -212,7 +210,7 @@ h1 {
   margin-bottom: 1rem;
 
   &--error {
-    color: #8b2e2e;
+    color: var(--danger);
   }
 }
 

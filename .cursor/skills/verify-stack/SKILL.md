@@ -47,7 +47,7 @@ npx playwright install chromium
 BASE_URL=http://localhost:18080 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=change-me npm test
 ```
 
-Smoke forces `ai_portfolio_locale=en` then asserts EN|TH toggle flips `html[lang]`. Also covers `/work` filters, `/profile`, featured home, graph, vision, chat, admin CMS (scope CMS nav with `aria-label="CMS"` so public Profile does not steal clicks).
+Smoke forces `ai_portfolio_locale=en` then asserts EN|TH toggle flips `html[lang]`. Also covers `/work` filters, `/profile`, featured home, graph, vision, chat, primary nav IA (Admin in footer), and admin CMS without public chrome (scope CMS nav with `aria-label="CMS"`).
 
 ## Vision note
 

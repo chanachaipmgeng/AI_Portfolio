@@ -4,7 +4,7 @@
   grid-template-columns: 1fr;
   gap: 1.5rem;
   align-items: end;
-  max-width: 72rem;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 2rem 1.25rem 3rem;
   position: relative;
@@ -93,6 +93,15 @@
     filter: saturate(0.9);
   }
 
+  &.is-media-fallback,
+  .is-media-fallback {
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--accent) 18%, transparent),
+      color-mix(in srgb, var(--brand) 8%, transparent)
+    );
+  }
+
   @media (max-width: 959px) {
     order: -1;
   }
@@ -105,9 +114,9 @@
 }
 
 .section {
-  max-width: 72rem;
+  max-width: var(--page-max);
   margin: 0 auto;
-  padding: 2.5rem 1.25rem 1rem;
+  padding: 2.5rem var(--page-gutter) 1rem;
 
   h2 {
     margin: 0;
@@ -458,7 +467,7 @@
   color: var(--ink-muted);
 
   &--error {
-    color: #8b2e2e;
+    color: var(--danger);
   }
 }
 

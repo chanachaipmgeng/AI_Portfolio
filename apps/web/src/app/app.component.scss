@@ -3,7 +3,7 @@
   left: -999px;
   top: 0;
   background: var(--brand);
-  color: white;
+  color: var(--on-brand);
   padding: 0.5rem 1rem;
   z-index: 100;
 
@@ -23,9 +23,9 @@
 }
 
 .site-header__inner {
-  max-width: 72rem;
+  max-width: var(--page-max);
   margin: 0 auto;
-  padding: 0.9rem 1.25rem;
+  padding: 0.9rem var(--page-gutter);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -68,7 +68,7 @@
 .nav {
   display: flex;
   gap: 1rem;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
 
   a {
@@ -78,6 +78,7 @@
     color: var(--ink-muted);
     position: relative;
     padding-bottom: 0.15rem;
+    white-space: nowrap;
 
     &::after {
       content: '';
@@ -101,6 +102,70 @@
       color: var(--brand);
     }
   }
+}
+
+.nav-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-inline-start: 0.35rem;
+  padding-inline-start: 0.65rem;
+  border-inline-start: 1px solid var(--line);
+}
+
+.nav-explore {
+  position: relative;
+
+  summary {
+    list-style: none;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    padding-bottom: 0.15rem;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  &[open] > summary {
+    color: var(--brand);
+  }
+}
+
+.nav-explore__menu {
+  position: absolute;
+  top: calc(100% + 0.55rem);
+  left: 0;
+  z-index: 30;
+  display: grid;
+  gap: 0.15rem;
+  min-width: 9rem;
+  padding: 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--shadow-soft);
+
+  a {
+    padding: 0.45rem 0.55rem;
+    border-radius: 8px;
+
+    &::after {
+      display: none;
+    }
+
+    &:hover,
+    &.is-active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+  }
+}
+
+.main--admin {
+  min-height: 100vh;
 }
 
 @media (max-width: 719px) {
@@ -136,9 +201,34 @@
 
     .lang-toggle,
     .theme-toggle,
-    .contrast-toggle {
+    .contrast-toggle,
+    .nav-controls {
       align-self: flex-start;
       margin-top: 0.35rem;
+    }
+
+    .nav-controls {
+      margin-inline-start: 0;
+      padding-inline-start: 0;
+      border-inline-start: 0;
+      flex-wrap: wrap;
+    }
+
+    .nav-explore {
+      width: 100%;
+
+      summary {
+        padding: 0.55rem 0.15rem;
+        border-bottom: 1px solid color-mix(in srgb, var(--brand) 8%, transparent);
+      }
+    }
+
+    .nav-explore__menu {
+      position: static;
+      box-shadow: none;
+      border: 0;
+      padding: 0.25rem 0 0.5rem 0.75rem;
+      background: transparent;
     }
   }
 }
@@ -192,7 +282,7 @@
 }
 
 .site-footer {
-  max-width: 72rem;
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 2.5rem 1.25rem 3rem;
   color: var(--ink-muted);
@@ -201,6 +291,9 @@
 }
 
 .site-footer__grid {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--page-gutter);
   display: flex;
   flex-wrap: wrap;
   gap: 1rem 2rem;

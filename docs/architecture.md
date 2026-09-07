@@ -201,8 +201,8 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 
 ### ADR-004: Admin inside the public SPA
 
-- **Status:** Accepted
-- **Decision:** `/admin/**` in the same Angular app with JWT.
+- **Status:** Accepted (updated)
+- **Decision:** `/admin/**` in the same Angular app with JWT. Public header / footer / Ask FAB are **hidden** on `/admin/**`; CMS chrome is the nested `admin-shell` only (login keeps a “View site” escape hatch).
 
 ### ADR-005: Browser never talks to Neo4j
 

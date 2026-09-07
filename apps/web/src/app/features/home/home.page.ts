@@ -15,6 +15,7 @@ import { HOME_ICONS } from '../../shared/icons';
 import { MagneticDirective } from '../../shared/magnetic.directive';
 import { RevealDirective } from '../../shared/reveal.directive';
 import { SpotlightDirective } from '../../shared/spotlight.directive';
+import { mediaUrl } from '../../shared/media-url';
 
 export interface Competency {
   titleKey: string;
@@ -125,6 +126,8 @@ export class HomePage implements OnInit {
 
   readonly leadershipKeys = ['home.lead1', 'home.lead2', 'home.lead3', 'home.lead4'] as const;
 
+  readonly heroDiagram = mediaUrl('/assets/architecture-overview.svg');
+
   readonly projectDiagrams: Record<string, string> = {
     'enterprise-hr-dashboard': '/assets/architecture-hr.svg',
     'ai-vision-detection-pipelines': '/assets/architecture-vision.svg',
@@ -145,11 +148,19 @@ export class HomePage implements OnInit {
   }
 
   diagramFor(project: ProjectSummary): string {
-    return (
+    const raw =
       project.coverImageUrl ||
       this.projectDiagrams[project.slug] ||
-      '/assets/architecture-overview.svg'
-    );
+      '/assets/architecture-overview.svg';
+    return mediaUrl(raw);
+  }
+
+  onDiagramError(event: Event): void {
+    const img = event.target as HTMLImageElement | null;
+    if (img) {
+      img.style.visibility = 'hidden';
+      img.parentElement?.classList.add('is-media-fallback');
+    }
   }
 
   ngOnInit(): void {

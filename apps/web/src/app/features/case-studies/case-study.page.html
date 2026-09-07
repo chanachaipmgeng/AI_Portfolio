@@ -1,6 +1,6 @@
-<div class="case-study page-enter">
+<div class="case-study page-shell page-shell--narrow page-enter">
   <nav class="crumb" [attr.aria-label]="'caseStudy.crumb' | translate:locale.locale()">
-    <a routerLink="/">{{ 'caseStudy.work' | translate:locale.locale() }}</a>
+    <a routerLink="/work">{{ 'caseStudy.work' | translate:locale.locale() }}</a>
     <span aria-hidden="true">/</span>
     <span>{{ 'caseStudy.caseStudy' | translate:locale.locale() }}</span>
   </nav>
@@ -17,6 +17,33 @@
     <p class="status status--error" role="alert">{{ error() }}</p>
   } @else {
     @if (project(); as current) {
+      <header class="case-hero" appReveal>
+        <app-project-gallery
+          [images]="current.gallery"
+          [fallbackUrl]="current.coverImageUrl"
+          [previousLabel]="'work.galleryPrev' | translate:locale.locale()"
+          [nextLabel]="'work.galleryNext' | translate:locale.locale()"
+          [dotsLabel]="'work.galleryDots' | translate:locale.locale()"
+        />
+        <p class="case-hero__meta">
+          @if (current.category) {
+            <span class="badge">{{ current.category }}</span>
+          }
+          @if (current.period) {
+            <span>{{ current.period }}</span>
+          }
+          @if (current.client) {
+            <span>{{ current.client }}</span>
+          }
+        </p>
+        @if (current.skillNames.length) {
+          <ul class="case-hero__skills" [attr.aria-label]="'common.tech' | translate:locale.locale()">
+            @for (skill of current.skillNames.slice(0, 10); track skill) {
+              <li>{{ skill }}</li>
+            }
+          </ul>
+        }
+      </header>
       <app-six-beat
         [title]="current.title"
         [problemContext]="current.problemContext"

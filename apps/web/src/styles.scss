@@ -16,6 +16,13 @@ html[data-theme='light'] {
   --glow: 0 0 0 transparent;
   --bg-0: #f7f4ef;
   --bg-1: #eef3f7;
+  --danger: #8b2e2e;
+  --page-max: 72rem;
+  --page-max-narrow: 48rem;
+  --page-max-profile: 64rem;
+  --page-gutter: 1.25rem;
+  --bp-sm: 719px;
+  --bp-md: 959px;
 }
 
 html[data-theme='dark'] {
@@ -31,6 +38,7 @@ html[data-theme='dark'] {
   --glow: 0 0 42px rgba(61, 186, 159, 0.12);
   --bg-0: #0c1218;
   --bg-1: #101821;
+  --danger: #f0a0a0;
 }
 
 html[data-contrast='high'] {
@@ -347,6 +355,20 @@ svg[lucideMoon],
   display: grid;
   gap: 0.55rem;
   margin-top: 1rem;
+}
+
+.page-shell {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 2rem var(--page-gutter) 3rem;
+}
+
+.page-shell--narrow {
+  max-width: var(--page-max-narrow);
+}
+
+.page-shell--profile {
+  max-width: var(--page-max-profile);
 }
 
 @keyframes skeleton-shimmer {

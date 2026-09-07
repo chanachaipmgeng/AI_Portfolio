@@ -7,12 +7,14 @@ import { ProjectsApi } from '../../core/projects.api';
 import { SeoService } from '../../core/seo.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { ProjectDetail } from '../../data/project.models';
+import { ProjectGalleryComponent } from '../../shared/project-gallery.component';
+import { RevealDirective } from '../../shared/reveal.directive';
 import { SixBeatComponent } from '../../shared/six-beat.component';
 
 @Component({
   selector: 'app-case-study-page',
   standalone: true,
-  imports: [SixBeatComponent, RouterLink, TranslatePipe],
+  imports: [SixBeatComponent, ProjectGalleryComponent, RevealDirective, RouterLink, TranslatePipe],
   templateUrl: './case-study.page.html',
   styleUrl: './case-study.page.scss',
 })

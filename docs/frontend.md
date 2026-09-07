@@ -9,8 +9,8 @@ App root: `apps/web/`.
 | Route | Feature folder | Notes |
 |---|---|---|
 | `/` | `features/home` | Featured work only (`featured=true`); profile teaser links to `/profile`; covers use `coverImageUrl`; optional `previewVideoUrl` muted hover loop |
-| `/work` | `features/work` | Full work index — search + category / skill / tool-group chips, per-project slideshow; deep links via `?skill=&category=` |
-| `/work/:slug` | `features/case-studies` | Six-Beat case study + JSON-LD; evidence may be `/media/...` |
+| `/work` | `features/work` | Full work index — sticky filter rail (desktop) / collapsible Filters (mobile); search + category / skill / tool-group chips (skills preview + show more); active filter strip; deep links via `?skill=&category=` |
+| `/work/:slug` | `features/case-studies` | Cover/gallery hero + meta row + Six-Beat + JSON-LD; evidence may be `/media/...` |
 | `/profile` | `features/profile` | Avatar (or monogram), stats, about, skill matrix, experience / education / certs |
 | `/graph` | `features/graph-workspace` | sigma.js + graphology; server ForceAtlas2 `x`/`y` + live physics / Auto-Cluster |
 | `/chat` | `features/chat` | SSE GraphRAG client (Voice + Speak TTS + thumbs) |
@@ -24,13 +24,17 @@ App root: `apps/web/`.
 | `/admin/profile` | `features/admin` | Profile / avatar + resume URL / availability / years / experience / education / certs |
 | `/resume.html` | `public/resume.html` | Print/PDF resume — hydrates from `GET /profile` + projects (static competencies) |
 
-Lazy-loaded feature chunks keep the initial bundle small (~486 KB raw / **~100 KB estimated gzip** initial JS+CSS — under the Frontend Blueprint &lt;150 KB compressed target). Theme tokens support **light / dark** (`ThemeService`, `data-theme`, persist `ai-portfolio-theme`) plus high-contrast; Admin uses a sidebar **control-room** shell (GraphRAG motif) with shared rail navigation. Router uses `withComponentInputBinding` + `withViewTransitions` (skipped when `prefers-reduced-motion`).
+Lazy-loaded feature chunks keep the initial bundle small (~486 KB raw / **~100 KB estimated gzip** initial JS+CSS — under the Frontend Blueprint &lt;150 KB compressed target). Theme tokens support **light / dark** (`ThemeService`, `data-theme`, persist `ai-portfolio-theme`) plus high-contrast. Shared layout tokens in `styles.scss`: `--page-max` (72rem), `--page-max-narrow` (48rem chat/case), `--page-max-profile` (64rem), `--page-gutter`, `--danger`, plus `.page-shell` / `--narrow` / `--profile`. Admin uses a sidebar **control-room** shell (GraphRAG motif) with shared rail navigation — **public header/footer/Ask FAB are hidden** on `/admin/**`. Router uses `withComponentInputBinding` + `withViewTransitions` (skipped when `prefers-reduced-motion`).
 
 ### Icons + signature motion
 
 - Icons: **`@lucide/angular`** (standalone / signal / zoneless). Import per-icon components from `shared/icons.ts` surface sets (`SHELL_ICONS`, `HOME_ICONS`, `CHAT_ICONS`, …). Template: `<svg lucideMic [size]="16" aria-hidden="true"></svg>` beside visible labels — never replace accessible names that Playwright asserts.
 - Motion primitives in `shared/`: `appReveal` (IntersectionObserver once), `appCountUp`, `appSpotlight`, `appMagnetic`, plus `app-constellation` canvas behind the home hero. All respect `prefers-reduced-motion` and high-contrast (`data-contrast="high"` disables constellation / spotlight / scroll-progress).
 - Global CSS in `styles.scss`: `.reveal` / `.is-revealed`, spotlight overlay, sticky-header scroll-progress (`@supports (animation-timeline: scroll())`), mic listening pulse.
+
+### Public nav IA
+
+Primary header links: **Work · Profile · Chat**. **Explore** disclosure holds Graph · Vision · Contact. Theme / locale / contrast sit in a control cluster. **Admin** is footer-only (plus `/admin/login`). Under ~720px the header collapses to a hamburger.
 
 ### Locale (EN / TH)
 
@@ -57,9 +61,11 @@ IA adapted from the Front-End R&D Lead UI blueprint — **without** dark cyan/In
 5. Ask AI panel → GraphRAG `/chat`
 6. Fixed Ask AI launcher (bottom-right) on public pages; hidden on `/chat` and `/admin`
 
-Visual language stays Fraunces + Sora on the existing light paper palette.
+Visual language stays Fraunces + Sora; dark/light via theme tokens (`--surface`, `--ink`, `--danger`, …). SVG assets under `/assets` use a short cache + `?v=` rev bump so encode fixes are not stuck behind `immutable`.
 
 ## Six-Beat case study
+
+Above the beats: optional `app-project-gallery` (gallery or cover) and a single meta row (category · period · client · skills). Reading width uses `--page-max-narrow` / profile-width shells — not a dashboard layout.
 
 Fields rendered from `GET /api/v1/projects/{slug}`:
 
@@ -90,7 +96,7 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 - Thumbs feedback → admin can **Apply feedback policy** to soft-reweight retrieval (not training)
 - Surfaces rate-limit errors (429) in the assistant bubble (does not yank it), cache-hit badge, and readable SSE failures
 
-Public shell: hamburger nav under ~720px; Ask AI FAB cleared from content with bottom padding on small screens. Six-Beat evidence images open a lightbox (Escape / close).
+Public shell: hamburger nav under ~720px; Ask AI FAB cleared from content with bottom padding on small screens. Six-Beat evidence images open a lightbox (Escape / close). Shared `.page-shell` keeps gutters aligned with the header (`72rem`).
 
 ## Edge vision playground
 
@@ -102,7 +108,7 @@ Public shell: hamburger nav under ~720px; Ask AI FAB cleared from content with b
 | Pre/post | `features/vision/yolo-core.ts` (detect NMS + pose COCO-17) |
 | Face | `features/vision/face-session.ts` + `face-gallery.ts` (face-api.js + IndexedDB) |
 
-UI FPS sparkline (~60 samples) sits beside numeric meters to show Proxy Worker vs main-thread smoothness. Meters also show COOP/COEP isolation and SAB path on/off.
+UI FPS sparkline (~60 samples) sits beside numeric meters to show Proxy Worker vs main-thread smoothness. Meters also show COOP/COEP isolation and SAB path on/off. On narrow viewports meters sit in a **Details** disclosure; desktop keeps the full metrics column.
 
 Behavior:
 
@@ -192,3 +198,4 @@ Master index: [testing.md](./testing.md)
 | P3 | Citation previews | Done — hover/focus tooltip from SSE `snippet` |
 | P3 | Deferred wow UX | Done — pose/SAB/TTS/server FA2/hover video/feedback apply |
 | P2 | UX + GraphRAG polish | Done — skeletons, mobile nav, markdown, lightbox, history/suggestions/Stop, RETRIEVAL_QUERY, role check, STT rate split, cache invalidate |
+| P2 | Layout polish | Done — page-shell tokens, work filter rail, nav IA, admin chrome hide, case gallery hero, theme tokens |

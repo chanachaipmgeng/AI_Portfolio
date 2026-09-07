@@ -8,6 +8,7 @@ import { SeoService } from '../../core/seo.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { ProjectFacets, ProjectSummary, SkillFacet } from '../../data/project.models';
 import { WORK_ICONS } from '../../shared/icons';
+import { mediaUrl } from '../../shared/media-url';
 import { ProjectGalleryComponent } from '../../shared/project-gallery.component';
 import { RevealDirective } from '../../shared/reveal.directive';
 import { SpotlightDirective } from '../../shared/spotlight.directive';
@@ -15,7 +16,11 @@ import { SpotlightDirective } from '../../shared/spotlight.directive';
 interface SkillGroup {
   category: string;
   skills: SkillFacet[];
+  visible: SkillFacet[];
+  hiddenCount: number;
 }
+
+const SKILLS_PREVIEW = 4;
 
 @Component({
   selector: 'app-work-page',
@@ -54,6 +59,8 @@ export class WorkPage implements OnInit {
   readonly category = signal<string | null>(null);
   readonly skillCategory = signal<string | null>(null);
   readonly selectedSkills = signal<string[]>([]);
+  readonly filtersOpen = signal(false);
+  readonly skillsExpanded = signal(false);
 
   readonly hasFilters = computed(
     () =>
@@ -63,9 +70,10 @@ export class WorkPage implements OnInit {
       this.selectedSkills().length > 0,
   );
 
-  /** Skills grouped by their category, narrowed when a tool group is selected. */
   readonly skillGroups = computed<SkillGroup[]>(() => {
     const active = this.skillCategory();
+    const expanded = this.skillsExpanded();
+    const selected = new Set(this.selectedSkills());
     const groups = new Map<string, SkillFacet[]>();
     for (const skill of this.facets().skills) {
       const category = skill.category || 'Other';
@@ -79,8 +87,24 @@ export class WorkPage implements OnInit {
         groups.set(category, [skill]);
       }
     }
-    return [...groups.entries()].map(([category, skills]) => ({ category, skills }));
+    return [...groups.entries()].map(([category, skills]) => {
+      const prioritized = [
+        ...skills.filter((s) => selected.has(s.slug)),
+        ...skills.filter((s) => !selected.has(s.slug)),
+      ];
+      const visible = expanded ? prioritized : prioritized.slice(0, SKILLS_PREVIEW);
+      return {
+        category,
+        skills: prioritized,
+        visible,
+        hiddenCount: Math.max(0, prioritized.length - visible.length),
+      };
+    });
   });
+
+  readonly hasHiddenSkills = computed(() =>
+    this.skillGroups().some((g) => g.hiddenCount > 0),
+  );
 
   constructor() {
     effect(() => {
@@ -115,15 +139,17 @@ export class WorkPage implements OnInit {
   }
 
   ngOnInit(): void {
-    // Deep links from the profile skill matrix: /work?skill=angular&category=…
     const params = this.route.snapshot.queryParamMap;
     const skills = params.getAll('skill').filter(Boolean);
     if (skills.length) {
       this.selectedSkills.set(skills);
+      this.skillsExpanded.set(true);
+      this.filtersOpen.set(true);
     }
     const category = params.get('category');
     if (category) {
       this.category.set(category);
+      this.filtersOpen.set(true);
     }
 
     this.projectsApi.facets().subscribe({
@@ -131,6 +157,14 @@ export class WorkPage implements OnInit {
       error: () => undefined,
     });
     this.refresh();
+  }
+
+  toggleFiltersPanel(): void {
+    this.filtersOpen.update((open) => !open);
+  }
+
+  toggleSkillsExpanded(): void {
+    this.skillsExpanded.update((open) => !open);
   }
 
   onSearch(value: string): void {
@@ -145,7 +179,6 @@ export class WorkPage implements OnInit {
 
   toggleSkillCategory(value: string): void {
     this.skillCategory.update((current) => (current === value ? null : value));
-    // Drop skill chips that no longer belong to the visible group.
     const active = this.skillCategory();
     if (active) {
       const allowed = new Set(
@@ -174,7 +207,7 @@ export class WorkPage implements OnInit {
   }
 
   coverFor(project: ProjectSummary): string {
-    return project.coverImageUrl || '/assets/architecture-overview.svg';
+    return mediaUrl(project.coverImageUrl || '/assets/architecture-overview.svg');
   }
 
   private refresh(): void {

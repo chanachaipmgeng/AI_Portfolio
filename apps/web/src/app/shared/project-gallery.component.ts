@@ -2,6 +2,7 @@ import { Component, computed, input, signal } from '@angular/core';
 
 import { GalleryImage } from '../data/project.models';
 import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
+import { mediaUrl } from './media-url';
 
 /** Manual slideshow over a project's images; falls back to the cover when no gallery exists. */
 @Component({
@@ -9,16 +10,17 @@ import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
   standalone: true,
   imports: [LucideChevronLeft, LucideChevronRight],
   template: `
-    @if (slides().length) {
+    @if (slides().length && !broken()) {
       <figure class="gallery">
         <img
           class="gallery__image"
-          [src]="current().url"
+          [src]="displayUrl()"
           [alt]="current().altText || ''"
           width="960"
           height="640"
           loading="lazy"
           decoding="async"
+          (error)="broken.set(true)"
         />
 
         @if (slides().length > 1) {
@@ -48,7 +50,7 @@ import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
                 [class.is-active]="i === index()"
                 [attr.aria-selected]="i === index()"
                 [attr.aria-label]="slide.caption || slide.altText || slide.url"
-                (click)="index.set(i)"
+                (click)="select(i)"
               ></button>
             }
           </div>
@@ -58,6 +60,8 @@ import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
           <figcaption class="gallery__caption">{{ current().caption }}</figcaption>
         }
       </figure>
+    } @else if (slides().length) {
+      <div class="gallery gallery--fallback" aria-hidden="true"></div>
     }
   `,
   styles: [
@@ -71,7 +75,16 @@ import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
         margin: 0;
         border-radius: 14px;
         overflow: hidden;
-        background: var(--surface-2, rgba(127, 127, 127, 0.08));
+        background: color-mix(in srgb, var(--brand) 6%, var(--panel, var(--surface)));
+      }
+
+      .gallery--fallback {
+        aspect-ratio: 3 / 2;
+        background: linear-gradient(
+          135deg,
+          color-mix(in srgb, var(--accent) 18%, transparent),
+          color-mix(in srgb, var(--brand) 8%, transparent)
+        );
       }
 
       .gallery__image {
@@ -90,9 +103,9 @@ import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
         place-items: center;
         width: 34px;
         height: 34px;
-        border: 1px solid var(--border, rgba(127, 127, 127, 0.35));
+        border: 1px solid var(--line, rgba(127, 127, 127, 0.35));
         border-radius: 999px;
-        background: color-mix(in srgb, var(--surface, #fff) 82%, transparent);
+        background: color-mix(in srgb, var(--panel, var(--surface)) 82%, transparent);
         color: inherit;
         cursor: pointer;
         opacity: 0;
@@ -152,6 +165,7 @@ export class ProjectGalleryComponent {
   readonly dotsLabel = input('Project images');
 
   readonly index = signal(0);
+  readonly broken = signal(false);
 
   readonly slides = computed<GalleryImage[]>(() => {
     const images = (this.images() ?? []).filter((item) => !!item?.url);
@@ -167,11 +181,19 @@ export class ProjectGalleryComponent {
     return slides[this.index() % slides.length] ?? { url: '', altText: '', caption: null };
   });
 
+  readonly displayUrl = computed(() => mediaUrl(this.current().url));
+
+  select(i: number): void {
+    this.broken.set(false);
+    this.index.set(i);
+  }
+
   go(step: number): void {
     const count = this.slides().length;
     if (count < 2) {
       return;
     }
+    this.broken.set(false);
     this.index.set((this.index() + step + count) % count);
   }
 }

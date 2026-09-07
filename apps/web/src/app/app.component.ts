@@ -29,12 +29,21 @@ export class AppComponent implements OnInit {
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** Hide on chat (already there) and admin CMS. */
   readonly showAskAi = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       map(() => this.askAiVisible(this.router.url)),
       startWith(this.askAiVisible(this.router.url)),
+    ),
+    { initialValue: true },
+  );
+
+  /** Hide public header/footer on the entire /admin surface (login + CMS). */
+  readonly showPublicChrome = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map(() => this.publicChromeVisible(this.router.url)),
+      startWith(this.publicChromeVisible(this.router.url)),
     ),
     { initialValue: true },
   );
@@ -70,6 +79,14 @@ export class AppComponent implements OnInit {
     this.navOpen.set(false);
   }
 
+  onExploreToggle(event: Event): void {
+    const details = event.target as HTMLDetailsElement | null;
+    if (details?.open) {
+      // Keep mobile drawer usable when explore opens.
+      this.navOpen.set(true);
+    }
+  }
+
   toggleTheme(): void {
     this.theme.toggle();
   }
@@ -96,5 +113,10 @@ export class AppComponent implements OnInit {
   private askAiVisible(url: string): boolean {
     const path = url.split('?')[0] ?? url;
     return !path.startsWith('/chat') && !path.startsWith('/admin');
+  }
+
+  private publicChromeVisible(url: string): boolean {
+    const path = url.split('?')[0] ?? url;
+    return !path.startsWith('/admin');
   }
 }

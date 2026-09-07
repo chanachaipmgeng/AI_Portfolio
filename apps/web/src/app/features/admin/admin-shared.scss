@@ -69,8 +69,8 @@
 
   button.danger,
   .danger {
-    background: #8b2e2e;
-    color: #fff;
+    background: var(--danger);
+    color: var(--on-brand);
   }
 
   .ghost {
