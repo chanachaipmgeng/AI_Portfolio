@@ -1239,6 +1239,22 @@ components:
           description: >
             UI locale for reply language. When `th`, the assistant answers in Thai;
             otherwise English. Client-only TTS/Voice use matching BCP-47 tags.
+        history:
+          type: array
+          maxItems: 6
+          description: >
+            Prior conversation turns (oldest first). When non-empty, semantic cache is skipped.
+          items:
+            type: object
+            required: [role, text]
+            properties:
+              role:
+                type: string
+                enum: [user, assistant]
+              text:
+                type: string
+                minLength: 1
+                maxLength: 2000
 
     SttStatusOut:
       type: object

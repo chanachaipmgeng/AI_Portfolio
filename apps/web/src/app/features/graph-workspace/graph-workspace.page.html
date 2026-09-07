@@ -48,7 +48,7 @@
   </div>
 
   @if (loading()) {
-    <p class="status">{{ 'graph.loading' | translate:locale.locale() }}</p>
+    <div class="skeleton skeleton--block" style="height: 12rem; margin: 0.75rem 0" role="status" [attr.aria-label]="'graph.loading' | translate:locale.locale()"></div>
   } @else if (error()) {
     <p class="status status--error" role="alert">{{ error() }}</p>
   } @else if (empty()) {

@@ -58,7 +58,19 @@
   <p class="section-lede">{{ 'home.workLede' | translate:locale.locale() }}</p>
 
   @if (loading()) {
-    <p class="status">{{ 'home.loadingProjects' | translate:locale.locale() }}</p>
+    <div class="skeleton-stack" role="status" [attr.aria-label]="'home.loadingProjects' | translate:locale.locale()">
+      @for (_ of [1, 2]; track $index) {
+        <div class="skeleton-feature">
+          <div class="skeleton skeleton--media" aria-hidden="true"></div>
+          <div>
+            <div class="skeleton skeleton--title" aria-hidden="true"></div>
+            <div class="skeleton skeleton--line" style="width: 92%" aria-hidden="true"></div>
+            <div class="skeleton skeleton--line" style="width: 78%" aria-hidden="true"></div>
+            <div class="skeleton skeleton--line" style="width: 64%" aria-hidden="true"></div>
+          </div>
+        </div>
+      }
+    </div>
   } @else if (error()) {
     <p class="status status--error" role="alert">{{ error() }}</p>
   } @else {

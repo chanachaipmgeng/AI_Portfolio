@@ -7,10 +7,11 @@ alwaysApply: false
 # FastAPI API (`apps/api`)
 
 - Routes under `app/api/v1/`; Pydantic schemas camelCase in JSON where OpenAPI already uses camelCase.
-- Chat stream: yield early SSE `status` (`looking_cache` / `retrieving`) inside the generator; look up semantic cache **after** first yield; reuse one query embedding for cache + dense; `asyncio.gather` dense/sparse/graph.
-- Chat: optional `locale` (`en`|`th`) on `ChatRequest` → `stream_answer` / `build_grounded_fallback` (Thai reply instruction + Thai fallback copy). Prefer `GEMINI_MODEL=gemini-flash-latest`; on 404 retry known Flash aliases before grounded fallback.
-- STT: `GET /chat/stt` + `POST /chat/transcribe` — provider priority Gemini (`GOOGLE_API_KEY`, `audio/webm` inline) → Whisper (`OPENAI_API_KEY`) → none. Do not skip GraphRAG for voice (transcribe → text Ask only).
-- Graph layout: prefer `networkx.forceatlas2_layout` (ADR-010); keep spring/circular fallbacks.
-- Feedback: Redis `feedback:penalties` soft-reweight after WRRF — never claim model fine-tuning.
-- Media: sniff MIME; allow images + mp4/webm; respect `MEDIA_MAX_BYTES` (default 20 MiB).
+- Admin auth: `get_current_admin` requires `User.role == admin` (403 otherwise).
+- Chat stream: early SSE `status`; optional `history` skips semantic cache; embed questions with `taskType=RETRIEVAL_QUERY`; reuse one query vec for cache + dense; `asyncio.gather` dense/sparse/graph.
+- Chat reply: `locale` → systemInstruction + WRRF weights; cite Context labels inline; yield `suggestions` after `done` (≤3.5s timeout → fallback chips); SSE `error.detail` must be generic (log internals with `request_id`).
+- Model cascade: use `app.services.gemini_models.gemini_model_cascade` for chat + STT (do not duplicate fallback lists).
+- STT: separate `allow_stt_request` bucket (`STT_RATE_LIMIT_PER_MINUTE`); Gemini → Whisper → none; never skip GraphRAG for voice.
+- Sync success: call `invalidate_semantic_cache()` so answers cannot lag CMS 24h.
+- Feedback: Redis soft-reweight after WRRF — never claim model fine-tuning.
 - After contract changes, update `contracts/openapi.yaml` and `docs/api.md` in the same change set.

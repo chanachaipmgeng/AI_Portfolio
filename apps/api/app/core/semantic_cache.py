@@ -26,7 +26,7 @@ async def lookup_semantic_cache(
     settings = get_settings()
     threshold = settings.semantic_cache_similarity_threshold
     want_locale = _normalize_locale(locale)
-    vec = query_vec if query_vec is not None else await embed_text(question)
+    vec = query_vec if query_vec is not None else await embed_text(question, task_type="RETRIEVAL_QUERY")
     provider = embedding_provider()
     redis = get_redis()
     raw_entries = await redis.lrange(_CACHE_KEY, 0, _MAX_ENTRIES - 1)
@@ -82,3 +82,9 @@ async def store_semantic_cache(
     await redis.lpush(_CACHE_KEY, payload)
     await redis.ltrim(_CACHE_KEY, 0, _MAX_ENTRIES - 1)
     await redis.expire(_CACHE_KEY, 60 * 60 * 24)
+
+
+async def invalidate_semantic_cache() -> None:
+    """Drop chat semantic cache after content sync so answers cannot lag CMS updates."""
+    redis = get_redis()
+    await redis.delete(_CACHE_KEY)

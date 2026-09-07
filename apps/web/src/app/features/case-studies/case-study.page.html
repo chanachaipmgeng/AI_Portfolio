@@ -5,7 +5,13 @@
 </nav>
 
 @if (loading()) {
-  <p class="status">{{ 'caseStudy.loading' | translate:locale.locale() }}</p>
+  <div class="skeleton-stack" role="status" [attr.aria-label]="'caseStudy.loading' | translate:locale.locale()">
+    <div class="skeleton skeleton--title" style="width: 40%" aria-hidden="true"></div>
+    <div class="skeleton skeleton--block" aria-hidden="true"></div>
+    <div class="skeleton skeleton--line" style="width: 88%" aria-hidden="true"></div>
+    <div class="skeleton skeleton--line" style="width: 72%" aria-hidden="true"></div>
+    <div class="skeleton skeleton--media" aria-hidden="true"></div>
+  </div>
 } @else if (error()) {
   <p class="status status--error" role="alert">{{ error() }}</p>
 } @else {

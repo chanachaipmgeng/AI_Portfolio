@@ -37,7 +37,7 @@ export class AdminProjectsPage implements OnInit {
         this.loading.set(false);
       },
       error: () => {
-        this.error.set('Failed to load projects.');
+        this.error.set(this.locale.t('admin.loadProjectsFailed'));
         this.loading.set(false);
       },
     });
@@ -57,7 +57,7 @@ export class AdminProjectsPage implements OnInit {
         }, 1500);
       },
       error: () => {
-        this.error.set('Retry failed.');
+        this.error.set(this.locale.t('admin.retryFailed'));
         this.retryingId.set(null);
         this.notice.set(null);
       },
@@ -70,7 +70,7 @@ export class AdminProjectsPage implements OnInit {
     }
     this.adminApi.deleteProject(project.id).subscribe({
       next: () => this.reload(),
-      error: () => this.error.set('Delete failed.'),
+      error: () => this.error.set(this.locale.t('admin.deleteFailed')),
     });
   }
 

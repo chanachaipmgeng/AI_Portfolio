@@ -20,7 +20,11 @@
   }
 
   @if (loading()) {
-    <p>{{ 'admin.loading' | translate:locale.locale() }}</p>
+    <div class="skeleton-table" role="status" [attr.aria-label]="'admin.loading' | translate:locale.locale()">
+      @for (_ of [1, 2, 3, 4]; track $index) {
+        <div class="skeleton skeleton--row" aria-hidden="true"></div>
+      }
+    </div>
   } @else {
     <table>
       <thead>

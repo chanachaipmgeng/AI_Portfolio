@@ -28,7 +28,7 @@ export class AdminMediaPage implements OnInit {
   reload(): void {
     this.adminApi.listMedia().subscribe({
       next: (res) => this.items.set(res.items),
-      error: () => this.error.set('Failed to load media.'),
+      error: () => this.error.set(this.locale.t('admin.loadMediaFailed')),
     });
   }
 
@@ -50,7 +50,7 @@ export class AdminMediaPage implements OnInit {
       error: (err) => {
         this.uploading.set(false);
         const detail = err?.error?.detail;
-        this.error.set(typeof detail === 'string' ? detail : 'Upload failed.');
+        this.error.set(typeof detail === 'string' ? detail : this.locale.t('admin.uploadFailed'));
       },
     });
   }
@@ -63,7 +63,9 @@ export class AdminMediaPage implements OnInit {
       next: () => this.reload(),
       error: (err) => {
         const detail = err?.error?.detail;
-        this.error.set(typeof detail === 'string' ? detail : 'Delete failed (still referenced?).');
+        this.error.set(
+          typeof detail === 'string' ? detail : this.locale.t('admin.deleteReferencedFailed'),
+        );
       },
     });
   }

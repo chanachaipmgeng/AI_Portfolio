@@ -26,7 +26,7 @@ Lazy-loaded feature chunks keep the initial bundle small (~320 KB raw / **~86 KB
 
 ### Locale (EN / TH)
 
-Public chrome (and Admin CMS chrome) is bilingual via `LocaleService` + `assets/i18n/{en,th}.json` (header **EN | TH** toggle; persists `ai_portfolio_locale`). CMS project body text stays English; public home may apply lite `profile.i18n.th` overlays. Chat POSTs `locale` with the stream request; Speak TTS uses `en-US` / `th-TH`. Voice prefers Gemini STT (`GET /chat/stt` + `POST /chat/transcribe` when `GOOGLE_API_KEY` is set), else Whisper (`OPENAI_API_KEY`), else browser Web Speech; a successful transcript auto-sends Ask. Chat empty state shows locale-specific suggested prompt chips that auto-Ask. Semantic cache entries are keyed by question embedding **and** `locale` so EN/TH answers do not cross-hit. **Noto Sans Thai** loads on demand when locale is `th` (keeps EN first paint lighter).
+Public chrome (and Admin CMS chrome + runtime status/errors) is bilingual via `LocaleService` + `assets/i18n/{en,th}.json` (header **EN | TH** toggle; persists `ai_portfolio_locale`). CMS project body text stays English; public home may apply lite `profile.i18n.th` overlays. Chat POSTs `locale` and optional multi-turn `history` with the stream request; Speak TTS uses `en-US` / `th-TH`. Voice prefers Gemini STT (`GET /chat/stt` + `POST /chat/transcribe` when `GOOGLE_API_KEY` is set), else Whisper (`OPENAI_API_KEY`), else browser Web Speech; a successful transcript auto-sends Ask. Chat empty state shows locale-specific suggested prompt chips that auto-Ask; post-answer follow-ups come from SSE `suggestions`. Semantic cache entries are keyed by question embedding **and** `locale` (skipped when `history` is non-empty) and invalidated on successful project sync. **Noto Sans Thai** loads on demand when locale is `th` (keeps EN first paint lighter).
 
 ### Admin CMS notes
 
@@ -72,14 +72,17 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 
 ## Chat UI
 
-- `POST /api/v1/chat/stream` via `fetch` + `ReadableStream` (not `EventSource`); body includes `locale` from the UI toggle
+- `POST /api/v1/chat/stream` via `fetch` + `ReadableStream` (not `EventSource`); body includes `locale` plus optional multi-turn `history` (last 6 turns)
 - Angular Signals for transcript / streaming / errors; early SSE `status` shows “Checking cache…” / “Searching the graph…” before tokens
-- Citation chips: hover or keyboard focus shows a preview tooltip (`snippet` + kind/channel/score); Project sources with `slug` link to `/work/{slug}`
-- Suggested prompt chips (locale-aware) fill the composer **and** auto-Ask
+- Assistant bubbles render a **safe markdown subset** (bold/lists/code/links); Stop aborts the in-flight stream (`AbortController`)
+- Citation chips: hover or keyboard focus shows a preview tooltip (`snippet` + kind/channel/score); chips that match labels cited in the answer are highlighted; Project sources with `slug` link to `/work/{slug}`
+- Suggested prompt chips (locale-aware) and post-answer **follow-up** chips (SSE `suggestions`) fill the composer **and** auto-Ask
 - Voice button: prefers Gemini (or Whisper) via `MediaRecorder` → `POST /api/v1/chat/transcribe` when configured; otherwise `SpeechRecognition` / `webkitSpeechRecognition`; successful transcript **auto-Ask**s GraphRAG; lang/`locale` follows UI; Permissions-Policy allows `microphone=(self)`
 - Speak / Stop: browser `speechSynthesis` after an assistant turn completes (client-only TTS; lang follows UI locale)
 - Thumbs feedback → admin can **Apply feedback policy** to soft-reweight retrieval (not training)
 - Surfaces rate-limit errors (429) in the assistant bubble (does not yank it), cache-hit badge, and readable SSE failures
+
+Public shell: hamburger nav under ~720px; Ask AI FAB cleared from content with bottom padding on small screens. Six-Beat evidence images open a lightbox (Escape / close).
 
 ## Edge vision playground
 
@@ -160,10 +163,11 @@ Master index: [testing.md](./testing.md)
 - [ ] Six-Beat case study + JSON-LD in view-source
 - [ ] Home: featured hover video when `previewVideoUrl` set; high-contrast toggle
 - [ ] Graph: load → interact; legend + selection panel; Auto-Cluster
-- [ ] Chat: stream tokens; cache badge when hit; citation hover preview; Voice + Speak
+- [ ] Chat: stream tokens; Stop; markdown bubble; follow-up chips; cache badge; citation hover + cited highlight; Voice + Speak
 - [ ] Vision (Compose): worker smooth; SAB meter when isolated; pose/both overlay; dropped counter rises when busy; main-thread janks
 - [ ] Admin hub → media upload → cover/evidence attach; Apply feedback policy; profile edit reflects on home + `/resume.html`
 - [ ] `/resume.html` print view shows CMS profile fields (not stale hardcode)
+- [ ] Mobile hamburger nav; skeleton loaders; Six-Beat evidence lightbox
 - [ ] `prefers-reduced-motion` reduces hero animations
 
 ### Improve backlog
@@ -176,3 +180,4 @@ Master index: [testing.md](./testing.md)
 | P2 | Playwright e2e | Done — smoke (contrast / Auto-Cluster / SAB meters), chat, admin-flow, **admin-media** upload, vision isolation (`e2e/`) |
 | P3 | Citation previews | Done — hover/focus tooltip from SSE `snippet` |
 | P3 | Deferred wow UX | Done — pose/SAB/TTS/server FA2/hover video/feedback apply |
+| P2 | UX + GraphRAG polish | Done — skeletons, mobile nav, markdown, lightbox, history/suggestions/Stop, RETRIEVAL_QUERY, role check, STT rate split, cache invalidate |

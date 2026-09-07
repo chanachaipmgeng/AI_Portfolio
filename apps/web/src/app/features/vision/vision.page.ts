@@ -46,7 +46,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     typeof crossOriginIsolated !== 'undefined' ? crossOriginIsolated : false,
   );
   readonly sabPath = signal(false);
-  readonly status = signal('Idle — camera frames never leave this device.');
+  readonly status = signal('');
   readonly error = signal<string | null>(null);
 
   private worker: Worker | null = null;
@@ -68,6 +68,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.isolated.set(!!crossOriginIsolated);
+    this.status.set(this.locale.t('vision.statusReady'));
   }
 
   ngOnDestroy(): void {
@@ -94,12 +95,14 @@ export class VisionPage implements AfterViewInit, OnDestroy {
       this.dropped.set(0);
       this.loop();
       this.status.set(
-        this.sabPath()
-          ? 'Running with SharedArrayBuffer frame ring (Proxy Worker).'
-          : 'Running on-device. Frames stay in the browser.',
+        this.locale.t('vision.statusRunning', {
+          mode: this.sabPath() ? 'SAB' : this.mode(),
+        }),
       );
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : String(err));
+      this.error.set(
+        err instanceof Error ? err.message : this.locale.t('vision.statusCameraDenied'),
+      );
       await this.stop();
     }
   }
@@ -129,7 +132,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     this.worker?.terminate();
     this.worker = null;
     this.mainSession = null;
-    this.status.set('Stopped.');
+    this.status.set(this.locale.t('vision.statusStopped'));
   }
 
   async onModeChange(mode: ConcurrencyMode): Promise<void> {

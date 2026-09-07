@@ -45,6 +45,78 @@ a {
   color: inherit;
 }
 
+/* Shared skeleton / shimmer loaders */
+.skeleton {
+  display: block;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--brand) 8%, var(--surface)) 0%,
+    color-mix(in srgb, var(--brand) 14%, var(--surface)) 45%,
+    color-mix(in srgb, var(--brand) 8%, var(--surface)) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton--line {
+  height: 0.85rem;
+  margin: 0.45rem 0;
+}
+
+.skeleton--title {
+  height: 1.35rem;
+  width: 55%;
+  margin: 0.5rem 0 0.85rem;
+}
+
+.skeleton--media {
+  aspect-ratio: 960 / 640;
+  width: 100%;
+  border-radius: 6px;
+}
+
+.skeleton--block {
+  height: 6rem;
+  width: 100%;
+}
+
+.skeleton--row {
+  height: 2.75rem;
+  width: 100%;
+  margin-bottom: 0.55rem;
+}
+
+.skeleton-stack {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.skeleton-feature {
+  display: grid;
+  gap: 1rem;
+
+  @media (min-width: 960px) {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.skeleton-table {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -56,5 +128,10 @@ a {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .skeleton {
+    animation: none;
+    background: color-mix(in srgb, var(--brand) 10%, var(--surface));
   }
 }

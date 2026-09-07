@@ -1,5 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { DOCUMENT } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
@@ -19,10 +19,12 @@ const CONTRAST_KEY = 'ai-portfolio-contrast';
 export class AppComponent implements OnInit {
   readonly brand = 'AI Portfolio';
   readonly highContrast = signal(false);
+  readonly navOpen = signal(false);
   readonly locale = inject(LocaleService);
 
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** Hide on chat (already there) and admin CMS. */
   readonly showAskAi = toSignal(
@@ -33,6 +35,15 @@ export class AppComponent implements OnInit {
     ),
     { initialValue: true },
   );
+
+  constructor() {
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.closeNav());
+  }
 
   ngOnInit(): void {
     try {
@@ -45,6 +56,14 @@ export class AppComponent implements OnInit {
 
   setLocale(next: AppLocale): void {
     this.locale.setLocale(next);
+  }
+
+  toggleNav(): void {
+    this.navOpen.update((open) => !open);
+  }
+
+  closeNav(): void {
+    this.navOpen.set(false);
   }
 
   toggleContrast(): void {

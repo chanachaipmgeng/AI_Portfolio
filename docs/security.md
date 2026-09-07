@@ -64,19 +64,20 @@ Shared snippet: [`infra/nginx/security-headers.conf`](../infra/nginx/security-he
 
 | Zone / layer | Target | Limit |
 |---|---|---|
-| Nginx `chat_limit` + Redis | `POST /api/v1/chat/stream` | 5/min/IP |
+| Nginx `chat_limit` + Redis | `POST /api/v1/chat/stream` | 5/min/IP (`ratelimit:chat:{ip}`) |
+| Redis STT bucket | `POST /api/v1/chat/transcribe` | 10/min/IP default (`STT_RATE_LIMIT_PER_MINUTE`, `ratelimit:stt:{ip}`) |
 | Nginx `auth_limit` | `POST /api/v1/admin/auth/login` | 10/min/IP |
 | Nginx `api_limit` | `/api/*` | 60/min/IP |
 | Nginx `limit_conn` | all | 40 concurrent/IP |
 
-Redis chat limiter is a **sliding-window counter** (`ratelimit:chat:{ip}`, 60s TTL), not a classic token bucket.
+Redis chat and STT limiters are **fixed-window counters** (`ratelimit:chat:{ip}` / `ratelimit:stt:{ip}`, 60s TTL).
 
 ## Vision privacy
 
 - YOLOv8 runs entirely client-side (Web Worker / WASM / WebGPU).
 - Frames are not uploaded to the API.
 - Camera permission is required only in the browser; Permissions-Policy allows `camera=(self)`.
-- Chat voice input uses the Web Speech API; Permissions-Policy allows `microphone=(self)` (same deliberate self-origin stance as the vision camera).
+- Chat voice input prefers server STT (Gemini/Whisper) then Web Speech; Permissions-Policy allows `microphone=(self)` (same deliberate self-origin stance as the vision camera).
 
 ## Production posture
 

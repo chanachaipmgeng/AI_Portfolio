@@ -78,7 +78,49 @@ h1 {
     margin: 0;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    line-height: 1.65;
+  }
+
+  .md {
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+
+    p {
+      margin: 0 0 0.55rem;
+      white-space: normal;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    ul {
+      margin: 0.35rem 0 0.55rem;
+      padding-left: 1.15rem;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: color-mix(in srgb, var(--brand) 8%, transparent);
+      padding: 0.05rem 0.3rem;
+    }
+
+    pre {
+      margin: 0.45rem 0;
+      padding: 0.65rem 0.75rem;
+      overflow-x: auto;
+      background: color-mix(in srgb, var(--brand) 8%, transparent);
+
+      code {
+        padding: 0;
+        background: transparent;
+      }
+    }
+
+    a {
+      color: var(--accent);
+      font-weight: 600;
+    }
   }
 }
 
@@ -111,6 +153,13 @@ h1 {
 
 .source {
   position: relative;
+
+  &--cited .source__chip {
+    color: var(--brand);
+    border-bottom-style: solid;
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+  }
 }
 
 .source__chip {
@@ -220,6 +269,10 @@ h1 {
       opacity: 0.55;
       cursor: not-allowed;
     }
+  }
+
+  .stop-stream {
+    background: #8b2e2e;
   }
 }
 

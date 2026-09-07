@@ -4,17 +4,35 @@ from app.core.redis_client import get_redis
 from app.core.settings import get_settings
 
 
-async def allow_chat_request(ip: str) -> tuple[bool, int]:
+async def allow_rate_limited(
+    *,
+    bucket: str,
+    ip: str,
+    limit: int | None = None,
+) -> tuple[bool, int]:
     """
-    Sliding-window rate limit: at most N requests per 60s per IP.
+    Fixed-window rate limit: at most N requests per 60s per IP per bucket.
     Returns (allowed, remaining).
     """
     settings = get_settings()
-    limit = settings.chat_rate_limit_per_minute
+    cap = limit if limit is not None else settings.chat_rate_limit_per_minute
     redis = get_redis()
-    key = f"ratelimit:chat:{ip}"
+    key = f"ratelimit:{bucket}:{ip}"
     count = int(await redis.incr(key))
     if count == 1:
         await redis.expire(key, 60)
-    remaining = max(limit - count, 0)
-    return count <= limit, remaining
+    remaining = max(cap - count, 0)
+    return count <= cap, remaining
+
+
+async def allow_chat_request(ip: str) -> tuple[bool, int]:
+    return await allow_rate_limited(bucket="chat", ip=ip)
+
+
+async def allow_stt_request(ip: str) -> tuple[bool, int]:
+    settings = get_settings()
+    return await allow_rate_limited(
+        bucket="stt",
+        ip=ip,
+        limit=settings.stt_rate_limit_per_minute,
+    )

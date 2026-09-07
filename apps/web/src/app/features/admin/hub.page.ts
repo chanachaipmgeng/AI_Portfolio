@@ -37,15 +37,15 @@ export class AdminHubPage implements OnInit {
         this.projectCount.set(res.total);
         this.pendingSync.set(res.items.filter((p) => p.neo4jSyncStatus !== 'SYNCED').length);
       },
-      error: () => this.error.set('Failed to load projects.'),
+      error: () => this.error.set(this.locale.t('admin.loadProjectsFailed')),
     });
     this.adminApi.listSkills().subscribe({
       next: (res) => this.skillCount.set(res.items.length),
-      error: () => this.error.set('Failed to load skills.'),
+      error: () => this.error.set(this.locale.t('admin.loadSkillsFailed')),
     });
     this.adminApi.listMedia().subscribe({
       next: (res) => this.mediaCount.set(res.total),
-      error: () => this.error.set('Failed to load media.'),
+      error: () => this.error.set(this.locale.t('admin.loadMediaFailed')),
     });
     this.adminApi.listChatFeedback().subscribe({
       next: (res) => {

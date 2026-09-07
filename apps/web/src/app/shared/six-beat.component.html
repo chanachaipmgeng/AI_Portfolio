@@ -54,13 +54,20 @@
         <li>
           @if (item.kind === 'image' || item.kind === 'diagram') {
             <figure>
-              <img
-                [src]="item.url || '/assets/architecture-overview.svg'"
-                [alt]="item.altText || item.title"
-                loading="lazy"
-                width="960"
-                height="540"
-              />
+              <button
+                type="button"
+                class="evidence__zoom"
+                (click)="openLightbox(item)"
+                [attr.aria-label]="'sixBeat.openEvidence' | translate:locale.locale():{ title: item.title }"
+              >
+                <img
+                  [src]="item.url || '/assets/architecture-overview.svg'"
+                  [alt]="item.altText || item.title"
+                  loading="lazy"
+                  width="960"
+                  height="540"
+                />
+              </button>
               <figcaption>{{ item.caption || item.title }}</figcaption>
             </figure>
           } @else {
@@ -79,3 +86,28 @@
     <p>{{ lessonsLearned() }}</p>
   </section>
 </article>
+
+@if (lightbox(); as shot) {
+  <div
+    class="lightbox"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'sixBeat.lightboxAria' | translate:locale.locale()"
+    (click)="closeLightbox()"
+  >
+    <button
+      type="button"
+      class="lightbox__close"
+      (click)="closeLightbox(); $event.stopPropagation()"
+    >
+      {{ 'sixBeat.closeLightbox' | translate:locale.locale() }}
+    </button>
+    <figure class="lightbox__figure" (click)="$event.stopPropagation()">
+      <img
+        [src]="shot.url || '/assets/architecture-overview.svg'"
+        [alt]="shot.altText || shot.title"
+      />
+      <figcaption>{{ shot.caption || shot.title }}</figcaption>
+    </figure>
+  </div>
+}

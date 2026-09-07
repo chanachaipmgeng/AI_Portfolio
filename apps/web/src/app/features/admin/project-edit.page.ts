@@ -79,7 +79,7 @@ export class AdminProjectEditPage implements OnInit {
         this.patchProject(project);
         this.refreshLogs();
       },
-      error: () => this.error.set('Failed to load project.'),
+      error: () => this.error.set(this.locale.t('admin.loadProjectFailed')),
     });
   }
 
@@ -96,7 +96,7 @@ export class AdminProjectEditPage implements OnInit {
       },
       error: () => {
         this.logsLoading.set(false);
-        this.error.set('Could not load sync logs.');
+        this.error.set(this.locale.t('admin.loadSyncLogsFailed'));
       },
     });
   }
@@ -162,11 +162,11 @@ export class AdminProjectEditPage implements OnInit {
       next: (asset) => {
         this.form.patchValue({ coverImageUrl: asset.url });
         this.uploading.set(false);
-        this.status.set('Cover uploaded.');
+        this.status.set(this.locale.t('admin.coverUploaded'));
       },
       error: () => {
         this.uploading.set(false);
-        this.error.set('Cover upload failed.');
+        this.error.set(this.locale.t('admin.coverUploadFailed'));
       },
     });
   }
@@ -187,11 +187,11 @@ export class AdminProjectEditPage implements OnInit {
           title: group.value.title || asset.filename,
         });
         this.uploading.set(false);
-        this.status.set('Evidence image uploaded.');
+        this.status.set(this.locale.t('admin.evidenceUploaded'));
       },
       error: () => {
         this.uploading.set(false);
-        this.error.set('Evidence upload failed.');
+        this.error.set(this.locale.t('admin.evidenceUploadFailed'));
       },
     });
   }
@@ -254,7 +254,7 @@ export class AdminProjectEditPage implements OnInit {
 
     request$.subscribe({
       next: (project) => {
-        this.status.set(`Saved — sync ${project.neo4jSyncStatus}`);
+        this.status.set(this.locale.t('admin.savedSync', { status: project.neo4jSyncStatus }));
         this.saving.set(false);
         if (this.isNew()) {
           this.router.navigateByUrl(`/admin/projects/${project.id}`);
@@ -265,7 +265,7 @@ export class AdminProjectEditPage implements OnInit {
         }
       },
       error: () => {
-        this.error.set('Save failed.');
+        this.error.set(this.locale.t('admin.saveFailed'));
         this.saving.set(false);
       },
     });
@@ -278,11 +278,11 @@ export class AdminProjectEditPage implements OnInit {
     }
     this.adminApi.retrySync(id).subscribe({
       next: (project) => {
-        this.status.set(`Retry queued — ${project.neo4jSyncStatus}`);
+        this.status.set(this.locale.t('admin.retryQueued', { status: project.neo4jSyncStatus }));
         this.refreshLogs();
         this.pollSyncStatus(id);
       },
-      error: () => this.error.set('Retry failed.'),
+      error: () => this.error.set(this.locale.t('admin.retryFailed')),
     });
   }
 
@@ -290,7 +290,7 @@ export class AdminProjectEditPage implements OnInit {
     const maxAttempts = 20;
     this.adminApi.getProject(id).subscribe({
       next: (project) => {
-        this.status.set(`Sync ${project.neo4jSyncStatus}`);
+        this.status.set(this.locale.t('admin.syncStatus', { status: project.neo4jSyncStatus }));
         this.patchProject(project);
         this.refreshLogs();
         const done =
@@ -307,7 +307,7 @@ export class AdminProjectEditPage implements OnInit {
   }
 
   private patchProject(project: AdminProject): void {
-    this.status.set(`Sync ${project.neo4jSyncStatus}`);
+    this.status.set(this.locale.t('admin.syncStatus', { status: project.neo4jSyncStatus }));
     while (this.quantifiedResults.length) {
       this.quantifiedResults.removeAt(0);
     }

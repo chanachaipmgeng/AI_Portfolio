@@ -21,4 +21,6 @@ description: Add or update EN/TH UI strings for AI_Portfolio public pages. Use w
 `LocaleService.speechLang()` → `en-US` | `th-TH` for recognition and TTS.
 `LocaleService` also loads Noto Sans Thai stylesheet on demand when locale is `th`.
 
-Chat Voice keys to keep in sync when changing mic UX: `chat.micHint`, `chat.micHintServer`, `chat.transcribingHint`, `chat.lookingCache`, `chat.searching`, `chat.sttUnavailable`, `chat.voiceFailed`, `chat.openCaseStudy`.
+Chat Voice keys to keep in sync when changing mic UX: `chat.micHint`, `chat.micHintServer`, `chat.transcribingHint`, `chat.lookingCache`, `chat.searching`, `chat.sttUnavailable`, `chat.voiceFailed`, `chat.openCaseStudy`, `chat.stopStream`, `chat.followUpsAria`.
+
+Admin / vision / graph **runtime** errors should also use i18n keys (e.g. `admin.loadFailed`, `graph.loadError`, `vision.statusStopped`) — not hardcoded English in `.ts`.

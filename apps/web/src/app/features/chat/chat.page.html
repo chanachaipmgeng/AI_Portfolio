@@ -20,15 +20,20 @@
         </ul>
       }
     }
-    @for (message of messages(); track $index) {
+    @for (message of messages(); track message.id) {
       <article class="bubble" [attr.data-role]="message.role">
-        <p>{{ message.text }}@if (streaming() && message.role === 'assistant' && $index === messages().length - 1) {
-          <span class="caret" aria-hidden="true"></span>
-        }</p>
+        @if (message.role === 'assistant') {
+          <div class="md" [innerHTML]="message.text | markdown"></div>
+          @if (streaming() && message.id === messages().at(-1)?.id) {
+            <span class="caret" aria-hidden="true"></span>
+          }
+        } @else {
+          <p>{{ message.text }}</p>
+        }
         @if (
           streaming() &&
           message.role === 'assistant' &&
-          $index === messages().length - 1 &&
+          message.id === messages().at(-1)?.id &&
           !message.text.trim() &&
           streamStage()
         ) {
@@ -46,11 +51,11 @@
         @if (message.role === 'assistant' && message.sources?.length) {
           <ul class="sources">
             @for (source of message.sources; track source.id) {
-              <li class="source">
+              <li class="source" [class.source--cited]="sourceCited(message, source)">
                 <button
                   type="button"
                   class="source__chip"
-                  [attr.aria-describedby]="'cite-preview-' + $index"
+                  [attr.aria-describedby]="'cite-preview-' + message.id + '-' + source.id"
                   [attr.aria-expanded]="previewSourceId() === source.id"
                   (mouseenter)="showSourcePreview(source.id)"
                   (mouseleave)="hideSourcePreview(source.id)"
@@ -63,7 +68,7 @@
                   <div
                     class="source__preview"
                     role="tooltip"
-                    [id]="'cite-preview-' + $index"
+                    [id]="'cite-preview-' + message.id + '-' + source.id"
                   >
                     <p class="source__preview-meta">
                       {{ source.kind }}
@@ -82,6 +87,17 @@
                     }
                   </div>
                 }
+              </li>
+            }
+          </ul>
+        }
+        @if (message.role === 'assistant' && message.done && message.suggestions?.length) {
+          <ul class="suggestions suggestions--followup" [attr.aria-label]="'chat.followUpsAria' | translate:locale.locale()">
+            @for (prompt of message.suggestions; track prompt) {
+              <li>
+                <button type="button" class="suggestion" (click)="useSuggestedPrompt(prompt)" [disabled]="streaming()">
+                  {{ prompt }}
+                </button>
               </li>
             }
           </ul>
@@ -170,13 +186,15 @@
           {{ 'chat.voice' | translate:locale.locale() }}
         }
       </button>
-      <button type="submit" [disabled]="streaming() || !question().trim() || micState() === 'listening' || micState() === 'transcribing'">
-        {{
-          streaming()
-            ? ('chat.streaming' | translate:locale.locale())
-            : ('chat.ask' | translate:locale.locale())
-        }}
-      </button>
+      @if (streaming()) {
+        <button type="button" class="stop-stream" (click)="stopStreaming()">
+          {{ 'chat.stopStream' | translate:locale.locale() }}
+        </button>
+      } @else {
+        <button type="submit" [disabled]="!question().trim() || micState() === 'listening' || micState() === 'transcribing'">
+          {{ 'chat.ask' | translate:locale.locale() }}
+        </button>
+      }
     </div>
     @if (micState() === 'listening') {
       <p class="mic-hint" role="status">{{

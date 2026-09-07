@@ -7,6 +7,7 @@ from typing import Literal
 import httpx
 
 from app.core.settings import get_settings
+from app.services.gemini_models import gemini_model_cascade
 from app.services.stt.whisper import normalize_audio_content_type
 
 logger = logging.getLogger(__name__)
@@ -18,24 +19,10 @@ def gemini_stt_available() -> bool:
     return bool(get_settings().google_api_key.strip())
 
 
-# Prefer configured model, then aliases known to work with AI Studio keys after 1.5 retirement.
-_STT_MODEL_FALLBACKS = (
-    "gemini-flash-latest",
-    "gemini-flash-lite-latest",
-    "gemini-2.5-flash-lite",
-    "gemini-2.5-flash",
-    "gemini-2.0-flash",
-)
-
-
 def _stt_models() -> list[str]:
     settings = get_settings()
     primary = (settings.gemini_stt_model or "").strip() or settings.gemini_model.strip()
-    ordered: list[str] = []
-    for name in (primary, *_STT_MODEL_FALLBACKS):
-        if name and name not in ordered:
-            ordered.append(name)
-    return ordered
+    return gemini_model_cascade(primary)
 
 
 def _normalize_audio_mime(content_type: str | None, filename: str) -> str:

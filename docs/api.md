@@ -17,7 +17,7 @@ All responses include **`X-Request-ID`** (generated if the client does not send 
 | `GET` | `/projects/{slug}` | Six-Beat case study detail |
 | `GET` | `/profile` | Public profile CMS payload |
 | `GET` | `/graph/workspace` | Pre-computed nodes/edges for WebGL graph |
-| `POST` | `/chat/stream` | GraphRAG answer as SSE (`locale` optional: `en`\|`th`) |
+| `POST` | `/chat/stream` | GraphRAG answer as SSE (`locale`, optional `history`) |
 | `GET` | `/chat/stt` | Server STT availability (`gemini` \| `whisper` \| `none`) |
 | `POST` | `/chat/transcribe` | Multipart voice → text (Gemini preferred, Whisper fallback) |
 | `POST` | `/chat/feedback` | Thumbs (`up`/`down`); downs feed retrieval reweight after apply |
@@ -27,12 +27,12 @@ All responses include **`X-Request-ID`** (generated if the client does not send 
 Request body:
 
 ```json
-{ "question": "How do you sync PostgreSQL to Neo4j?", "locale": "en" }
+{ "question": "How do you sync PostgreSQL to Neo4j?", "locale": "en", "history": [] }
 ```
 
-Optional `locale`: `en` (default) or `th` — steers Gemini `systemInstruction` + grounded fallback, and biases WRRF toward dense retrieval when `th`. Speak TTS uses matching BCP-47 tags. Voice prefers **Gemini STT** (`GOOGLE_API_KEY`) via `POST /chat/transcribe`, else **OpenAI Whisper** (`OPENAI_API_KEY`), else browser Web Speech. After a successful transcript the UI auto-Asks GraphRAG (does not skip retrieval).
+Optional `locale`: `en` (default) or `th` — steers Gemini `systemInstruction` + grounded fallback, and biases WRRF toward dense retrieval when `th`. Optional `history` (up to 6 prior `{role,text}` turns) enables multi-turn context; **semantic cache is skipped** when history is non-empty. Speak TTS uses matching BCP-47 tags. Voice prefers **Gemini STT** (`GOOGLE_API_KEY`) via `POST /chat/transcribe`, else **OpenAI Whisper** (`OPENAI_API_KEY`), else browser Web Speech. After a successful transcript the UI auto-asks GraphRAG (does not skip retrieval).
 
-Early SSE `status` events (`looking_cache`, `retrieving`) arrive before cache/retrieval finishes so the UI can show progress. Query embedding is computed once and reused for semantic cache + dense retrieve; dense/sparse/graph channels run in parallel.
+Early SSE `status` events (`looking_cache`, `retrieving`) arrive before cache/retrieval finishes so the UI can show progress. Query embedding uses `RETRIEVAL_QUERY` once and is reused for semantic cache + dense retrieve; dense/sparse/graph channels run in parallel. Successful project sync invalidates the Redis semantic cache.
 
 ### Chat STT (Gemini / Whisper)
 
@@ -46,7 +46,7 @@ file=<webm/wav/mp3>, locale=th
 → { "text": "…", "provider": "gemini", "language": "th" }
 ```
 
-Provider priority: `GOOGLE_API_KEY` → Gemini (`GEMINI_STT_MODEL` or `GEMINI_MODEL` + audio `inline_data`); else `OPENAI_API_KEY` → Whisper. Shares the chat rate limit (5/min/IP). Returns **503** when neither key is set.
+Provider priority: `GOOGLE_API_KEY` → Gemini (`GEMINI_STT_MODEL` or `GEMINI_MODEL` + audio `inline_data`); else `OPENAI_API_KEY` → Whisper. Uses a **separate** STT rate limit (`STT_RATE_LIMIT_PER_MINUTE`, default 10/min/IP) so Voice does not consume Ask quota. Returns **503** when neither key is set.
 
 Event payload shapes (`data: {...}`):
 
@@ -56,9 +56,10 @@ Event payload shapes (`data: {...}`):
 | `meta` | `cached`, `sources` (`id`, `label`, `kind`, `score`, `channel`, `snippet`, optional `slug` for Project) | Stream start / cache hit |
 | `token` | `text` | Incremental answer chunk |
 | `done` | `answer`, `cached`, `sources` (same shape as meta) | Final answer |
-| `error` | `message`, `detail` | Stream failure |
+| `suggestions` | `items` (string[]) | Follow-up question chips (after `done`) |
+| `error` | `message`, `detail` (generic), optional `requestId` | Stream failure (no internal exception text) |
 
-Rate limit: **5 requests / minute / IP** (Redis sliding window + Nginx outer shield).  
+Rate limit: **5 chat requests / minute / IP** (Redis + Nginx outer shield); STT uses its own bucket.  
 HTTP **429** with `Retry-After: 60` and `X-RateLimit-Remaining: 0` when exceeded.  
 Successful streams include `X-RateLimit-Remaining`.
 

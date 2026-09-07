@@ -1,8 +1,8 @@
 # AI_Portfolio
 
-Enterprise-grade AI-powered personal portfolio monorepo — **Phases 1–8 complete**, plus polish (micro-interactions, deferred demos, **EN/TH** public UI).
+Enterprise-grade AI-powered personal portfolio monorepo — **Phases 1–8 complete**, plus polish (micro-interactions, deferred demos, **EN/TH**, UX + GraphRAG chat).
 
-GraphRAG chat, interactive knowledge graph, on-device YOLOv8 vision, and a full Admin CMS (projects, skills, media uploads on Docker volume, profile) behind a hardened Nginx edge.
+GraphRAG chat (multi-turn, markdown, follow-ups), interactive knowledge graph, on-device YOLOv8 vision, and a full Admin CMS (projects, skills, media uploads on Docker volume, profile) behind a hardened Nginx edge.
 
 ## Documentation
 
@@ -47,7 +47,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
 | http://localhost:18080/api/v1/health | Health |
 | http://localhost:18080/work/graph-rag-portfolio-platform | Seeded case study |
 | http://localhost:18080/graph | Knowledge graph |
-| http://localhost:18080/chat | GraphRAG (locale + Gemini STT Voice → Ask) |
+| http://localhost:18080/chat | GraphRAG (locale, history, markdown, follow-ups, Gemini STT Voice → Ask) |
 | http://localhost:18080/vision | Edge vision |
 | http://localhost:18080/admin/login | CMS login |
 | http://localhost:18080/admin | CMS hub (projects / skills / media / profile) |

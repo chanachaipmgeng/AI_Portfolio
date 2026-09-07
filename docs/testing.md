@@ -74,7 +74,8 @@ cd e2e && npm ci && npx playwright install chromium && \
 - [ ] `/` EN|TH toggle sets `html[lang]` and flips nav chrome; featured hover plays muted `previewVideoUrl` when present; high-contrast toggle sets `html[data-contrast=high]`
 - [ ] `/work/graph-rag-portfolio-platform` six beats visible; View-source has JSON-LD
 - [ ] `/graph` interactive; **Auto-Cluster** button visible; empty state if no nodes
-- [ ] `/chat` streams tokens; early status before first token; Project citation preview links to `/work/{slug}`; Voice (Gemini when `GOOGLE_API_KEY`, else Whisper/`OPENAI_API_KEY`, else Web Speech) auto-asks after transcript + Speak; `locale` sent with Ask; Thai Ask yields Thai script (or readable 429); 429 message readable in bubble; SSE error readable
+- [ ] `/chat` streams tokens; early status before first token; Stop aborts stream; safe markdown in assistant bubble; follow-up chips after `suggestions`; Project citation preview links to `/work/{slug}`; Voice (Gemini when `GOOGLE_API_KEY`, else Whisper/`OPENAI_API_KEY`, else Web Speech) auto-asks after transcript + Speak; `locale` (+ optional `history`) sent with Ask; Thai Ask yields Thai script (or readable 429); 429 message readable in bubble; SSE error readable
+- [ ] Public shell: mobile hamburger nav; skeleton loaders on home/work/graph/admin; Six-Beat evidence lightbox
 - [ ] `/vision` (Compose URL): camera, worker mode smooth, dropped frames rise under load; meters show COOP/COEP / SAB path; pose/both overlay modes available
 - [ ] `/admin`: login ? hub; projects sync badge PENDING?SYNCED; Retry on FAILED
 - [ ] `/admin`: chat feedback list; **Apply feedback policy** refreshes penalties (soft-reweight, not training)

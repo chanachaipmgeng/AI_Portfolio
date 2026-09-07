@@ -7,12 +7,11 @@ alwaysApply: false
 # Angular web (`apps/web`)
 
 - Standalone components, Signals, zoneless CD. Use `inject()`; avoid NgModules.
-- User-facing public strings: add keys to **both** `src/assets/i18n/en.json` and `th.json`; templates use `{{ 'key' | translate:locale.locale() }}` and inject `LocaleService`.
-- Do not translate Admin CMS or YOLO COCO class names. Keep brand / proper nouns as-is.
-- Chat stream body must include `locale: this.locale.locale()`. Voice/TTS langs: `locale.speechLang()` (`en-US`|`th-TH`).
-- Chat UX: handle SSE `status` (`looking_cache`|`retrieving`) before tokens; suggested chips and successful Voice STT **auto-Ask**; keep assistant bubble on 429 with retry copy; Project citations with `slug` link to `/work/{slug}`.
-- Voice: prefer server STT when `GET /chat/stt` `available` (`MediaRecorder` → `/chat/transcribe`); else Web Speech; do not hard-code Whisper provider name in UI.
-- Router: `withComponentInputBinding` + `withViewTransitions` (omit view transitions when `prefers-reduced-motion`).
-- Fonts: Fraunces + Sora on critical path; load Noto Sans Thai via `LocaleService` when locale is `th`.
-- Feature folders under `src/app/features/`; shared under `src/app/shared/`; APIs under `src/app/core/`.
-- Prefer existing Fraunces/Sora light editorial theme; no purple-on-white / dark cyan dashboard look.
+- User-facing strings (public **and** Admin chrome / runtime errors): add keys to **both** `src/assets/i18n/en.json` and `th.json`; templates use `{{ 'key' | translate:locale.locale() }}` and inject `LocaleService`. CMS project body text stays English.
+- Chat stream body: `{ question, locale, history? }` — send last ≤6 completed turns; track messages by `id`.
+- Chat UX: SSE `status` before tokens; safe markdown via `MarkdownPipe` (escape then limited markup); Stop uses `AbortController`; follow-up chips from SSE `suggestions`; citation chips highlight when label appears in answer; Project `slug` → `/work/{slug}`.
+- Voice/TTS: `locale.speechLang()`; prefer server STT when `GET /chat/stt` available; successful transcript **auto-Ask**; do not hard-code Whisper in UI.
+- Shell: hamburger nav under 720px; Ask AI FAB with mobile bottom padding; skeleton loaders instead of plain “Loading…”; Six-Beat evidence lightbox (Escape closes).
+- Router: `withComponentInputBinding` + `withViewTransitions` (omit when `prefers-reduced-motion`).
+- Fonts: Fraunces + Sora on critical path; Noto Sans Thai on demand for `th`.
+- Prefer existing light editorial theme; no purple-on-white / dark cyan dashboard look.

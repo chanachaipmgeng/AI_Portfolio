@@ -43,7 +43,7 @@ export class AdminLoginPage {
         this.router.navigateByUrl('/admin');
       },
       error: () => {
-        this.error.set('Invalid email or password.');
+        this.error.set(this.locale.t('admin.loginInvalid'));
         this.submitting.set(false);
       },
     });

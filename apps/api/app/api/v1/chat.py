@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_admin
-from app.core.rate_limit import allow_chat_request
+from app.core.rate_limit import allow_chat_request, allow_stt_request
 from app.core.semantic_cache import lookup_semantic_cache, store_semantic_cache
 from app.core.settings import get_settings
 from app.persistence.postgres.database import get_db
@@ -34,11 +34,21 @@ logger = logging.getLogger(__name__)
 SttProvider = Literal["gemini", "whisper", "none"]
 
 
+class ChatHistoryTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    text: str = Field(min_length=1, max_length=2000)
+
+
 class ChatRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
     locale: Literal["en", "th"] | None = Field(
         default=None,
         description="UI locale — guides reply language (en|th). Defaults to English.",
+    )
+    history: list[ChatHistoryTurn] = Field(
+        default_factory=list,
+        max_length=6,
+        description="Prior turns (newest last). Skips semantic cache when non-empty.",
     )
 
 
@@ -128,7 +138,7 @@ async def chat_transcribe(
 
     ip = _client_ip(request)
     request_id = getattr(request.state, "request_id", None)
-    allowed, _remaining = await allow_chat_request(ip)
+    allowed, _remaining = await allow_stt_request(ip)
     if not allowed:
         logger.warning(
             "Chat STT rate limit exceeded",
@@ -136,7 +146,7 @@ async def chat_transcribe(
         )
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Rate limit exceeded: max 5 chat requests per minute per IP",
+            detail="Rate limit exceeded: max STT requests per minute per IP",
             headers={"Retry-After": "60", "X-RateLimit-Remaining": "0"},
         )
 
@@ -269,12 +279,18 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
         )
 
     question = body.question.strip()
+    history = [{"role": turn.role, "text": turn.text.strip()} for turn in body.history]
+    use_cache = len(history) == 0
 
     async def event_generator() -> AsyncIterator[str]:
         try:
             yield _sse({"type": "status", "stage": "looking_cache"})
-            query_vec = await embed_text(question)
-            cached = await lookup_semantic_cache(question, body.locale, query_vec=query_vec)
+            query_vec = await embed_text(question, task_type="RETRIEVAL_QUERY")
+            cached = (
+                await lookup_semantic_cache(question, body.locale, query_vec=query_vec)
+                if use_cache
+                else None
+            )
 
             if cached:
                 answer = str(cached.get("answer") or "")
@@ -298,13 +314,13 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
             hits = await hybrid_retrieve(question, locale=body.locale, query_vec=query_vec)
             final_answer = ""
             final_sources: list = []
-            async for event in stream_answer(question, hits, body.locale):
+            async for event in stream_answer(question, hits, body.locale, history=history):
                 if event.get("type") == "done":
                     final_answer = str(event.get("answer") or "")
                     final_sources = list(event.get("sources") or [])
                 yield _sse(event)
 
-            if final_answer:
+            if final_answer and use_cache:
                 await store_semantic_cache(
                     question,
                     final_answer,
@@ -312,7 +328,7 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
                     body.locale,
                     embedding=query_vec,
                 )
-        except Exception as exc:  # noqa: BLE001
+        except Exception:  # noqa: BLE001
             logger.exception(
                 "Chat stream failed",
                 extra={
@@ -321,7 +337,14 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
                     "event": "chat_stream_error",
                 },
             )
-            yield _sse({"type": "error", "message": "Chat failed", "detail": str(exc)})
+            yield _sse(
+                {
+                    "type": "error",
+                    "message": "Chat failed",
+                    "detail": "An unexpected error occurred. Please try again.",
+                    "requestId": request_id,
+                }
+            )
 
     headers = {
         "Cache-Control": "no-cache",

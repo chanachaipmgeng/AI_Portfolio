@@ -6,14 +6,29 @@
       <span class="brand__mark" aria-hidden="true"></span>
       <span class="brand__name">{{ brand }}</span>
     </a>
-    <nav class="nav" [attr.aria-label]="'nav.primary' | translate:locale.locale()">
-      <a routerLink="/" fragment="architecture">{{ 'nav.architecture' | translate:locale.locale() }}</a>
-      <a routerLink="/" fragment="work">{{ 'nav.work' | translate:locale.locale() }}</a>
-      <a routerLink="/" fragment="contact">{{ 'nav.contact' | translate:locale.locale() }}</a>
-      <a routerLink="/graph" routerLinkActive="is-active">{{ 'nav.graph' | translate:locale.locale() }}</a>
-      <a routerLink="/chat" routerLinkActive="is-active">{{ 'nav.chat' | translate:locale.locale() }}</a>
-      <a routerLink="/vision" routerLinkActive="is-active">{{ 'nav.vision' | translate:locale.locale() }}</a>
-      <a routerLink="/admin" routerLinkActive="is-active">{{ 'nav.admin' | translate:locale.locale() }}</a>
+    <button
+      type="button"
+      class="nav-toggle"
+      [attr.aria-expanded]="navOpen()"
+      [attr.aria-controls]="'primary-nav'"
+      [attr.aria-label]="'nav.menu' | translate:locale.locale()"
+      (click)="toggleNav()"
+    >
+      <span class="nav-toggle__bars" aria-hidden="true"></span>
+    </button>
+    <nav
+      id="primary-nav"
+      class="nav"
+      [class.nav--open]="navOpen()"
+      [attr.aria-label]="'nav.primary' | translate:locale.locale()"
+    >
+      <a routerLink="/" fragment="architecture" (click)="closeNav()">{{ 'nav.architecture' | translate:locale.locale() }}</a>
+      <a routerLink="/" fragment="work" (click)="closeNav()">{{ 'nav.work' | translate:locale.locale() }}</a>
+      <a routerLink="/" fragment="contact" (click)="closeNav()">{{ 'nav.contact' | translate:locale.locale() }}</a>
+      <a routerLink="/graph" routerLinkActive="is-active" (click)="closeNav()">{{ 'nav.graph' | translate:locale.locale() }}</a>
+      <a routerLink="/chat" routerLinkActive="is-active" (click)="closeNav()">{{ 'nav.chat' | translate:locale.locale() }}</a>
+      <a routerLink="/vision" routerLinkActive="is-active" (click)="closeNav()">{{ 'nav.vision' | translate:locale.locale() }}</a>
+      <a routerLink="/admin" routerLinkActive="is-active" (click)="closeNav()">{{ 'nav.admin' | translate:locale.locale() }}</a>
       <div class="lang-toggle" role="group" [attr.aria-label]="'nav.langGroup' | translate:locale.locale()">
         <button
           type="button"

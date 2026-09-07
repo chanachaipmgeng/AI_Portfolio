@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 import { LocaleService } from '../../core/locale.service';
+import { MarkdownPipe } from '../../core/markdown.pipe';
 import { TranslatePipe } from '../../core/translate.pipe';
 
 interface ChatSource {
@@ -16,12 +17,13 @@ interface ChatSource {
 }
 
 interface ChatMessage {
-  id?: string;
+  id: string;
   role: 'user' | 'assistant';
   text: string;
   question?: string;
   cached?: boolean;
   sources?: ChatSource[];
+  suggestions?: string[];
   feedback?: 'up' | 'down' | null;
   done?: boolean;
 }
@@ -59,7 +61,7 @@ function createSpeechRecognition(): SpeechRecognitionLike | null {
 @Component({
   selector: 'app-chat-page',
   standalone: true,
-  imports: [FormsModule, TranslatePipe, RouterLink],
+  imports: [FormsModule, TranslatePipe, RouterLink, MarkdownPipe],
   templateUrl: './chat.page.html',
   styleUrl: './chat.page.scss',
 })
@@ -111,6 +113,8 @@ export class ChatPage implements OnDestroy {
   private sttMaxBytes = 4 * 1024 * 1024;
   /** When true, Web Speech onend must not auto-Ask (abort / Ask already started). */
   private suppressVoiceAutoAsk = false;
+  private streamAbort: AbortController | null = null;
+  private activeAssistantId: string | null = null;
 
   constructor() {
     void this.resolveSttEngine();
@@ -129,6 +133,7 @@ export class ChatPage implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.stopStreaming();
     this.stopListening(true);
     this.stopSpeaking();
   }
@@ -153,6 +158,27 @@ export class ChatPage implements OnDestroy {
     void this.ask();
   }
 
+  stopStreaming(): void {
+    if (this.streamAbort) {
+      this.streamAbort.abort();
+      this.streamAbort = null;
+    }
+    if (this.streaming()) {
+      this.streaming.set(false);
+      this.streamStage.set(null);
+      const id = this.activeAssistantId;
+      if (id) {
+        const msg = this.messages().find((m) => m.id === id);
+        if (msg && !msg.text.trim()) {
+          this.messages.update((items) => items.filter((m) => m.id !== id));
+        } else if (msg) {
+          this.patchMessage(id, { done: true });
+        }
+      }
+      this.activeAssistantId = null;
+    }
+  }
+
   async ask(): Promise<void> {
     this.suppressVoiceAutoAsk = true;
     this.stopListening(true);
@@ -166,39 +192,52 @@ export class ChatPage implements OnDestroy {
     this.rateLimited.set(false);
     this.previewSourceId.set(null);
     this.streamStage.set(null);
-    this.messages.update((items) => [...items, { role: 'user', text: q }]);
+
+    const history = this.buildHistoryPayload();
+    const userId = crypto.randomUUID();
     const assistantId = crypto.randomUUID();
+    this.activeAssistantId = assistantId;
     this.messages.update((items) => [
       ...items,
+      { id: userId, role: 'user', text: q },
       {
         id: assistantId,
         role: 'assistant',
         text: '',
         question: q,
         sources: [],
+        suggestions: [],
         feedback: null,
         done: false,
       },
     ]);
     this.streaming.set(true);
 
+    const abort = new AbortController();
+    this.streamAbort = abort;
+
     try {
       const response = await fetch('/api/v1/chat/stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
-        body: JSON.stringify({ question: q, locale: this.locale.locale() }),
+        body: JSON.stringify({
+          question: q,
+          locale: this.locale.locale(),
+          history,
+        }),
+        signal: abort.signal,
       });
 
       if (response.status === 429) {
         this.rateLimited.set(true);
         this.error.set(this.locale.t('chat.rateLimit'));
-        this.patchAssistant({ text: this.locale.t('chat.rateLimit'), done: true });
+        this.patchMessage(assistantId, { text: this.locale.t('chat.rateLimit'), done: true });
         return;
       }
 
       if (!response.ok || !response.body) {
         this.error.set(await this.friendlyHttpError(response));
-        this.dropEmptyAssistant();
+        this.dropAssistantIfEmpty(assistantId);
         return;
       }
 
@@ -234,6 +273,7 @@ export class ChatPage implements OnDestroy {
             sources?: ChatSource[];
             answer?: string;
             message?: string;
+            items?: string[];
           };
           try {
             payload = JSON.parse(line.slice(5).trim());
@@ -246,43 +286,52 @@ export class ChatPage implements OnDestroy {
           } else if (payload.type === 'meta') {
             cached = !!payload.cached;
             sources = payload.sources ?? [];
-            this.patchAssistant({ cached, sources });
+            this.patchMessage(assistantId, { cached, sources });
           } else if (payload.type === 'token' && payload.text) {
             this.streamStage.set(null);
-            this.appendAssistantToken(payload.text);
+            this.appendAssistantToken(assistantId, payload.text);
           } else if (payload.type === 'done') {
             this.streamStage.set(null);
             cached = !!payload.cached || cached;
             sources = payload.sources ?? sources;
             if (payload.answer) {
-              this.patchAssistant({ text: payload.answer, cached, sources, done: true });
+              this.patchMessage(assistantId, { text: payload.answer, cached, sources, done: true });
             } else {
-              this.patchAssistant({ cached, sources, done: true });
+              this.patchMessage(assistantId, { cached, sources, done: true });
             }
+          } else if (payload.type === 'suggestions' && payload.items?.length) {
+            this.patchMessage(assistantId, { suggestions: payload.items.slice(0, 3) });
           } else if (payload.type === 'error') {
             sawError = true;
             this.streamStage.set(null);
             this.error.set(this.locale.t('chat.streamError'));
-            this.dropEmptyAssistant();
+            this.dropAssistantIfEmpty(assistantId);
           }
         }
       }
 
       if (!sawError) {
-        const last = this.messages().at(-1);
-        if (last?.role === 'assistant' && !last.text.trim()) {
+        const last = this.messages().find((m) => m.id === assistantId);
+        if (last && !last.text.trim()) {
           this.error.set(this.locale.t('chat.noAnswer'));
-          this.dropEmptyAssistant();
-        } else if (last?.role === 'assistant') {
-          this.patchAssistant({ done: true });
+          this.dropAssistantIfEmpty(assistantId);
+        } else if (last) {
+          this.patchMessage(assistantId, { done: true });
         }
       }
-    } catch {
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return;
+      }
       this.error.set(this.locale.t('chat.unreachable'));
-      this.dropEmptyAssistant();
+      this.dropAssistantIfEmpty(assistantId);
     } finally {
+      if (this.streamAbort === abort) {
+        this.streamAbort = null;
+      }
       this.streamStage.set(null);
       this.streaming.set(false);
+      this.activeAssistantId = null;
     }
   }
 
@@ -367,6 +416,26 @@ export class ChatPage implements OnDestroy {
       return null;
     }
     return `/work/${source.slug.trim()}`;
+  }
+
+  sourceCited(message: ChatMessage, source: ChatSource): boolean {
+    const text = message.text.toLowerCase();
+    const label = source.label.trim().toLowerCase();
+    if (!label) {
+      return false;
+    }
+    return text.includes(label) || text.includes(`(${source.kind.toLowerCase()}: ${label})`);
+  }
+
+  private buildHistoryPayload(): { role: 'user' | 'assistant'; text: string }[] {
+    const done = this.messages().filter(
+      (m) => (m.role === 'user' && m.text.trim()) || (m.role === 'assistant' && m.done && m.text.trim()),
+    );
+    const turns = done.slice(-6).map((m) => ({
+      role: m.role,
+      text: m.text.slice(0, 1500),
+    }));
+    return turns;
   }
 
   private async resolveSttEngine(): Promise<void> {
@@ -486,7 +555,6 @@ export class ChatPage implements OnDestroy {
         return;
       }
       if (res.status === 503) {
-        // Key removed at runtime — fall back once.
         this.sttEngine.set(createSpeechRecognition() ? 'webspeech' : 'none');
         this.error.set(this.locale.t('chat.sttUnavailable'));
         this.micState.set(this.sttEngine() === 'none' ? 'unsupported' : 'idle');
@@ -648,43 +716,23 @@ export class ChatPage implements OnDestroy {
     return this.locale.t('chat.requestFailed', { status: response.status });
   }
 
-  private dropEmptyAssistant(): void {
+  private dropAssistantIfEmpty(id: string): void {
     this.messages.update((items) => {
-      const copy = [...items];
-      if (copy.at(-1)?.role === 'assistant' && !copy.at(-1)?.text) {
-        copy.pop();
+      const msg = items.find((m) => m.id === id);
+      if (msg && !msg.text.trim()) {
+        return items.filter((m) => m.id !== id);
       }
-      return copy;
+      return items;
     });
   }
 
-  private appendAssistantToken(token: string): void {
-    this.messages.update((items) => {
-      const copy = [...items];
-      const last = copy[copy.length - 1];
-      if (!last || last.role !== 'assistant') {
-        return copy;
-      }
-      copy[copy.length - 1] = { ...last, text: last.text + token };
-      return copy;
-    });
-  }
-
-  private patchAssistant(patch: Partial<ChatMessage>): void {
-    this.messages.update((items) => {
-      const copy = [...items];
-      const last = copy[copy.length - 1];
-      if (!last || last.role !== 'assistant') {
-        return copy;
-      }
-      copy[copy.length - 1] = { ...last, ...patch };
-      return copy;
-    });
+  private appendAssistantToken(id: string, token: string): void {
+    this.messages.update((items) =>
+      items.map((m) => (m.id === id && m.role === 'assistant' ? { ...m, text: m.text + token } : m)),
+    );
   }
 
   private patchMessage(id: string, patch: Partial<ChatMessage>): void {
-    this.messages.update((items) =>
-      items.map((m) => (m.id === id ? { ...m, ...patch } : m)),
-    );
+    this.messages.update((items) => items.map((m) => (m.id === id ? { ...m, ...patch } : m)));
   }
 }

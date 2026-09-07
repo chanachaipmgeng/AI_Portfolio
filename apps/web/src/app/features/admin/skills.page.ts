@@ -32,7 +32,7 @@ export class AdminSkillsPage implements OnInit {
   reload(): void {
     this.adminApi.listSkills().subscribe({
       next: (res) => this.skills.set(res.items),
-      error: () => this.error.set('Failed to load skills.'),
+      error: () => this.error.set(this.locale.t('admin.loadSkillsFailed')),
     });
   }
 
@@ -66,7 +66,7 @@ export class AdminSkillsPage implements OnInit {
         this.cancelEdit();
         this.reload();
       },
-      error: () => this.error.set('Save skill failed.'),
+      error: () => this.error.set(this.locale.t('admin.saveSkillFailed')),
     });
   }
 
@@ -78,7 +78,9 @@ export class AdminSkillsPage implements OnInit {
       next: () => this.reload(),
       error: (err) => {
         const detail = err?.error?.detail;
-        this.error.set(typeof detail === 'string' ? detail : 'Delete failed (maybe still linked).');
+        this.error.set(
+          typeof detail === 'string' ? detail : this.locale.t('admin.deleteLinkedFailed'),
+        );
       },
     });
   }

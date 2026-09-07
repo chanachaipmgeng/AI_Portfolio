@@ -14,7 +14,8 @@
     "contrastHigh": "Contrast: high",
     "langEn": "EN",
     "langTh": "TH",
-    "langGroup": "Language"
+    "langGroup": "Language",
+    "menu": "Open menu"
   },
   "common": {
     "email": "Email",
@@ -127,6 +128,8 @@
     "requestFailed": "Chat request failed ({{status}}). Please try again.",
     "suggestedAria": "Suggested questions",
     "openCaseStudy": "Open case study",
+    "followUpsAria": "Follow-up questions",
+    "stopStream": "Stop",
     "suggestedPrompts": [
       "Summarize core experience and skills",
       "How do Face Scan and vision pipelines work?",
@@ -161,7 +164,8 @@
     "community": "community {{id}}",
     "projects": "Projects",
     "focusProject": "Focus {{label}}",
-    "fitView": "Fit view"
+    "fitView": "Fit view",
+    "loadError": "Unable to load graph workspace from the API."
   },
   "vision": {
     "eyebrow": "Edge computer vision",
@@ -194,7 +198,11 @@
     "sab": "SAB path",
     "sabOn": "on",
     "sabFallback": "fallback",
-    "hint": "Dropped frames mean the previous inference is still running — adaptive drop prevents memory pile-up. SAB needs Compose COOP/COEP (not bare ng serve)."
+    "hint": "Dropped frames mean the previous inference is still running — adaptive drop prevents memory pile-up. SAB needs Compose COOP/COEP (not bare ng serve).",
+    "statusReady": "Ready — start the camera when you want detections.",
+    "statusRunning": "Camera running ({{mode}}).",
+    "statusStopped": "Stopped.",
+    "statusCameraDenied": "Camera permission denied or unavailable."
   },
   "sixBeat": {
     "eyebrow": "Case study",
@@ -204,7 +212,10 @@
     "results": "3. Quantified results",
     "method": "4. Methodology",
     "evidence": "5. Evidence",
-    "lessons": "6. Lessons learned"
+    "lessons": "6. Lessons learned",
+    "openEvidence": "Enlarge evidence: {{title}}",
+    "lightboxAria": "Evidence preview",
+    "closeLightbox": "Close"
   },
   "caseStudy": {
     "crumb": "Breadcrumb",
@@ -262,6 +273,27 @@
     "saveSync": "Save & sync",
     "loadSkillsFailed": "Failed to load skills.",
     "loadFailed": "Failed to load data.",
+    "loadProjectsFailed": "Failed to load projects.",
+    "loadMediaFailed": "Failed to load media.",
+    "loadProfileFailed": "Failed to load profile.",
+    "loadProjectFailed": "Failed to load project.",
+    "loadSyncLogsFailed": "Could not load sync logs.",
+    "saveFailed": "Save failed.",
+    "retryFailed": "Retry failed.",
+    "deleteFailed": "Delete failed.",
+    "deleteLinkedFailed": "Delete failed (maybe still linked).",
+    "deleteReferencedFailed": "Delete failed (still referenced?).",
+    "uploadFailed": "Upload failed.",
+    "coverUploaded": "Cover uploaded.",
+    "coverUploadFailed": "Cover upload failed.",
+    "evidenceUploaded": "Evidence image uploaded.",
+    "evidenceUploadFailed": "Evidence upload failed.",
+    "savedSync": "Saved — sync {{status}}",
+    "retryQueued": "Retry queued — {{status}}",
+    "syncStatus": "Sync {{status}}",
+    "profileSaved": "Profile saved.",
+    "saveSkillFailed": "Save skill failed.",
+    "loginInvalid": "Invalid email or password.",
     "loading": "Loading…",
     "edit": "Edit",
     "delete": "Delete",

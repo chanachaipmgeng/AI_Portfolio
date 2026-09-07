@@ -14,7 +14,8 @@
     "contrastHigh": "คอนทราสต์: สูง",
     "langEn": "EN",
     "langTh": "TH",
-    "langGroup": "ภาษา"
+    "langGroup": "ภาษา",
+    "menu": "เปิดเมนู"
   },
   "common": {
     "email": "อีเมล",
@@ -127,11 +128,13 @@
     "requestFailed": "คำขอแชทล้มเหลว ({{status}}) โปรดลองใหม่",
     "suggestedAria": "คำถามแนะนำ",
     "openCaseStudy": "เปิดเคสสตั๊ด",
+    "followUpsAria": "คำถามต่อเนื่อง",
+    "stopStream": "หยุด",
     "suggestedPrompts": [
       "สรุปประสบการณ์และทักษะหลัก",
       "ระบบ Face Scan และ Vision ทำงานอย่างไร",
       "ผลงานระบบระดับ Enterprise ที่ผ่านมา",
-      "สนใจติดต่องานที่ปรึกษา"
+      "GraphRAG เชื่อมทักษะกับโปรเจกต์อย่างไร"
     ]
   },
   "graph": {
@@ -161,7 +164,8 @@
     "community": "ชุมชน {{id}}",
     "projects": "โปรเจกต์",
     "focusProject": "โฟกัส {{label}}",
-    "fitView": "จัดมุมมอง"
+    "fitView": "จัดมุมมอง",
+    "loadError": "โหลดพื้นที่ทำงานกราฟจาก API ไม่สำเร็จ"
   },
   "vision": {
     "eyebrow": "คอมพิวเตอร์วิชันที่ขอบ",
@@ -194,7 +198,11 @@
     "sab": "เส้นทาง SAB",
     "sabOn": "เปิด",
     "sabFallback": "สำรอง",
-    "hint": "เฟรมทิ้งหมายถึงอินเฟอเรนซ์ก่อนหน้ายังวิ่ง — การทิ้งแบบปรับตัวกันหน่วยความจำล้น SAB ต้องมี COOP/COEP ของ Compose (ไม่ใช่ ng serve เปล่า)"
+    "hint": "เฟรมทิ้งหมายถึงอินเฟอเรนซ์ก่อนหน้ายังวิ่ง — การทิ้งแบบปรับตัวกันหน่วยความจำล้น SAB ต้องมี COOP/COEP ของ Compose (ไม่ใช่ ng serve เปล่า)",
+    "statusReady": "พร้อม — เปิดกล้องเมื่อต้องการตรวจจับ",
+    "statusRunning": "กล้องทำงาน ({{mode}})",
+    "statusStopped": "หยุดแล้ว",
+    "statusCameraDenied": "ไม่อนุญาตกล้องหรือใช้กล้องไม่ได้"
   },
   "sixBeat": {
     "eyebrow": "เคสสตั๊ด",
@@ -204,7 +212,10 @@
     "results": "3. ผลลัพธ์เชิงปริมาณ",
     "method": "4. วิธีการ",
     "evidence": "5. หลักฐาน",
-    "lessons": "6. บทเรียนที่ได้"
+    "lessons": "6. บทเรียนที่ได้",
+    "openEvidence": "ขยายหลักฐาน: {{title}}",
+    "lightboxAria": "ดูหลักฐานแบบเต็ม",
+    "closeLightbox": "ปิด"
   },
   "caseStudy": {
     "crumb": "เส้นทางหน้า",
@@ -262,6 +273,27 @@
     "saveSync": "บันทึกและซิงก์",
     "loadSkillsFailed": "โหลดทักษะไม่สำเร็จ",
     "loadFailed": "โหลดข้อมูลไม่สำเร็จ",
+    "loadProjectsFailed": "โหลดโปรเจกต์ไม่สำเร็จ",
+    "loadMediaFailed": "โหลดมีเดียไม่สำเร็จ",
+    "loadProfileFailed": "โหลดโปรไฟล์ไม่สำเร็จ",
+    "loadProjectFailed": "โหลดโปรเจกต์ไม่สำเร็จ",
+    "loadSyncLogsFailed": "โหลดบันทึกซิงก์ไม่สำเร็จ",
+    "saveFailed": "บันทึกไม่สำเร็จ",
+    "retryFailed": "ลองใหม่ไม่สำเร็จ",
+    "deleteFailed": "ลบไม่สำเร็จ",
+    "deleteLinkedFailed": "ลบไม่สำเร็จ (อาจยังถูกอ้างอิง)",
+    "deleteReferencedFailed": "ลบไม่สำเร็จ (ยังถูกอ้างอิงอยู่?)",
+    "uploadFailed": "อัปโหลดไม่สำเร็จ",
+    "coverUploaded": "อัปโหลดปกแล้ว",
+    "coverUploadFailed": "อัปโหลดปกไม่สำเร็จ",
+    "evidenceUploaded": "อัปโหลดรูปหลักฐานแล้ว",
+    "evidenceUploadFailed": "อัปโหลดหลักฐานไม่สำเร็จ",
+    "savedSync": "บันทึกแล้ว — ซิงก์ {{status}}",
+    "retryQueued": "คิวลองใหม่ — {{status}}",
+    "syncStatus": "ซิงก์ {{status}}",
+    "profileSaved": "บันทึกโปรไฟล์แล้ว",
+    "saveSkillFailed": "บันทึกทักษะไม่สำเร็จ",
+    "loginInvalid": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
     "loading": "กำลังโหลด…",
     "edit": "แก้ไข",
     "delete": "ลบ",

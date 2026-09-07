@@ -107,7 +107,7 @@ async def dense_retrieve(
     *,
     query_vec: list[float] | None = None,
 ) -> list[RetrievalHit]:
-    vec = query_vec if query_vec is not None else await embed_text(question)
+    vec = query_vec if query_vec is not None else await embed_text(question, task_type="RETRIEVAL_QUERY")
     try:
         hits = await _dense_retrieve_vector_index(vec, limit=limit)
         if hits:

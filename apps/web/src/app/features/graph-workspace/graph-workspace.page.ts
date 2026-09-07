@@ -103,7 +103,7 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
         this.loading.set(false);
       },
       error: () => {
-        this.error.set('Unable to load graph workspace from the API.');
+        this.error.set(this.locale.t('graph.loadError'));
         this.empty.set(false);
         this.loading.set(false);
       },

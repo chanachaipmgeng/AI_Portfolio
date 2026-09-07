@@ -32,36 +32,49 @@ def embedding_dimensions() -> int:
     return GOOGLE_EMBEDDING_DIM if embedding_provider() == "google" else LOCAL_EMBEDDING_DIM
 
 
-async def embed_text(text: str) -> list[float]:
+async def embed_text(
+    text: str,
+    *,
+    task_type: str = "RETRIEVAL_DOCUMENT",
+) -> list[float]:
     """Embed a single string with the configured provider."""
-    vectors = await embed_texts([text])
+    vectors = await embed_texts([text], task_type=task_type)
     return vectors[0]
 
 
-async def embed_texts(texts: list[str]) -> list[list[float]]:
+async def embed_texts(
+    texts: list[str],
+    *,
+    task_type: str = "RETRIEVAL_DOCUMENT",
+) -> list[list[float]]:
     if not texts:
         return []
     provider = embedding_provider()
     if provider == "google":
         try:
-            return await _embed_google(texts)
+            return await _embed_google(texts, task_type=task_type)
         except Exception:  # noqa: BLE001
             logger.exception("Google embeddings failed; falling back to local hashing")
     return [embed_text_local(t) for t in texts]
 
 
-async def _embed_google(texts: list[str]) -> list[list[float]]:
+async def _embed_google(
+    texts: list[str],
+    *,
+    task_type: str = "RETRIEVAL_DOCUMENT",
+) -> list[list[float]]:
     settings = get_settings()
     api_key = settings.google_api_key
     model = settings.embedding_model or GOOGLE_EMBEDDING_MODEL
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:batchEmbedContents"
     # batchEmbedContents expects requests[] each with model + content
+    resolved_task = task_type if task_type in {"RETRIEVAL_DOCUMENT", "RETRIEVAL_QUERY"} else "RETRIEVAL_DOCUMENT"
     payload = {
         "requests": [
             {
                 "model": f"models/{model}",
                 "content": {"parts": [{"text": text or " "}]},
-                "taskType": "RETRIEVAL_DOCUMENT",
+                "taskType": resolved_task,
                 # Keep 768-d to match existing Neo4j vector indexes.
                 "outputDimensionality": GOOGLE_EMBEDDING_DIM,
             }

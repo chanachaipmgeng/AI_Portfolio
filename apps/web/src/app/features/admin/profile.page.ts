@@ -55,7 +55,7 @@ export class AdminProfilePage implements OnInit {
   ngOnInit(): void {
     this.adminApi.getProfile().subscribe({
       next: (profile) => this.patch(profile),
-      error: () => this.error.set('Failed to load profile.'),
+      error: () => this.error.set(this.locale.t('admin.loadProfileFailed')),
     });
   }
 
@@ -129,11 +129,11 @@ export class AdminProfilePage implements OnInit {
     };
     this.adminApi.saveProfile(body).subscribe({
       next: () => {
-        this.status.set('Profile saved.');
+        this.status.set(this.locale.t('admin.profileSaved'));
         this.saving.set(false);
       },
       error: () => {
-        this.error.set('Save failed.');
+        this.error.set(this.locale.t('admin.saveFailed'));
         this.saving.set(false);
       },
     });

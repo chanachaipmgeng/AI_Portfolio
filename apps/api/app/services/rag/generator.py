@@ -3,17 +3,20 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 from collections.abc import AsyncIterator
 from typing import Any, Literal
 
 import httpx
 
 from app.core.settings import get_settings
+from app.services.gemini_models import gemini_model_cascade
 from app.services.rag.hybrid import RetrievalHit
 
 logger = logging.getLogger(__name__)
 
 ChatLocale = Literal["en", "th"]
+HistoryTurn = dict[str, str]
 
 
 def _normalize_locale(locale: str | None) -> ChatLocale:
@@ -37,7 +40,9 @@ def _system_instruction(locale: ChatLocale) -> str:
             "ใช้ทับศัพท์ภาษาอังกฤษตามมาตรฐานสากล\n"
             "3. อ้างอิงเฉพาะ Context จาก GraphRAG ที่ให้มาเท่านั้น "
             "ห้ามคาดเดาหรือสร้างข้อเท็จจริงที่ไม่อยู่ใน Context\n"
-            "4. ถ้า Context ไม่พอ ให้บอกว่าขาดอะไรอย่างสุภาพ อย่าแต่งเติม"
+            "4. เมื่ออ้างโปรเจกต์ ทักษะ หรือโปรไฟล์ ให้ใส่ชื่อแหล่งในวงเล็บหรือประโยค "
+            "เช่น (Project: …) หรือ (Skill: …) ให้ตรงกับป้ายใน Context\n"
+            "5. ถ้า Context ไม่พอ ให้บอกว่าขาดอะไรอย่างสุภาพ อย่าแต่งเติม"
         )
     return (
         "You are the AI assistant for Chanachai Otepim's portfolio "
@@ -50,7 +55,9 @@ def _system_instruction(locale: ChatLocale) -> str:
         "2. Keep technical terms (Signals, Zoneless, WebGPU, GraphRAG, Latency, Neo4j) "
         "in their common English forms.\n"
         "3. Answer ONLY from the provided GraphRAG Context. Do not invent facts.\n"
-        "4. If Context is insufficient, say what is missing — do not fabricate."
+        "4. When you rely on a project, skill, or profile node, cite its Context label "
+        "inline, e.g. (Project: …) or (Skill: …).\n"
+        "5. If Context is insufficient, say what is missing — do not fabricate."
     )
 
 
@@ -162,31 +169,148 @@ def build_grounded_fallback(
     return "\n".join(lines)
 
 
-# Prefer configured model, then lite/latest aliases that often remain callable on AI Studio keys.
-_CHAT_MODEL_FALLBACKS = (
-    "gemini-flash-latest",
-    "gemini-flash-lite-latest",
-    "gemini-2.5-flash-lite",
-    "gemini-2.5-flash",
-    "gemini-2.0-flash",
-)
+def _normalize_history(history: list[HistoryTurn] | None) -> list[HistoryTurn]:
+    if not history:
+        return []
+    cleaned: list[HistoryTurn] = []
+    for turn in history[-6:]:
+        role = (turn.get("role") or "").strip().lower()
+        text = (turn.get("text") or "").strip()
+        if role not in ("user", "assistant") or not text:
+            continue
+        cleaned.append({"role": role, "text": text[:1500]})
+    return cleaned
 
 
-def _chat_models(primary: str) -> list[str]:
-    ordered: list[str] = []
-    for name in (primary.strip(), *_CHAT_MODEL_FALLBACKS):
-        if name and name not in ordered:
-            ordered.append(name)
-    return ordered
+def _build_contents(
+    question: str,
+    hits: list[RetrievalHit],
+    history: list[HistoryTurn],
+) -> list[dict[str, Any]]:
+    context = "\n\n".join(f"[{h.kind}] {h.label}: {h.text}" for h in hits) or "No graph context."
+    contents: list[dict[str, Any]] = []
+    for turn in history:
+        contents.append(
+            {
+                "role": "user" if turn["role"] == "user" else "model",
+                "parts": [{"text": turn["text"]}],
+            }
+        )
+    contents.append(
+        {
+            "role": "user",
+            "parts": [{"text": f"Context:\n{context}\n\nQuestion: {question}"}],
+        }
+    )
+    return contents
+
+
+def _fallback_suggestions(hits: list[RetrievalHit], locale: ChatLocale) -> list[str]:
+    projects = [h.label for h in hits if h.kind == "Project"][:2]
+    skills = [h.label for h in hits if h.kind == "Skill"][:2]
+    if locale == "th":
+        out: list[str] = []
+        if projects:
+            out.append(f"เล่าบทบาทในโปรเจกต์ {projects[0]} แบบละเอียด")
+        if skills:
+            out.append(f"{skills[0]} ถูกใช้ในงานใดบ้าง")
+        out.append("สรุป trade-off สถาปัตยกรรมที่สำคัญ")
+        return out[:3]
+    out = []
+    if projects:
+        out.append(f"Walk through the role in {projects[0]}")
+    if skills:
+        out.append(f"Where was {skills[0]} applied?")
+    out.append("What architecture trade-offs matter most?")
+    return out[:3]
+
+
+async def suggest_followups(
+    question: str,
+    answer: str,
+    hits: list[RetrievalHit],
+    locale: str | None = None,
+) -> list[str]:
+    lang = _normalize_locale(locale)
+    settings = get_settings()
+    if not settings.google_api_key:
+        return _fallback_suggestions(hits, lang)
+
+    labels = ", ".join(f"{h.kind}:{h.label}" for h in hits[:6]) or "portfolio"
+    prompt = (
+        "Suggest 3 short follow-up questions a recruiter might ask next about this portfolio. "
+        f"Reply language: {'Thai' if lang == 'th' else 'English'}. "
+        "Return ONLY a JSON array of 3 strings. No markdown.\n"
+        f"Sources: {labels}\n"
+        f"Q: {question[:500]}\n"
+        f"A: {answer[:800]}"
+    )
+    body = {
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 220},
+    }
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        for candidate in gemini_model_cascade(settings.gemini_model):
+            url = (
+                f"https://generativelanguage.googleapis.com/v1beta/models/{candidate}"
+                f":generateContent"
+            )
+            try:
+                response = await client.post(
+                    url,
+                    json=body,
+                    headers={"x-goog-api-key": settings.google_api_key},
+                )
+            except httpx.HTTPError:
+                continue
+            if response.status_code >= 400:
+                continue
+            try:
+                data = response.json()
+            except json.JSONDecodeError:
+                continue
+            text = ""
+            for cand in data.get("candidates", []):
+                for part in cand.get("content", {}).get("parts", []):
+                    if part.get("text"):
+                        text += part["text"]
+            suggestions = _parse_suggestions(text)
+            if suggestions:
+                return suggestions
+    return _fallback_suggestions(hits, lang)
+
+
+def _parse_suggestions(raw: str) -> list[str]:
+    text = (raw or "").strip()
+    if not text:
+        return []
+    try:
+        data = json.loads(text)
+        if isinstance(data, list):
+            return [str(item).strip() for item in data if str(item).strip()][:3]
+    except json.JSONDecodeError:
+        pass
+    match = re.search(r"\[[\s\S]*\]", text)
+    if match:
+        try:
+            data = json.loads(match.group(0))
+            if isinstance(data, list):
+                return [str(item).strip() for item in data if str(item).strip()][:3]
+        except json.JSONDecodeError:
+            pass
+    lines = [re.sub(r"^[\-\*\d\.\)\s]+", "", line).strip() for line in text.splitlines()]
+    return [line for line in lines if line][:3]
 
 
 async def stream_answer(
     question: str,
     hits: list[RetrievalHit],
     locale: str | None = None,
+    history: list[HistoryTurn] | None = None,
 ) -> AsyncIterator[dict[str, Any]]:
     lang = _normalize_locale(locale)
     sources = _sources_payload(hits)
+    turns = _normalize_history(history)
     yield {"type": "meta", "cached": False, "sources": sources}
 
     settings = get_settings()
@@ -197,17 +321,20 @@ async def stream_answer(
             settings.google_api_key,
             settings.gemini_model,
             lang,
+            turns,
         ):
             yield event
         return
 
     answer = build_grounded_fallback(question, hits, lang)
-    # Simulate token streaming for UX without an API key
     chunk_size = 24
     for i in range(0, len(answer), chunk_size):
         yield {"type": "token", "text": answer[i : i + chunk_size]}
         await asyncio.sleep(0.012)
     yield {"type": "done", "answer": answer, "cached": False, "sources": sources}
+    suggestions = _fallback_suggestions(hits, lang)
+    if suggestions:
+        yield {"type": "suggestions", "items": suggestions}
 
 
 async def _stream_gemini(
@@ -216,17 +343,16 @@ async def _stream_gemini(
     api_key: str,
     model: str,
     locale: ChatLocale = "en",
+    history: list[HistoryTurn] | None = None,
 ) -> AsyncIterator[dict[str, Any]]:
-    context = "\n\n".join(f"[{h.kind}] {h.label}: {h.text}" for h in hits) or "No graph context."
-    user_prompt = f"Context:\n{context}\n\nQuestion: {question}"
     body = {
         "systemInstruction": {"parts": [{"text": _system_instruction(locale)}]},
-        "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+        "contents": _build_contents(question, hits, history or []),
         "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1200},
     }
     answer_parts: list[str] = []
     async with httpx.AsyncClient(timeout=60.0) as client:
-        for candidate in _chat_models(model):
+        for candidate in gemini_model_cascade(model):
             retried_429 = False
             while True:
                 url = (
@@ -295,8 +421,16 @@ async def _stream_gemini(
                         "cached": False,
                         "sources": _sources_payload(hits),
                     }
+                    try:
+                        suggestions = await asyncio.wait_for(
+                            suggest_followups(question, answer, hits, locale),
+                            timeout=3.5,
+                        )
+                    except TimeoutError:
+                        suggestions = _fallback_suggestions(hits, locale)
+                    if suggestions:
+                        yield {"type": "suggestions", "items": suggestions}
                     return
-                # exhausted retries / non-success for this candidate → next model
                 break
 
     fallback = build_grounded_fallback(question, hits, locale)
@@ -309,3 +443,6 @@ async def _stream_gemini(
         "cached": False,
         "sources": _sources_payload(hits),
     }
+    suggestions = _fallback_suggestions(hits, locale)
+    if suggestions:
+        yield {"type": "suggestions", "items": suggestions}
