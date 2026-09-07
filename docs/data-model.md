@@ -118,7 +118,7 @@ erDiagram
 | `projects.neo4j_sync_status` | Enum: `PENDING` \| `SYNCED` \| `FAILED` |
 | `artifacts` | Evidence beat; `kind` ∈ `image`, `diagram`, `code`, `link`; `url` may be `/media/...` or external |
 | `media_assets` | Uploaded files metadata; `url_path` like `/media/{uuid}.webp`; reusable across evidence/covers/gallery/avatar |
-| `profile_settings` | Singleton CMS profile (`key=default`); JSON payload matches public `ProfilePayload` (incl. `avatarUrl`, `resumeUrl`, `availability`, `yearsExperience`, optional `i18n`) |
+| `profile_settings` | Singleton CMS profile (`key=default`); JSON payload matches public `ProfilePayload` (incl. `avatarUrl`, `resumeUrl`, `availability`, `yearsExperience`, `languages`, certifications as `{title,evidenceUrl}`, education optional `evidenceUrl`, optional `i18n`) |
 | `project_skills` | Many-to-many join |
 | `sync_logs` | Audit trail for BackgroundTasks sync attempts |
 | `chat_feedback` | Thumbs; downs feed retrieval reweight (ADR-012) |
@@ -146,7 +146,7 @@ Authoritative content always originates in PostgreSQL. Neo4j holds embeddings, r
 
 | Label | Key properties | Indexes / usage |
 |---|---|---|
-| `Person` | `id`, `name`, `headline`, `about`, `experience`, `education`, `certifications`, `contextText` | Portfolio person singleton (`portfolio-person`); career Q&A grounding |
+| `Person` | `id`, `name`, `headline`, `about`, `experience`, `education`, `certifications`, `contextText` (incl. languages from CMS) | Portfolio person singleton (`portfolio-person`); career Q&A grounding |
 | `Skill` | `id`, `name`, `slug`, `category`, `embedding`, `embeddingProvider`, `embeddingDim`, `degreeCentrality`, `leidenCommunity`, `layoutX`, `layoutY` | Dense retrieve (vector index) + workspace |
 | `Project` | `id`, `slug`, `title`, `summary`, `methodology`, `problemContext`, `roleScope`, `lessonsLearned`, `quantifiedText`, `contextText`, `embedding`, `embeddingProvider`, `embeddingDim`, `degreeCentrality`, `leidenCommunity`, `layoutX`, `layoutY` | Dense retrieve + GraphRAG grounding (Six-Beat packed into `contextText`) |
 | `Technology` | `id`, `name`, `slug`, `degreeCentrality`, `leidenCommunity`, `layoutX`, `layoutY` | Extracted from methodology/Six-Beat text on sync |

@@ -125,16 +125,39 @@ def format_person_profile(payload: dict[str, Any] | None) -> dict[str, str]:
             edu_parts.append(line)
 
     certs = data.get("certifications") or []
+    cert_titles: list[str] = []
     if isinstance(certs, list):
-        cert_text = "; ".join(str(c).strip() for c in certs if str(c).strip())
+        for c in certs:
+            if isinstance(c, dict):
+                title = str(c.get("title") or "").strip()
+                if title:
+                    cert_titles.append(title)
+            else:
+                title = str(c).strip()
+                if title:
+                    cert_titles.append(title)
+        cert_text = "; ".join(cert_titles)
     else:
         cert_text = str(certs).strip()
+
+    lang_parts: list[str] = []
+    for lang in data.get("languages") or []:
+        if not isinstance(lang, dict):
+            continue
+        lang_name = str(lang.get("name") or "").strip()
+        level = str(lang.get("level") or "").strip()
+        if lang_name and level:
+            lang_parts.append(f"{lang_name} ({level})")
+        elif lang_name:
+            lang_parts.append(lang_name)
+    languages = "; ".join(lang_parts)
 
     experience = " | ".join(exp_parts)
     education = " | ".join(edu_parts)
     context = join_nonempty(
         f"Headline: {headline}" if headline else "",
         f"About: {about}" if about else "",
+        f"Languages: {languages}" if languages else "",
         f"Experience: {experience}" if experience else "",
         f"Education: {education}" if education else "",
         f"Certifications: {cert_text}" if cert_text else "",

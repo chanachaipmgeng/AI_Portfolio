@@ -16,6 +16,9 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.getByRole('link', { name: /See all work/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /About me/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /View full profile/i })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: /Quick links/i })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: /Quick links/i }).getByRole('link', { name: /^Graph$/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /View profile/i }).first()).toBeVisible();
     await expect(page.getByText(/myHR Corporation Limited/i).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: /Ask my AI about my experience/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /^Contact$/i })).toBeVisible();
@@ -154,12 +157,14 @@ test.describe('AI Portfolio smoke', () => {
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('primary nav keeps Work Profile Chat; Admin lives in footer', async ({ page }) => {
+  test('primary nav keeps Work Profile Chat Graph; Admin lives in footer', async ({ page }) => {
     await page.goto('/');
     const primary = page.getByRole('navigation', { name: /Primary/i });
     await expect(primary.getByRole('link', { name: /^Work$/i })).toBeVisible();
     await expect(primary.getByRole('link', { name: /^Profile$/i })).toBeVisible();
     await expect(primary.getByRole('link', { name: /^Chat$/i })).toBeVisible();
+    await expect(primary.getByRole('link', { name: /^Graph$/i })).toBeVisible();
+    await expect(primary.locator('summary', { hasText: /^More$/i })).toBeVisible();
     await expect(primary.getByRole('link', { name: /^Admin$/i })).toHaveCount(0);
     await expect(page.getByRole('contentinfo').getByRole('link', { name: /^Admin$/i })).toBeVisible();
   });

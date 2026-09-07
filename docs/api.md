@@ -156,9 +156,14 @@ Allowed types: jpeg/png/webp/gif/svg+xml + **video/mp4**, **video/webm**; max si
   "github": "…",
   "company": "…",
   "about": ["…"],
+  "languages": [{ "name": "Thai", "level": "Native…" }],
   "experience": [{ "title": "…", "org": "…", "period": "…", "location": "…", "bullets": ["…"] }],
-  "education": [{ "school": "…", "credential": "…", "period": "…", "detail": "…" }],
-  "certifications": ["…"]
+  "education": [{ "school": "…", "credential": "…", "period": "…", "detail": "…", "evidenceUrl": "" }],
+  "certifications": [{ "title": "…", "evidenceUrl": "/assets/credentials/…" }],
+  "availability": "…",
+  "yearsExperience": 8,
+  "avatarUrl": "/assets/…",
+  "resumeUrl": "/resume.html"
 }
 ```
 

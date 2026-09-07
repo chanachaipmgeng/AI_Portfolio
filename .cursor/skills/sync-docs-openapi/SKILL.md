@@ -14,7 +14,7 @@ description: Sync OpenAPI and docs after API or public UI changes in AI_Portfoli
 5. New e2e assertion → `docs/testing.md` checklist (nav primary links, admin without public banner).
 6. Shell/layout-only changes: still update `docs/frontend.md` + `.cursor/rules/angular-web.mdc` / `AGENTS.md`; no OpenAPI change required.
 7. Chat-specific: keep SSE event types (`status` / `meta` / `token` / `done` / `suggestions` / `error`), optional `history`, STT schemas (`provider`: `gemini`|`whisper`|`none`), and separate chat vs STT rate limits aligned; mention markdown bubbles, Stop, follow-ups, and Voice auto-Ask in frontend.md.
-8. Profile CMS: `ProfilePayload` includes `avatarUrl` / `resumeUrl` / `availability` / `yearsExperience` / optional `i18n`.
+8. Profile CMS: `ProfilePayload` includes `avatarUrl` / `resumeUrl` / `availability` / `yearsExperience` / `languages` / certifications `{title,evidenceUrl}` / education optional `evidenceUrl` / optional `i18n`. Public proof files may live under `apps/web/public/assets/credentials/` (avoid publishing full transcripts with national ID / DOB).
 9. Parse + drift-check:
 
 ```bash

@@ -25,21 +25,14 @@
     </p>
 
     <div class="cta-row animate-rise-late">
-
       <a class="cta" routerLink="/work" appMagnetic>{{ 'home.viewProjects' | translate:locale.locale() }}</a>
-
       <a class="cta cta--ghost" routerLink="/chat" appMagnetic>{{ 'home.askMyAi' | translate:locale.locale() }}</a>
-
-      <a class="cta cta--ghost" href="/resume.html" appMagnetic>{{ 'common.resume' | translate:locale.locale() }}</a>
-
+      <a class="cta cta--ghost" routerLink="/profile" appMagnetic>{{ 'home.viewProfile' | translate:locale.locale() }}</a>
     </div>
-
   </div>
 
   <div class="hero__visual animate-drift" aria-hidden="true">
-
     <app-constellation />
-
     <img
       [src]="heroDiagram"
       alt=""
@@ -49,12 +42,29 @@
       decoding="async"
       (error)="onDiagramError($event)"
     />
-
   </div>
-
 </section>
 
-
+<nav class="home-hub" [attr.aria-label]="'home.hubAria' | translate:locale.locale()" appReveal>
+  <p class="home-hub__lede">{{ 'home.hubLede' | translate:locale.locale() }}</p>
+  <ul class="home-hub__list">
+    <li>
+      <a routerLink="/work">{{ 'nav.work' | translate:locale.locale() }}</a>
+    </li>
+    <li>
+      <a routerLink="/profile">{{ 'nav.profile' | translate:locale.locale() }}</a>
+    </li>
+    <li>
+      <a routerLink="/chat">{{ 'nav.chat' | translate:locale.locale() }}</a>
+    </li>
+    <li>
+      <a routerLink="/graph">{{ 'nav.graph' | translate:locale.locale() }}</a>
+    </li>
+    <li>
+      <a routerLink="/vision">{{ 'nav.vision' | translate:locale.locale() }}</a>
+    </li>
+  </ul>
+</nav>
 
 <section id="architecture" class="section competencies" aria-labelledby="competencies-heading" appReveal>
 

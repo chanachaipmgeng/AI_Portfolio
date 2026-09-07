@@ -40,12 +40,12 @@
         <a routerLink="/chat" routerLinkActive="is-active" (click)="closeNav()">{{
           'nav.chat' | translate:locale.locale()
         }}</a>
+        <a routerLink="/graph" routerLinkActive="is-active" (click)="closeNav()">{{
+          'nav.graph' | translate:locale.locale()
+        }}</a>
         <details class="nav-explore" (toggle)="onExploreToggle($event)">
-          <summary>{{ 'nav.explore' | translate:locale.locale() }}</summary>
+          <summary>{{ 'nav.more' | translate:locale.locale() }}</summary>
           <div class="nav-explore__menu" role="group">
-            <a routerLink="/graph" routerLinkActive="is-active" (click)="closeNav()">{{
-              'nav.graph' | translate:locale.locale()
-            }}</a>
             <a routerLink="/vision" routerLinkActive="is-active" (click)="closeNav()">{{
               'nav.vision' | translate:locale.locale()
             }}</a>

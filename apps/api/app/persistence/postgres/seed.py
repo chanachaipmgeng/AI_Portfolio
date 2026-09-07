@@ -1,5 +1,6 @@
 from datetime import UTC, datetime
 from typing import Any
+import re
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,7 +14,7 @@ from app.persistence.postgres.models import Artifact, ProfileSettings, Project, 
 DEFAULT_PROFILE = {
     "name": "Chanachai Otepim",
     "headline": "R&D Lead Developer | Full-Stack (Angular, FastAPI, Spring Boot) | AI Integration",
-    "jobTitle": "Front-End R&D Lead & Full-Stack Engineer",
+    "jobTitle": "Front-End Developer Manager (R&D) & Full-Stack Engineer",
     "location": "Nonthaburi, Thailand",
     "email": "chanachai.pmg.eng@gmail.com",
     "linkedIn": "https://www.linkedin.com/in/chanachai-otepim-715890373",
@@ -23,79 +24,142 @@ DEFAULT_PROFILE = {
     # Seed default ships a web-optimized headshot under /assets for reproducible demos.
     "avatarUrl": "/assets/avatar-chanachai.jpg",
     "resumeUrl": "/resume.html",
-    "availability": "",
+    "availability": "Open to full-time and freelance · Bangkok metropolitan area",
     "yearsExperience": 8,
     "about": [
-        "Seasoned software developer with 8+ years in tech, currently Front-End R&D Lead at myHR Thailand.",
-        "Full-stack focus on Angular, Python FastAPI, and Java Spring Boot; CI/CD with Jenkins (including automated pipeline cloning), Docker, pgvector, and GitHub.",
+        "Programmer with eight years of experience leading and developing product teams — delivering scalable systems for large enterprises and improving application performance.",
+        "Currently Front-End Developer Manager (R&D) at myHR Thailand; full-stack focus on Angular, Python FastAPI, and Java Spring Boot with CI/CD (Jenkins), Docker, and GitHub.",
         "Hands-on AI/ML for computer vision and facial recognition — InsightFace, YOLOv8, and face-api.js in enterprise platforms.",
-        "Leads mentorship: technical assessments, standard Git workflows, and CI/CD training to raise engineering quality.",
+        "Strong in system analysis, UX/UI prototyping, and mentoring: technical guidance, Git standards, and raising Front-End engineering quality.",
+    ],
+    "languages": [
+        {
+            "name": "Thai",
+            "level": "Native — excellent speak / read / write",
+        },
+        {
+            "name": "English",
+            "level": "Working proficiency — fair speak; good read / write",
+        },
     ],
     "experience": [
         {
-            "title": "Front-End Developer Manager",
+            "title": "Front-End Developer Manager (R&D)",
             "org": "myHR Corporation Limited",
             "period": "May 2024 – Present",
             "location": "Nonthaburi, Thailand",
             "bullets": [
-                "Analyze and design solutions for customer satisfaction.",
-                "Design systems, UX/UI, databases, and web prototypes from requirements.",
-                "Develop web applications and lead Front-End R&D direction.",
+                "Oversee Front-End R&D: analyze requirements, design systems/UX/UI prototypes, and ship web applications for enterprise customers.",
+                "Research and incubate new products while hardening existing platforms for performance and reliability.",
                 "Delivered Planetarium eTicket (Angular + FastAPI + SQL Server) with seat-hold, QR payment, and admin recover flows.",
                 "Built IVAP multi-tenant video analytics (Angular zoneless + FastAPI + GPU workers) with YOLO/InsightFace pipelines and ops SLOs.",
                 "Led DGF/YNEX enterprise Angular frontend across 7 business modules with JWT RBAC and four backend microservice APIs.",
+                "Coach the team: assign work, unblock delivery, and raise Front-End engineering quality.",
             ],
         },
         {
-            "title": "Senior Web Development Specialist",
+            "title": "Senior Web Development Specialist (R&D)",
             "org": "myHR Corporation Limited",
             "period": "Sep 2018 – May 2024",
             "location": "Nonthaburi, Thailand",
             "bullets": [
-                "Built TypeScript / Angular products; researched standards and resolved production issues.",
-                "Owned design-to-delivery, R&D for new products, and project coaching for the team.",
+                "Analyzed and designed systems (HTML/CSS/Java/JavaScript/TypeScript/Angular); researched standards and resolved production issues.",
+                "Designed UX/UI and executive prototypes; advised teammates and stakeholders on delivery techniques.",
+                "Transformed myHR into myHR+ and owned Front-End delivery across HR product modules.",
+                "Designed and built Talent Management and Shift Planning modules on the myHR platform.",
+                "Designed, developed, and maintained Myjob (personnel recruitment) for myHR.",
+                "Managed Zeeme / Zeeserver time-attendance and SHR human-resource systems; developed Zeesecurity.",
+                "Collaborated on the e-procurement system for CP-ALL.",
+                "Designed and built the annual evaluation Front-End for ThaiPBS (2021–2022).",
+                "Designed and built the E-learning Front-End for Rajamangala University of Technology Thanyaburi (2023).",
             ],
         },
         {
-            "title": "Software Engineer",
+            "title": "Software Engineer (Research & Development)",
             "org": "Freewill Solutions Company Limited",
             "period": "Sep 2017 – Aug 2018",
             "location": "Khon Kaen, Thailand",
-            "bullets": ["Software engineering delivery across web application workstreams."],
+            "bullets": [
+                "Gathered requirements and designed UX for web applications.",
+                "Implemented and improved systems in Java; researched technologies to raise delivery quality.",
+                "Diagnosed root causes of production defects and shipped durable fixes.",
+            ],
+        },
+        {
+            "title": "Software Engineer Intern (Research & Development)",
+            "org": "Freewill Solutions Company Limited",
+            "period": "Sep 2016 – Dec 2016",
+            "location": "Khon Kaen, Thailand",
+            "bullets": ["Built an online inventory / stock web system as part of R&D delivery."],
         },
     ],
     "education": [
         {
             "school": "Dhurakij Pundit University (DPU)",
-            "credential": "Bachelor’s — Information Technology and Data Science",
-            "period": "2023 – 2025",
-            "detail": "GPA 3.97 · Python, Big Data, AI/ML, analytics. Capstone: multi-tenant face recognition web app (Angular + FastAPI).",
+            "credential": "Bachelor of Science — Information Technology and Data Science",
+            "period": "Aug 2023 – Aug 2025",
+            "detail": "GPAX 3.97 · 132 credits · Graduated 8 Aug 2025 · College of Innovative Technology and Engineering. Capstone / project stream in IT & data (Angular + FastAPI face-recognition work).",
+            "evidenceUrl": "",
         },
         {
-            "school": "Rajamangala University of Technology Isan",
-            "credential": "Vocational Certificate — Computer Technology",
-            "period": "",
-            "detail": "GPA 2.98",
+            "school": "Rajamangala University of Technology Isan (Khon Kaen Campus)",
+            "credential": "Diploma of Computer Technology (ปวส.)",
+            "period": "Jun 2011 – Mar 2014",
+            "detail": "GPA 2.98 · Faculty of Technical Education · Transcript closed 1 Apr 2014.",
+            "evidenceUrl": "",
         },
     ],
     "certifications": [
-        "AI for All: From Basics to GenAI Practice — NVIDIA (Sep 2023)",
-        "Introduction to Programming with Python — Samsung Innovation Campus Thailand (Jun 2023)",
-        "Information Technology Passport Examination (IP) — THIP23A0023 (Dec 2023)",
-        "Gemini Certified Educator — Google for Education (Sep 2023 – Sep 2028)",
+        {
+            "title": "OIC InsurTech Award 2025 — Top 80 Finalist (team myTrustInsurTech)",
+            "evidenceUrl": "/assets/credentials/oic-insurtech-award-2025-finalist.jpg",
+        },
+        {
+            "title": "Gemini Certified Educator — Google for Education (15 Sep 2025 – 14 Sep 2028)",
+            "evidenceUrl": "/assets/credentials/gemini-certified-educator-2025-09.pdf",
+        },
+        {
+            "title": "AI for All: From Basics to GenAI Practice — NVIDIA (Sep 2025)",
+            "evidenceUrl": "/assets/credentials/nvidia-ai-for-all-2025-09.pdf",
+        },
+        {
+            "title": "Introduction to Artificial Intelligence in the Workplace — Samsung Innovation Campus (19 Dec 2024)",
+            "evidenceUrl": "/assets/credentials/samsung-ai-workplace-2024-12.jpg",
+        },
+        {
+            "title": "Introduction to Programming with Python — Samsung Innovation Campus (16 Dec 2024)",
+            "evidenceUrl": "/assets/credentials/samsung-python-2024-12.jpg",
+        },
+        {
+            "title": "Information Technology Professionals Examination (ITPE / IP) — THIP23A0023 (22 Oct 2023 / Future Academy of Thailand & IPA Japan)",
+            "evidenceUrl": "/assets/credentials/itpe-ip-thip23a0023.pdf",
+        },
+        {
+            "title": "Implementing ISO/IEC 27001:2013 Information Security Management Systems — BSI Group Thailand (Sep 2020)",
+            "evidenceUrl": "",
+        },
+        {
+            "title": "ACM-ICPC Thailand Programming Contest — regional (2015–2016)",
+            "evidenceUrl": "",
+        },
+        {
+            "title": "National Inventor’s Day exhibit — National Research Council of Thailand (Feb 2016)",
+            "evidenceUrl": "",
+        },
     ],
     "i18n": {
         "th": {
             "headline": "R&D Lead Developer | ฟูลสแต็ก (Angular, FastAPI, Spring Boot) | ผสาน AI",
-            "jobTitle": "Front-End R&D Lead และวิศวกรฟูลสแต็ก",
+            "jobTitle": "Front-End Developer Manager (R&D) และวิศวกรฟูลสแต็ก",
             "location": "นนทบุรี ประเทศไทย",
             "company": "myHR Corporation Limited",
             "about": [
-                "นักพัฒนาซอฟต์แวร์มากประสบการณ์กว่า 8 ปี ปัจจุบันเป็น Front-End R&D Lead ที่ myHR ประเทศไทย",
-                "โฟกัสฟูลสแต็ก Angular, Python FastAPI และ Java Spring Boot รวม CI/CD ด้วย Jenkins, Docker, pgvector และ GitHub",
+                "โปรแกรมเมอร์ประสบการณ์กว่า 8 ปี นำทีมพัฒนาและยกระดับประสิทธิภาพระบบ IT สำหรับองค์กรขนาดใหญ่",
+                "ปัจจุบันเป็น Front-End Developer Manager (R&D) ที่ myHR ประเทศไทย — โฟกัส Angular, Python FastAPI และ Java Spring Boot รวม CI/CD ด้วย Jenkins, Docker และ GitHub",
                 "ลงมือ AI/ML สำหรับคอมพิวเตอร์วิชันและการรู้จำใบหน้า — InsightFace, YOLOv8 และ face-api.js ในแพลตฟอร์มองค์กร",
-                "นำเมนเทอร์: ประเมินทางเทคนิค มาตรฐาน Git และฝึก CI/CD เพื่อยกระดับคุณภาพวิศวกรรม",
+                "เข้มแข็งด้านการวิเคราะห์ระบบ ออกแบบ UX/UI และเมนเทอร์ทีมเพื่อยกระดับคุณภาพ Front-End",
             ],
+            "availability": "สนใจงานประจำและฟรีแลนซ์ · กรุงเทพปริมณฑล",
         }
     },
 }
@@ -115,7 +179,7 @@ async def ensure_profile(session: AsyncSession) -> None:
     changed = False
 
     # Backfill profile keys added after the first seed (avatar, resume link, headline facts).
-    for key in ("avatarUrl", "resumeUrl", "availability", "yearsExperience"):
+    for key in ("avatarUrl", "resumeUrl", "availability", "yearsExperience", "languages"):
         if key not in payload:
             payload[key] = DEFAULT_PROFILE[key]
             changed = True
@@ -126,13 +190,115 @@ async def ensure_profile(session: AsyncSession) -> None:
         payload["avatarUrl"] = seed_avatar
         changed = True
 
+    # Prefer seeded availability / languages when CMS left them empty.
+    seed_availability = str(DEFAULT_PROFILE.get("availability") or "").strip()
+    if seed_availability and not str(payload.get("availability") or "").strip():
+        payload["availability"] = seed_availability
+        changed = True
+
+    seed_languages = DEFAULT_PROFILE.get("languages") or []
+    if isinstance(seed_languages, list) and seed_languages and not payload.get("languages"):
+        payload["languages"] = seed_languages
+        changed = True
+
+    # Soft-merge about paragraphs. Prefer full seed refresh when legacy seed copy is detected.
+    seed_about = [
+        str(line).strip()
+        for line in (DEFAULT_PROFILE.get("about") or [])
+        if str(line).strip()
+    ]
+    about = [str(line).strip() for line in (payload.get("about") or []) if str(line).strip()]
+    legacy_about_markers = (
+        "Seasoned software developer",
+        "Full-stack focus on Angular, Python FastAPI, and Java Spring Boot; CI/CD with Jenkins (including",
+        "Leads mentorship:",
+        "currently Front-End R&D Lead",
+        "currently Front-End Developer Manager (R&D) at myHR Thailand.",
+    )
+    if seed_about:
+        if not about or any(
+            any(marker in line for marker in legacy_about_markers) for line in about
+        ):
+            if about != seed_about:
+                payload["about"] = seed_about
+                changed = True
+        else:
+            merged_about = list(about)
+            for line in seed_about:
+                prefix = line[:40]
+                hit = next(
+                    (i for i, existing in enumerate(merged_about) if existing.startswith(prefix[:28])),
+                    None,
+                )
+                if hit is None:
+                    if line not in merged_about:
+                        merged_about.append(line)
+                        changed = True
+                elif merged_about[hit] != line:
+                    merged_about[hit] = line
+                    changed = True
+            payload["about"] = merged_about
+
     # Merge Thai i18n block when missing (existing DBs from earlier seeds).
     th = (payload.get("i18n") or {}).get("th") if isinstance(payload.get("i18n"), dict) else None
     if not th:
         payload["i18n"] = DEFAULT_PROFILE.get("i18n", {})
         changed = True
+    else:
+        seed_th = ((DEFAULT_PROFILE.get("i18n") or {}).get("th") or {}) if isinstance(
+            DEFAULT_PROFILE.get("i18n"), dict
+        ) else {}
+        th = dict(th)
+        th_changed = False
+        seed_th_availability = str(seed_th.get("availability") or "").strip()
+        if seed_th_availability and not str(th.get("availability") or "").strip():
+            th["availability"] = seed_th_availability
+            th_changed = True
+        seed_th_about = [
+            str(line).strip()
+            for line in (seed_th.get("about") or [])
+            if str(line).strip()
+        ]
+        th_about = [str(line).strip() for line in (th.get("about") or []) if str(line).strip()]
+        legacy_th_markers = (
+            "นักพัฒนาซอฟต์แวร์มากประสบการณ์กว่า 8 ปี",
+            "โฟกัสฟูลสแต็ก Angular, Python FastAPI และ Java Spring Boot รวม CI/CD ด้วย Jenkins, Docker, pgvector",
+            "นำเมนเทอร์: ประเมินทางเทคนิค",
+        )
+        if seed_th_about:
+            if not th_about or any(
+                any(marker in line for marker in legacy_th_markers) for line in th_about
+            ):
+                if th_about != seed_th_about:
+                    th["about"] = seed_th_about
+                    th_changed = True
+            else:
+                merged_th_about = list(th_about)
+                for line in seed_th_about:
+                    prefix = line[:40]
+                    hit = next(
+                        (
+                            i
+                            for i, existing in enumerate(merged_th_about)
+                            if existing.startswith(prefix[:28])
+                        ),
+                        None,
+                    )
+                    if hit is None:
+                        if line not in merged_th_about:
+                            merged_th_about.append(line)
+                            th_changed = True
+                    elif merged_th_about[hit] != line:
+                        merged_th_about[hit] = line
+                        th_changed = True
+                th["about"] = merged_th_about
+        if th_changed:
+            i18n = dict(payload.get("i18n") or {})
+            i18n["th"] = th
+            payload["i18n"] = i18n
+            changed = True
 
-    # Soft-merge new seed experience bullets (e.g. eTicket) without wiping CMS edits.
+    # Soft-merge new seed experience roles/bullets without wiping CMS edits.
     seed_jobs = DEFAULT_PROFILE.get("experience") or []
     jobs = list(payload.get("experience") or [])
     if isinstance(seed_jobs, list) and isinstance(jobs, list):
@@ -140,12 +306,14 @@ async def ensure_profile(session: AsyncSession) -> None:
             if not isinstance(seed_job, dict):
                 continue
             title = str(seed_job.get("title") or "")
+            org = str(seed_job.get("org") or "")
+            period = str(seed_job.get("period") or "")
             seed_bullets = [
                 str(b).strip()
                 for b in (seed_job.get("bullets") or [])
                 if str(b).strip()
             ]
-            if not title or not seed_bullets:
+            if not title:
                 continue
             match = next(
                 (
@@ -155,7 +323,27 @@ async def ensure_profile(session: AsyncSession) -> None:
                 ),
                 None,
             )
+            if match is None and org and period:
+                match = next(
+                    (
+                        j
+                        for j in jobs
+                        if isinstance(j, dict)
+                        and str(j.get("org") or "") == org
+                        and str(j.get("period") or "") == period
+                    ),
+                    None,
+                )
             if match is None:
+                jobs.append(dict(seed_job))
+                changed = True
+                continue
+            existing_title = str(match.get("title") or "")
+            if title and existing_title and title != existing_title:
+                if existing_title in title or title in existing_title:
+                    match["title"] = title
+                    changed = True
+            if not seed_bullets:
                 continue
             existing_bullets = [
                 str(b).strip() for b in (match.get("bullets") or []) if str(b).strip()
@@ -167,6 +355,132 @@ async def ensure_profile(session: AsyncSession) -> None:
                     changed = True
             match["bullets"] = merged
         payload["experience"] = jobs
+
+    # Soft-fill education period/detail when CMS left them blank.
+    seed_education = DEFAULT_PROFILE.get("education") or []
+    education = list(payload.get("education") or [])
+    if isinstance(seed_education, list) and isinstance(education, list):
+        for seed_ed in seed_education:
+            if not isinstance(seed_ed, dict):
+                continue
+            school = str(seed_ed.get("school") or "")
+            if not school:
+                continue
+            match = next(
+                (
+                    e
+                    for e in education
+                    if isinstance(e, dict)
+                    and (
+                        str(e.get("school") or "") == school
+                        or school.startswith(str(e.get("school") or ""))
+                        or str(e.get("school") or "").startswith(school.split(" (")[0])
+                    )
+                ),
+                None,
+            )
+            if match is None:
+                education.append(dict(seed_ed))
+                changed = True
+                continue
+            for field in ("period", "detail", "credential", "school"):
+                seed_val = str(seed_ed.get(field) or "").strip()
+                cur = str(match.get(field) or "").strip()
+                if seed_val and seed_val != cur:
+                    match[field] = seed_val
+                    changed = True
+            seed_ev = str(seed_ed.get("evidenceUrl") or "").strip()
+            if seed_ev and not str(match.get("evidenceUrl") or "").strip():
+                match["evidenceUrl"] = seed_ev
+                changed = True
+        payload["education"] = education
+
+    # Soft-merge certifications as {title, evidenceUrl} (coerce legacy strings).
+    def _as_cert(item: object) -> dict[str, str] | None:
+        if isinstance(item, dict):
+            title = str(item.get("title") or "").strip()
+            if not title:
+                return None
+            return {
+                "title": title,
+                "evidenceUrl": str(item.get("evidenceUrl") or "").strip(),
+            }
+        title = str(item or "").strip()
+        if not title:
+            return None
+        return {"title": title, "evidenceUrl": ""}
+
+    seed_certs = [
+        c
+        for c in (_as_cert(item) for item in (DEFAULT_PROFILE.get("certifications") or []))
+        if c is not None
+    ]
+    certs = [
+        c
+        for c in (_as_cert(item) for item in (payload.get("certifications") or []))
+        if c is not None
+    ]
+    id_pat = re.compile(r"\b([A-Z]{2,}\d+[A-Z0-9]*)\b")
+
+    def _cert_ids(text: str) -> set[str]:
+        return {m.group(1) for m in id_pat.finditer(text)}
+
+    def _cert_key(title: str) -> str:
+        lower = title.lower()
+        if "gemini certified educator" in lower:
+            return "gemini-educator"
+        if "ai for all" in lower and "nvidia" in lower:
+            return "nvidia-ai-for-all"
+        if "programming with python" in lower and "samsung" in lower:
+            return "samsung-python"
+        if "artificial intelligence in the workplace" in lower and "samsung" in lower:
+            return "samsung-ai-workplace"
+        if "insurtech" in lower:
+            return "oic-insurtech"
+        if "iso/iec 27001" in lower:
+            return "iso-27001"
+        if "acm-icpc" in lower:
+            return "acm-icpc"
+        if "inventor" in lower:
+            return "inventors-day"
+        ids = _cert_ids(title)
+        if ids:
+            return "id:" + sorted(ids)[0]
+        return "title:" + lower
+
+    for seed_cert in seed_certs:
+        seed_key = _cert_key(seed_cert["title"])
+        hit = next((i for i, c in enumerate(certs) if _cert_key(c["title"]) == seed_key), None)
+        if hit is None:
+            certs.append(dict(seed_cert))
+            changed = True
+            continue
+        existing = certs[hit]
+        if existing["title"] != seed_cert["title"]:
+            existing["title"] = seed_cert["title"]
+            changed = True
+        if seed_cert["evidenceUrl"] and existing.get("evidenceUrl") != seed_cert["evidenceUrl"]:
+            existing["evidenceUrl"] = seed_cert["evidenceUrl"]
+            changed = True
+
+    # Collapse exact-key duplicates (keep first after seed prefer).
+    deduped: list[dict[str, str]] = []
+    seen_keys: set[str] = set()
+    for cert in certs:
+        key = _cert_key(cert["title"])
+        if key in seen_keys:
+            changed = True
+            continue
+        seen_keys.add(key)
+        deduped.append(cert)
+    prev_certs = [
+        c
+        for c in (_as_cert(item) for item in (payload.get("certifications") or []))
+        if c is not None
+    ]
+    if deduped != prev_certs:
+        payload["certifications"] = deduped
+        changed = True
 
     if changed:
         row.payload = payload

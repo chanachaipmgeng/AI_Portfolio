@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.schemas.projects import EvidenceItem, GalleryImage, ProjectDetail, QuantifiedResult
 
@@ -94,6 +94,19 @@ class EducationItem(BaseModel):
     credential: str
     period: str = ""
     detail: str = ""
+    """Optional public proof URL (PDF/image under /assets or /media). Prefer redacted docs."""
+    evidenceUrl: str = ""
+
+
+class LanguageItem(BaseModel):
+    name: str
+    level: str = ""
+
+
+class CertificationItem(BaseModel):
+    title: str
+    """Optional public proof URL (PDF/image). Empty = title-only row."""
+    evidenceUrl: str = ""
 
 
 class ProfileLocaleOverlay(BaseModel):
@@ -102,6 +115,7 @@ class ProfileLocaleOverlay(BaseModel):
     location: str | None = None
     company: str | None = None
     about: list[str] | None = None
+    availability: str | None = None
 
 
 class ProfileI18n(BaseModel):
@@ -123,7 +137,24 @@ class ProfilePayload(BaseModel):
     availability: str = ""
     yearsExperience: int | None = None
     about: list[str] = Field(default_factory=list)
+    languages: list[LanguageItem] = Field(default_factory=list)
     experience: list[ExperienceItem] = Field(default_factory=list)
     education: list[EducationItem] = Field(default_factory=list)
-    certifications: list[str] = Field(default_factory=list)
+    certifications: list[CertificationItem] = Field(default_factory=list)
     i18n: ProfileI18n | None = None
+
+    @field_validator("certifications", mode="before")
+    @classmethod
+    def _coerce_certifications(cls, value: object) -> object:
+        """Accept legacy string[] from older CMS payloads."""
+        if not isinstance(value, list):
+            return value
+        out: list[object] = []
+        for item in value:
+            if isinstance(item, str):
+                title = item.strip()
+                if title:
+                    out.append({"title": title})
+            else:
+                out.append(item)
+        return out

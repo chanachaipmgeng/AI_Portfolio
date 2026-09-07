@@ -1317,6 +1317,29 @@ components:
           type: string
         detail:
           type: string
+        evidenceUrl:
+          type: string
+          description: Optional public proof URL (PDF/image); prefer redacted docs for transcripts
+
+    LanguageItem:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        level:
+          type: string
+          description: Proficiency note (e.g. Native, Working proficiency)
+
+    CertificationItem:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        evidenceUrl:
+          type: string
+          description: Optional public proof URL (PDF/image under /assets or /media)
 
     ProfilePayload:
       type: object
@@ -1352,6 +1375,10 @@ components:
           type: array
           items:
             type: string
+        languages:
+          type: array
+          items:
+            $ref: "#/components/schemas/LanguageItem"
         experience:
           type: array
           items:
@@ -1363,7 +1390,7 @@ components:
         certifications:
           type: array
           items:
-            type: string
+            $ref: "#/components/schemas/CertificationItem"
         i18n:
           $ref: "#/components/schemas/ProfileI18n"
 
@@ -1390,6 +1417,9 @@ components:
           nullable: true
           items:
             type: string
+        availability:
+          type: string
+          nullable: true
 
     ProfileI18n:
       type: object

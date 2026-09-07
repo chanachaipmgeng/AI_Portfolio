@@ -11,7 +11,7 @@ App root: `apps/web/`.
 | `/` | `features/home` | Featured work only (`featured=true`); profile teaser links to `/profile`; covers use `coverImageUrl`; optional `previewVideoUrl` muted hover loop |
 | `/work` | `features/work` | Full work index — sticky filter rail (desktop) / collapsible Filters (mobile); search + category / skill / tool-group chips (skills preview + show more); active filter strip; deep links via `?skill=&category=` |
 | `/work/:slug` | `features/case-studies` | Cover/gallery hero + meta row + Six-Beat + JSON-LD; evidence may be `/media/...` |
-| `/profile` | `features/profile` | Seeded headshot (`/assets/avatar-chanachai.jpg`) or CMS avatar; stats; about; SVG skill radar + skill matrix; experience / education / certs |
+| `/profile` | `features/profile` | Seeded headshot (`/assets/avatar-chanachai.jpg`) or CMS avatar; stats; about; languages; SVG skill radar + skill matrix; experience / education / certs (optional `evidenceUrl` proof links) |
 | `/graph` | `features/graph-workspace` | sigma.js + graphology; server ForceAtlas2 `x`/`y` + live physics / Auto-Cluster |
 | `/chat` | `features/chat` | SSE GraphRAG client (Voice + Speak TTS + thumbs) |
 | `/vision` | `features/vision` | On-device YOLOv8 detect/pose + face-api Face enroll/match (IndexedDB) |
@@ -21,7 +21,7 @@ App root: `apps/web/`.
 | `/admin/projects/new\|:id` | `features/admin` | Six-Beat form, category / client / period, cover + slideshow gallery upload & reorder, evidence gallery |
 | `/admin/skills` | `features/admin` | Skills full CRUD |
 | `/admin/media` | `features/admin` | Media library (grid, upload, delete) |
-| `/admin/profile` | `features/admin` | Profile / avatar + resume URL / availability / years / experience / education / certs |
+| `/admin/profile` | `features/admin` | Profile / avatar + resume URL / availability / years / languages / experience / education / certs (`evidenceUrl`) |
 | `/resume.html` | `public/resume.html` | Print/PDF resume — hydrates from `GET /profile` + projects (static competencies) |
 
 Lazy-loaded feature chunks keep the initial bundle small (~486 KB raw / **~100 KB estimated gzip** initial JS+CSS — under the Frontend Blueprint &lt;150 KB compressed target). Theme tokens support **light / dark** (`ThemeService`, `data-theme`, persist `ai-portfolio-theme`) plus high-contrast. Shared layout tokens in `styles.scss`: `--page-max` (72rem), `--page-max-narrow` (48rem chat/case), `--page-max-profile` (64rem), `--page-gutter`, `--danger`, plus `.page-shell` / `--narrow` / `--profile`. Admin uses a sidebar **control-room** shell (GraphRAG motif) with shared rail navigation — **public header/footer/Ask FAB are hidden** on `/admin/**`. Router uses `withComponentInputBinding` + `withViewTransitions` (skipped when `prefers-reduced-motion`).
@@ -34,7 +34,7 @@ Lazy-loaded feature chunks keep the initial bundle small (~486 KB raw / **~100 K
 
 ### Public nav IA
 
-Primary header links: **Work · Profile · Chat**. **Explore** disclosure holds Graph · Vision · Contact. Theme / locale / contrast sit in a control cluster. **Admin** is footer-only (plus `/admin/login`). Under ~720px the header collapses to a hamburger.
+Primary header links: **Work · Profile · Chat · Graph**. **More** disclosure holds Vision · Contact. Theme / locale / contrast sit in a control cluster. **Admin** is footer-only (plus `/admin/login`). Home adds a post-hero **quick-link hub** (Work / Profile / Chat / Graph / Vision). Under ~720px the header collapses to a hamburger.
 
 ### Locale (EN / TH)
 
@@ -48,18 +48,19 @@ Public chrome (and Admin CMS chrome + runtime status/errors) is bilingual via `L
 
 ### Print resume (`/resume.html`)
 
-Standalone HTML (not an Angular route) so print CSS stays clean without SPA chrome. Fetches `GET /api/v1/profile` for header/summary/experience/education/certs/contact and `GET /api/v1/projects` for Selected impact (title, summary, and short `quantifiedResults` blurb). Core competencies remain editorial static copy (not in Profile CMS schema). Seed case studies use interview-safe quantified metrics (upgrade spans, protocol counts, CI gate counts — not soft employer/tech-tag labels).
+Standalone HTML (not an Angular route) so print CSS stays clean without SPA chrome. Fetches `GET /api/v1/profile` for header/summary/languages/experience/education/certs/contact and `GET /api/v1/projects` for Selected impact (title, summary, and short `quantifiedResults` blurb). Core competencies remain editorial static copy (not in Profile CMS schema). Seed case studies use interview-safe quantified metrics (upgrade spans, protocol counts, CI gate counts — not soft employer/tech-tag labels).
 
 ## Home landing (R&D narrative)
 
 IA adapted from the Front-End R&D Lead UI blueprint — **without** dark cyan/Inter styling or tech claims outside this stack:
 
-1. Brand-first hero (`AI Portfolio`) + role headline + CTAs to `/work` / `/chat`
-2. Architecture competencies grid (2×2 from `≥720px`; links to case study, graph, vision, chat)
-3. Featured work Z-pattern (CMS projects marked `featured`) + **See all work** link to `/work`
-4. Profile teaser (years, projects, location) → `/profile`
-5. Ask AI panel → GraphRAG `/chat`
-6. Fixed Ask AI launcher (bottom-right) on public pages; hidden on `/chat` and `/admin`
+1. Brand-first hero (`AI Portfolio`) + role headline + CTAs to `/work` / `/chat` / `/profile`
+2. Quick-link hub to Work · Profile · Chat · Graph · Vision
+3. Architecture competencies grid (2×2 from `≥720px`; links to case study, graph, vision, chat)
+4. Featured work Z-pattern (CMS projects marked `featured`) + **See all work** link to `/work`
+5. Profile teaser (years, projects, location) → `/profile`
+6. Ask AI panel → GraphRAG `/chat`
+7. Fixed Ask AI launcher (bottom-right) on public pages; hidden on `/chat` and `/admin`
 
 Visual language stays Fraunces + Sora; dark/light via theme tokens (`--surface`, `--ink`, `--danger`, …). SVG assets under `/assets` use a short cache + `?v=` rev bump so encode fixes are not stuck behind `immutable`.
 

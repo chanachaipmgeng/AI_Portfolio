@@ -95,6 +95,25 @@
     }
   </section>
 
+  @if ((displayProfile().languages ?? []).length) {
+    <section class="section" aria-labelledby="languages-heading" appReveal>
+      <h2 id="languages-heading" class="icon-inline">
+        <svg lucideLanguages [size]="18" aria-hidden="true"></svg>
+        {{ 'profile.languagesHeading' | translate:locale.locale() }}
+      </h2>
+      <ul class="lang-list">
+        @for (lang of displayProfile().languages; track lang.name) {
+          <li>
+            <strong>{{ lang.name }}</strong>
+            @if (lang.level) {
+              <span> — {{ lang.level }}</span>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
   @if (skillGroups().length) {
     <section class="section" aria-labelledby="skills-heading" appReveal>
       <h2 id="skills-heading" class="icon-inline">
@@ -169,6 +188,14 @@
             }
           </p>
           <p class="body-text">{{ ed.detail }}</p>
+          @if (ed.evidenceUrl) {
+            <p>
+              <a class="icon-inline evidence-link" [href]="ed.evidenceUrl" rel="noopener noreferrer" target="_blank">
+                {{ 'profile.viewEvidence' | translate:locale.locale() }}
+                <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
+              </a>
+            </p>
+          }
         </li>
       }
     </ul>
@@ -181,8 +208,16 @@
         {{ 'profile.certificationsHeading' | translate:locale.locale() }}
       </h2>
       <ul class="cert-list">
-        @for (cert of displayProfile().certifications; track cert) {
-          <li>{{ cert }}</li>
+        @for (cert of displayProfile().certifications; track cert.title) {
+          <li>
+            <span>{{ cert.title }}</span>
+            @if (cert.evidenceUrl) {
+              <a class="icon-inline evidence-link" [href]="cert.evidenceUrl" rel="noopener noreferrer" target="_blank">
+                {{ 'profile.viewEvidence' | translate:locale.locale() }}
+                <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
+              </a>
+            }
+          </li>
         }
       </ul>
     </section>

@@ -61,6 +61,17 @@
       <button type="button" class="ghost" (click)="addAbout()">Add paragraph</button>
     </fieldset>
 
+    <fieldset formArrayName="languages">
+      <legend>Languages</legend>
+      @for (group of languages.controls; track $index; let i = $index) {
+        <div class="form-stack" [formGroupName]="i" style="margin-bottom: 1rem">
+          <input formControlName="name" placeholder="Language" />
+          <input formControlName="level" placeholder="Level (e.g. Native, Working proficiency)" />
+        </div>
+      }
+      <button type="button" class="ghost" (click)="addLanguage()">Add language</button>
+    </fieldset>
+
     <fieldset formArrayName="experience">
       <legend>Experience</legend>
       @for (group of experience.controls; track $index; let i = $index) {
@@ -83,18 +94,23 @@
           <input formControlName="credential" placeholder="Credential" />
           <input formControlName="period" placeholder="Period" />
           <textarea formControlName="detail" rows="2" placeholder="Detail"></textarea>
+          <input
+            formControlName="evidenceUrl"
+            placeholder="Evidence URL (optional PDF/image — prefer redacted transcripts)"
+          />
         </div>
       }
       <button type="button" class="ghost" (click)="addEducation()">Add education</button>
     </fieldset>
 
-    <fieldset>
+    <fieldset formArrayName="certifications">
       <legend>Certifications</legend>
-      <div formArrayName="certifications">
-        @for (ctrl of certifications.controls; track $index; let i = $index) {
-          <input [formControlName]="i" />
-        }
-      </div>
+      @for (group of certifications.controls; track $index; let i = $index) {
+        <div class="form-stack" [formGroupName]="i" style="margin-bottom: 1rem">
+          <input formControlName="title" placeholder="Certification title" />
+          <input formControlName="evidenceUrl" placeholder="Evidence URL (optional PDF/image)" />
+        </div>
+      }
       <button type="button" class="ghost" (click)="addCert()">Add certification</button>
     </fieldset>
 

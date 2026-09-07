@@ -142,7 +142,7 @@ Adding a field to an existing table:
 Both directions are guarded: startup logs `Schema drift after patches` when a
 mapped column is absent, and `verify_schema.py` fails the smoke suite on it.
 
-Fields on `profile_settings.payload` (avatar, resume URL, availability, years)
+Fields on `profile_settings.payload` (avatar, resume URL, availability, years, languages, certification/education evidenceUrl)
 live inside JSONB and need no DDL — Pydantic defaults cover rows saved before
 the field existed.
 
