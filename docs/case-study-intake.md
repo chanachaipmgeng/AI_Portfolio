@@ -94,8 +94,9 @@ Do **not** paste production `.env`, payment keys, or customer data into seed or 
 | `D:\Project\myProject\AI_VISION` (IVAP multi-tenant CCTV analytics — Angular 21 + FastAPI + GPU workers) | `ai-vision-detection-pipelines` |
 | `D:\Project\myProject\DGF` (YNEX enterprise ops SPA — Angular 17 + 7 modules + 4 microservice APIs) | `dgf-enterprise-ynex` |
 | `D:\Project\myHR\mySkill-X` (synto HRD — Angular 21 Nx + Syncfusion + 6 feature libs) | `myskill-x-hrd` |
+| `D:\Project\myHR\zeeme-plus` (ZeemePlus mobile ESS — Angular 15 + Ionic + native WebView bridge) | `zeeme-plus-mobile-ess` |
 
-See seed entries and covers `architecture-eticket.svg` / `architecture-vision.svg` / `architecture-dgf.svg` / `architecture-myskillx.svg`. Portfolio `/vision` is the on-device YOLO + face-api companion for the IVAP story; Admin Face Login stores a face-api descriptor as JSONB (not InsightFace/pgvector).
+See seed entries and covers `architecture-eticket.svg` / `architecture-vision.svg` / `architecture-dgf.svg` / `architecture-myskillx.svg` / `architecture-zeemeplus.svg`. Portfolio `/vision` is the on-device YOLO + face-api companion for the IVAP story; Admin Face Login stores a face-api descriptor as JSONB (not InsightFace/pgvector).
 
 ## IVAP / AI_VISION notes
 

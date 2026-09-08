@@ -56,6 +56,7 @@ DEFAULT_PROFILE = {
                 "Led DGF/YNEX enterprise Angular frontend across 7 business modules with JWT RBAC and four backend microservice APIs.",
                 "Coach the team: assign work, unblock delivery, and raise Front-End engineering quality.",
                 "Led mySkill-X (synto) HRD Angular 21 Nx SPA — zoneless/signals, Syncfusion, six HRD feature libs, and GitLab CI with Playwright/Vitest gates.",
+                "Owned ZeemePlus mobile ESS (Angular 15 + Ionic WebView) — native face-timestamp bridge, company HR modules, and GitLab→nginx delivery.",
             ],
         },
         {
@@ -704,6 +705,9 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             ("Vitest", "vitest", "QA"),
             ("Storybook", "storybook", "QA"),
             ("JWT RBAC", "jwt-rbac", "Security"),
+            # ZeemePlus mobile ESS
+            ("Ionic", "ionic", "Frontend"),
+            ("WebSocket", "websocket", "Integrations"),
         ],
     )
 
@@ -1290,6 +1294,99 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
                 "url": "/work/myskill-x-hrd",
                 "alt_text": "Six-Beat case study for mySkill-X HRD.",
                 "caption": "Narrative distilled from mySkill-X SYSTEM_OVERVIEW and README.",
+            },
+        ],
+    )
+
+    await _ensure_project(
+        session,
+        slug="zeeme-plus-mobile-ess",
+        title="ZeemePlus Mobile ESS (myHR)",
+        summary=(
+            "Angular 15 + Ionic Employee Self-Service WebView for myHR — native face-scan timestamp, "
+            "HR documents, supervisor tools, welfare/insurance, mySOS emergency reporting, and a "
+            "partner-services hub — delivered via GitLab CI to zeemeplus.myhr.co.th."
+        ),
+        problem_context=(
+            "Situation: myHR employees and supervisors needed one mobile entry point for clock-in, leave, "
+            "payslips, approvals, welfare, and emergency workflows inside Android/iOS shells, with "
+            "per-company menus and Thai/English UI — without shipping a separate app per feature domain."
+        ),
+        role_scope=(
+            "Task: Front-End / R&D ownership for ZeemePlus — Angular 15 + Ionic SPA structure, "
+            "NativeMobileService bridge contracts, JWT + Azure AD auth, lazy company modules, "
+            "ngx-translate chrome, ECharts/WebSocket emergency surfaces, and GitLab CI → nginx delivery."
+        ),
+        quantified_results=[
+            {"label": "Angular + Ionic", "value": "15 / 6", "unit": "SPA shell"},
+            {"label": "Company feature folders", "value": "77", "unit": "ESS modules"},
+            {"label": "i18n locales", "value": "EN + TH", "unit": "ngx-translate"},
+            {"label": "Delivery", "value": "GitLab CI", "unit": "nginx artifact deploy"},
+        ],
+        methodology=(
+            "Action: Built ZeemePlus as a hash-routed Angular 15 SPA with Ionic 6 chrome and AuthGuard. "
+            "Used a dual-token model (Zeeme session + per-company myHR JWT) and Azure AD sign-in. "
+            "Exposed HR domains under lazy `company/` modules with backend-driven menus. Bridged "
+            "biometrics, PIN, files, and deep links through NativeMobileService (Android/iOS WebView). "
+            "Emergency (mySOS) dashboards use ECharts with WebSocket updates; Syncfusion Speech-to-Text "
+            "supports field follow-ups. GitLab customer-runner builds with raised Node heap, packages "
+            "artifacts, and deploys to nginx (dev/prod product hosts)."
+        ),
+        lessons_learned=(
+            "Result: One WebView ESS scales across tenants when native bridge contracts own face/timestamp "
+            "and backend menus own IA. Hard parts were dual-token company switch, keeping FinMobile template "
+            "debt out of production routes, CI memory for a large Angular tree, and never leaking Maps/"
+            "Syncfusion keys or per-company allowlists into public artifacts."
+        ),
+        skill_slugs=[
+            "angular",
+            "typescript",
+            "ionic",
+            "rxjs",
+            "ngx-translate",
+            "echarts",
+            "syncfusion",
+            "azure-ad",
+            "jwt-rbac",
+            "websocket",
+            "gitlab-ci",
+        ],
+        skills=skills,
+        cover_image_url="/assets/architecture-zeemeplus.svg",
+        featured=False,
+        featured_rank=None,
+        category="Enterprise Platform",
+        client="myHR Corporation Limited",
+        period="2024 – Present",
+        gallery=[
+            {
+                "url": "/assets/architecture-zeemeplus.svg",
+                "altText": (
+                    "ZeemePlus Angular Ionic WebView, native bridge, company ESS modules, "
+                    "and GitLab to nginx delivery."
+                ),
+                "caption": "ZeemePlus mobile ESS topology",
+            },
+        ],
+        artifacts=[
+            {
+                "title": "ZeemePlus ESS topology",
+                "kind": ArtifactKind.DIAGRAM.value,
+                "url": "/assets/architecture-zeemeplus.svg",
+                "alt_text": (
+                    "Public diagram of Angular 15 + Ionic WebView, NativeMobileService bridge, "
+                    "company ESS modules, mySOS WebSocket path, and GitLab CI nginx delivery."
+                ),
+                "caption": (
+                    "Public architecture only — Maps/Syncfusion keys, GitLab tokens, and employee PII stay private."
+                ),
+            },
+            {
+                "title": "Case study page",
+                "kind": ArtifactKind.LINK.value,
+                "url": "/work/zeeme-plus-mobile-ess",
+                "alt_text": "Six-Beat case study for ZeemePlus mobile ESS.",
+                "caption": "Narrative distilled from ZeemePlus README, CI, and company module map.",
             },
         ],
     )

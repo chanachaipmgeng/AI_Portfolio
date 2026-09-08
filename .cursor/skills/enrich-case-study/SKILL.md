@@ -2,7 +2,7 @@
 name: enrich-case-study
 description: >-
   Import or refresh an AI_Portfolio Six-Beat case study and skills from another
-  local project (e.g. eticket). Use when the user asks to add experience, sync
+  local project (e.g. eticket, mySkill-X, zeeme-plus). Use when the user asks to add experience, sync
   skills from another repo, prepare intake for a case study, or enrich GraphRAG
   grounding from an external codebase.
 ---
@@ -46,3 +46,21 @@ description: >-
 | Venue / operator | client |
 | Booking platform | category |
 | `docs/SYSTEM.md` | problemContext + methodology backbone |
+
+## ZeemePlus quick map (`D:\Project\myHR\zeeme-plus`)
+
+| Source signal | Portfolio field |
+|---|---|
+| myHR mobile ESS WebView (ZeemePlus) — time, leave, docs, welfare, mySOS, partner hub | title / summary |
+| Angular 15 + Ionic 6; `NativeMobileService` Android/iOS bridge (face timestamp, PIN, files) | methodology |
+| Dual JWT (Zeeme + myHR) + Azure AD sign-in; AuthGuard; ngx-translate EN/TH | methodology / skillSlugs |
+| ~77 `src/app/company/` feature folders; backend-driven menus | quantifiedResults / problemContext |
+| GitLab CI → artifact → nginx (`zeemeplus.myhr.co.th` / `-dev`) | methodology / period |
+| ECharts + WebSocket emergency dashboards; Syncfusion STT on SOS follow-up | skillSlugs |
+| myHR Corporation Limited | client |
+| Enterprise HR / Mobile ESS | category |
+| README + `.gitlab-ci.yml` + `company/` routes (no SYSTEM.md) | problemContext backbone |
+
+**Do not seed:** Maps/Syncfusion license keys, GitLab tokens, company UUID allowlists, partner static tokens, internal API auth internals, PII redirect patterns.
+
+Portfolio slug: `zeeme-plus-mobile-ess` · cover `architecture-zeemeplus.svg`.

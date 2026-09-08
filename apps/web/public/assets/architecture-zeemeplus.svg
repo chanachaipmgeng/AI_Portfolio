@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">ZeemePlus mobile ESS architecture</title>
+  <desc id="desc">Angular 15 Ionic WebView with native bridge, company ESS modules, mySOS realtime, and GitLab CI nginx delivery.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <text x="48" y="56" fill="#e2e8f0" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600">ZeemePlus (myHR ESS)</text>
+  <text x="48" y="88" fill="#94a3b8" font-family="Segoe UI, sans-serif" font-size="16">Angular 15 / Ionic 6 / Native WebView / GitLab CI</text>
+
+  <rect x="48" y="120" width="280" height="160" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="68" y="156" fill="#7dd3fc" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">WebView SPA</text>
+  <text x="68" y="186" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Angular 15 + Ionic 6</text>
+  <text x="68" y="210" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">AuthGuard + hash routes</text>
+  <text x="68" y="234" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">ngx-translate EN/TH</text>
+
+  <rect x="360" y="120" width="280" height="160" rx="12" fill="#1e293b" stroke="#a78bfa" stroke-width="2"/>
+  <text x="380" y="156" fill="#c4b5fd" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">company/* ESS</text>
+  <text x="380" y="186" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Time, leave, docs</text>
+  <text x="380" y="210" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Welfare, approvals</text>
+  <text x="380" y="234" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Backend-driven menus</text>
+
+  <rect x="672" y="120" width="240" height="160" rx="12" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+  <text x="692" y="156" fill="#6ee7b7" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">Native bridge</text>
+  <text x="692" y="186" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Face timestamp / PIN</text>
+  <text x="692" y="210" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Android / iOS handlers</text>
+  <text x="692" y="234" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Files / deep links</text>
+
+  <rect x="48" y="320" width="280" height="140" rx="12" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+  <text x="68" y="356" fill="#fcd34d" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">Identity</text>
+  <text x="68" y="386" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Zeeme + myHR JWT</text>
+  <text x="68" y="410" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Azure AD sign-in</text>
+  <text x="68" y="434" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Company switch</text>
+
+  <rect x="360" y="320" width="280" height="140" rx="12" fill="#1e293b" stroke="#fb7185" stroke-width="2"/>
+  <text x="380" y="356" fill="#fda4af" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">mySOS realtime</text>
+  <text x="380" y="386" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">ECharts dashboards</text>
+  <text x="380" y="410" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">WebSocket updates</text>
+  <text x="380" y="434" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Syncfusion STT</text>
+
+  <rect x="672" y="320" width="240" height="140" rx="12" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+  <text x="692" y="356" fill="#e2e8f0" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">Delivery</text>
+  <text x="692" y="386" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">GitLab CI artifact</text>
+  <text x="692" y="410" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">nginx SPA host</text>
+  <text x="692" y="434" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">dev + prod branches</text>
+</svg>
