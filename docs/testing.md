@@ -18,7 +18,7 @@ Individual scripts:
 | `scripts/verify_contract.py` | `contracts/openapi.yaml` vs the schema FastAPI actually serves |
 | `scripts/verify_projects.py` | Public projects + Six-Beat seed, work-index facets/filters, cover & slideshow media (SVGs must be valid UTF-8 XML) |
 | `scripts/verify_graph.py` | Graph workspace contract |
-| `scripts/verify_vector_index.py` | Neo4j `project_embedding` / `skill_embedding` via cypher-shell |
+| `scripts/verify_vector_index.py` | Neo4j `project_embedding` / `skill_embedding` present, expected dim (768 if Google key else 64), state ONLINE/POPULATING |
 | `scripts/verify_chat.py` | SSE stream + cache + 429 |
 | `scripts/verify_admin_sync.py` | Admin login + sync status |
 | `scripts/verify_hardening.py` | Headers, cache, chat/auth limits |

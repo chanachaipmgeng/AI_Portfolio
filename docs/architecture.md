@@ -223,8 +223,8 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 
 - **Status:** Accepted (updated)
 - **Context:** Need dense retrieval and semantic cache without hard offline failures; avoid a separate vector DB in v1.
-- **Decision:** `EMBEDDING_PROVIDER=auto` uses Google `text-embedding-004` (768-d) when `GOOGLE_API_KEY` is set; otherwise deterministic local hashing (64-d). Neo4j holds native **vector indexes** (`project_embedding`, `skill_embedding`) created on API startup / sync; dense retrieve uses `db.index.vector.queryNodes` with scan+cosine fallback. Nodes store `embeddingProvider` + `embeddingDim`. Re-sync after switching providers; `ensure_vector_indexes` drops/recreates when dimensions change.
-- **Consequences:** Mixed-dimension vectors score 0 in cosine; semantic cache entries are tagged by provider; no dedicated vector DB product in v1.
+- **Decision:** `EMBEDDING_PROVIDER=auto` uses Google `gemini-embedding-001` (768-d via `outputDimensionality`) when `GOOGLE_API_KEY` is set; otherwise deterministic local hashing (64-d). Neo4j holds native **vector indexes** (`project_embedding`, `skill_embedding`) created on API startup / sync; dense retrieve uses `db.index.vector.queryNodes` with scan+cosine fallback. Nodes store `embeddingProvider` + `embeddingDim`. On startup, indexes with wrong/unparseable dimensions are dropped/recreated; projects whose Neo4j embeddings miss the active dim (or lack densified `Grounding: v2` context) are marked `PENDING` for re-embed. Google provider failures do **not** silently write local 64-d vectors into a 768-d index.
+- **Consequences:** Mixed-dimension vectors score 0 in cosine; semantic cache entries are tagged by provider; no dedicated vector DB product in v1. Changing `EMBEDDING_PROVIDER` requires a restart (or Admin Retry) so pending sync can rebuild vectors.
 
 ### ADR-009: Leiden communities for graph workspace
 

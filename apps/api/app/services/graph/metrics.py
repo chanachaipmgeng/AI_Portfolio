@@ -14,10 +14,13 @@ from app.services.embeddings.service import (
     embedding_provider,
 )
 from app.services.rag.grounding_text import (
+    format_browse_meta,
     format_evidence,
+    format_gallery,
     format_person_profile,
     format_project_context,
     format_quantified_results,
+    format_skills_line,
 )
 
 logger = logging.getLogger(__name__)
@@ -26,8 +29,14 @@ PERSON_ID = "portfolio-person"
 PERSON_NAME = "Chanachai Otepim"
 
 _TECH_RE = re.compile(
-    r"\b(Angular|FastAPI|Neo4j|PostgreSQL|Redis|Docker|Nginx|Gemini|Genkit|"
-    r"WebGPU|ONNX|TypeScript|Python|GraphRAG|Tailwind|sigma\.js)\b",
+    r"\b("
+    r"Angular|FastAPI|Neo4j|PostgreSQL|Redis|Docker|Nginx|Gemini|Genkit|"
+    r"WebGPU|ONNX|TypeScript|Python|GraphRAG|Tailwind|sigma\.js|"
+    r"Ionic|Syncfusion|Nx|Playwright|Vitest|Storybook|ECharts|"
+    r"Azure\s*AD|WebSocket|JWT|Bootstrap|FullCalendar|ngx-translate|"
+    r"SQL\s*Server|Spring\s*Boot|YOLOv8|InsightFace|Triton|pgvector|"
+    r"Bitbucket|GitLab\s*CI|Sentry|Karma"
+    r")\b",
     re.IGNORECASE,
 )
 
@@ -56,10 +65,38 @@ def extract_technologies(*texts: str) -> list[tuple[str, str]]:
         "tailwind": "Tailwind",
         "angular": "Angular",
         "sigma.js": "sigma.js",
+        "ionic": "Ionic",
+        "syncfusion": "Syncfusion",
+        "nx": "Nx",
+        "playwright": "Playwright",
+        "vitest": "Vitest",
+        "storybook": "Storybook",
+        "echarts": "ECharts",
+        "azure ad": "Azure AD",
+        "azuread": "Azure AD",
+        "websocket": "WebSocket",
+        "jwt": "JWT",
+        "bootstrap": "Bootstrap",
+        "fullcalendar": "FullCalendar",
+        "ngx-translate": "ngx-translate",
+        "sql server": "SQL Server",
+        "sqlserver": "SQL Server",
+        "spring boot": "Spring Boot",
+        "springboot": "Spring Boot",
+        "yolov8": "YOLOv8",
+        "insightface": "InsightFace",
+        "triton": "Triton",
+        "pgvector": "pgvector",
+        "bitbucket": "Bitbucket",
+        "gitlab ci": "GitLab CI",
+        "gitlabci": "GitLab CI",
+        "sentry": "Sentry",
+        "karma": "Karma",
     }
     for text in texts:
         for match in _TECH_RE.findall(text or ""):
-            canon = canon_map.get(match.lower(), match)
+            key = re.sub(r"\s+", " ", match.lower()).strip()
+            canon = canon_map.get(key, match)
             found[_slugify(canon)] = canon
     return [(slug, name) for slug, name in sorted(found.items())]
 
@@ -374,11 +411,18 @@ async def build_sync_payload(
     lessons_learned: str,
     quantified_results: list | None = None,
     artifacts: list | None = None,
+    gallery: list | None = None,
+    category: str | None = None,
+    client: str | None = None,
+    period: str | None = None,
     skills: list[dict],
     profile_payload: dict | None = None,
 ) -> dict:
     quantified_text = format_quantified_results(quantified_results)
     evidence_text = format_evidence(artifacts)
+    gallery_text = format_gallery(gallery)
+    browse_text = format_browse_meta(category=category, client=client, period=period)
+    skills_text = format_skills_line(skills)
     context_text = format_project_context(
         summary=summary or "",
         methodology=methodology,
@@ -387,18 +431,24 @@ async def build_sync_payload(
         lessons_learned=lessons_learned,
         quantified_text=quantified_text,
         evidence_text=evidence_text,
+        browse_text=browse_text,
+        skills_text=skills_text,
+        gallery_text=gallery_text,
     )
     text_blob = " ".join(
         filter(
             None,
             [
                 title,
+                browse_text,
                 summary or "",
                 quantified_text,
                 problem_context,
                 role_scope,
                 methodology,
                 evidence_text,
+                gallery_text,
+                skills_text,
                 lessons_learned,
             ],
         )
@@ -418,7 +468,15 @@ async def build_sync_payload(
     technologies = [
         {"id": f"tech:{tech_slug}", "slug": tech_slug, "name": name}
         for tech_slug, name in extract_technologies(
-            methodology, problem_context, role_scope, summary or "", quantified_text
+            methodology,
+            problem_context,
+            role_scope,
+            summary or "",
+            quantified_text,
+            browse_text,
+            skills_text,
+            evidence_text,
+            gallery_text,
         )
         if tech_slug not in skill_slugs and name.lower() not in skill_names
     ]

@@ -107,6 +107,7 @@ async def dense_retrieve(
     *,
     query_vec: list[float] | None = None,
 ) -> list[RetrievalHit]:
+    # Prefer caller-supplied query_vec (Ask embeds once). Embed only for standalone callers.
     vec = query_vec if query_vec is not None else await embed_text(question, task_type="RETRIEVAL_QUERY")
     try:
         hits = await _dense_retrieve_vector_index(vec, limit=limit)
@@ -394,6 +395,7 @@ async def hybrid_retrieve(
     *,
     query_vec: list[float] | None = None,
 ) -> list[RetrievalHit]:
+    """Fuse dense/sparse/graph channels. Ask should pass query_vec from a single RETRIEVAL_QUERY embed."""
     from app.services.rag.feedback_policy import load_penalty_factors
 
     dense, sparse, graph, person = await asyncio.gather(

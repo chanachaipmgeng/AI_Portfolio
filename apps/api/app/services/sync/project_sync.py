@@ -68,9 +68,14 @@ async def run_project_sync(project_id: UUID, triggered_by: UUID | None = None) -
                         "title": art.title,
                         "caption": art.caption,
                         "kind": art.kind,
+                        "alt_text": art.alt_text,
                     }
                     for art in (project.artifacts or [])
                 ],
+                gallery=list(project.gallery or []),
+                category=project.category,
+                client=project.client,
+                period=project.period,
                 skills=[
                     {
                         "id": str(skill.id),

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -52,6 +53,7 @@ from app.services.media.storage import delete_stored_file, public_url, store_upl
 from app.services.sync.project_sync import enqueue_project_delete_sync, enqueue_project_sync
 
 router = APIRouter(prefix="/admin", tags=["admin"])
+logger = logging.getLogger(__name__)
 
 PROFILE_KEY = "default"
 
@@ -539,6 +541,15 @@ async def admin_put_profile(
     await db.commit()
     # Keep Neo4j Person node aligned for career / profile GraphRAG grounding.
     background_tasks.add_task(upsert_person_profile, payload)
+    try:
+        from app.core.semantic_cache import invalidate_semantic_cache
+
+        await invalidate_semantic_cache()
+    except Exception:  # noqa: BLE001
+        logger.warning(
+            "Semantic cache invalidate failed after profile save",
+            extra={"event": "semcache_invalidate_failed", "source": "admin_profile"},
+        )
     return ProfilePayload.model_validate(payload)
 
 

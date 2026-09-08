@@ -33,7 +33,7 @@ def join_nonempty(*parts: str, sep: str = "\n") -> str:
 
 
 def format_evidence(artifacts: list | None) -> str:
-    """Compact evidence titles/captions for grounding (skip empty / URL-only noise)."""
+    """Compact evidence titles/captions/alt for grounding (skip empty / URL-only noise)."""
     if not artifacts:
         return ""
     parts: list[str] = []
@@ -42,16 +42,80 @@ def format_evidence(artifacts: list | None) -> str:
             continue
         title = str(item.get("title") or "").strip()
         caption = str(item.get("caption") or "").strip()
+        alt_text = str(item.get("alt_text") or item.get("altText") or "").strip()
         kind = str(item.get("kind") or "").strip()
-        if not title and not caption:
+        if not title and not caption and not alt_text:
             continue
-        label = title or caption
-        if title and caption and caption.lower() != title.lower():
-            label = f"{title} — {caption}"
+        chunks = [p for p in (title, caption, alt_text) if p]
+        # Dedupe case-insensitive while preserving order.
+        seen: set[str] = set()
+        uniq: list[str] = []
+        for chunk in chunks:
+            key = chunk.lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            uniq.append(chunk)
+        label = " — ".join(uniq)
         if kind:
             label = f"{label} ({kind})"
         parts.append(label)
     return "; ".join(parts)
+
+
+def format_gallery(gallery: list | None) -> str:
+    """Pack gallery altText/caption into grounding (public slideshow copy)."""
+    if not gallery:
+        return ""
+    parts: list[str] = []
+    for item in gallery:
+        if not isinstance(item, dict):
+            continue
+        alt_text = str(item.get("altText") or item.get("alt_text") or "").strip()
+        caption = str(item.get("caption") or "").strip()
+        if not alt_text and not caption:
+            continue
+        if alt_text and caption and caption.lower() != alt_text.lower():
+            parts.append(f"{alt_text} — {caption}")
+        else:
+            parts.append(alt_text or caption)
+    return "; ".join(parts)
+
+
+def format_browse_meta(
+    *,
+    category: str | None = None,
+    client: str | None = None,
+    period: str | None = None,
+) -> str:
+    """Short browse facets for dense/sparse (category / client / period)."""
+    parts = [
+        str(p).strip()
+        for p in (category, client, period)
+        if p and str(p).strip()
+    ]
+    return " / ".join(parts)
+
+
+def format_skills_line(skills: list | None) -> str:
+    """Comma-separated skill names for Project embedding (complements Skill ANN)."""
+    if not skills:
+        return ""
+    names: list[str] = []
+    seen: set[str] = set()
+    for skill in skills:
+        if isinstance(skill, dict):
+            name = str(skill.get("name") or "").strip()
+        else:
+            name = str(skill).strip()
+        if not name:
+            continue
+        key = name.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        names.append(name)
+    return ", ".join(names)
 
 
 def format_project_context(
@@ -63,9 +127,14 @@ def format_project_context(
     lessons_learned: str = "",
     quantified_text: str = "",
     evidence_text: str = "",
+    browse_text: str = "",
+    skills_text: str = "",
+    gallery_text: str = "",
 ) -> str:
     """Full Six-Beat-ish pack for embeddings and LLM context (no coalesce drop)."""
     blocks: list[str] = []
+    if browse_text.strip():
+        blocks.append(f"Browse: {browse_text.strip()}")
     if summary.strip():
         blocks.append(f"Summary: {summary.strip()}")
     if quantified_text.strip():
@@ -76,10 +145,20 @@ def format_project_context(
         blocks.append(f"Role & scope: {role_scope.strip()}")
     if methodology.strip():
         blocks.append(f"Methodology: {methodology.strip()}")
-    if evidence_text.strip():
-        blocks.append(f"Evidence: {evidence_text.strip()}")
+    evidence = evidence_text.strip()
+    gallery = gallery_text.strip()
+    if evidence and gallery:
+        blocks.append(f"Evidence: {evidence}; Gallery: {gallery}")
+    elif evidence:
+        blocks.append(f"Evidence: {evidence}")
+    elif gallery:
+        blocks.append(f"Gallery: {gallery}")
+    if skills_text.strip():
+        blocks.append(f"Skills: {skills_text.strip()}")
     if lessons_learned.strip():
         blocks.append(f"Lessons: {lessons_learned.strip()}")
+    # Version marker so startup can re-embed once after densify pipeline changes.
+    blocks.append("Grounding: v2")
     return "\n".join(blocks)
 
 

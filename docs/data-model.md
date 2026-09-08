@@ -162,11 +162,12 @@ Authoritative content always originates in PostgreSQL. Neo4j holds embeddings, r
 ### Embeddings
 
 - Provider: `EMBEDDING_PROVIDER` = `auto` | `google` | `local`
-- **Google:** `text-embedding-004` (768-d) when `GOOGLE_API_KEY` is set (`auto`/`google`)
+- **Google:** `gemini-embedding-001` (768-d) when `GOOGLE_API_KEY` is set (`auto`/`google`)
 - **Local fallback:** hashing-trick 64-d (`app.services.embeddings.local`)
 - Stored on `Project` and `Skill` nodes as `embedding` lists plus `embeddingProvider` / `embeddingDim`
-- Neo4j vector indexes: `project_embedding`, `skill_embedding` on `embedding` (dimensions follow active provider; recreated on mismatch)
-- Re-sync projects after switching providers so dense retrieve stays consistent
+- Neo4j vector indexes: `project_embedding`, `skill_embedding` on `embedding` (dimensions follow active provider; recreated on mismatch or unparseable options)
+- Startup marks projects `PENDING` when Neo4j `embeddingDim` mismatches the active provider or `contextText` lacks densify marker `Grounding: v2`
+- Re-sync projects after switching providers so dense retrieve stays consistent (restart API or Admin Retry)
 
 ### Pre-computed metrics (written on sync)
 
@@ -184,7 +185,7 @@ Frontend must **not** recompute centrality/communities; it maps size/color/`x`/`
 2. **Sparse:** keyword / full-text style Cypher matches (Project Six-Beat fields + Person `experience` / `contextText`)
 3. **Graph:** multi-hop along `HAS_SKILL` / `APPLIED_IN` / `USES_TECH`
 
-Results fused with **Weighted Reciprocal Rank Fusion (WRRF)** (default fused top-k **8**). Project hits use joined Six-Beat text (`contextText` / summary+methodology+beats+quantified) — not `coalesce(summary, methodology)` alone. A `Person` profile hit is prepended when available for career questions.
+Results fused with **Weighted Reciprocal Rank Fusion (WRRF)** (default fused top-k **8**). Project hits use densified `contextText` (Browse meta + Six-Beat + Evidence/Gallery + Skills line + `Grounding: v2`) — not `coalesce(summary, methodology)` alone. A `Person` profile hit is prepended when available for career questions.
 
 On each successful project write (`app.services.sync.project_sync` → `upsert_project_graph`):
 
@@ -208,7 +209,7 @@ Delete path: admin delete enqueues Neo4j project subgraph cleanup.
 | Purpose | Key | Value | TTL / retention |
 |---|---|---|---|
 | Chat rate limit | `ratelimit:chat:{ip}` | integer counter (INCR) | 60s window |
-| Semantic cache | `semcache:chat:entries` | Redis list of JSON `{question, answer, sources, embedding}` | max 100 entries; key TTL 24h |
+| Semantic cache | `semcache:chat:entries` | Redis list of JSON `{question, answer, sources, embedding, locale, provider}` | max 100 entries; key TTL 24h; hit requires locale+provider match; flushed after project sync and Admin profile save |
 | Feedback penalties | `feedback:penalties` | hash `sourceId → penalty weight` (from down votes) | refreshed by admin apply |
 
 Rate limiter: **sliding-window counter** — allow if `count <= CHAT_RATE_LIMIT_PER_MINUTE` (default 5).

@@ -13,7 +13,7 @@ from app.core.logging import RequestContextMiddleware, configure_logging
 from app.core.redis_client import close_redis
 from app.core.settings import get_settings
 from app.persistence.neo4j.client import close_neo4j_driver
-from app.persistence.neo4j.indexes import ensure_vector_indexes
+from app.persistence.neo4j.indexes import ensure_vector_indexes, mark_stale_embedding_projects_pending
 from app.persistence.postgres.database import Base, SessionLocal, engine
 from app.persistence.postgres import models as _models  # noqa: F401
 from app.domain.enums import Neo4jSyncStatus
@@ -61,6 +61,7 @@ async def lifespan(_app: FastAPI):
 
     try:
         await ensure_vector_indexes()
+        await mark_stale_embedding_projects_pending()
     except Exception:  # noqa: BLE001
         logger.exception("Failed to ensure Neo4j vector indexes on startup")
 

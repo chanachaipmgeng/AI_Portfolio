@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import json
+import logging
 from typing import Any, Literal
 
 from app.core.redis_client import get_redis
 from app.core.settings import get_settings
 from app.services.embeddings.service import cosine_similarity, embed_text, embedding_provider
+
+logger = logging.getLogger(__name__)
 
 _CACHE_KEY = "semcache:chat:entries"
 _MAX_ENTRIES = 100
@@ -57,6 +60,29 @@ async def lookup_semantic_cache(
                 "question": entry.get("question"),
                 "locale": entry_locale,
             }
+
+    if best is not None:
+        logger.info(
+            "Semantic cache hit",
+            extra={
+                "event": "semcache_hit",
+                "cached": True,
+                "score": best_score,
+                "locale": want_locale,
+                "provider": provider,
+            },
+        )
+    else:
+        logger.info(
+            "Semantic cache miss",
+            extra={
+                "event": "semcache_miss",
+                "cached": False,
+                "score": best_score if best_score >= 0 else None,
+                "locale": want_locale,
+                "provider": provider,
+            },
+        )
     return best
 
 
@@ -69,13 +95,18 @@ async def store_semantic_cache(
     embedding: list[float] | None = None,
 ) -> None:
     redis = get_redis()
+    vec = (
+        embedding
+        if embedding is not None
+        else await embed_text(question, task_type="RETRIEVAL_QUERY")
+    )
     payload = json.dumps(
         {
             "question": question,
             "answer": answer,
             "sources": sources,
             "locale": _normalize_locale(locale),
-            "embedding": embedding if embedding is not None else await embed_text(question),
+            "embedding": vec,
             "provider": embedding_provider(),
         }
     )

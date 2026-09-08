@@ -52,7 +52,7 @@ Request body:
 
 Optional `locale`: `en` (default) or `th` — steers Gemini `systemInstruction` + grounded fallback, and biases WRRF toward dense retrieval when `th`. Optional `history` (up to 6 prior `{role,text}` turns) enables multi-turn context; **semantic cache is skipped** when history is non-empty. Speak TTS uses matching BCP-47 tags. Voice prefers **Gemini STT** (`GOOGLE_API_KEY`) via `POST /chat/transcribe`, else **OpenAI Whisper** (`OPENAI_API_KEY`), else browser Web Speech. After a successful transcript the UI auto-asks GraphRAG (does not skip retrieval).
 
-Early SSE `status` events (`looking_cache`, `retrieving`) arrive before cache/retrieval finishes so the UI can show progress. Query embedding uses `RETRIEVAL_QUERY` once and is reused for semantic cache + dense retrieve; dense/sparse/graph channels run in parallel. Successful project sync invalidates the Redis semantic cache.
+Early SSE `status` events: `looking_cache` only when semantic cache is eligible (no `history`); otherwise the stream starts at `retrieving`. Query embedding uses `RETRIEVAL_QUERY` once and is reused for semantic cache + dense retrieve + cache store; dense/sparse/graph channels run in parallel. Successful project sync **and** Admin profile save invalidate the Redis semantic cache.
 
 ### Chat STT (Gemini / Whisper)
 
@@ -83,7 +83,7 @@ Rate limit: **5 chat requests / minute / IP** (Redis + Nginx outer shield); STT 
 HTTP **429** with `Retry-After: 60` and `X-RateLimit-Remaining: 0` when exceeded.  
 Successful streams include `X-RateLimit-Remaining`.
 
-Semantic cache: list key `semcache:chat:entries` (max 100, TTL 24h). Hit when cosine similarity of local embeddings ≥ **0.92** **and** entry `locale` matches the request (`en`|`th`; legacy entries without `locale` count as `en`).
+Semantic cache: list key `semcache:chat:entries` (max 100, TTL 24h). Hit when cosine similarity of the **same embedding provider** (Google 768-d or local 64-d) ≥ **0.92** **and** entry `locale` matches the request (`en`|`th`; legacy entries without `locale` count as `en`) **and** entry `provider` matches. Structured logs emit `semcache_hit` / `semcache_miss`.
 
 Without `GOOGLE_API_KEY`, the generator streams a grounded template from retrieved graph hits (no Gemini call).
 

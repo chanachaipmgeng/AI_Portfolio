@@ -309,13 +309,17 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
 
     async def event_generator() -> AsyncIterator[str]:
         try:
-            yield _sse({"type": "status", "stage": "looking_cache"})
+            # Embed once per Ask; reuse for cache cosine + dense retrieve + store.
             query_vec = await embed_text(question, task_type="RETRIEVAL_QUERY")
-            cached = (
-                await lookup_semantic_cache(question, body.locale, query_vec=query_vec)
-                if use_cache
-                else None
-            )
+            if use_cache:
+                yield _sse({"type": "status", "stage": "looking_cache"})
+                cached = await lookup_semantic_cache(
+                    question, body.locale, query_vec=query_vec
+                )
+            else:
+                # Multi-turn history skips semantic cache (answers are turn-specific).
+                yield _sse({"type": "status", "stage": "retrieving"})
+                cached = None
 
             if cached:
                 answer = str(cached.get("answer") or "")
@@ -335,7 +339,8 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
                 yield _sse({"type": "done", "answer": answer, "cached": True, "sources": sources})
                 return
 
-            yield _sse({"type": "status", "stage": "retrieving"})
+            if use_cache:
+                yield _sse({"type": "status", "stage": "retrieving"})
             hits = await hybrid_retrieve(question, locale=body.locale, query_vec=query_vec)
             final_answer = ""
             final_sources: list = []

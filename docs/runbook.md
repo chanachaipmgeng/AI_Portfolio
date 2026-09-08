@@ -81,13 +81,25 @@ Expect HTTP **429** on chat when exceeded (`Retry-After: 60`).
 - Non-hashed `*.svg` (architecture diagrams): `max-age=3600` **without** `immutable` (edge + web Nginx); SPA also bumps via `mediaUrl(?v=)`
 - HTML / SPA shell: `no-cache`
 - Chat SSE: `proxy_buffering off`, `X-Accel-Buffering: no`, long read timeout
+- Chat semantic cache (`semcache:chat:entries`): flushed after successful project Neo4j sync and Admin profile save
+
+## Embeddings / vector index recovery
+
+After changing `EMBEDDING_PROVIDER` or rotating `GOOGLE_API_KEY` availability:
+
+1. `docker compose up -d --build api` (startup ensures vector index dims, marks stale projects `PENDING`, re-embeds)
+2. Confirm `python scripts/verify_vector_index.py` (names + expected dim 768|64 + ONLINE/POPULATING)
+3. Admin → Sync Retry for any remaining `FAILED` rows
+4. Chat Ask once; logs should show `semcache_miss` then later hits for near-duplicate questions
+
+Do **not** rely on Google→local silent fallback when provider is `google` — sync fails closed so 64-d vectors cannot corrupt a 768-d index.
 
 ## Observability
 
 - `APP_ENV=production` → JSON stdout logs
 - Every response: `X-Request-ID`
 - Sync: `event=sync_failed` / `sync_synced`; failures also in `sync_logs` + `projects.sync_error`
-- Chat: `event=chat_rate_limited` / `chat_stream_error`; SSE `{type:"error"}` on stream failure
+- Chat: `event=chat_rate_limited` / `chat_stream_error` / `semcache_hit` / `semcache_miss`; SSE `{type:"error"}` on stream failure
 
 ```bash
 docker compose logs -f api

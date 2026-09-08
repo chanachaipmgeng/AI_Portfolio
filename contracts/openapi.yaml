@@ -10,7 +10,7 @@ info:
     Chat uses a Redis sliding-window limit (default 5/min/IP) plus Nginx outer shields.
     Down-voted chat citations soft-reweight hybrid retrieval via Redis feedback:penalties
     (POST /admin/chat-feedback/apply) — not model fine-tuning.
-    Dense retrieval and semantic cache use Google text-embedding-004 when GOOGLE_API_KEY
+    Dense retrieval and semantic cache use Google gemini-embedding-001 (768-d) when GOOGLE_API_KEY
     is set (EMBEDDING_PROVIDER=auto), otherwise local hashing embeddings.
     Narrative API guide: docs/api.md
 servers:

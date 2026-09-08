@@ -53,8 +53,12 @@ async def embed_texts(
     if provider == "google":
         try:
             return await _embed_google(texts, task_type=task_type)
-        except Exception:  # noqa: BLE001
-            logger.exception("Google embeddings failed; falling back to local hashing")
+        except Exception as exc:  # noqa: BLE001
+            # Do not write 64-d local vectors into a 768-d Neo4j index under provider=google.
+            logger.exception("Google embeddings failed; refusing local fallback for google provider")
+            raise RuntimeError(
+                "Google embeddings failed; refusing local 64-d fallback while provider is google"
+            ) from exc
     return [embed_text_local(t) for t in texts]
 
 

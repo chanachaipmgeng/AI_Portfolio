@@ -606,6 +606,32 @@ async def _ensure_project(
 
     # Refresh narrative on existing seed so content stays current across redeploys.
     skills_changed = {s.id for s in project.skills} != {s.id for s in linked}
+    existing_arts_result = await session.execute(
+        select(Artifact).where(Artifact.project_id == project.id).order_by(Artifact.sort_order)
+    )
+    existing_arts = list(existing_arts_result.scalars().all())
+    old_art_sig = [
+        (
+            a.title or "",
+            a.kind or "",
+            a.caption or "",
+            a.alt_text or "",
+        )
+        for a in existing_arts
+    ]
+    new_art_sig = [
+        (
+            str(a.get("title") or ""),
+            str(a.get("kind") or ""),
+            str(a.get("caption") or ""),
+            str(a.get("alt_text") or ""),
+        )
+        for a in artifacts
+    ]
+    gallery_seed_managed = bool(gallery) and all(
+        str(item.get("url", "")).startswith("/assets/") for item in (project.gallery or [])
+    )
+    gallery_changed = gallery_seed_managed and (project.gallery or []) != gallery
     graph_dirty = (
         project.title != title
         or (project.summary or "") != summary
@@ -613,6 +639,12 @@ async def _ensure_project(
         or project.role_scope != role_scope
         or project.methodology != methodology
         or project.lessons_learned != lessons_learned
+        or (project.quantified_results or []) != quantified_results
+        or (project.category or None) != (category or None)
+        or (project.client or None) != (client or None)
+        or (project.period or None) != (period or None)
+        or gallery_changed
+        or old_art_sig != new_art_sig
         or skills_changed
     )
     project.title = title
@@ -648,10 +680,7 @@ async def _ensure_project(
     if graph_dirty and project.neo4j_sync_status == Neo4jSyncStatus.SYNCED.value:
         project.neo4j_sync_status = Neo4jSyncStatus.PENDING.value
 
-    existing_artifacts = await session.execute(
-        select(Artifact).where(Artifact.project_id == project.id).order_by(Artifact.sort_order)
-    )
-    for old in existing_artifacts.scalars().all():
+    for old in existing_arts:
         await session.delete(old)
     await session.flush()
     for idx, artifact in enumerate(artifacts):
