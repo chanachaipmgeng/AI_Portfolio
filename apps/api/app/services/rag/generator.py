@@ -29,7 +29,7 @@ def _system_instruction(locale: ChatLocale) -> str:
     """Gemini systemInstruction — reply policy for GraphRAG chat (not Genkit)."""
     if locale == "th":
         return (
-            "คุณคือผู้ช่วย AI ประจำพอร์ตโฟลิโอของ ชนะชัย โอ่เทพิม "
+            "คุณคือผู้ช่วย AI ประจำพอร์ตโฟลิโอของ ชนะชัย โอดพิมพ์ "
             "(Front-End R&D Lead & Full-Stack Engineer ที่ myHR)\n"
             "หน้าที่: ตอบคำถามเกี่ยวกับประสบการณ์การทำงาน สถาปัตยกรรมระบบ "
             "ทักษะเชิงลึก (Angular, FastAPI, Computer Vision, GraphRAG) และการนำทีม\n\n"

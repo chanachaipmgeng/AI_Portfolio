@@ -22,12 +22,9 @@
     "@angular/router": "^19.2.0",
     "@lucide/angular": "^1.42.0",
     "@vladmandic/face-api": "^1.7.15",
-    "graphology": "^0.26.0",
-    "graphology-layout-forceatlas2": "^0.10.1",
-    "graphology-types": "^0.24.8",
+    "echarts": "5.4.3",
     "onnxruntime-web": "^1.21.0",
     "rxjs": "~7.8.0",
-    "sigma": "^3.0.3",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"
   },

@@ -176,7 +176,7 @@ Authoritative content always originates in PostgreSQL. Neo4j holds embeddings, r
 | `leidenCommunity` | **Leiden** (`igraph` + `leidenalg`); Louvain only if packages missing | Node color communities |
 | `layoutX` / `layoutY` | NetworkX `forceatlas2_layout` (FA2; spring/circular fallback) | Node `x`/`y` in workspace JSON |
 
-Frontend must **not** recompute centrality/communities; it maps size/color/`x`/`y` from `GET /api/v1/graph/workspace` (client ForceAtlas2 only if layout coords are missing).
+Frontend must **not** recompute centrality/communities; it maps size/color/`x`/`y` from `GET /api/v1/graph/workspace`. The `/graph` page uses **ECharts 2D** (`type: 'graph'`): wide-normalized server coords, optional force burst to lengthen edges for labels, and Project `slug` → `/work/{slug}` on click.
 
 ### Hybrid retrieval
 

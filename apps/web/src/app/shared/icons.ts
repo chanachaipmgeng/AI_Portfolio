@@ -59,6 +59,8 @@ import {
   LucideWrench,
   LucideX,
   LucideZap,
+  LucideZoomIn,
+  LucideZoomOut,
 } from '@lucide/angular';
 
 export const SHELL_ICONS = [
@@ -128,7 +130,14 @@ export const VISION_ICONS = [
   LucideTrash,
 ] as const;
 
-export const GRAPH_ICONS = [LucideWaypoints, LucideActivity, LucideNetwork] as const;
+export const GRAPH_ICONS = [
+  LucideWaypoints,
+  LucideRefreshCw,
+  LucideZoomIn,
+  LucideZoomOut,
+  LucideSearch,
+  LucideArrowUpRight,
+] as const;
 
 export const ADMIN_NAV_ICONS = [
   LucideGauge,

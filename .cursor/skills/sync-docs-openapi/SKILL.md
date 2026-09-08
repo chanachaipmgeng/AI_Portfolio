@@ -8,14 +8,15 @@ description: Sync OpenAPI and docs after API or public UI changes in AI_Portfoli
 ## Checklist
 
 1. Diff code vs `contracts/openapi.yaml` (paths + schemas). Prefer typed FastAPI `response_model=` so `/openapi.json` is complete.
-2. Update narrative: `docs/api.md`, and `docs/frontend.md` if UI-facing (`/work`, `/profile`, galleries, filters, nav IA, page-shell tokens, admin chrome).
-3. Data shape changes → `docs/data-model.md`; column patches → `docs/runbook.md` § Schema changes; ADRs → `docs/architecture.md` (e.g. admin hides public shell).
+2. Update narrative: `docs/api.md`, and `docs/frontend.md` if UI-facing (`/work`, `/profile`, `/graph`, galleries, filters, nav IA, page-shell tokens, admin chrome).
+3. Data shape changes → `docs/data-model.md`; column patches → `docs/runbook.md` § Schema changes; ADRs → `docs/architecture.md` (e.g. admin hides public shell; graph = ECharts 2D + Project slug click-through).
 4. New shipped wave → `docs/roadmap.md` + `docs/blueprint-alignment.md` polish list.
-5. New e2e assertion → `docs/testing.md` checklist (nav primary links, admin without public banner).
+5. New e2e assertion → `docs/testing.md` checklist (nav primary links, admin without public banner, `/graph` Project → case study).
 6. Shell/layout-only changes: still update `docs/frontend.md` + `.cursor/rules/angular-web.mdc` / `AGENTS.md`; no OpenAPI change required.
 7. Chat-specific: keep SSE event types (`status` / `meta` / `token` / `done` / `suggestions` / `error`), optional `history`, STT schemas (`provider`: `gemini`|`whisper`|`none`), and separate chat vs STT rate limits aligned; mention markdown bubbles, Stop, follow-ups, and Voice auto-Ask in frontend.md.
 8. Profile CMS: `ProfilePayload` includes `avatarUrl` / `resumeUrl` / `availability` / `yearsExperience` / `languages` / certifications `{title,evidenceUrl}` / education optional `evidenceUrl` / optional `i18n`. Public proof files may live under `apps/web/public/assets/credentials/` (avoid publishing full transcripts with national ID / DOB).
-9. Parse + drift-check:
+9. Graph workspace: ECharts **2D** only (UMD loader); `GraphNode.slug` for Project → `/work/{slug}`; keep skill `graph-workspace` + ADR-010 current; never document sigma/echarts-gl as current unless reintroduced.
+10. Parse + drift-check:
 
 ```bash
 python -c "import yaml; yaml.safe_load(open('contracts/openapi.yaml', encoding='utf-8')); print('ok')"
@@ -23,7 +24,7 @@ python scripts/verify_contract.py
 python scripts/verify_schema.py   # if models / schema_patches changed
 ```
 
-10. Commit docs/contract with the feature (or docs-only) when the user asks; push only when asked.
+11. Commit docs/contract with the feature (or docs-only) when the user asks; push only when asked.
 
 ## Do not claim
 

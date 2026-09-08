@@ -1,128 +1,229 @@
-<section class="workspace page-shell page-enter" aria-labelledby="graph-title">
-  <header class="workspace__header" appReveal>
-    <div>
-      <p class="eyebrow icon-inline">
-        <svg lucideWaypoints [size]="16" aria-hidden="true"></svg>
+<section class="graph page-shell page-enter" aria-labelledby="graph-title">
+  <header class="graph__masthead" appReveal>
+    <div class="graph__intro">
+      <p class="graph__eyebrow icon-inline">
+        <svg lucideWaypoints [size]="15" aria-hidden="true"></svg>
         {{ 'graph.eyebrow' | translate:locale.locale() }}
       </p>
       <h1 id="graph-title">{{ 'graph.title' | translate:locale.locale() }}</h1>
-      <p class="lede">{{ 'graph.lede' | translate:locale.locale() }}</p>
+      <p class="graph__lede">{{ 'graph.lede' | translate:locale.locale() }}</p>
     </div>
-    <dl class="meta">
+    <dl class="graph__stats" aria-live="polite">
       <div>
-        <dt class="icon-inline">
-          <svg lucideNetwork [size]="14" aria-hidden="true"></svg>
-          {{ 'graph.nodes' | translate:locale.locale() }}
-        </dt>
+        <dt>{{ 'graph.nodes' | translate:locale.locale() }}</dt>
         <dd>{{ stats().nodes }}</dd>
       </div>
       <div>
-        <dt class="icon-inline">
-          <svg lucideActivity [size]="14" aria-hidden="true"></svg>
-          {{ 'graph.edges' | translate:locale.locale() }}
-        </dt>
+        <dt>{{ 'graph.edges' | translate:locale.locale() }}</dt>
         <dd>{{ stats().edges }}</dd>
       </div>
     </dl>
   </header>
 
-  <div class="toolbar" role="toolbar" [attr.aria-label]="'graph.toolbar' | translate:locale.locale()">
-    <button
-      type="button"
-      class="tool"
-      [attr.aria-pressed]="physicsOn()"
-      (click)="togglePhysics()"
-    >
-      {{
-        physicsOn()
-          ? ('graph.physicsOn' | translate:locale.locale())
-          : ('graph.physicsOff' | translate:locale.locale())
-      }}
-    </button>
-    <button
-      type="button"
-      class="tool"
-      [attr.aria-pressed]="colorMode() === 'leiden'"
-      (click)="toggleCluster()"
-    >
-      {{
-        colorMode() === 'leiden'
-          ? ('graph.clusterLeiden' | translate:locale.locale())
-          : ('graph.clusterType' | translate:locale.locale())
-      }}
-    </button>
-    <button type="button" class="tool" (click)="fitView()">
-      {{ 'graph.fitView' | translate:locale.locale() }}
-    </button>
-  </div>
-
   @if (loading()) {
-    <div class="skeleton skeleton--block" style="height: 12rem; margin: 0.75rem 0" role="status" [attr.aria-label]="'graph.loading' | translate:locale.locale()"></div>
+    <div
+      class="skeleton skeleton--block graph__skeleton"
+      role="status"
+      [attr.aria-label]="'graph.loading' | translate:locale.locale()"
+    ></div>
   } @else if (error()) {
-    <p class="status status--error" role="alert">{{ error() }}</p>
+    <p class="graph__status graph__status--error" role="alert">{{ error() }}</p>
   } @else if (empty()) {
-    <p class="status" role="status">{{ 'graph.empty' | translate:locale.locale() }}</p>
+    <p class="graph__status" role="status">{{ 'graph.empty' | translate:locale.locale() }}</p>
   }
 
-  <div class="stage" [class.stage--empty]="empty() && !loading() && !error()">
-    <div
-      #canvasHost
-      class="canvas"
-      role="img"
-      [attr.aria-label]="'graph.canvasAria' | translate:locale.locale()"
-    ></div>
+  <div
+    class="graph__stage"
+    [class.graph__stage--empty]="empty() && !loading() && !error()"
+    [class.graph__stage--busy]="loading()"
+  >
+    <div class="graph__viewport">
+      <div
+        class="graph__hud"
+        role="toolbar"
+        [attr.aria-label]="'graph.toolbar' | translate:locale.locale()"
+      >
+        <label class="graph__search">
+          <span class="sr-only">{{ 'graph.search' | translate:locale.locale() }}</span>
+          <svg lucideSearch [size]="15" aria-hidden="true"></svg>
+          <input
+            type="search"
+            [value]="query()"
+            (input)="onQueryInput($event)"
+            [placeholder]="'graph.searchPlaceholder' | translate:locale.locale()"
+            autocomplete="off"
+          />
+          @if (query()) {
+            <button type="button" class="graph__search-clear" (click)="clearQuery()">
+              {{ 'graph.clearSearch' | translate:locale.locale() }}
+            </button>
+          }
+        </label>
 
-    <aside class="legend" [attr.aria-label]="'graph.legend' | translate:locale.locale()">
-      <h2>{{ 'graph.legend' | translate:locale.locale() }}</h2>
-      @if (colorMode() === 'leiden') {
-        <ul>
-          <li>
-            <span class="swatch" style="background:#1f6b5c"></span>
-            {{ 'graph.communityA' | translate:locale.locale() }}
-          </li>
-          <li>
-            <span class="swatch" style="background:#15202b"></span>
-            {{ 'graph.communityB' | translate:locale.locale() }}
-          </li>
-          <li>
-            <span class="swatch" style="background:#b35c2a"></span>
-            {{ 'graph.communityC' | translate:locale.locale() }}
-          </li>
-          <li>
-            <span class="swatch" style="background:#3a6ea5"></span>
-            {{ 'graph.communityD' | translate:locale.locale() }}
-          </li>
-        </ul>
-      } @else {
-        <ul>
-          <li>
-            <span class="swatch" style="background:#15202b"></span>
-            {{ 'graph.person' | translate:locale.locale() }}
-          </li>
-          <li>
-            <span class="swatch" style="background:#1f6b5c"></span>
-            {{ 'graph.skill' | translate:locale.locale() }}
-          </li>
-          <li>
-            <span class="swatch" style="background:#b35c2a"></span>
-            {{ 'graph.project' | translate:locale.locale() }}
-          </li>
-          <li>
-            <span class="swatch" style="background:#3a6ea5"></span>
-            {{ 'graph.technology' | translate:locale.locale() }}
-          </li>
-        </ul>
-      }
-      <p class="hint">{{ 'graph.hint' | translate:locale.locale() }}</p>
+        @if (searchHits().length) {
+          <ul class="graph__hits" role="listbox">
+            @for (hit of searchHits(); track hit.id) {
+              <li>
+                <button type="button" class="graph__hit" (click)="focusNode(hit.id); clearQuery()">
+                  <span>{{ hit.label }}</span>
+                  <em>{{ hit.type }}</em>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+
+        <div class="graph__filters" role="group" [attr.aria-label]="'graph.filters' | translate:locale.locale()">
+          @for (kind of nodeKinds; track kind) {
+            <button
+              type="button"
+              class="graph__chip"
+              [attr.aria-pressed]="typePressed(kind)"
+              (click)="toggleType(kind)"
+            >
+              <span class="graph__dot" [style.background]="typeSwatch(kind)"></span>
+              {{ typeLabelKey(kind) | translate:locale.locale() }}
+            </button>
+          }
+        </div>
+
+        <div class="graph__actions">
+          <button
+            type="button"
+            class="graph__btn"
+            [attr.aria-pressed]="colorMode() === 'type'"
+            (click)="toggleCluster()"
+          >
+            {{
+              colorMode() === 'type'
+                ? ('graph.clusterType' | translate:locale.locale())
+                : ('graph.clusterLeiden' | translate:locale.locale())
+            }}
+          </button>
+          <button
+            type="button"
+            class="graph__btn"
+            [attr.aria-pressed]="showLabels()"
+            (click)="toggleLabels()"
+          >
+            {{
+              showLabels()
+                ? ('graph.labelsOn' | translate:locale.locale())
+                : ('graph.labelsOff' | translate:locale.locale())
+            }}
+          </button>
+          <button
+            type="button"
+            class="graph__btn"
+            [attr.aria-pressed]="physicsOn()"
+            (click)="togglePhysics()"
+          >
+            {{
+              physicsOn()
+                ? ('graph.physicsOn' | translate:locale.locale())
+                : ('graph.physicsOff' | translate:locale.locale())
+            }}
+          </button>
+          <span class="graph__actions-sep" aria-hidden="true"></span>
+          <button
+            type="button"
+            class="graph__btn graph__btn--icon"
+            (click)="zoomBy(0.72)"
+            [attr.aria-label]="'graph.zoomIn' | translate:locale.locale()"
+          >
+            <svg lucideZoomIn [size]="15" aria-hidden="true"></svg>
+          </button>
+          <button
+            type="button"
+            class="graph__btn graph__btn--icon"
+            (click)="zoomBy(1.38)"
+            [attr.aria-label]="'graph.zoomOut' | translate:locale.locale()"
+          >
+            <svg lucideZoomOut [size]="15" aria-hidden="true"></svg>
+          </button>
+          <button type="button" class="graph__btn" (click)="fitView()">
+            {{ 'graph.fitView' | translate:locale.locale() }}
+          </button>
+          <button type="button" class="graph__btn" (click)="relayout()">
+            <svg lucideRefreshCw [size]="14" aria-hidden="true"></svg>
+            {{ 'graph.relayout' | translate:locale.locale() }}
+          </button>
+          <button type="button" class="graph__btn" (click)="resetLayout()">
+            {{ 'graph.resetLayout' | translate:locale.locale() }}
+          </button>
+        </div>
+      </div>
+
+      <div
+        #canvasHost
+        class="graph__canvas"
+        role="img"
+        [attr.aria-label]="'graph.canvasAria' | translate:locale.locale()"
+      ></div>
+
+      <p class="graph__gesture">{{ 'graph.gesture' | translate:locale.locale() }}</p>
+    </div>
+
+    <aside class="graph__rail" [attr.aria-label]="'graph.inspector' | translate:locale.locale()">
+      <div class="graph__card">
+        <h2>{{ 'graph.legend' | translate:locale.locale() }}</h2>
+        @if (colorMode() === 'type') {
+          <ul class="graph__legend">
+            <li><span class="graph__dot" style="background:#15202b"></span>{{ 'graph.person' | translate:locale.locale() }}</li>
+            <li><span class="graph__dot" style="background:#1f6b5c"></span>{{ 'graph.skill' | translate:locale.locale() }}</li>
+            <li><span class="graph__dot" style="background:#b35c2a"></span>{{ 'graph.project' | translate:locale.locale() }}</li>
+            <li><span class="graph__dot" style="background:#3a6ea5"></span>{{ 'graph.technology' | translate:locale.locale() }}</li>
+          </ul>
+        } @else {
+          <ul class="graph__legend">
+            <li><span class="graph__dot" style="background:#1f6b5c"></span>{{ 'graph.communityA' | translate:locale.locale() }}</li>
+            <li><span class="graph__dot" style="background:#15202b"></span>{{ 'graph.communityB' | translate:locale.locale() }}</li>
+            <li><span class="graph__dot" style="background:#b35c2a"></span>{{ 'graph.communityC' | translate:locale.locale() }}</li>
+            <li><span class="graph__dot" style="background:#3a6ea5"></span>{{ 'graph.communityD' | translate:locale.locale() }}</li>
+          </ul>
+        }
+        <p class="graph__hint">{{ 'graph.hint' | translate:locale.locale() }}</p>
+      </div>
+
+      <div class="graph__card" [class.graph__card--accent]="!!selected()">
+        <h2>{{ 'graph.selection' | translate:locale.locale() }}</h2>
+        @if (selected(); as node) {
+          <div class="graph__selection">
+            <p class="graph__selection-type">{{ node.type }}</p>
+            <h3>{{ node.label }}</h3>
+            @if (node.community !== null) {
+              <p>{{ 'graph.community' | translate:locale.locale():{ id: node.community } }}</p>
+            }
+            @if (node.degree !== null) {
+              <p class="graph__selection-meta">
+                {{ 'graph.degree' | translate:locale.locale():{ value: formatDegree(node.degree) } }}
+              </p>
+            }
+            @if (node.slug) {
+              <a class="graph__cta" [routerLink]="['/work', node.slug]">
+                {{ 'graph.openCaseStudy' | translate:locale.locale() }}
+                <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
+              </a>
+            }
+            <button type="button" class="graph__clear-sel" (click)="clearSelectionPublic()">
+              {{ 'graph.clearSelection' | translate:locale.locale() }}
+            </button>
+          </div>
+        } @else {
+          <p class="graph__empty-sel">{{ 'graph.selectionEmpty' | translate:locale.locale() }}</p>
+        }
+      </div>
+
       @if (projectNodes().length) {
-        <div class="project-jump">
+        <div class="graph__card graph__card--projects">
           <h2>{{ 'graph.projects' | translate:locale.locale() }}</h2>
-          <ul>
+          <ul class="graph__projects">
             @for (p of projectNodes(); track p.id) {
               <li>
                 <button
                   type="button"
-                  class="jump"
+                  class="graph__project"
+                  [class.is-active]="selected()?.id === p.id"
                   (click)="focusProject(p.id)"
                   [attr.aria-label]="'graph.focusProject' | translate:locale.locale():{ label: p.label }"
                 >
@@ -131,16 +232,6 @@
               </li>
             }
           </ul>
-        </div>
-      }
-      @if (selected(); as node) {
-        <div class="selection">
-          <h3>{{ node.label }}</h3>
-          <p>
-            {{ node.type }}@if (node.community !== null) {
-              · {{ 'graph.community' | translate:locale.locale():{ id: node.community } }}
-            }
-          </p>
         </div>
       }
     </aside>

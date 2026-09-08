@@ -75,9 +75,9 @@ cd e2e && npm ci && npx playwright install chromium && \
 - [ ] `/` hero brand + featured CTA; Lighthouse CWV spot-check (initial gzip JS+CSS under 150 KB; see frontend.md)
 - [ ] `/` EN|TH toggle sets `html[lang]` and flips nav chrome; featured hover plays muted `previewVideoUrl` when present; high-contrast toggle sets `html[data-contrast=high]`
 - [ ] `/work/graph-rag-portfolio-platform` six beats visible; View-source has JSON-LD
-- [ ] `/graph` interactive; **Auto-Cluster** button visible; empty state if no nodes
+- [ ] `/graph` interactive ECharts 2D; **By type** / **Lengthen edges** / Labels controls; click Project node opens `/work/{slug}`; empty state if no nodes
 - [ ] `/chat` streams tokens; early status before first token; Stop aborts stream; safe markdown in assistant bubble; follow-up chips after `suggestions`; Project citation preview links to `/work/{slug}`; Voice (Gemini when `GOOGLE_API_KEY`, else Whisper/`OPENAI_API_KEY`, else Web Speech) auto-asks after transcript + Speak; `locale` (+ optional `history`) sent with Ask; Thai Ask yields Thai script (or readable 429); 429 message readable in bubble; SSE error readable
-- [ ] Public shell: primary Work · Profile · Chat; Explore holds Graph/Vision/Contact; Admin in footer only; hamburger under ~720px; skeleton loaders; Six-Beat evidence lightbox
+- [ ] Public shell: primary Work · Profile · Chat · Graph; More holds Vision/Contact; Admin in footer only; hamburger under ~720px; skeleton loaders; Six-Beat evidence lightbox
 - [ ] `/work`: filter rail + cards visible without scrolling on desktop; Clear filters scoped to filter form when active strip also shows Clear
 - [ ] `/vision` (Compose URL): camera, worker mode smooth, dropped frames rise under load; meters show COOP/COEP / SAB path (Details disclosure on narrow); pose/both/**face** overlay modes available; Face gallery stays local (IndexedDB)
 - [ ] `/admin/login`: no public banner/footer; View site link; password login + Face Sign-in; hub Enroll face / Clear face after password login
@@ -107,4 +107,4 @@ These are **not** deferred backlog ? they stay out of scope (see [roadmap.md](./
 - Micro-interactions + deferred wow (pose/SAB/TTS/server FA2/hover video/feedback loop)
 - Public EN/TH locale toggle + chat `locale` (ADR-013)
 - Rich GraphRAG grounding (Six-Beat/Person/evidence) + Gemini model cascade on 429
-- Screenshot tour refresh includes TH home, graph Physics/Auto-Cluster, admin new + Apply feedback ? see [qa-punch-list.md](./qa-punch-list.md)
+- Screenshot tour refresh includes TH home, graph Lengthen-edges / Labels, admin new + Apply feedback ? see [qa-punch-list.md](./qa-punch-list.md)

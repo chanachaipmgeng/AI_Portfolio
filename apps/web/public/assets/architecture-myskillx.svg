@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">mySkill-X HRD architecture</title>
+  <desc id="desc">Angular 21 synto SPA in an Nx monorepo with HRD feature libs, Syncfusion UI, nginx delivery, and optional FastAPI plus PostgreSQL microservice.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <text x="48" y="56" fill="#e2e8f0" font-family="Segoe UI, sans-serif" font-size="28" font-weight="600">mySkill-X (synto)</text>
+  <text x="48" y="88" fill="#94a3b8" font-family="Segoe UI, sans-serif" font-size="16">Angular 21 · Nx · Syncfusion · GitLab CI</text>
+
+  <rect x="48" y="120" width="280" height="160" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <text x="68" y="156" fill="#7dd3fc" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">apps/synto</text>
+  <text x="68" y="186" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Standalone · zoneless</text>
+  <text x="68" y="210" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Signals · hash routing</text>
+  <text x="68" y="234" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Tailwind + SCSS</text>
+
+  <rect x="360" y="120" width="280" height="160" rx="12" fill="#1e293b" stroke="#a78bfa" stroke-width="2"/>
+  <text x="380" y="156" fill="#c4b5fd" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">libs/hrd/feature-*</text>
+  <text x="380" y="186" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Onboarding · Talent</text>
+  <text x="380" y="210" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Career · Training</text>
+  <text x="380" y="234" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Leadership · PC/PMS</text>
+
+  <rect x="672" y="120" width="240" height="160" rx="12" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+  <text x="692" y="156" fill="#6ee7b7" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">UI + data</text>
+  <text x="692" y="186" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Syncfusion EJ2</text>
+  <text x="692" y="210" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">hrd-ui · hrd-data</text>
+  <text x="692" y="234" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">ngx-translate TH/EN</text>
+
+  <rect x="48" y="320" width="280" height="140" rx="12" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+  <text x="68" y="356" fill="#fcd34d" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">Delivery</text>
+  <text x="68" y="386" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Docker · nginx SPA</text>
+  <text x="68" y="410" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">GitLab CI · Kaniko</text>
+  <text x="68" y="434" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Playwright · Vitest</text>
+
+  <rect x="360" y="320" width="280" height="140" rx="12" fill="#1e293b" stroke="#fb7185" stroke-width="2"/>
+  <text x="380" y="356" fill="#fda4af" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">API path</text>
+  <text x="380" y="386" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">hrd-microservice</text>
+  <text x="380" y="410" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">FastAPI · PostgreSQL</text>
+  <text x="380" y="434" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">JWT / RBAC · Redis</text>
+
+  <rect x="672" y="320" width="240" height="140" rx="12" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+  <text x="692" y="356" fill="#e2e8f0" font-family="Segoe UI, sans-serif" font-size="18" font-weight="600">Quality</text>
+  <text x="692" y="386" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Nx boundaries</text>
+  <text x="692" y="410" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Storybook · a11y</text>
+  <text x="692" y="434" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="14">Sentry hooks</text>
+</svg>

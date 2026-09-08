@@ -14,7 +14,7 @@ Zoneless Angular 19 app for AI_Portfolio. See [docs/frontend.md](../../docs/fron
 ## Features
 
 - `/` home, `/work/:slug` Six-Beat case studies, JSON-LD
-- `/graph` WebGL knowledge graph (sigma.js)
+- `/graph` interactive knowledge graph (ECharts 2D)
 - `/chat` GraphRAG SSE client
 - `/vision` YOLOv8 worker playground (needs COOP/COEP — prefer Compose URL)
 - `/admin/**` CMS

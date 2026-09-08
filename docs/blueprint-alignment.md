@@ -4,7 +4,7 @@ Reference narratives:
 
 1. Earlier AI portfolio architecture write-up (Six-Beat, GraphRAG, Outbox/Kafka vision)
 2. [Production-Optimized Architecture Blueprint](https://docs.google.com/document/d/193cQEiWkugwcyFmr_FoGH4spSLj1RVWRZGxU7-vDKt4/edit) — semantic cache, frame drop, lean BackgroundTasks, server graph pre-compute
-3. [Frontend Architecture & Engineering Blueprint](https://docs.google.com/document/d/1rAS6TnkZhDVHP_k1sG70_ZW8_hfD1wUm/edit) — Zoneless, Signals, WebGPU vision, WebGL graph, CWV budgets, Vitest/Playwright
+3. [Frontend Architecture & Engineering Blueprint](https://docs.google.com/document/d/1rAS6TnkZhDVHP_k1sG70_ZW8_hfD1wUm/edit) — Zoneless, Signals, WebGPU vision, ECharts 2D graph, CWV budgets, Vitest/Playwright
 
 Those documents are **interview / vision narratives**, not gap lists that must be copied literally.
 
@@ -61,7 +61,7 @@ Nginx terminates HTTP at the Compose edge for local demo. For public hosts, term
 - Featured 3–5 gate (`featured` / `featured_rank`) for recruiter-scan IA
 - Chat helpful / not-helpful feedback → Redis penalties soft-reweight hybrid retrieval (not training)
 - Admin sync short-poll after save for live PENDING→SYNCED feel
-- Micro-interactions: chat Voice (Gemini STT preferred → auto-Ask GraphRAG) + Speak TTS, graph live FA2 drag + Auto-Cluster, vision FPS sparkline, home metrics hover + high-contrast
+- Micro-interactions: chat Voice (Gemini STT preferred → auto-Ask GraphRAG) + Speak TTS, graph Lengthen-edges + Project click → case study, vision FPS sparkline, home metrics hover + high-contrast
 - Chat perceived latency: early SSE `status`, parallel dense/sparse/graph, single query embedding for cache+dense
 - CWV: deferred Noto Thai, hero SVG preload, aspect-ratio shells; documented lab metrics in [frontend.md](./frontend.md)
 - Deferred wave: yolov8n-pose skeleton, SAB frame ring, server ForceAtlas2 (`networkx.forceatlas2_layout`), home `preview_video_url` hover clips

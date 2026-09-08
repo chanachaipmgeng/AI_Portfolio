@@ -13,6 +13,8 @@ class GraphNode(BaseModel):
     color: str = "#6b7c8f"
     x: float | None = None
     y: float | None = None
+    # Project case-study slug when type is Project.
+    slug: str | None = None
 
 
 class GraphEdge(BaseModel):

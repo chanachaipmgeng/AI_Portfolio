@@ -87,6 +87,11 @@ async def fetch_workspace() -> GraphWorkspace:
             x = _optional_float(props.get("layoutX"))
             y = _optional_float(props.get("layoutY"))
 
+            slug_raw = props.get("slug")
+            slug = str(slug_raw).strip() if slug_raw else None
+            if node_type != "Project":
+                slug = None
+
             nodes.append(
                 GraphNode(
                     id=str(record["id"]),
@@ -98,6 +103,7 @@ async def fetch_workspace() -> GraphWorkspace:
                     color=_node_color(str(node_type), community_int),
                     x=x,
                     y=y,
+                    slug=slug or None,
                 )
             )
 

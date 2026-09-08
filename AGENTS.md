@@ -14,7 +14,7 @@ Guidance for coding agents working in this monorepo.
 | `e2e/` | Playwright |
 | `scripts/` | `verify_*.py` (incl. schema + contract drift), model fetch |
 | `.cursor/rules/` | Persistent project rules |
-| `.cursor/skills/` | `enrich-case-study`, `add-i18n-string`, `verify-stack`, `sync-docs-openapi`, `polish-chat-ux` |
+| `.cursor/skills/` | `enrich-case-study`, `add-i18n-string`, `verify-stack`, `sync-docs-openapi`, `polish-chat-ux`, `graph-workspace` |
 
 ## Hard constraints
 
@@ -30,6 +30,7 @@ Guidance for coding agents working in this monorepo.
 - Importing experience from another local repo: follow [docs/case-study-intake.md](docs/case-study-intake.md) and skill `enrich-case-study` (include `category` / `client` / `period` / `gallery`).
 - Default chat model: `GEMINI_MODEL=gemini-flash-latest` (retired `gemini-1.5-flash` returns 404 on current AI Studio keys).
 - Public IA: home = featured work; `/work` = full filterable index (sticky filter rail); `/profile` = person page; case study = gallery/meta + Six-Beat. Avoid demo/playground wording in UI chrome.
+- `/graph` = ECharts 2D knowledge graph (server layout + Lengthen edges); Project `slug` click opens `/work/{slug}`. No browser → Neo4j Bolt; no sigma.js / echarts-gl unless requested.
 - Shell: primary **Work · Profile · Chat · Graph**; More holds Vision · Contact; Admin footer-only. Home hub strip after hero. Hide public chrome on `/admin/**`. Layout tokens: `--page-max` / `.page-shell` (see `docs/frontend.md`).
 
 ## Local demo

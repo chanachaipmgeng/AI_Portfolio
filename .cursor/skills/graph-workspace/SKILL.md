@@ -1,0 +1,38 @@
+---
+name: graph-workspace
+description: Maintain the AI_Portfolio /graph ECharts 2D knowledge graph UI and workspace API. Use when changing graph-workspace page, echarts-loader, GraphNode slug, Lengthen-edges force, project click-through to case studies, or graph i18n/docs.
+---
+
+# Graph workspace (`/graph`)
+
+## Stack (current)
+
+- **API:** `GET /api/v1/graph/workspace` — nodes with `degreeCentrality`, `leidenCommunity`, `x`/`y` (`layoutX`/`layoutY`), optional Project `slug`; edges `HAS_SKILL` / `APPLIED_IN` / `USES_TECH`.
+- **UI:** `apps/web/src/app/features/graph-workspace/` — ECharts **2D** `series.type: 'graph'`.
+- **Loader:** `echarts-loader.ts` injects UMD `/vendor/echarts.min.js` (copied via `angular.json` assets). Do **not** ESM-import `echarts`/`echarts-gl` (esbuild resolution breaks).
+- **Not used:** sigma.js, graphology, echarts-gl / scatter3D (removed; do not reintroduce unless explicitly requested).
+
+## UX contracts
+
+- HUD: search, type filters, By type / By community, Labels, Spread / Lengthen edges, zoom, Fit, Reset.
+- Inspector rail: key, selection, jump-to-project list.
+- Labels **on** by default; `labelLayout.hideOverlap` / `moveOverlap: 'shiftY'`.
+- Server coords normalized to a wide span (~920) so edges stay long enough for labels.
+- **Lengthen edges** / Spread = short force burst (`repulsion` + `edgeLength: [140, 280]`), then freeze to `layout: 'none'`.
+- Click **Project** node (or rail project) with `slug` → `Router.navigate(['/work', slug])`. Other types only update inspector.
+- `prefers-reduced-motion`: skip auto force burst / layout animation.
+- Separate errors: `graph.loadError` (API) vs `graph.chartError` (chart bootstrap).
+
+## When editing
+
+1. Keep OpenAPI `GraphNode.slug` + `docs/api.md` / `docs/frontend.md` / ADR-010 in sync.
+2. Update `graph.*` in **both** `en.json` and `th.json` (skill `add-i18n-string`).
+3. After web changes: `docker compose up -d --build web` (not bare restart).
+4. Manual check: `/graph` loads, labels readable, Lengthen edges settles, Project click opens case study.
+
+## Do not
+
+- Browser → Neo4j Bolt.
+- Continuous force physics left running (stutter).
+- ECharts on profile skill radar (keep SVG `app-skill-radar`).
+- Claim WebGL / 3D / sigma in docs after this wave.

@@ -129,8 +129,8 @@ test.describe('AI Portfolio smoke', () => {
       timeout: 15_000,
     });
     await expect(page.getByText('Nodes', { exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Auto-Cluster/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Physics/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Lengthen edges/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /By type|Labels/i }).first()).toBeVisible();
   });
 
   test('vision page shows controls', async ({ page }) => {

@@ -17,7 +17,7 @@ All responses include **`X-Request-ID`** (generated if the client does not send 
 | `GET` | `/projects/facets` | Filter options for the work index (categories, skills grouped by category, totals) |
 | `GET` | `/projects/{slug}` | Six-Beat case study detail |
 | `GET` | `/profile` | Public profile CMS payload |
-| `GET` | `/graph/workspace` | Pre-computed nodes/edges for WebGL graph |
+| `GET` | `/graph/workspace` | Pre-computed nodes/edges for ECharts 2D graph (incl. optional Project `slug`) |
 | `POST` | `/chat/stream` | GraphRAG answer as SSE (`locale`, optional `history`) |
 | `GET` | `/chat/stt` | Server STT availability (`gemini` \| `whisper` \| `none`) |
 | `POST` | `/chat/transcribe` | Multipart voice → text (Gemini preferred, Whisper fallback) |
@@ -179,18 +179,21 @@ Project list/detail include optional **`coverImageUrl`** and **`previewVideoUrl`
     {
       "id": "...",
       "label": "...",
-      "kind": "project|skill|technology|person",
+      "type": "Project|Skill|Technology|Person",
       "degreeCentrality": 0.42,
       "leidenCommunity": 1,
       "size": 18,
-      "color": "#..."
+      "color": "#...",
+      "x": 12.3,
+      "y": -4.1,
+      "slug": "optional-case-study-slug"
     }
   ],
-  "edges": [{ "id": "...", "source": "...", "target": "...", "kind": "APPLIED_IN" }]
+  "edges": [{ "id": "...", "source": "...", "target": "...", "type": "APPLIED_IN" }]
 }
 ```
 
-`leidenCommunity` is the **UI contract field name**. Sync computes **Leiden** communities into that property (Louvain only if `leidenalg` is unavailable). See [data-model.md](./data-model.md).
+`leidenCommunity` is the **UI contract field name**. Sync computes **Leiden** communities into that property (Louvain only if `leidenalg` is unavailable). Project nodes may include `slug` for `/work/{slug}` links. See [data-model.md](./data-model.md).
 
 ---
 

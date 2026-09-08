@@ -4,22 +4,50 @@ import {
   ElementRef,
   OnDestroy,
   ViewChild,
+  computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
-import Graph from 'graphology';
-import forceAtlas2 from 'graphology-layout-forceatlas2';
-import FA2Layout from 'graphology-layout-forceatlas2/worker';
-import Sigma from 'sigma';
+import { Router, RouterLink } from '@angular/router';
+import type { ECharts } from 'echarts';
 
 import { GraphApi } from '../../core/graph.api';
 import { LocaleService } from '../../core/locale.service';
+import { ThemeService } from '../../core/theme.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { GraphWorkspaceDto } from '../../data/graph.models';
 import { GRAPH_ICONS } from '../../shared/icons';
 import { RevealDirective } from '../../shared/reveal.directive';
+import { EChartsGlobal, loadEcharts } from './echarts-loader';
 
 type ColorMode = 'leiden' | 'type';
+type NodeKind = 'Person' | 'Skill' | 'Project' | 'Technology';
+
+interface GraphNodeState {
+  id: string;
+  label: string;
+  type: NodeKind | string;
+  community: number | null;
+  degree: number | null;
+  slug: string | null;
+  size: number;
+  colorLeiden: string;
+  colorType: string;
+  x: number;
+  y: number;
+  originX: number;
+  originY: number;
+}
+
+interface GraphEdgeState {
+  id: string;
+  source: string;
+  target: string;
+  type: string;
+}
+
+const NODE_KINDS: NodeKind[] = ['Person', 'Skill', 'Project', 'Technology'];
 
 const TYPE_COLORS: Record<string, string> = {
   Person: '#15202b',
@@ -39,6 +67,9 @@ const COMMUNITY_COLORS = [
   '#2f5d62',
 ];
 
+/** Target span in chart coords — larger = longer edges + more room for labels. */
+const LAYOUT_SPAN = 920;
+
 function typeColor(nodeType: string): string {
   return TYPE_COLORS[nodeType] ?? '#6b7c8f';
 }
@@ -50,27 +81,41 @@ function communityColor(community: number | null): string {
   return COMMUNITY_COLORS[Math.abs(Math.trunc(community)) % COMMUNITY_COLORS.length];
 }
 
-function parseHex(hex: string): [number, number, number] {
-  const h = hex.replace('#', '');
-  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
-  const n = Number.parseInt(full, 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+function prefersReducedMotion(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function mixHex(from: string, to: string, t: number): string {
-  const a = parseHex(from);
-  const b = parseHex(to);
-  const u = Math.min(1, Math.max(0, t));
-  const r = Math.round(a[0] + (b[0] - a[0]) * u);
-  const g = Math.round(a[1] + (b[1] - a[1]) * u);
-  const bl = Math.round(a[2] + (b[2] - a[2]) * u);
-  return `#${((1 << 24) | (r << 16) | (g << 8) | bl).toString(16).slice(1)}`;
+function normalizeXY(
+  nodes: { id: string; x: number; y: number }[],
+): Map<string, { x: number; y: number }> {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const n of nodes) {
+    minX = Math.min(minX, n.x);
+    maxX = Math.max(maxX, n.x);
+    minY = Math.min(minY, n.y);
+    maxY = Math.max(maxY, n.y);
+  }
+  const span = Math.max(maxX - minX, maxY - minY, 1);
+  const scale = LAYOUT_SPAN / span;
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  const out = new Map<string, { x: number; y: number }>();
+  for (const n of nodes) {
+    out.set(n.id, {
+      x: (n.x - cx) * scale,
+      y: (n.y - cy) * scale,
+    });
+  }
+  return out;
 }
 
 @Component({
   selector: 'app-graph-workspace-page',
   standalone: true,
-  imports: [TranslatePipe, RevealDirective, ...GRAPH_ICONS],
+  imports: [TranslatePipe, RevealDirective, RouterLink, ...GRAPH_ICONS],
   templateUrl: './graph-workspace.page.html',
   styleUrl: './graph-workspace.page.scss',
 })
@@ -78,31 +123,77 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
   @ViewChild('canvasHost', { static: true }) canvasHost!: ElementRef<HTMLDivElement>;
 
   private readonly graphApi = inject(GraphApi);
+  private readonly theme = inject(ThemeService);
+  private readonly router = inject(Router);
   readonly locale = inject(LocaleService);
-  private sigma: Sigma | null = null;
-  private graph: Graph | null = null;
-  private layout: FA2Layout | null = null;
+
+  private chart: ECharts | null = null;
+  private echartsApi: EChartsGlobal | null = null;
   private resizeObserver: ResizeObserver | null = null;
-  private draggedNode: string | null = null;
-  private colorTweenRaf = 0;
-  private readonly onMouseUp = (): void => this.endDrag();
+  private resizeTimer: ReturnType<typeof setTimeout> | null = null;
+  private settleTimer: ReturnType<typeof setTimeout> | null = null;
+  private nodes: GraphNodeState[] = [];
+  private edges: GraphEdgeState[] = [];
+  private neighborIds = new Set<string>();
+  private focusNodeId: string | null = null;
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly empty = signal(false);
   readonly stats = signal({ nodes: 0, edges: 0 });
-  readonly selected = signal<{ label: string; type: string; community: number | null } | null>(null);
-  readonly physicsOn = signal(true);
-  readonly colorMode = signal<ColorMode>('leiden');
-  /** Project nodes for jump-to focus (label may be long on canvas). */
+  readonly selected = signal<{
+    id: string;
+    label: string;
+    type: string;
+    community: number | null;
+    degree: number | null;
+    slug: string | null;
+  } | null>(null);
+  /** Short force burst to lengthen edges / settle layout. */
+  readonly physicsOn = signal(false);
+  readonly colorMode = signal<ColorMode>('type');
+  readonly showLabels = signal(true);
+  readonly query = signal('');
+  readonly typeVisible = signal<Record<NodeKind, boolean>>({
+    Person: true,
+    Skill: true,
+    Project: true,
+    Technology: true,
+  });
   readonly projectNodes = signal<{ id: string; label: string }[]>([]);
+  readonly searchable = signal<{ id: string; label: string; type: string }[]>([]);
+  readonly nodeKinds = NODE_KINDS;
+
+  readonly searchHits = computed(() => {
+    const q = this.query().trim().toLowerCase();
+    if (!q) {
+      return [];
+    }
+    return this.searchable()
+      .filter((n) => n.label.toLowerCase().includes(q))
+      .slice(0, 8);
+  });
+
+  constructor() {
+    effect(() => {
+      this.theme.theme();
+      if (this.chart && this.nodes.length) {
+        this.renderOption();
+      }
+    });
+  }
 
   ngAfterViewInit(): void {
     this.graphApi.workspace().subscribe({
       next: (payload) => {
-        this.empty.set(!payload.nodes?.length);
-        this.renderGraph(payload);
-        this.loading.set(false);
+        void this.bootstrapChart(payload)
+          .then(() => this.error.set(null))
+          .catch((err: unknown) => {
+            console.error('[graph] chart bootstrap failed', err);
+            this.error.set(this.locale.t('graph.chartError'));
+            this.empty.set(false);
+          })
+          .finally(() => this.loading.set(false));
       },
       error: () => {
         this.error.set(this.locale.t('graph.loadError'));
@@ -117,271 +208,533 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
   }
 
   togglePhysics(): void {
-    const next = !this.physicsOn();
-    this.physicsOn.set(next);
-    if (next) {
-      this.startPhysics();
-    } else {
-      this.stopPhysics();
+    if (this.physicsOn()) {
+      this.stopForce();
+      return;
     }
+    this.startForce(prefersReducedMotion() ? 600 : 2800);
+  }
+
+  relayout(): void {
+    this.startForce(prefersReducedMotion() ? 500 : 2200);
+  }
+
+  resetLayout(): void {
+    this.stopForce();
+    for (const node of this.nodes) {
+      node.x = node.originX;
+      node.y = node.originY;
+    }
+    this.renderOption({ force: false });
+    this.fitView();
   }
 
   toggleCluster(): void {
-    const next: ColorMode = this.colorMode() === 'leiden' ? 'type' : 'leiden';
-    this.colorMode.set(next);
-    this.tweenNodeColors(next);
+    this.colorMode.set(this.colorMode() === 'leiden' ? 'type' : 'leiden');
+    this.renderOption({ keepForce: true });
+  }
+
+  toggleLabels(): void {
+    this.showLabels.set(!this.showLabels());
+    this.renderOption({ keepForce: true });
+  }
+
+  clearSelectionPublic(): void {
+    this.clearSelection();
   }
 
   fitView(): void {
-    this.sigma?.getCamera().animatedReset({ duration: 350 });
+    if (!this.chart) {
+      return;
+    }
+    try {
+      this.chart.dispatchAction({ type: 'restore' });
+      this.renderOption({ keepForce: true });
+    } catch {
+      this.chart.resize();
+    }
+  }
+
+  zoomBy(factor: number): void {
+    if (!this.chart) {
+      return;
+    }
+    const opt = this.chart.getOption() as {
+      series?: Array<{ zoom?: number }>;
+    };
+    const current = Number(opt.series?.[0]?.zoom ?? 1);
+    const next = Math.min(3.5, Math.max(0.35, current * (factor < 1 ? 1.25 : 0.8)));
+    this.chart.setOption({
+      series: [{ zoom: next }],
+    });
+  }
+
+  toggleType(kind: NodeKind): void {
+    const current = this.typeVisible();
+    const next = { ...current, [kind]: !current[kind] };
+    if (!NODE_KINDS.some((k) => next[k])) {
+      return;
+    }
+    this.typeVisible.set(next);
+    this.renderOption({ keepForce: true });
+  }
+
+  typePressed(kind: NodeKind): boolean {
+    return this.typeVisible()[kind];
+  }
+
+  onQueryInput(event: Event): void {
+    this.query.set((event.target as HTMLInputElement).value);
+  }
+
+  clearQuery(): void {
+    this.query.set('');
+  }
+
+  focusNode(id: string): void {
+    const node = this.nodes.find((n) => n.id === id);
+    if (node && this.openProjectIfPossible(node)) {
+      return;
+    }
+    this.selectNode(id);
+    if (!this.chart || !node) {
+      return;
+    }
+    this.chart.dispatchAction({
+      type: 'focusNodeAdjacency',
+      seriesIndex: 0,
+      dataIndex: this.visibleNodeIndex(id),
+    });
   }
 
   focusProject(id: string): void {
-    if (!this.sigma || !this.graph || !this.graph.hasNode(id)) {
-      return;
-    }
-    const attrs = this.graph.getNodeAttributes(id);
-    const x = Number(attrs['x']);
-    const y = Number(attrs['y']);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) {
-      return;
-    }
-    this.selected.set({
-      label: String(attrs['label'] ?? id),
-      type: String(attrs['nodeType'] ?? 'Project'),
-      community: (attrs['community'] as number | null) ?? null,
-    });
-    this.sigma.getCamera().animate({ x, y, ratio: 0.28 }, { duration: 420 });
+    this.focusNode(id);
   }
 
-  private renderGraph(payload: GraphWorkspaceDto): void {
+  typeLabelKey(kind: NodeKind): string {
+    switch (kind) {
+      case 'Person':
+        return 'graph.person';
+      case 'Skill':
+        return 'graph.skill';
+      case 'Project':
+        return 'graph.project';
+      case 'Technology':
+        return 'graph.technology';
+    }
+  }
+
+  formatDegree(value: number): string {
+    return value.toFixed(2);
+  }
+
+  typeSwatch(kind: NodeKind): string {
+    return TYPE_COLORS[kind];
+  }
+
+  private visibleNodeIndex(id: string): number {
+    const visible = this.nodes.filter((n) => this.isTypeVisible(String(n.type)));
+    return Math.max(0, visible.findIndex((n) => n.id === id));
+  }
+
+  private async bootstrapChart(payload: GraphWorkspaceDto): Promise<void> {
     this.teardown();
     const container = this.canvasHost.nativeElement;
-    const graph = new Graph({ type: 'directed' });
-    const nodes = payload.nodes ?? [];
-    let withServerLayout = 0;
+    this.buildModel(payload);
+    this.empty.set(!this.nodes.length);
+    if (!this.nodes.length) {
+      return;
+    }
 
-    for (const node of nodes) {
+    this.echartsApi = await loadEcharts();
+    this.chart = this.echartsApi.init(container, undefined, { renderer: 'canvas' });
+
+    this.chart.on('click', (params) => {
+      if (params.dataType === 'node' && params.data && typeof params.data === 'object') {
+        const data = params.data as { id?: string };
+        if (data.id) {
+          const node = this.nodes.find((n) => n.id === data.id);
+          if (node && this.openProjectIfPossible(node)) {
+            return;
+          }
+          this.selectNode(data.id);
+          return;
+        }
+      }
+      this.clearSelection();
+    });
+
+    this.renderOption({ force: false });
+    requestAnimationFrame(() => {
+      this.chart?.resize();
+      // One short spread so edges open up for labels after first paint.
+      if (!prefersReducedMotion()) {
+        this.startForce(1800);
+      }
+    });
+
+    this.resizeObserver = new ResizeObserver(() => {
+      if (this.resizeTimer) {
+        clearTimeout(this.resizeTimer);
+      }
+      this.resizeTimer = setTimeout(() => {
+        this.resizeTimer = null;
+        this.chart?.resize();
+      }, 120);
+    });
+    this.resizeObserver.observe(container);
+  }
+
+  private buildModel(payload: GraphWorkspaceDto): void {
+    const rawNodes = payload.nodes ?? [];
+    const rawEdges = payload.edges ?? [];
+
+    const seeded = rawNodes.map((node, index) => {
       const hasLayout =
         typeof node.x === 'number' &&
         Number.isFinite(node.x) &&
         typeof node.y === 'number' &&
         Number.isFinite(node.y);
-      if (hasLayout) {
-        withServerLayout += 1;
-      }
-      const community = node.leidenCommunity ?? null;
-      const nodeType = node.type;
-      const leiden = communityColor(community);
-      const byType = typeColor(nodeType);
-      graph.addNode(node.id, {
-        label: node.label,
-        size: node.size,
-        color: leiden,
-        colorLeiden: leiden,
-        colorType: byType,
-        nodeType,
+      const angle = (index / Math.max(rawNodes.length, 1)) * Math.PI * 2;
+      return {
+        id: node.id,
+        x: hasLayout ? (node.x as number) : Math.cos(angle) * (80 + index * 3),
+        y: hasLayout ? (node.y as number) : Math.sin(angle) * (80 + index * 3),
+        source: node,
+      };
+    });
+    const xy = normalizeXY(seeded);
+
+    this.nodes = seeded.map(({ id, source }) => {
+      const community = source.leidenCommunity ?? null;
+      const pos = xy.get(id) ?? { x: 0, y: 0 };
+      return {
+        id,
+        label: source.label,
+        type: source.type,
         community,
-        fixed: false,
-        x: hasLayout
-          ? (node.x as number)
-          : Math.cos(Math.random() * Math.PI * 2) * (40 + Math.random() * 120),
-        y: hasLayout
-          ? (node.y as number)
-          : Math.sin(Math.random() * Math.PI * 2) * (40 + Math.random() * 120),
+        degree: source.degreeCentrality ?? null,
+        slug: source.slug ?? null,
+        size: source.size,
+        colorLeiden: communityColor(community),
+        colorType: typeColor(source.type),
+        x: pos.x,
+        y: pos.y,
+        originX: pos.x,
+        originY: pos.y,
+      };
+    });
+
+    const idSet = new Set(this.nodes.map((n) => n.id));
+    this.edges = [];
+    for (const edge of rawEdges) {
+      if (!idSet.has(edge.source) || !idSet.has(edge.target)) {
+        continue;
+      }
+      this.edges.push({
+        id: edge.id,
+        source: edge.source,
+        target: edge.target,
+        type: edge.type,
       });
     }
 
-    for (const edge of payload.edges ?? []) {
-      if (!graph.hasNode(edge.source) || !graph.hasNode(edge.target)) {
-        continue;
-      }
-      if (graph.hasEdge(edge.source, edge.target)) {
-        continue;
-      }
-      graph.addEdgeWithKey(edge.id, edge.source, edge.target, {
-        size: 1.2,
-        color: 'rgba(58, 74, 90, 0.35)',
-        edgeType: edge.type,
-      });
-    }
-
-    this.stats.set({ nodes: graph.order, edges: graph.size });
-    this.colorMode.set('leiden');
+    this.stats.set({ nodes: this.nodes.length, edges: this.edges.length });
+    this.colorMode.set('type');
+    this.showLabels.set(true);
     this.projectNodes.set(
-      nodes
+      this.nodes
         .filter((n) => n.type === 'Project')
         .map((n) => ({ id: n.id, label: n.label }))
         .sort((a, b) => a.label.localeCompare(b.label)),
     );
+    this.searchable.set(
+      this.nodes
+        .map((n) => ({ id: n.id, label: n.label, type: String(n.type) }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    );
+  }
 
-    if (graph.order === 0) {
-      this.graph = null;
-      this.sigma = null;
+  private selectNode(id: string): void {
+    const node = this.nodes.find((n) => n.id === id);
+    if (!node) {
       return;
     }
+    this.focusNodeId = id;
+    this.neighborIds = this.collectNeighbors(id);
+    this.selected.set({
+      id: node.id,
+      label: node.label,
+      type: String(node.type),
+      community: node.community,
+      degree: node.degree,
+      slug: node.slug,
+    });
+    this.renderOption({ keepForce: true });
+  }
 
-    // Prefer server layout; FA2 only when nodes predate layoutX/layoutY sync.
-    if (withServerLayout < graph.order) {
-      forceAtlas2.assign(graph, {
-        iterations: Math.min(180, 40 + graph.order * 4),
-        settings: {
-          gravity: 0.8,
-          scalingRatio: 12,
-          slowDown: 2.5,
-          barnesHutOptimize: graph.order > 40,
-        },
-      });
+  /** Project nodes with a case-study slug open `/work/{slug}` on click. */
+  private openProjectIfPossible(node: GraphNodeState): boolean {
+    if (node.type !== 'Project' || !node.slug) {
+      return false;
     }
+    void this.router.navigate(['/work', node.slug]);
+    return true;
+  }
 
-    const sigma = new Sigma(graph, container, {
-      allowInvalidContainer: true,
-      renderEdgeLabels: false,
-      labelFont: 'Sora, sans-serif',
-      labelWeight: '600',
-      labelColor: { color: '#15202b' },
-      defaultEdgeType: 'line',
-    });
-
-    sigma.on('clickNode', ({ node }) => {
-      const attrs = graph.getNodeAttributes(node);
-      this.selected.set({
-        label: String(attrs['label'] ?? node),
-        type: String(attrs['nodeType'] ?? ''),
-        community: (attrs['community'] as number | null) ?? null,
-      });
-    });
-
-    sigma.on('clickStage', () => this.selected.set(null));
-
-    sigma.on('downNode', (payload) => {
-      this.draggedNode = payload.node;
-      graph.setNodeAttribute(payload.node, 'fixed', true);
-      if (!sigma.getCustomBBox()) {
-        sigma.setCustomBBox(sigma.getBBox());
+  private clearSelection(): void {
+    this.focusNodeId = null;
+    this.neighborIds = new Set();
+    this.selected.set(null);
+    if (this.chart) {
+      try {
+        this.chart.dispatchAction({ type: 'unfocusNodeAdjacency', seriesIndex: 0 });
+      } catch {
+        /* ignore */
       }
-      payload.preventSigmaDefault();
-      sigma.getCamera().disable();
-    });
+    }
+    this.renderOption({ keepForce: true });
+  }
 
-    sigma.on('moveBody', (payload) => {
-      if (!this.draggedNode || !this.graph || !this.sigma) {
-        return;
+  private collectNeighbors(id: string): Set<string> {
+    const set = new Set<string>();
+    for (const edge of this.edges) {
+      if (edge.source === id) {
+        set.add(edge.target);
+      } else if (edge.target === id) {
+        set.add(edge.source);
       }
-      const pos = this.sigma.viewportToGraph({ x: payload.event.x, y: payload.event.y });
-      this.graph.setNodeAttribute(this.draggedNode, 'x', pos.x);
-      this.graph.setNodeAttribute(this.draggedNode, 'y', pos.y);
-      payload.preventSigmaDefault();
-      this.sigma.refresh();
-    });
+    }
+    return set;
+  }
 
-    window.addEventListener('mouseup', this.onMouseUp);
+  private nodeColor(node: GraphNodeState): string {
+    return this.colorMode() === 'leiden' ? node.colorLeiden : node.colorType;
+  }
 
-    this.graph = graph;
-    this.sigma = sigma;
+  private isTypeVisible(type: string): boolean {
+    return this.typeVisible()[type as NodeKind] !== false;
+  }
 
-    // Ensure newly synced outliers (e.g. eTicket) are inside the initial camera.
-    queueMicrotask(() => {
-      this.sigma?.getCamera().animatedReset({ duration: 0 });
-    });
+  private startForce(ms: number): void {
+    this.clearSettleTimer();
+    this.physicsOn.set(true);
+    this.renderOption({ force: true });
+    this.settleTimer = setTimeout(() => this.stopForce(), ms);
+  }
 
-    this.resizeObserver = new ResizeObserver(() => {
-      this.sigma?.refresh();
-    });
-    this.resizeObserver.observe(container);
+  private stopForce(): void {
+    this.clearSettleTimer();
+    this.physicsOn.set(false);
+    this.persistPositionsFromChart();
+    this.renderOption({ force: false });
+  }
 
-    if (this.physicsOn()) {
-      this.startPhysics();
+  private clearSettleTimer(): void {
+    if (this.settleTimer) {
+      clearTimeout(this.settleTimer);
+      this.settleTimer = null;
     }
   }
 
-  private endDrag(): void {
-    if (!this.draggedNode || !this.graph) {
-      this.sigma?.getCamera().enable();
-      this.draggedNode = null;
-      return;
-    }
-    this.graph.setNodeAttribute(this.draggedNode, 'fixed', false);
-    this.draggedNode = null;
-    this.sigma?.getCamera().enable();
-    if (this.physicsOn() && this.layout && !this.layout.isRunning()) {
-      this.layout.start();
-    }
-  }
-
-  private startPhysics(): void {
-    if (!this.graph || this.layout?.isRunning()) {
-      return;
-    }
-    this.stopPhysics();
-    this.layout = new FA2Layout(this.graph, {
-      settings: {
-        gravity: 0.65,
-        scalingRatio: 14,
-        slowDown: 3.2,
-        barnesHutOptimize: this.graph.order > 40,
-        strongGravityMode: true,
-      },
-    });
-    this.layout.start();
-  }
-
-  private stopPhysics(): void {
-    if (!this.layout) {
+  private persistPositionsFromChart(): void {
+    if (!this.chart) {
       return;
     }
     try {
-      this.layout.stop();
-      this.layout.kill();
+      const model = (
+        this.chart as unknown as {
+          getModel: () => {
+            getSeriesByIndex: (i: number) => {
+              getData: () => {
+                getId: (i: number) => string;
+                getItemLayout: (i: number) => number[] | null;
+                count: () => number;
+              };
+            };
+          };
+        }
+      ).getModel();
+      const data = model.getSeriesByIndex(0).getData();
+      for (let i = 0; i < data.count(); i += 1) {
+        const id = String(data.getId(i));
+        const layout = data.getItemLayout(i);
+        const node = this.nodes.find((n) => n.id === id);
+        if (node && layout && layout.length >= 2) {
+          node.x = layout[0];
+          node.y = layout[1];
+        }
+      }
     } catch {
-      /* already stopped */
+      /* keep previous coords */
     }
-    this.layout = null;
   }
 
-  private tweenNodeColors(mode: ColorMode): void {
-    if (!this.graph || !this.sigma) {
+  private renderOption(opts?: { force?: boolean; keepForce?: boolean }): void {
+    if (!this.chart) {
       return;
     }
-    cancelAnimationFrame(this.colorTweenRaf);
-    const graph = this.graph;
-    const sigma = this.sigma;
-    const reduceMotion =
-      typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const duration = reduceMotion ? 0 : 400;
-    const starts = new Map<string, string>();
-    graph.forEachNode((id, attrs) => {
-      starts.set(id, String(attrs['color'] ?? '#6b7c8f'));
+    const dark = this.theme.theme() === 'dark';
+    const labelColor = dark ? '#e8eef4' : '#15202b';
+    const edgeColor = dark ? 'rgba(154, 171, 188, 0.45)' : 'rgba(58, 74, 90, 0.4)';
+    const edgeActive = dark ? 'rgba(94, 186, 160, 0.9)' : 'rgba(31, 107, 92, 0.75)';
+    const dimNode = dark ? 'rgba(120, 136, 152, 0.28)' : 'rgba(180, 188, 198, 0.4)';
+    const focus = this.focusNodeId;
+    const neighbors = this.neighborIds;
+    const labelsOn = this.showLabels();
+    const useForce =
+      opts?.force === true || (opts?.keepForce === true && this.physicsOn()) || this.physicsOn();
+
+    const visibleNodes = this.nodes.filter((n) => this.isTypeVisible(String(n.type)));
+    const visibleIds = new Set(visibleNodes.map((n) => n.id));
+
+    const data = visibleNodes.map((n) => {
+      const isFocus = n.id === focus;
+      const isNeighbor = neighbors.has(n.id);
+      const active = !focus || isFocus || isNeighbor;
+      return {
+        id: n.id,
+        name: n.label,
+        x: n.x,
+        y: n.y,
+        value: n.degree ?? 0,
+        category: String(n.type),
+        symbolSize: Math.max(18, n.size * (isFocus ? 1.55 : 1.15)),
+        cursor: n.type === 'Project' && n.slug ? 'pointer' : 'default',
+        itemStyle: {
+          color: active ? this.nodeColor(n) : dimNode,
+          opacity: active ? 1 : 0.3,
+          borderColor: isFocus ? (dark ? '#f0f4f8' : '#fff') : 'transparent',
+          borderWidth: isFocus ? 2 : 0,
+        },
+        label: {
+          show: labelsOn || isFocus,
+          position: 'right',
+          distance: 10,
+          color: labelColor,
+          fontSize: isFocus ? 13 : 11,
+          fontFamily: 'Sora, sans-serif',
+          fontWeight: isFocus || n.type === 'Project' || n.type === 'Person' ? 650 : 500,
+          backgroundColor: dark ? 'rgba(12, 18, 24, 0.78)' : 'rgba(247, 244, 239, 0.9)',
+          padding: [3, 6],
+          borderRadius: 0,
+        },
+        emphasis: {
+          focus: 'adjacency',
+          label: { show: true },
+        },
+      };
     });
 
-    const tick = (startedAt: number) => {
-      const t = duration === 0 ? 1 : Math.min(1, (performance.now() - startedAt) / duration);
-      graph.forEachNode((id, attrs) => {
-        const from = starts.get(id) ?? '#6b7c8f';
-        const to =
-          mode === 'leiden'
-            ? String(attrs['colorLeiden'] ?? communityColor((attrs['community'] as number | null) ?? null))
-            : String(attrs['colorType'] ?? typeColor(String(attrs['nodeType'] ?? '')));
-        graph.setNodeAttribute(id, 'color', mixHex(from, to, t));
+    const links = this.edges
+      .filter((e) => visibleIds.has(e.source) && visibleIds.has(e.target))
+      .map((e) => {
+        const incident = !focus || e.source === focus || e.target === focus;
+        return {
+          source: e.source,
+          target: e.target,
+          lineStyle: {
+            color: incident && focus ? edgeActive : edgeColor,
+            width: incident && focus ? 2.2 : 1.4,
+            opacity: focus && !incident ? 0.08 : 0.55,
+            curveness: 0.08,
+          },
+        };
       });
-      sigma.refresh();
-      if (t < 1) {
-        this.colorTweenRaf = requestAnimationFrame(() => tick(startedAt));
-      }
-    };
 
-    this.colorTweenRaf = requestAnimationFrame(() => tick(performance.now()));
+    try {
+      this.chart.setOption(
+        {
+          backgroundColor: 'transparent',
+          animation: !prefersReducedMotion(),
+          tooltip: {
+            formatter: (p: unknown) => {
+              const params = p as { dataType?: string; data?: { id?: string; name?: string } };
+              if (params.dataType !== 'node' || !params.data?.id) {
+                return '';
+              }
+              const node = this.nodes.find((n) => n.id === params.data!.id);
+              if (!node) {
+                return params.data.name ?? '';
+              }
+              const community =
+                node.community != null
+                  ? `<br/>${this.locale.t('graph.community', { id: node.community })}`
+                  : '';
+              return `<strong>${node.label}</strong><br/>${node.type}${community}`;
+            },
+          },
+          series: [
+            {
+              type: 'graph',
+              layout: useForce ? 'force' : 'none',
+              coordinateSystem: undefined,
+              roam: true,
+              draggable: true,
+              zoom: 1,
+              scaleLimit: { min: 0.35, max: 3.5 },
+              focusNodeAdjacency: true,
+              data,
+              links,
+              categories: NODE_KINDS.map((name) => ({ name })),
+              labelLayout: {
+                hideOverlap: true,
+                moveOverlap: 'shiftY',
+              },
+              lineStyle: {
+                color: edgeColor,
+                width: 1.4,
+                curveness: 0.08,
+                opacity: 0.5,
+              },
+              emphasis: {
+                focus: 'adjacency',
+                lineStyle: { width: 2.4, opacity: 0.9 },
+                label: { show: true },
+              },
+              force: useForce
+                ? {
+                    // Long target edge length = more room for labels between nodes.
+                    repulsion: 420,
+                    gravity: 0.06,
+                    edgeLength: [140, 280],
+                    friction: 0.35,
+                    layoutAnimation: !prefersReducedMotion(),
+                  }
+                : undefined,
+            },
+          ],
+        },
+        { replaceMerge: ['series'] },
+      );
+    } catch (err) {
+      console.error('[graph] setOption failed', err);
+      throw err;
+    }
   }
 
   private teardown(): void {
-    cancelAnimationFrame(this.colorTweenRaf);
-    window.removeEventListener('mouseup', this.onMouseUp);
-    this.stopPhysics();
+    this.clearSettleTimer();
+    if (this.resizeTimer) {
+      clearTimeout(this.resizeTimer);
+      this.resizeTimer = null;
+    }
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
-    this.draggedNode = null;
-    this.sigma?.kill();
-    this.sigma = null;
-    this.graph = null;
+    this.focusNodeId = null;
+    this.neighborIds = new Set();
+    this.selected.set(null);
+    if (this.chart) {
+      try {
+        this.chart.off('click');
+        this.chart.dispose();
+      } catch {
+        /* already torn down */
+      }
+    }
+    this.chart = null;
+    this.echartsApi = null;
+    this.nodes = [];
+    this.edges = [];
   }
 }

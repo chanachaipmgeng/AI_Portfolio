@@ -1400,6 +1400,10 @@ components:
         Optional per-locale overrides for public chrome. Unset fields fall back to the
         base ProfilePayload; CMS body copy stays English.
       properties:
+        name:
+          type: string
+          nullable: true
+          description: Locale-specific display name (e.g. Thai legal name)
         headline:
           type: string
           nullable: true
@@ -1485,6 +1489,10 @@ components:
           format: float
           nullable: true
           description: Pre-computed layoutY from server force-directed layout
+        slug:
+          type: string
+          nullable: true
+          description: Case-study slug when type is Project (for /work/{slug} links)
 
     GraphEdge:
       type: object

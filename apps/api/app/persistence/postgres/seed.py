@@ -55,6 +55,7 @@ DEFAULT_PROFILE = {
                 "Built IVAP multi-tenant video analytics (Angular zoneless + FastAPI + GPU workers) with YOLO/InsightFace pipelines and ops SLOs.",
                 "Led DGF/YNEX enterprise Angular frontend across 7 business modules with JWT RBAC and four backend microservice APIs.",
                 "Coach the team: assign work, unblock delivery, and raise Front-End engineering quality.",
+                "Led mySkill-X (synto) HRD Angular 21 Nx SPA — zoneless/signals, Syncfusion, six HRD feature libs, and GitLab CI with Playwright/Vitest gates.",
             ],
         },
         {
@@ -149,6 +150,7 @@ DEFAULT_PROFILE = {
     ],
     "i18n": {
         "th": {
+            "name": "ชนะชัย โอดพิมพ์",
             "headline": "R&D Lead Developer | ฟูลสแต็ก (Angular, FastAPI, Spring Boot) | ผสาน AI",
             "jobTitle": "Front-End Developer Manager (R&D) และวิศวกรฟูลสแต็ก",
             "location": "นนทบุรี ประเทศไทย",
@@ -254,6 +256,17 @@ async def ensure_profile(session: AsyncSession) -> None:
         if seed_th_availability and not str(th.get("availability") or "").strip():
             th["availability"] = seed_th_availability
             th_changed = True
+        seed_th_name = str(seed_th.get("name") or "").strip()
+        cur_th_name = str(th.get("name") or "").strip()
+        if seed_th_name and (
+            not cur_th_name
+            or "โอ่เทพิม" in cur_th_name
+            or cur_th_name != seed_th_name
+        ):
+            # Prefer legal Thai name from seed (fixes bad phonetic transliterations).
+            if cur_th_name != seed_th_name:
+                th["name"] = seed_th_name
+                th_changed = True
         seed_th_about = [
             str(line).strip()
             for line in (seed_th.get("about") or [])
@@ -682,6 +695,15 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             ("Angular Material", "angular-material", "Frontend"),
             ("RxJS", "rxjs", "Frontend"),
             ("Bitbucket Pipelines", "bitbucket", "DevOps"),
+            # mySkill-X (synto) HRD stack
+            ("Tailwind CSS", "tailwind", "Frontend"),
+            ("ngx-translate", "ngx-translate", "Frontend"),
+            ("Nx", "nx", "DevOps"),
+            ("GitLab CI", "gitlab-ci", "DevOps"),
+            ("Sentry", "sentry", "DevOps"),
+            ("Vitest", "vitest", "QA"),
+            ("Storybook", "storybook", "QA"),
+            ("JWT RBAC", "jwt-rbac", "Security"),
         ],
     )
 
@@ -1176,6 +1198,98 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
                 "url": "/work/planetarium-eticket-booking",
                 "alt_text": "Case study page for the Planetarium eTicket platform.",
                 "caption": "Six-Beat narrative distilled from the eTicket SYSTEM docs.",
+            },
+        ],
+    )
+
+    await _ensure_project(
+        session,
+        slug="myskill-x-hrd",
+        title="mySkill-X HRD Platform (synto)",
+        summary=(
+            "Angular 21 Nx monorepo SPA for myHR HRD workflows — Onboarding, Talent/Successor, "
+            "Career Path, Training Roadmap, Leadership, and Performance & Competency — with Syncfusion "
+            "UI, zoneless signals, and GitLab/Docker delivery."
+        ),
+        problem_context=(
+            "Situation: myHR needed a modern HRD product surface for employees and HR admins across "
+            "six pipeline modules, with strict Nx library boundaries, bilingual chrome, and CI gates "
+            "while the HRD API path was still coming online (feature data starts on mocks)."
+        ),
+        role_scope=(
+            "Task: Front-End / R&D ownership for synto — Angular 21 standalone zoneless architecture, "
+            "Syncfusion + Tailwind design system wrappers, HRD feature libs, Playwright/Vitest quality "
+            "bars, and GitLab CI images; coordinate with the FastAPI/PostgreSQL hrd-microservice path."
+        ),
+        quantified_results=[
+            {"label": "HRD feature libs", "value": "6", "unit": "Nx packages"},
+            {"label": "System manual screens", "value": "205", "unit": "documented UI states"},
+            {"label": "Angular app", "value": "21", "unit": "standalone zoneless"},
+            {"label": "Quality stack", "value": "Playwright + Vitest", "unit": "E2E + unit gates"},
+        ],
+        methodology=(
+            "Action: Built synto as a 100% standalone, zoneless Angular 21 app in an Nx workspace with "
+            "hash routing and signal-based state. Organized six `@myskillx/hrd-feature-*` libs plus "
+            "shared hrd-ui/data layers on Syncfusion EJ2 and Tailwind/SCSS. Enforced module boundaries, "
+            "i18n parity (ngx-translate), a11y smoke, Storybook, and GitLab CI (Kaniko → registry → "
+            "Docker/nginx). HRD microservice skeleton uses FastAPI, PostgreSQL, JWT/RBAC, and optional Redis."
+        ),
+        lessons_learned=(
+            "Result: Enterprise HRD UX ships behind hard architecture and CI gates even while API "
+            "integration is phased. The hard parts were Nx boundary discipline, Syncfusion wrapper "
+            "standards, bilingual hardcode prevention, and keeping mock→API seams clean without "
+            "exposing customer HR data."
+        ),
+        skill_slugs=[
+            "angular",
+            "typescript",
+            "syncfusion",
+            "rxjs",
+            "tailwind",
+            "ngx-translate",
+            "nx",
+            "gitlab-ci",
+            "docker",
+            "playwright",
+            "vitest",
+            "storybook",
+            "sentry",
+            "fastapi",
+            "postgresql",
+            "redis",
+            "jwt-rbac",
+        ],
+        skills=skills,
+        cover_image_url="/assets/architecture-myskillx.svg",
+        featured=False,
+        featured_rank=None,
+        category="Enterprise Platform",
+        client="myHR Corporation Limited",
+        period="2025 – Present",
+        gallery=[
+            {
+                "url": "/assets/architecture-myskillx.svg",
+                "altText": "synto SPA, HRD feature libs, Syncfusion UI, Docker/nginx delivery, and FastAPI PostgreSQL path.",
+                "caption": "mySkill-X topology",
+            },
+        ],
+        artifacts=[
+            {
+                "title": "mySkill-X HRD topology",
+                "kind": ArtifactKind.DIAGRAM.value,
+                "url": "/assets/architecture-myskillx.svg",
+                "alt_text": (
+                    "Public diagram of Angular 21 synto SPA, Nx HRD feature libs, Syncfusion UI, "
+                    "Docker/nginx delivery, and FastAPI/PostgreSQL microservice path."
+                ),
+                "caption": "Public architecture only — HR employee data and internal URLs stay private.",
+            },
+            {
+                "title": "Case study page",
+                "kind": ArtifactKind.LINK.value,
+                "url": "/work/myskill-x-hrd",
+                "alt_text": "Six-Beat case study for mySkill-X HRD.",
+                "caption": "Narrative distilled from mySkill-X SYSTEM_OVERVIEW and README.",
             },
         ],
     )

@@ -28,6 +28,8 @@ export interface ProfileCertification {
 }
 
 export interface ProfileLocaleOverlay {
+  /** Locale-specific display name (e.g. Thai legal name ชนะชัย โอดพิมพ์). */
+  name?: string;
   headline?: string;
   jobTitle?: string;
   location?: string;
@@ -100,6 +102,7 @@ export function localizeProfile(profile: Profile, locale: 'en' | 'th'): Profile 
   }
   return {
     ...normalized,
+    name: th.name || normalized.name,
     headline: th.headline || normalized.headline,
     jobTitle: th.jobTitle || normalized.jobTitle,
     location: th.location || normalized.location,
@@ -151,9 +154,10 @@ export const PROFILE_FALLBACK: Profile = {
         'Delivered Planetarium eTicket (Angular + FastAPI + SQL Server) with seat-hold, QR payment, and admin recover flows.',
         'Built IVAP multi-tenant video analytics (Angular zoneless + FastAPI + GPU workers) with YOLO/InsightFace pipelines and ops SLOs.',
         'Led DGF/YNEX enterprise Angular frontend across 7 business modules with JWT RBAC and four backend microservice APIs.',
-        'Coach the team: assign work, unblock delivery, and raise Front-End engineering quality.',
-      ],
-    },
+                'Coach the team: assign work, unblock delivery, and raise Front-End engineering quality.',
+                'Led mySkill-X (synto) HRD Angular 21 Nx SPA — zoneless/signals, Syncfusion, six HRD feature libs, and GitLab CI with Playwright/Vitest gates.',
+              ],
+            },
     {
       title: 'Senior Web Development Specialist (R&D)',
       org: 'myHR Corporation Limited',
@@ -249,6 +253,7 @@ export const PROFILE_FALLBACK: Profile = {
   ],
   i18n: {
     th: {
+      name: 'ชนะชัย โอดพิมพ์',
       headline: 'R&D Lead Developer | ฟูลสแต็ก (Angular, FastAPI, Spring Boot) | ผสาน AI',
       jobTitle: 'Front-End Developer Manager (R&D) และวิศวกรฟูลสแต็ก',
       location: 'นนทบุรี ประเทศไทย',

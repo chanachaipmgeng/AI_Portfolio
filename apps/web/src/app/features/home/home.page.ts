@@ -109,7 +109,7 @@ export class HomePage implements OnInit {
     {
       titleKey: 'home.demoGraphTitle',
       blurbKey: 'home.demoGraphBlurb',
-      tags: ['Neo4j', 'Leiden', 'sigma.js'],
+      tags: ['Neo4j', 'Leiden', 'ECharts'],
       link: '/graph',
       linkLabelKey: 'home.demoGraphLink',
       visualHintKey: 'home.demoGraphHint',

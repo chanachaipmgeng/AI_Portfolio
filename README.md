@@ -25,7 +25,7 @@ GraphRAG chat (multi-turn, markdown, follow-ups), interactive knowledge graph, o
 
 | Layer | Choice |
 |---|---|
-| Frontend | Angular 19 (zoneless / Signals), Tailwind, Fraunces + Sora, sigma.js, EN/TH `LocaleService` |
+| Frontend | Angular 19 (zoneless / Signals), Tailwind, Fraunces + Sora, ECharts 2D graph, EN/TH `LocaleService` |
 | Backend | FastAPI, BackgroundTasks sync, optional Gemini, local media storage |
 | Data | PostgreSQL (SoT) + Neo4j (derived) + Redis (cache / limits / feedback penalties) + volume `media_data` |
 | Edge ML | YOLOv8 ONNX via onnxruntime-web (WebGPU → WASM; detect + pose) |

@@ -60,7 +60,7 @@ flowchart LR
 |---|---|---|
 | AI-Optimized Frontend | Angular 19 Zoneless, Signals, Tailwind, JSON-LD | Six-Beat case studies; scraper-friendly markup |
 | GraphRAG Chatbot | FastAPI, hybrid retrieval, optional Gemini, Redis | WRRF fusion + early SSE `status` + semantic cache; Gemini STT → Ask |
-| Knowledge Graph Workspace | sigma.js, graphology, WebGL | Pre-computed metrics + layout; interactive render only |
+| Knowledge Graph Workspace | ECharts 2D graph | Pre-computed metrics + layout; interactive 2D render only |
 | Edge Computer Vision | YOLOv8 ONNX, WebGPU / WASM SIMD, Web Worker | On-device detection; adaptive frame dropping |
 | Admin CMS & Persistence | PostgreSQL, Neo4j, BackgroundTasks, `media_data` volume | Polyglot write path + image library + profile CMS |
 
@@ -237,8 +237,8 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 
 - **Status:** Accepted (updated)
 - **Context:** Production blueprints ask to pre-compute ForceAtlas2 physics on the backend so the browser only renders.
-- **Decision:** On sync (and API startup), NetworkX **`forceatlas2_layout`** (seed=42; optional `fa2` package fallback) writes `layoutX` / `layoutY` on Neo4j nodes (`spring_layout` / circular as last resort). `GET /graph/workspace` returns `x`/`y`. The Angular client prefers those coordinates and runs live client FA2 for drag physics.
-- **Consequences:** Layout is literal ForceAtlas2 (Jacomy et al.), not Fruchterman–Reingold spring; small graphs stay cheap.
+- **Decision:** On sync (and API startup), NetworkX **`forceatlas2_layout`** (seed=42; optional `fa2` package fallback) writes `layoutX` / `layoutY` on Neo4j nodes (`spring_layout` / circular as last resort). `GET /graph/workspace` returns `x`/`y` (and Project `slug` when present). The Angular client renders with **ECharts 2D** `graph`: prefers server coordinates (wide normalized span for readable labels), optional short force burst to lengthen edges, and navigates Project nodes with `slug` to `/work/{slug}`.
+- **Consequences:** Layout is literal ForceAtlas2 (Jacomy et al.), not Fruchterman–Reingold spring; small graphs stay cheap. Do **not** reintroduce sigma.js / echarts-gl unless explicitly requested.
 
 ### ADR-011: Local media volume (no S3)
 

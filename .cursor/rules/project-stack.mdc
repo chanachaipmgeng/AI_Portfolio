@@ -18,4 +18,5 @@ alwaysApply: true
 - Chat Voice: Gemini STT via `GOOGLE_API_KEY` preferred (Whisper if only `OPENAI_API_KEY`); then GraphRAG Ask — not audio→answer bypass. Default `GEMINI_MODEL=gemini-flash-latest` (avoid retired `gemini-1.5-flash`).
 - Chat SSE events: `status` / `meta` / `token` / `done` / `suggestions` / `error` (generic detail only). Separate Redis rate buckets for chat vs STT.
 - Prefer Signals / zoneless patterns on the web; icons via `@lucide/angular` + `shared/icons.ts`; do not add NgZone or heavy i18n libraries without request.
+- `/graph` = ECharts **2D** `graph` (UMD `/vendor/echarts.min.js`); server `x`/`y` + Lengthen-edges force; Project `slug` click → `/work/{slug}`. Do not use sigma.js / echarts-gl / browser→Bolt unless explicitly requested. Skill radar stays SVG — not ECharts.
 - Commit only when asked; push only when asked (this chat may request both).

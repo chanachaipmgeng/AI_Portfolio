@@ -88,6 +88,12 @@ def format_person_profile(payload: dict[str, Any] | None) -> dict[str, str]:
     data = payload or {}
     name = str(data.get("name") or "Chanachai Otepim").strip()
     headline = str(data.get("headline") or "").strip()
+    thai_name = ""
+    i18n = data.get("i18n")
+    if isinstance(i18n, dict):
+        th = i18n.get("th")
+        if isinstance(th, dict):
+            thai_name = str(th.get("name") or "").strip()
     about_list = data.get("about") or []
     if isinstance(about_list, list):
         about = " ".join(str(x).strip() for x in about_list if str(x).strip())
@@ -156,6 +162,7 @@ def format_person_profile(payload: dict[str, Any] | None) -> dict[str, str]:
     education = " | ".join(edu_parts)
     context = join_nonempty(
         f"Headline: {headline}" if headline else "",
+        f"Thai name: {thai_name}" if thai_name else "",
         f"About: {about}" if about else "",
         f"Languages: {languages}" if languages else "",
         f"Experience: {experience}" if experience else "",

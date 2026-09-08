@@ -110,6 +110,7 @@ class CertificationItem(BaseModel):
 
 
 class ProfileLocaleOverlay(BaseModel):
+    name: str | None = None
     headline: str | None = None
     jobTitle: str | None = None
     location: str | None = None

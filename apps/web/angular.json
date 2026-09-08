@@ -51,6 +51,11 @@
                 "glob": "**/*",
                 "input": "public",
                 "ignore": ["**/.gitignore", "**/.gitkeep"]
+              },
+              {
+                "glob": "echarts.min.js",
+                "input": "node_modules/echarts/dist",
+                "output": "vendor"
               }
             ],
             "styles": [
@@ -58,9 +63,6 @@
             ],
             "scripts": [],
             "allowedCommonJsDependencies": [
-              "graphology-layout-forceatlas2",
-              "events",
-              "graphology-utils/is-graph",
               "onnxruntime-web",
               "onnxruntime-web/webgpu",
               "onnxruntime-web/wasm",

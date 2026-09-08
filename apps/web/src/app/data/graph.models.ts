@@ -9,6 +9,8 @@ export interface GraphNodeDto {
   /** Pre-computed server layout (force-directed). */
   x?: number | null;
   y?: number | null;
+  /** Case-study slug when type is Project. */
+  slug?: string | null;
 }
 
 export interface GraphEdgeDto {

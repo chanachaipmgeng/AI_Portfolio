@@ -12,7 +12,7 @@ App root: `apps/web/`.
 | `/work` | `features/work` | Full work index — sticky filter rail (desktop) / collapsible Filters (mobile); search + category / skill / tool-group chips (skills preview + show more); active filter strip; deep links via `?skill=&category=` |
 | `/work/:slug` | `features/case-studies` | Cover/gallery hero + meta row + Six-Beat + JSON-LD; evidence may be `/media/...` |
 | `/profile` | `features/profile` | Seeded headshot (`/assets/avatar-chanachai.jpg`) or CMS avatar; stats; about; languages; SVG skill radar + skill matrix; experience / education / certs (optional `evidenceUrl` proof links) |
-| `/graph` | `features/graph-workspace` | sigma.js + graphology; server ForceAtlas2 `x`/`y` + live physics / Auto-Cluster |
+| `/graph` | `features/graph-workspace` | ECharts 2D `graph`; server `x`/`y` spread wide for readable labels; Lengthen-edges force; search / filters / inspector |
 | `/chat` | `features/chat` | SSE GraphRAG client (Voice + Speak TTS + thumbs) |
 | `/vision` | `features/vision` | On-device YOLOv8 detect/pose + face-api Face enroll/match (IndexedDB) |
 | `/admin/login` | `features/admin` | JWT login |
@@ -38,7 +38,7 @@ Primary header links: **Work · Profile · Chat · Graph**. **More** disclosure 
 
 ### Locale (EN / TH)
 
-Public chrome (and Admin CMS chrome + runtime status/errors) is bilingual via `LocaleService` + `assets/i18n/{en,th}.json` (header **EN | TH** toggle; persists `ai_portfolio_locale`). CMS project body text stays English; public home may apply lite `profile.i18n.th` overlays. Chat POSTs `locale` and optional multi-turn `history` with the stream request; Speak TTS uses `en-US` / `th-TH`. Voice prefers Gemini STT (`GET /chat/stt` + `POST /chat/transcribe` when `GOOGLE_API_KEY` is set), else Whisper (`OPENAI_API_KEY`), else browser Web Speech; a successful transcript auto-sends Ask. Chat empty state shows locale-specific suggested prompt chips that auto-Ask; post-answer follow-ups come from SSE `suggestions`. Semantic cache entries are keyed by question embedding **and** `locale` (skipped when `history` is non-empty) and invalidated on successful project sync. **Noto Sans Thai** loads on demand when locale is `th` (keeps EN first paint lighter).
+Public chrome (and Admin CMS chrome + runtime status/errors) is bilingual via `LocaleService` + `assets/i18n/{en,th}.json` (header **EN | TH** toggle; persists `ai_portfolio_locale`). CMS project body text stays English; public home/profile may apply lite `profile.i18n.th` overlays (incl. Thai display `name`). Chat POSTs `locale` and optional multi-turn `history` with the stream request; Speak TTS uses `en-US` / `th-TH`. Voice prefers Gemini STT (`GET /chat/stt` + `POST /chat/transcribe` when `GOOGLE_API_KEY` is set), else Whisper (`OPENAI_API_KEY`), else browser Web Speech; a successful transcript auto-sends Ask. Chat empty state shows locale-specific suggested prompt chips that auto-Ask; post-answer follow-ups come from SSE `suggestions`. Semantic cache entries are keyed by question embedding **and** `locale` (skipped when `history` is non-empty) and invalidated on successful project sync. **Noto Sans Thai** loads on demand when locale is `th` (keeps EN first paint lighter).
 
 ### Admin CMS notes
 
@@ -81,9 +81,13 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 
 ## Knowledge graph UI
 
-- Fetches only `GET /api/v1/graph/workspace`
-- Node **size** ← `degreeCentrality`; colors switchable Leiden ↔ type via **Auto-Cluster** (client color tween)
-- Layout: server ForceAtlas2 (`networkx.forceatlas2_layout` → `layoutX`/`layoutY`); live client FA2 supervisor for physics drag; sync FA2 only if coords missing
+- Fetches only `GET /api/v1/graph/workspace` (Project nodes may include `slug`)
+- Rendered with **ECharts 2D** (`graph`, UMD via `/vendor/echarts.min.js` — do not import `echarts-gl`): server ForceAtlas2 `x`/`y` normalized to a wide span so edges stay long and labels remain readable; optional force burst (**Lengthen edges** / Spread) with `edgeLength: [140, 280]`
+- Node **size** ← `degreeCentrality`; colors by type (default) or Leiden; labels on by default with overlap hiding
+- UX: HUD on the viewport (search / type chips / view tools), inspector rail for selection + project jump
+- **Click a Project node** (or a project in the rail) with `slug` → navigate to `/work/{slug}`
+- Respects `prefers-reduced-motion`; chart bootstrap errors are separated from API load failures
+- Profile skill radar stays lightweight SVG (`app-skill-radar`) — do **not** use ECharts there
 
 ## Chat UI
 
@@ -180,7 +184,7 @@ Master index: [testing.md](./testing.md)
 
 - [ ] Six-Beat case study + JSON-LD in view-source
 - [ ] Home: featured hover video when `previewVideoUrl` set; high-contrast toggle
-- [ ] Graph: load → interact; legend + selection panel; Auto-Cluster
+- [ ] Graph: load → interact; HUD (By type / Labels / Lengthen edges); Project click → case study
 - [ ] Chat: stream tokens; Stop; markdown bubble; follow-up chips; cache badge; citation hover + cited highlight; Voice + Speak
 - [ ] Vision (Compose): worker smooth; SAB meter when isolated; pose/both overlay; dropped counter rises when busy; main-thread janks
 - [ ] Admin hub → media upload → cover/evidence attach; Apply feedback policy; profile edit reflects on home + `/resume.html`
@@ -195,7 +199,7 @@ Master index: [testing.md](./testing.md)
 | P0 | Graph empty / loading states | Done — empty copy when 0 nodes; Sigma skipped |
 | P0 | Chat error UX | Done — readable 429 / SSE / HTTP errors |
 | P1 | Admin sync clarity | Done — notice + PENDING hint + Retrying state |
-| P2 | Playwright e2e | Done — smoke (contrast / Auto-Cluster / SAB meters), chat, admin-flow, **admin-media** upload, vision isolation (`e2e/`) |
+| P2 | Playwright e2e | Done — smoke (contrast / graph Lengthen edges / SAB meters), chat, admin-flow, **admin-media** upload, vision isolation (`e2e/`) |
 | P3 | Citation previews | Done — hover/focus tooltip from SSE `snippet` |
 | P3 | Deferred wow UX | Done — pose/SAB/TTS/server FA2/hover video/feedback apply |
 | P2 | UX + GraphRAG polish | Done — skeletons, mobile nav, markdown, lightbox, history/suggestions/Stop, RETRIEVAL_QUERY, role check, STT rate split, cache invalidate |
