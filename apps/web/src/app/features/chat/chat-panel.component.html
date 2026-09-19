@@ -1,3 +1,6 @@
+@defer (on immediate) {
+  <app-aura-orb [state]="auraState()" [level]="auraLevel()" [compact]="variant() === 'dock'" />
+}
 <div class="transcript-wrap">
   <div class="transcript" #transcript (scroll)="onTranscriptScroll()" aria-live="polite">
     @if (!messages().length) {

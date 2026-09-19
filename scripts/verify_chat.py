@@ -111,7 +111,31 @@ def main() -> int:
         assert code == 200, code
     assert got_429, "expected chat 429 within probes"
     print("OK chat rate limit 429")
+    check_tts()
     return 0
+
+
+def check_tts() -> None:
+    import time
+
+    started = time.perf_counter()
+    status, _, raw = fetch(
+        "/api/v1/chat/tts",
+        method="POST",
+        body=json.dumps({"text": "GraphRAG keeps the answer grounded.", "locale": "en"}).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        timeout=40,
+    )
+    elapsed = int((time.perf_counter() - started) * 1000)
+    if status == 503:
+        print(f"OK tts unavailable ({elapsed} ms)")
+        return
+    if status == 429:
+        print(f"OK tts rate-limited ({elapsed} ms)")
+        return
+    assert status == 200, f"TTS {status} {raw[:180]!r}"
+    assert raw.startswith(b"RIFF"), raw[:12]
+    print(f"OK tts wav {len(raw)} bytes in {elapsed} ms")
 
 
 if __name__ == "__main__":

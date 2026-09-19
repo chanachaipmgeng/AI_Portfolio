@@ -38,6 +38,15 @@ async def allow_stt_request(ip: str) -> tuple[bool, int]:
     )
 
 
+async def allow_tts_request(ip: str) -> tuple[bool, int]:
+    settings = get_settings()
+    return await allow_rate_limited(
+        bucket="tts",
+        ip=ip,
+        limit=settings.tts_rate_limit_per_minute,
+    )
+
+
 async def allow_face_login_request(ip: str) -> tuple[bool, int]:
     settings = get_settings()
     return await allow_rate_limited(
@@ -55,3 +64,8 @@ def chat_rate_limit_detail() -> str:
 def stt_rate_limit_detail() -> str:
     limit = get_settings().stt_rate_limit_per_minute
     return f"Rate limit exceeded: max {limit} speech-to-text requests per minute per IP"
+
+
+def tts_rate_limit_detail() -> str:
+    limit = get_settings().tts_rate_limit_per_minute
+    return f"Rate limit exceeded: max {limit} speech requests per minute per IP"

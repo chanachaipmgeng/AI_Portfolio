@@ -20,6 +20,7 @@ import { MarkdownPipe } from '../../core/markdown.pipe';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { CHAT_ICONS } from '../../shared/icons';
 import { preferReducedMotion } from '../../shared/motion';
+import { AuraOrbComponent } from './aura-orb.component';
 
 type MicState = 'idle' | 'listening' | 'transcribing' | 'unsupported' | 'denied';
 /** Server MediaRecorder STT (Gemini/Whisper) vs browser Web Speech. */
@@ -85,7 +86,7 @@ function writeStored(key: string, value: string): void {
 @Component({
   selector: 'app-chat-panel',
   standalone: true,
-  imports: [FormsModule, TranslatePipe, RouterLink, MarkdownPipe, ...CHAT_ICONS],
+  imports: [FormsModule, TranslatePipe, RouterLink, MarkdownPipe, AuraOrbComponent, ...CHAT_ICONS],
   templateUrl: './chat-panel.component.html',
   styleUrl: './chat-panel.component.scss',
   host: { '[class.panel--dock]': 'variant() === "dock"' },
@@ -163,6 +164,32 @@ export class ChatPanelComponent implements OnDestroy {
     return 0;
   });
 
+  readonly micLevel = signal(0);
+  readonly speakLevel = signal(0);
+
+  readonly auraState = computed<'idle' | 'listening' | 'thinking' | 'speaking'>(() => {
+    if (this.micState() === 'listening') {
+      return 'listening';
+    }
+    if (this.speakingId()) {
+      return 'speaking';
+    }
+    if (this.micState() === 'transcribing' || this.voiceStep() > 0 || this.streaming()) {
+      return 'thinking';
+    }
+    return 'idle';
+  });
+
+  readonly auraLevel = computed(() => {
+    if (this.micState() === 'listening') {
+      return this.micLevel();
+    }
+    if (this.speakingId()) {
+      return this.speakLevel();
+    }
+    return 0;
+  });
+
   readonly suggestedPrompts = computed(() => {
     this.locale.locale();
     return this.locale.list('chat.suggestedPrompts');
@@ -181,6 +208,13 @@ export class ChatPanelComponent implements OnDestroy {
   private mediaRecorder: MediaRecorder | null = null;
   private mediaStream: MediaStream | null = null;
   private audioContext: AudioContext | null = null;
+  private playbackContext: AudioContext | null = null;
+  private playbackSource: AudioBufferSourceNode | null = null;
+  private speakFrame = 0;
+  private speakGen = 0;
+  private speakChain: Promise<void> = Promise.resolve();
+  private spokenMessageId: string | null = null;
+  private spokenChars = 0;
   private waveFrame = 0;
   private vadTimer: ReturnType<typeof setInterval> | null = null;
   private clockTimer: ReturnType<typeof setInterval> | null = null;
@@ -206,6 +240,18 @@ export class ChatPanelComponent implements OnDestroy {
       this.streaming();
       this.streamStage();
       untracked(() => queueMicrotask(() => this.scrollTranscript()));
+    });
+    effect(() => {
+      const flow = this.voiceFlow();
+      const messages = this.messages();
+      if (!flow || preferReducedMotion()) {
+        return;
+      }
+      const last = messages.at(-1);
+      if (!last || last.role !== 'assistant' || !last.id) {
+        return;
+      }
+      untracked(() => this.consumeSentences(last));
     });
     effect(() => {
       if (!this.streaming()) {
@@ -363,7 +409,7 @@ export class ChatPanelComponent implements OnDestroy {
   }
 
   toggleSpeak(message: ChatMessage): void {
-    if (!this.ttsSupported || !message.id || !message.text.trim()) {
+    if (!message.id || !message.text.trim()) {
       return;
     }
     if (this.speakingId() === message.id) {
@@ -374,24 +420,164 @@ export class ChatPanelComponent implements OnDestroy {
     if (preferReducedMotion()) {
       return;
     }
-    const utter = new SpeechSynthesisUtterance(message.text.slice(0, 1200));
-    utter.lang = this.locale.speechLang();
-    utter.rate = 1.02;
-    utter.onend = () => {
-      if (this.speakingId() === message.id) {
-        this.speakingId.set(null);
+    const id = message.id;
+    this.speakingId.set(id);
+    const text = message.text.slice(0, 500);
+    void this.playTts(text, id).then((played) => {
+      if (!played && this.speakingId() === id) {
+        this.speakWithBrowser(text, id);
       }
-    };
-    utter.onerror = () => this.speakingId.set(null);
-    this.speakingId.set(message.id);
-    window.speechSynthesis.speak(utter);
+    });
   }
 
   stopSpeaking(): void {
+    this.speakGen += 1;
+    this.speakChain = Promise.resolve();
+    if (this.speakFrame) {
+      cancelAnimationFrame(this.speakFrame);
+      this.speakFrame = 0;
+    }
+    try {
+      this.playbackSource?.stop();
+    } catch {
+      /* already stopped */
+    }
+    this.playbackSource = null;
     if (this.ttsSupported) {
       window.speechSynthesis.cancel();
     }
+    this.speakLevel.set(0);
     this.speakingId.set(null);
+  }
+
+  private consumeSentences(message: ChatMessage): void {
+    if (!message.id) {
+      return;
+    }
+    if (message.id !== this.spokenMessageId) {
+      this.spokenMessageId = message.id;
+      this.spokenChars = 0;
+    }
+    const pending = message.text.slice(this.spokenChars);
+    const marks = [...pending.matchAll(/[.!?。](?:\s|$)/g)];
+    let end = 0;
+    if (message.done && pending.trim()) {
+      end = pending.length;
+    } else if (marks.length) {
+      const last = marks[marks.length - 1];
+      end = (last.index ?? 0) + last[0].length;
+    }
+    if (end <= 0) {
+      return;
+    }
+    const chunk = pending.slice(0, end).trim();
+    this.spokenChars += end;
+    if (chunk.length < 8) {
+      return;
+    }
+    const id = message.id;
+    const gen = this.speakGen;
+    this.speakChain = this.speakChain.then(async () => {
+      if (gen !== this.speakGen) {
+        return;
+      }
+      this.speakingId.set(id);
+      const played = await this.playTts(chunk, id);
+      if (!played && this.speakingId() === id && gen === this.speakGen) {
+        this.speakWithBrowser(chunk, id);
+      }
+    });
+  }
+
+  private async playTts(text: string, messageId: string): Promise<boolean> {
+    const gen = this.speakGen;
+    const trimmed = text.trim().slice(0, 500);
+    if (!trimmed || typeof AudioContext === 'undefined') {
+      return false;
+    }
+    try {
+      const response = await fetch('/api/v1/chat/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: trimmed, locale: this.locale.locale() }),
+      });
+      if (!response.ok || gen !== this.speakGen) {
+        return false;
+      }
+      const bytes = await response.arrayBuffer();
+      if (gen !== this.speakGen) {
+        return false;
+      }
+      const context = this.playbackContext ?? new AudioContext();
+      this.playbackContext = context;
+      if (context.state === 'suspended') {
+        await context.resume();
+      }
+      const buffer = await context.decodeAudioData(bytes.slice(0));
+      if (gen !== this.speakGen) {
+        return false;
+      }
+      const source = context.createBufferSource();
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 256;
+      source.buffer = buffer;
+      source.connect(analyser);
+      analyser.connect(context.destination);
+      this.playbackSource = source;
+      this.speakingId.set(messageId);
+      const bins = new Uint8Array(analyser.frequencyBinCount);
+      const tick = (): void => {
+        if (gen !== this.speakGen) {
+          return;
+        }
+        analyser.getByteFrequencyData(bins);
+        let sum = 0;
+        for (let i = 0; i < bins.length; i += 1) {
+          sum += bins[i];
+        }
+        this.speakLevel.set(sum / bins.length / 255);
+        this.speakFrame = requestAnimationFrame(tick);
+      };
+      this.speakFrame = requestAnimationFrame(tick);
+      await new Promise<void>((resolve) => {
+        source.onended = () => resolve();
+        source.start();
+      });
+      if (this.speakFrame && gen === this.speakGen) {
+        cancelAnimationFrame(this.speakFrame);
+        this.speakFrame = 0;
+        this.speakLevel.set(0);
+        if (this.speakingId() === messageId && !this.voiceFlow()) {
+          this.speakingId.set(null);
+        }
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private speakWithBrowser(text: string, messageId: string): void {
+    if (!this.ttsSupported) {
+      this.speakingId.set(null);
+      return;
+    }
+    const utter = new SpeechSynthesisUtterance(text.slice(0, 500));
+    utter.lang = this.locale.speechLang();
+    utter.rate = 1.02;
+    utter.onboundary = () => this.speakLevel.set(0.7);
+    utter.onend = () => {
+      if (this.speakingId() === messageId) {
+        this.speakingId.set(null);
+        this.speakLevel.set(0);
+      }
+    };
+    utter.onerror = () => {
+      this.speakingId.set(null);
+      this.speakLevel.set(0);
+    };
+    this.speakingId.set(messageId);
+    window.speechSynthesis.speak(utter);
   }
 
   sendFeedback(message: ChatMessage, rating: 'up' | 'down'): void {
@@ -849,6 +1035,7 @@ export class ChatPanelComponent implements OnDestroy {
           sum += v * v;
         }
         const rms = Math.sqrt(sum / timeData.length);
+        this.micLevel.set(Math.min(1, rms * 4));
         const now = performance.now();
         if (rms >= SPEECH_RMS) {
           this.heardSpeech = true;
@@ -906,6 +1093,7 @@ export class ChatPanelComponent implements OnDestroy {
     }
     void this.audioContext?.close().catch(() => undefined);
     this.audioContext = null;
+    this.micLevel.set(0);
     this.waveBars.set(Array.from({ length: 24 }, () => 0.2));
   }
 

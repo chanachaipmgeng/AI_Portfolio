@@ -68,6 +68,17 @@ file=<webm/wav/mp3>, locale=th
 
 Provider priority: `GOOGLE_API_KEY` → Gemini (`GEMINI_STT_MODEL` or `GEMINI_MODEL` + audio `inline_data`); else `OPENAI_API_KEY` → Whisper. Uses a **separate** STT rate limit (`STT_RATE_LIMIT_PER_MINUTE`, default 10/min/IP) so Voice does not consume Ask quota. Returns **503** when neither key is set.
 
+### Chat speech (`POST /chat/tts`)
+
+```http
+POST /api/v1/chat/tts
+Content-Type: application/json
+{ "text": "One sentence already written by GraphRAG.", "locale": "en" }
+→ audio/wav (16-bit mono, 24 kHz)
+```
+
+Speaks text the client already has. It does not retrieve or answer. Gemini TTS (`GEMINI_TTS_MODEL`, default `gemini-2.5-flash-preview-tts`, voice `GEMINI_TTS_VOICE` / `Kore`) when `GOOGLE_API_KEY` is set. Redis caches the WAV by text + locale + voice for 7 days. Third rate bucket `TTS_RATE_LIMIT_PER_MINUTE` (default 12). **503** when speech is unavailable. The browser `speechSynthesis` voice remains the client fallback.
+
 Event payload shapes (`data: {...}`):
 
 | `type` | Fields | Meaning |

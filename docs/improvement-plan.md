@@ -1,6 +1,6 @@
 # Improvement plan — chat API and edge vision
 
-Sprint plan after UX Waves 1–3. **Sprint 0, Sprint 1, the Chat UX wave (Ask dock + voice), Sprint 2, and Sprint 3 are done.** Sprints 4–5 are queued; Sprint 6 (voice persona) is planned for after them.
+Sprint plan after UX Waves 1–3. **Sprints 0–5 are done.** Sprint 6 shipped the aura orb and Gemini TTS; Silero VAD and MediaPipe hands are still planned.
 
 Order alternates chat and vision: correctness first, then flexibility, then performance and observability. Sprint 6 is a visual/voice layer that only starts once the chat pipeline is measured (Sprint 5).
 
@@ -177,7 +177,7 @@ Shipped ONNX graphs take a fixed 640×640 input. The ladder still letterboxes at
 
 ## Sprint 6 — Voice persona (“hologram” orb) for chat
 
-**Status:** Planned — not started. Analysis recorded 2026-09-19; start after Sprint 5 so TTS latency can be measured against a baseline.
+**Status:** Phase A and B done (2026-09-19). Phases C and D are not started.
 
 **Goal:** a JARVIS-style audio-reactive orb in `chat-panel` that reflects the existing Idle / Listening / Thinking / Speaking states, with real AI speech and low perceived latency — **without** replacing GraphRAG Ask.
 
@@ -190,16 +190,16 @@ Shipped ONNX graphs take a fixed 640×640 input. The ladder still letterboxes at
 - Hand gestures (MediaPipe Hands) are **not** part of chat. If wanted, they become a tab in `/vision` (camera, COOP/COEP, worker pattern already there; self-host the wasm because COEP is `credentialless` site-wide).
 - Decorative: `aria-hidden`, text statuses stay; static orb under `prefers-reduced-motion` and high contrast; pause rAF when `document.hidden` or the dock is closed.
 
-| Phase | Item | Target | Backend |
-|---|---|---|---|
-| A | Aura orb: WebGL2 orb in `chat-panel` (header-sized in the dock, empty-state-sized on `/chat`), colour per state, radius/noise driven by mic RMS from the existing `AnalyserNode`; fake speaking motion from `utterance.onboundary` until Phase B | `features/chat/aura-orb.component.ts` + `@defer` in `chat-panel` | none |
-| B | Server TTS + talk-while-streaming: `POST /api/v1/chat/tts` (Gemini TTS via `GOOGLE_API_KEY`, or ElevenLabs multilingual — decide after checking Thai voice quality), sentence chunking from SSE `token`s so speech starts before the answer finishes, Redis cache by text hash + locale + voice, third rate bucket (`allow_tts_request`), `AudioContext` + `AnalyserNode` on the output so the orb follows real AI speech; `speechSynthesis` stays as fallback | `chat.py`, `services/tts/`, `rate_limit.py`, OpenAPI, `docs/api.md`, `verify_chat.py` | yes |
-| C | Silero VAD on the existing `onnxruntime-web` (self-hosted model under `/models/`, loaded on first mic use) replaces RMS thresholds; barge-in (speech during Speaking stops TTS and the stream) | `chat-panel.component`, fetch script | none |
-| D (optional) | MediaPipe Hands tab in `/vision` to rotate/zoom the orb or graph | `features/vision` | none |
+| Phase | Item | Status |
+|---|---|---|
+| A | Aura orb: WebGL2 point sphere in `chat-panel` (`@defer`), colour per state, mic RMS on Listening, glow + core passes, Canvas 2D fallback, static under reduced motion / high contrast | Done — `aura-orb.component.ts` |
+| B | Server TTS + talk-while-streaming | Done — Gemini TTS (`gemini-2.5-flash-preview-tts`, voice `Kore`) on the existing `GOOGLE_API_KEY`. Not ElevenLabs. `POST /chat/tts`, Redis `tts:v1:`, `allow_tts_request` (12/min), Nginx `tts_limit`. `speechSynthesis` fallback. |
+| C | Silero VAD on the existing `onnxruntime-web` (self-hosted model under `/models/`, loaded on first mic use) replaces RMS thresholds; barge-in (speech during Speaking stops TTS and the stream) | Not started |
+| D (optional) | MediaPipe Hands tab in `/vision` to rotate/zoom the orb or graph | Not started |
 
-**Open question before Phase B:** TTS provider — Google (same key, Thai quality to verify) vs ElevenLabs (better voice, new provider + per-character cost).
+**TTS:** Gemini on the existing `GOOGLE_API_KEY` (voice `Kore`). ElevenLabs was not added. Thai quality is whatever that voice returns; the browser voice remains the fallback.
 
-**Exit:** orb visibly changes across Idle → Listening → Thinking → Speaking on one voice Ask; first audible word ≤ 1.5 s after first token on a cache miss (record the number here); Playwright smoke still green; initial bundle unchanged (orb is deferred).
+**Exit:** orb changes Idle → Listening → Thinking → Speaking. Server WAV for “GraphRAG keeps the answer grounded.” returned in **14.6 s** (`verify_chat`, 2026-09-19, 136890 bytes). That misses the 1.5 s first-word target: this Gemini TTS model returns the whole clip, not a stream. Sentence chunking still starts that clip before later sentences finish. Playwright smoke was not re-run this pass; the orb is a deferred chunk (not in the initial bundle).
 
 ## Recommended rules (shipped in Sprint 0)
 

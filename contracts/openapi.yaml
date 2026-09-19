@@ -216,6 +216,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /chat/tts:
+    post:
+      operationId: chatTts
+      summary: Speak a GraphRAG sentence
+      description: >
+        Returns WAV (16-bit mono, 24 kHz) for text the client already received
+        from `/chat/stream`. Does not retrieve or generate an answer.
+        Gemini TTS via `GOOGLE_API_KEY`; Redis-cached by text, locale, and voice.
+        Separate rate bucket from Ask and STT.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TtsRequest"
+      responses:
+        "200":
+          description: WAV audio
+          content:
+            audio/wav:
+              schema:
+                type: string
+                format: binary
+        "429":
+          description: Speech rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Speech provider unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /chat/stt:
     get:
       tags: [chat]
@@ -1568,6 +1604,19 @@ components:
                 type: string
                 minLength: 1
                 maxLength: 2000
+
+    TtsRequest:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: One sentence (or a short remainder) already produced by GraphRAG.
+        locale:
+          type: string
+          enum: [en, th]
 
     SttStatusOut:
       type: object

@@ -12,13 +12,20 @@ from uuid import UUID
 from typing import Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, UploadFile, status
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_admin
-from app.core.rate_limit import allow_chat_request, allow_stt_request, chat_rate_limit_detail, stt_rate_limit_detail
+from app.core.rate_limit import (
+    allow_chat_request,
+    allow_stt_request,
+    allow_tts_request,
+    chat_rate_limit_detail,
+    stt_rate_limit_detail,
+    tts_rate_limit_detail,
+)
 from app.core.semantic_cache import (
     begin_singleflight,
     end_singleflight,
@@ -37,6 +44,7 @@ from app.services.rag.prompts import PROMPT_VERSION
 from app.services.rag.hybrid import hybrid_retrieve
 from app.services.stt.gemini import gemini_stt_available, transcribe_gemini
 from app.services.stt.whisper import whisper_available, transcribe_whisper
+from app.services.tts.gemini import synthesize_speech
 
 router = APIRouter(tags=["chat"])
 logger = logging.getLogger(__name__)
@@ -141,6 +149,11 @@ class SttStatusOut(BaseModel):
     available: bool
     provider: SttProvider
     maxBytes: int
+
+
+class TtsRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=500)
+    locale: Literal["en", "th"] = "en"
 
 
 class SttTranscriptOut(BaseModel):
@@ -514,3 +527,27 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
     if request_id:
         headers["X-Request-ID"] = str(request_id)
     return StreamingResponse(event_generator(), media_type="text/event-stream", headers=headers)
+
+
+@router.post("/chat/tts")
+async def chat_tts(body: TtsRequest, request: Request) -> Response:
+    """Speak a sentence that GraphRAG already wrote. Does not answer the question."""
+    ip = _client_ip(request)
+    allowed, remaining = await allow_tts_request(ip)
+    if not allowed:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=tts_rate_limit_detail(),
+            headers={"Retry-After": "60"},
+        )
+    wav = await synthesize_speech(body.text, body.locale)
+    if not wav:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Speech is unavailable")
+    return Response(
+        content=wav,
+        media_type="audio/wav",
+        headers={
+            "Cache-Control": "no-store",
+            "X-RateLimit-Remaining": str(remaining),
+        },
+    )

@@ -195,6 +195,7 @@ On every push/PR to `master`, GitHub Actions runs web build, API compile, Compos
 | Vision “Model could not load: no available backend found … Failed to fetch dynamically imported module …/ort/*.mjs” | `curl -I /ort/ort-wasm-simd-threaded.mjs` must be `Content-Type: application/javascript` (`types { application/javascript mjs; }` in `infra/nginx/web.conf`); after editing bind-mounted nginx configs run `docker compose exec nginx nginx -s reload`; a browser that cached the old `octet-stream` response needs a hard reload |
 | Gemini not used | Empty `GOOGLE_API_KEY` → grounded fallback is expected |
 | Gemini / Voice 404 | Set `GEMINI_MODEL=gemini-flash-latest` (retired `gemini-1.5-flash`); recreate `api`; STT prefers Gemini then Whisper |
+| Speech 503 | `POST /api/v1/chat/tts` needs `GOOGLE_API_KEY` and `GEMINI_TTS_MODEL` (default `gemini-2.5-flash-preview-tts`). The page falls back to browser speech |
 | Voice input failed | `GET /api/v1/chat/stt` should show `provider: gemini` or `whisper`; check api logs for STT 404/502 |
 
 ## Core Web Vitals notes

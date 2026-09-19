@@ -19,6 +19,7 @@ alwaysApply: false
 - Model cascade: use `app.services.gemini_models.gemini_model_cascade` for chat + STT (do not duplicate fallback lists).
 - Embeddings: Google `gemini-embedding-001` (768-d) when keyed; never silent-fallback to local 64-d under provider=`google`. Densified Project `contextText` includes Browse/Skills/Gallery + `Grounding: v2`.
 - STT: separate `allow_stt_request` bucket (`STT_RATE_LIMIT_PER_MINUTE`, default 10); Gemini → Whisper → none; never skip GraphRAG for voice.
+- TTS: `POST /chat/tts` speaks text GraphRAG already wrote (`allow_tts_request`, default 12/min). Gemini `gemini-2.5-flash-preview-tts`. Not Gemini Live.
 - RAG changes need unit tests in `apps/api/tests/` (hybrid, cache, generator, rate limit) — do not leave retrieve/prompt behavior covered only by `verify_chat.py`.
 - Sync success **and** Admin profile save: call `invalidate_semantic_cache()` so answers cannot lag CMS 24h. Log `semcache_hit` / `semcache_miss`.
 - Startup: `ensure_vector_indexes` (drop on dim None/mismatch) + `mark_stale_embedding_projects_pending` then `_sync_pending_projects`.

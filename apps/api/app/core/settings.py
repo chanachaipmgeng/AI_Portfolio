@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     chat_rate_limit_per_minute: int = 5
     stt_rate_limit_per_minute: int = 10
+    tts_rate_limit_per_minute: int = 12
     face_login_rate_limit_per_minute: int = 10
     face_match_threshold: float = 0.55
     semantic_cache_similarity_threshold: float = 0.92
@@ -45,6 +46,9 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-flash-latest"
     # Optional override for voice STT; empty → reuse gemini_model (audio + transcribe prompt)
     gemini_stt_model: str = ""
+    # Speech for GraphRAG answers. Not Gemini Live — text in, PCM out.
+    gemini_tts_model: str = "gemini-2.5-flash-preview-tts"
+    gemini_tts_voice: str = "Kore"
     embedding_provider: str = "auto"  # auto | google | local
     embedding_model: str = "gemini-embedding-001"
 
