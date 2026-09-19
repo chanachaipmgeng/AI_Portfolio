@@ -7,14 +7,43 @@ import hashlib
 import logging
 import struct
 
+import httpx
+
 from app.core.http_client import get_http_client
 from app.core.redis_client import get_redis
 from app.core.settings import get_settings
+from app.services.gemini_models import (
+    COOLDOWN_RATE_LIMITED_S,
+    COOLDOWN_SERVER_ERROR_S,
+    COOLDOWN_STALLED_S,
+    cooling_models,
+    mark_unavailable,
+)
 
 logger = logging.getLogger(__name__)
 
 _TTL_SECONDS = 7 * 24 * 3600
 _SAMPLE_RATE = 24000
+# Separate quotas. `gemini-2.5-flash-preview-tts` now answers 400 on new keys, so it is out.
+_TTS_FALLBACKS = (
+    "gemini-3.1-flash-tts-preview",
+    "gemini-2.5-pro-preview-tts",
+)
+# One sentence (≤500 chars) synthesises in 1-5 s. Past this the client's browser voice is
+# a better experience than a longer wait.
+_PER_MODEL_TIMEOUT_S = 12.0
+
+
+def tts_model_order(primary: str) -> list[str]:
+    ordered: list[str] = []
+    for name in (primary, *_TTS_FALLBACKS):
+        cleaned = (name or "").strip()
+        if cleaned and cleaned not in ordered:
+            ordered.append(cleaned)
+    cooling = cooling_models()
+    if not cooling:
+        return ordered
+    return [n for n in ordered if n not in cooling] + [n for n in ordered if n in cooling]
 
 
 def tts_cache_key(text: str, locale: str, voice: str) -> str:
@@ -108,10 +137,7 @@ async def synthesize_speech(text: str, locale: str) -> bytes | None:
         },
     }
     client = get_http_client()
-    models = [settings.gemini_tts_model]
-    if "gemini-2.5-flash-preview-tts" not in models:
-        models.append("gemini-2.5-flash-preview-tts")
-    for model in models:
+    for model in tts_model_order(settings.gemini_tts_model):
         if not model:
             continue
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -120,13 +146,21 @@ async def synthesize_speech(text: str, locale: str) -> bytes | None:
                 url,
                 headers={"x-goog-api-key": settings.google_api_key, "Content-Type": "application/json"},
                 json=body,
-                timeout=25.0,
+                timeout=_PER_MODEL_TIMEOUT_S,
             )
+        except httpx.TimeoutException:
+            logger.warning("TTS request timed out", extra={"model": model})
+            mark_unavailable(model, COOLDOWN_STALLED_S, reason="stalled")
+            continue
         except Exception:
             logger.warning("TTS request failed", extra={"model": model}, exc_info=True)
             continue
         if response.status_code >= 400:
             logger.info("TTS model unavailable", extra={"model": model, "status": response.status_code})
+            if response.status_code == 429:
+                mark_unavailable(model, COOLDOWN_RATE_LIMITED_S, reason="429")
+            elif response.status_code >= 500:
+                mark_unavailable(model, COOLDOWN_SERVER_ERROR_S, reason=str(response.status_code))
             continue
         raw = _audio_bytes(response.json())
         if not raw:

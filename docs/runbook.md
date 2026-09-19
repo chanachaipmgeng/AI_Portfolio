@@ -116,8 +116,9 @@ Before public deploy, rotate:
 - `POSTGRES_PASSWORD`
 - `NEO4J_PASSWORD` (≥ 8 chars)
 - `GOOGLE_API_KEY` (optional; powers chat + embeddings + Gemini STT)
-- `GEMINI_MODEL` (default `gemini-flash-latest`; do **not** use retired `gemini-1.5-flash`)
-- `GEMINI_STT_MODEL` (optional override; empty → reuse `GEMINI_MODEL`)
+- `GEMINI_MODEL` (default `gemini-3.6-flash`; free AI Studio keys have no Pro quota, so Pro ids only add 429 retries. Fallbacks: `gemini_models.GEMINI_MODEL_FALLBACKS`)
+- `GEMINI_LIGHT_MODEL` (default `gemini-3.5-flash-lite`; query rewrite / rerank / follow-up chips, own RPM bucket)
+- `GEMINI_STT_MODEL` (default `gemini-3.5-transcribe`; then audio-capable Flash via `GEMINI_STT_FALLBACKS`)
 - `OPENAI_API_KEY` (optional Whisper STT fallback when Google key absent)
 - `CORS_ORIGINS` → public origin only
 
@@ -194,9 +195,11 @@ On every push/PR to `master`, GitHub Actions runs web build, API compile, Compos
 | SharedArrayBuffer / ORT threads fail | Confirm COOP/COEP on HTML (Compose URL, not bare `ng serve`) |
 | Vision “Model could not load: no available backend found … Failed to fetch dynamically imported module …/ort/*.mjs” | `curl -I /ort/ort-wasm-simd-threaded.mjs` must be `Content-Type: application/javascript` (`types { application/javascript mjs; }` in `infra/nginx/web.conf`); after editing bind-mounted nginx configs run `docker compose exec nginx nginx -s reload`; a browser that cached the old `octet-stream` response needs a hard reload |
 | Gemini not used | Empty `GOOGLE_API_KEY` → grounded fallback is expected |
-| Gemini / Voice 404 | Set `GEMINI_MODEL=gemini-flash-latest` (retired `gemini-1.5-flash`); recreate `api`; STT prefers Gemini then Whisper |
-| Speech 503 | `POST /api/v1/chat/tts` needs `GOOGLE_API_KEY` and `GEMINI_TTS_MODEL` (default `gemini-2.5-flash-preview-tts`). The page falls back to browser speech |
-| Voice input failed | `GET /api/v1/chat/stt` should show `provider: gemini` or `whisper`; check api logs for STT 404/502 |
+| Gemini / Voice 404 | `gemini-1.5-*` and `gemini-2.5-*` are retired for new keys. Set `GEMINI_MODEL=gemini-3.6-flash`; recreate `api`; STT prefers Gemini then Whisper |
+| Chat slow to first token | Healthy is ~2 s (`status: generating` shows meanwhile). Log `Gemini stream status=429 model=…; trying next` on the primary means its per-minute bucket is empty — the next Flash model answers with no sleep. `no first byte within 10s` is an upstream tail (50 s seen on `gemini-3.6-flash`); the cascade already moved on. If every Ask shows these, probe candidates (`GET …/v1beta/models` with `x-goog-api-key`, then a one-line `generateContent` each) and change `GEMINI_MODEL` |
+| Follow-ups retrieve poorly | `query rewrite timed out` in the log: the lite model (`GEMINI_LIGHT_MODEL`) exceeded `REWRITE_TIMEOUT_S` (2.5 s). Point it at another lite id or raise the budget |
+| Speech 503 | `POST /api/v1/chat/tts` tries `gemini-3.1-flash-tts-preview` then `gemini-2.5-pro-preview-tts`, 12 s each. 503 means both failed or timed out; the page falls back to browser speech for that sentence |
+| Voice input failed | `GET /api/v1/chat/stt` should show `provider: gemini` or `whisper`. A Gemini 429 on `gemini-3.5-transcribe` should log `trying next`, not fail the request. `heard no speech` + 200 with empty text is silence, by design. 502 means every model failed |
 
 ## Core Web Vitals notes
 

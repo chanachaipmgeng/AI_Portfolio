@@ -21,6 +21,7 @@ import { TranslatePipe } from '../../core/translate.pipe';
 import { CHAT_ICONS } from '../../shared/icons';
 import { preferReducedMotion } from '../../shared/motion';
 import { AuraOrbComponent } from './aura-orb.component';
+import { TTS_CHUNK_CHARS, speakableText, speechChunks } from './speech-text';
 
 type MicState = 'idle' | 'listening' | 'transcribing' | 'unsupported' | 'denied';
 /** Server MediaRecorder STT (Gemini/Whisper) vs browser Web Speech. */
@@ -56,6 +57,14 @@ const MIN_RECORD_MS = 1200;
 const SPEECH_RMS = 0.045;
 const SILENCE_RMS = 0.02;
 const REVIEW_SECONDS = 2;
+/** Server TTS for one sentence takes 1–5 s; past this the browser voice is the better wait. */
+const TTS_FETCH_TIMEOUT_MS = 12_000;
+/** Parallel `/chat/tts` fetches. Four at once all stalled past 12 s on the preview TTS model. */
+const TTS_MAX_INFLIGHT = 2;
+/** After a 429/503 from `/chat/tts`, speak with the browser voice for this long, no round trip. */
+const TTS_PAUSE_AFTER_FAILURE_MS = 60_000;
+/** Upload + transcription of a ≤45 s clip; the API gives up on a stuck model at 20 s each. */
+const STT_FETCH_TIMEOUT_MS = 45_000;
 
 function createSpeechRecognition(): SpeechRecognitionLike | null {
   const w = window as Window & {
@@ -210,6 +219,12 @@ export class ChatPanelComponent implements OnDestroy {
   private audioContext: AudioContext | null = null;
   private playbackContext: AudioContext | null = null;
   private playbackSource: AudioBufferSourceNode | null = null;
+  /** In-flight `/chat/tts` fetches, aborted together by Stop. */
+  private readonly ttsFetches = new Set<AbortController>();
+  /** Chunks waiting for one of the `TTS_MAX_INFLIGHT` slots. */
+  private readonly ttsWaiters: Array<() => void> = [];
+  /** Server speech is known to be down until this time (ms epoch); 0 = try it. */
+  private ttsPausedUntil = 0;
   private speakFrame = 0;
   private speakGen = 0;
   private speakChain: Promise<void> = Promise.resolve();
@@ -421,11 +436,33 @@ export class ChatPanelComponent implements OnDestroy {
       return;
     }
     const id = message.id;
+    const chunks = speechChunks(speakableText(message.text));
+    if (!chunks.length) {
+      return;
+    }
     this.speakingId.set(id);
-    const text = message.text.slice(0, 500);
-    void this.playTts(text, id).then((played) => {
-      if (!played && this.speakingId() === id) {
-        this.speakWithBrowser(text, id);
+    // Same pipeline as a voice Ask: every chunk's download starts now, playback is queued,
+    // so the first words arrive in ~2-4 s instead of one 12-15 s request for the whole text.
+    const gen = this.speakGen;
+    const prefetched = chunks.map((chunk) => ({ chunk, buffer: this.fetchTtsBuffer(chunk, gen) }));
+    this.speakChain = this.speakChain.then(async () => {
+      for (const { chunk, buffer } of prefetched) {
+        if (gen !== this.speakGen) {
+          return;
+        }
+        const decoded = await buffer;
+        if (gen !== this.speakGen) {
+          return;
+        }
+        if (decoded) {
+          await this.playBuffer(decoded, id, gen, true);
+        } else {
+          await this.speakWithBrowser(chunk, id, true);
+        }
+      }
+      if (gen === this.speakGen && this.speakingId() === id) {
+        this.speakingId.set(null);
+        this.speakLevel.set(0);
       }
     });
   }
@@ -433,6 +470,10 @@ export class ChatPanelComponent implements OnDestroy {
   stopSpeaking(): void {
     this.speakGen += 1;
     this.speakChain = Promise.resolve();
+    for (const controller of this.ttsFetches) {
+      controller.abort();
+    }
+    this.ttsFetches.clear();
     if (this.speakFrame) {
       cancelAnimationFrame(this.speakFrame);
       this.speakFrame = 0;
@@ -459,7 +500,9 @@ export class ChatPanelComponent implements OnDestroy {
       this.spokenChars = 0;
     }
     const pending = message.text.slice(this.spokenChars);
-    const marks = [...pending.matchAll(/[.!?。](?:\s|$)/g)];
+    // Sentence punctuation or a line break (Thai prose has no sentence punctuation; the
+    // answers are paragraph- and bullet-structured, so newlines are the natural boundary).
+    const marks = [...pending.matchAll(/[.!?。](?:\s|$)|\n/g)];
     let end = 0;
     if (message.done && pending.trim()) {
       end = pending.length;
@@ -470,50 +513,105 @@ export class ChatPanelComponent implements OnDestroy {
     if (end <= 0) {
       return;
     }
-    const chunk = pending.slice(0, end).trim();
+    const raw = pending.slice(0, end);
     this.spokenChars += end;
-    if (chunk.length < 8) {
+    const spoken = speakableText(raw);
+    if (spoken.length < 8) {
       return;
     }
     const id = message.id;
+    for (const chunk of speechChunks(spoken, TTS_CHUNK_CHARS, Number.POSITIVE_INFINITY)) {
+      this.enqueueSpeech(chunk, id);
+    }
+  }
+
+  /** Queue one chunk: the download starts now, while earlier chunks are still playing. */
+  private enqueueSpeech(chunk: string, messageId: string): void {
     const gen = this.speakGen;
+    const prefetch = this.fetchTtsBuffer(chunk, gen);
     this.speakChain = this.speakChain.then(async () => {
       if (gen !== this.speakGen) {
         return;
       }
-      this.speakingId.set(id);
-      const played = await this.playTts(chunk, id);
-      if (!played && this.speakingId() === id && gen === this.speakGen) {
-        this.speakWithBrowser(chunk, id);
+      this.speakingId.set(messageId);
+      const buffer = await prefetch;
+      if (gen !== this.speakGen) {
+        return;
+      }
+      if (buffer) {
+        await this.playBuffer(buffer, messageId, gen);
+      } else if (this.speakingId() === messageId) {
+        await this.speakWithBrowser(chunk, messageId);
       }
     });
   }
 
-  private async playTts(text: string, messageId: string): Promise<boolean> {
-    const gen = this.speakGen;
+  /** Server speech for one sentence, decoded. Null on timeout, error, or Stop → caller falls back. */
+  private async fetchTtsBuffer(text: string, gen: number): Promise<AudioBuffer | null> {
     const trimmed = text.trim().slice(0, 500);
-    if (!trimmed || typeof AudioContext === 'undefined') {
-      return false;
+    if (!trimmed || typeof AudioContext === 'undefined' || Date.now() < this.ttsPausedUntil) {
+      return null;
     }
+    if (this.ttsFetches.size >= TTS_MAX_INFLIGHT) {
+      await new Promise<void>((resolve) => this.ttsWaiters.push(resolve));
+    }
+    if (gen !== this.speakGen || Date.now() < this.ttsPausedUntil) {
+      this.releaseTtsSlot();
+      return null;
+    }
+    const controller = new AbortController();
+    this.ttsFetches.add(controller);
+    const timer = setTimeout(() => controller.abort(), TTS_FETCH_TIMEOUT_MS);
     try {
       const response = await fetch('/api/v1/chat/tts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: trimmed, locale: this.locale.locale() }),
+        signal: controller.signal,
       });
+      if (response.status === 429 || response.status === 503) {
+        // Quota or every speech model down: the browser voice speaks the rest of this minute.
+        this.ttsPausedUntil = Date.now() + TTS_PAUSE_AFTER_FAILURE_MS;
+        return null;
+      }
       if (!response.ok || gen !== this.speakGen) {
-        return false;
+        return null;
       }
       const bytes = await response.arrayBuffer();
       if (gen !== this.speakGen) {
-        return false;
+        return null;
       }
       const context = this.playbackContext ?? new AudioContext();
       this.playbackContext = context;
+      return await context.decodeAudioData(bytes.slice(0));
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+      this.ttsFetches.delete(controller);
+      this.releaseTtsSlot();
+    }
+  }
+
+  private releaseTtsSlot(): void {
+    this.ttsWaiters.shift()?.();
+  }
+
+  /** Play one decoded chunk. `keepSpeaking` leaves the Speaking state on for the next chunk. */
+  private async playBuffer(
+    buffer: AudioBuffer,
+    messageId: string,
+    gen: number,
+    keepSpeaking = false,
+  ): Promise<boolean> {
+    const context = this.playbackContext;
+    if (!context || gen !== this.speakGen) {
+      return false;
+    }
+    try {
       if (context.state === 'suspended') {
         await context.resume();
       }
-      const buffer = await context.decodeAudioData(bytes.slice(0));
       if (gen !== this.speakGen) {
         return false;
       }
@@ -547,7 +645,7 @@ export class ChatPanelComponent implements OnDestroy {
         cancelAnimationFrame(this.speakFrame);
         this.speakFrame = 0;
         this.speakLevel.set(0);
-        if (this.speakingId() === messageId && !this.voiceFlow()) {
+        if (this.speakingId() === messageId && !this.voiceFlow() && !keepSpeaking) {
           this.speakingId.set(null);
         }
       }
@@ -557,27 +655,32 @@ export class ChatPanelComponent implements OnDestroy {
     }
   }
 
-  private speakWithBrowser(text: string, messageId: string): void {
+  /** Browser voice for one sentence. Resolves when it ends so queued sentences do not overlap. */
+  private speakWithBrowser(text: string, messageId: string, keepSpeaking = false): Promise<void> {
     if (!this.ttsSupported) {
       this.speakingId.set(null);
-      return;
+      return Promise.resolve();
     }
-    const utter = new SpeechSynthesisUtterance(text.slice(0, 500));
-    utter.lang = this.locale.speechLang();
-    utter.rate = 1.02;
-    utter.onboundary = () => this.speakLevel.set(0.7);
-    utter.onend = () => {
-      if (this.speakingId() === messageId) {
+    return new Promise<void>((resolve) => {
+      const utter = new SpeechSynthesisUtterance(text.slice(0, 500));
+      utter.lang = this.locale.speechLang();
+      utter.rate = 1.02;
+      utter.onboundary = () => this.speakLevel.set(0.7);
+      utter.onend = () => {
+        if (this.speakingId() === messageId && !this.voiceFlow() && !keepSpeaking) {
+          this.speakingId.set(null);
+        }
+        this.speakLevel.set(0);
+        resolve();
+      };
+      utter.onerror = () => {
         this.speakingId.set(null);
         this.speakLevel.set(0);
-      }
-    };
-    utter.onerror = () => {
-      this.speakingId.set(null);
-      this.speakLevel.set(0);
-    };
-    this.speakingId.set(messageId);
-    window.speechSynthesis.speak(utter);
+        resolve();
+      };
+      this.speakingId.set(messageId);
+      window.speechSynthesis.speak(utter);
+    });
   }
 
   sendFeedback(message: ChatMessage, rating: 'up' | 'down'): void {
@@ -785,7 +888,18 @@ export class ChatPanelComponent implements OnDestroy {
       const ext = blob.type.includes('wav') ? 'wav' : 'webm';
       form.append('file', blob, `voice.${ext}`);
       form.append('locale', this.sttLocale());
-      const res = await fetch('/api/v1/chat/transcribe', { method: 'POST', body: form });
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), STT_FETCH_TIMEOUT_MS);
+      let res: Response;
+      try {
+        res = await fetch('/api/v1/chat/transcribe', {
+          method: 'POST',
+          body: form,
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timer);
+      }
       if (res.status === 429) {
         this.rateLimited.set(true);
         this.error.set(this.locale.t('chat.sttRateLimit'));

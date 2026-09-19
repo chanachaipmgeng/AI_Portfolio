@@ -43,11 +43,14 @@ class Settings(BaseSettings):
     rag_rerank: bool = False
 
     google_api_key: str = ""
-    gemini_model: str = "gemini-flash-latest"
-    # Optional override for voice STT; empty → reuse gemini_model (audio + transcribe prompt)
-    gemini_stt_model: str = ""
+    # Free AI Studio keys have no Pro quota; 3.6 Flash streams the first token in ~1.5 s.
+    gemini_model: str = "gemini-3.6-flash"
+    # Query rewrite / rerank / follow-up chips: ~1 s, separate per-model RPM bucket.
+    gemini_light_model: str = "gemini-3.5-flash-lite"
+    # Voice STT. Dedicated transcription model; audio-capable Flash models follow in the cascade.
+    gemini_stt_model: str = "gemini-3.5-transcribe"
     # Speech for GraphRAG answers. Not Gemini Live — text in, PCM out.
-    gemini_tts_model: str = "gemini-2.5-flash-preview-tts"
+    gemini_tts_model: str = "gemini-3.1-flash-tts-preview"
     gemini_tts_voice: str = "Kore"
     embedding_provider: str = "auto"  # auto | google | local
     embedding_model: str = "gemini-embedding-001"

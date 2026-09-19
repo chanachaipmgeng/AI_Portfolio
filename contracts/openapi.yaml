@@ -171,12 +171,14 @@ paths:
         (Redis fixed window + Nginx). Semantic cache hit (exact hash, or cosine >= 0.92
         and matching `locale` + provider) may short-circuit generation. Identical in-flight
         questions share one singleflight leader. The stream may emit early `status` events
-        (`looking_cache`, `retrieving`) before `meta` / `token` / `done`, then optional
-        `suggestions`. `meta` includes `promptVersion` (prompt registry). `done` includes
-        `embedMs`, `retrieveMs`, and `generateMs`. When `history` is
+        (`looking_cache`, `retrieving`, `generating`) before `meta` / `token` / `done`, then
+        optional `suggestions`. `meta` includes `promptVersion` (prompt registry). `done`
+        includes `embedMs`, `retrieveMs`, and `generateMs`. Generation streams from
+        `GEMINI_MODEL` with minimal thinking; a model that returns 4xx/5xx or sends no first
+        byte within 10 s is skipped for the next Flash model. When `history` is
         non-empty, cache is skipped and the question is rewritten for retrieval only
-        (Gemini, 1.5s timeout, else the raw question). Listwise rerank of the top 8 hits
-        runs only when `RAG_RERANK=1` (2s timeout, else WRRF order). A thumb-down schedules
+        (lite Gemini model, 2.5s timeout, else the raw question). Listwise rerank of the top
+        8 hits runs only when `RAG_RERANK=1` (2s timeout, else WRRF order). A thumb-down schedules
         a debounced penalty refresh; Admin Apply stays immediate. Failures emit `error`
         with a generic `detail` and `requestId`. Outbound Gemini/embedding HTTP uses one
         process-wide client.
@@ -204,7 +206,7 @@ paths:
               schema:
                 type: string
                 description: |
-                  SSE events: `status` (`looking_cache` | `retrieving`),
+                  SSE events: `status` (`looking_cache` | `retrieving` | `generating`),
                   `meta` (`sources`; Project sources may include `slug`; `cached`; `promptVersion`),
                   `token` (`text`), `done` (`answer`, `cached`, `sources`),
                   `suggestions` (`items`, after `done`, including cache hits),
@@ -272,9 +274,12 @@ paths:
       summary: Transcribe short voice audio (Gemini preferred, Whisper fallback)
       description: |
         Multipart `file` (webm/wav/mp3/…) plus optional `locale` (`en`|`th`) language hint.
-        Provider priority: `GOOGLE_API_KEY` → Gemini multimodal STT; else `OPENAI_API_KEY` → Whisper.
-        Provider priority: `GOOGLE_API_KEY` → Gemini multimodal STT; else `OPENAI_API_KEY` → Whisper.
-        Separate STT bucket (`STT_RATE_LIMIT_PER_MINUTE`, default 10/min/IP). Max body ~4 MiB.
+        Provider priority: `GOOGLE_API_KEY` → Gemini (`GEMINI_STT_MODEL`, default the
+        dedicated `gemini-3.5-transcribe`, then audio-capable Flash on 404/429/5xx, 20 s each);
+        if every Gemini model fails and `OPENAI_API_KEY` is set, Whisper. Else Whisper only.
+        Silence on the dedicated transcriber returns **200** with an empty `text` (no cascade,
+        so a general model never invents a word). Separate STT bucket
+        (`STT_RATE_LIMIT_PER_MINUTE`, default 10/min/IP). Max body ~4 MiB.
       requestBody:
         required: true
         content:

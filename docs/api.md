@@ -50,7 +50,9 @@ Request body:
 { "question": "How do you sync PostgreSQL to Neo4j?", "locale": "en", "history": [] }
 ```
 
-Optional `locale`: `en` (default) or `th` — steers Gemini `systemInstruction` (versioned in `services/rag/prompts.py`, echoed as SSE `meta.promptVersion`) + grounded fallback, and biases WRRF toward dense retrieval when `th`. Optional `history` (up to 6 prior `{role,text}` turns) enables multi-turn context; **semantic cache is skipped** when history is non-empty, and the latest question is rewritten into a standalone retrieval query (Gemini, 1.5s timeout, otherwise the raw question). The answer still uses the original question plus history. `RAG_RERANK=1` listwise-reranks the top 8 fused hits (2s timeout, else WRRF order); default is off. Speak TTS uses matching BCP-47 tags. Voice prefers **Gemini STT** (`GOOGLE_API_KEY`) via `POST /chat/transcribe`, else **OpenAI Whisper** (`OPENAI_API_KEY`), else browser Web Speech. After a successful transcript the UI auto-asks GraphRAG (does not skip retrieval).
+Optional `locale`: `en` (default) or `th` — steers Gemini `systemInstruction` (versioned in `services/rag/prompts.py`, echoed as SSE `meta.promptVersion`) + grounded fallback, and biases WRRF toward dense retrieval when `th`. Optional `history` (up to 6 prior `{role,text}` turns) enables multi-turn context; **semantic cache is skipped** when history is non-empty, and the latest question is rewritten into a standalone retrieval query (lite Gemini model, 2.5s timeout, otherwise the raw question). The answer still uses the original question plus history. `RAG_RERANK=1` listwise-reranks the top 8 fused hits (2s timeout, else WRRF order); default is off. Speak TTS uses matching BCP-47 tags. Voice prefers **Gemini STT** (`GOOGLE_API_KEY`) via `POST /chat/transcribe`, else **OpenAI Whisper** (`OPENAI_API_KEY`), else browser Web Speech. After a successful transcript the UI auto-asks GraphRAG (does not skip retrieval).
+
+Generation model: `GEMINI_MODEL` (default `gemini-3.6-flash`) streams first with `thinkingConfig.thinkingLevel = minimal` (grounded QA gains nothing from deliberation; measured TTFB 4.0 s → 1.7 s). Any non-200 (404 retired, 429 empty bucket, 5xx overloaded) or no first byte within 10 s moves straight to the next id in `gemini_models.GEMINI_MODEL_FALLBACKS` (`gemini-3.6-flash` → `gemini-3-flash-preview` → `gemini-3.5-flash-lite` → `gemini-flash-lite-latest` → `gemini-3.5-flash`) — no sleep on 429, because each model has its own per-minute bucket. A 400 retries that one model once without `thinkingConfig` (for a user-supplied id that rejects it). If a stream stalls after tokens were already sent, the answer finishes with what arrived. Emits SSE `status: generating` between retrieval and the first token. Side calls — query rewrite, `RAG_RERANK`, follow-up chips — use `GEMINI_LIGHT_MODEL` (default `gemini-3.5-flash-lite`, ~1 s) through `gemini_light_cascade` so they never spend the answer model's quota.
 
 Early SSE `status` events: `looking_cache` only when semantic cache is eligible (no `history`); otherwise the stream starts at `retrieving`. An exact-question hash hit skips the embedding call. On a miss, one in-process singleflight leader embeds, retrieves, and generates; identical in-flight Asks wait and replay that answer instead of calling Gemini again. Query embedding uses `RETRIEVAL_QUERY` once and is reused for semantic cache cosine + dense retrieve + cache store. Dense Project and Skill ANN queries run in parallel; sparse uses the Neo4j full-text index `portfolio_text` (CONTAINS scan if the index is down). Successful project sync **and** Admin profile save invalidate the Redis semantic cache.
 
@@ -66,7 +68,7 @@ file=<webm/wav/mp3>, locale=th
 → { "text": "…", "provider": "gemini", "language": "th" }
 ```
 
-Provider priority: `GOOGLE_API_KEY` → Gemini (`GEMINI_STT_MODEL` or `GEMINI_MODEL` + audio `inline_data`); else `OPENAI_API_KEY` → Whisper. Uses a **separate** STT rate limit (`STT_RATE_LIMIT_PER_MINUTE`, default 10/min/IP) so Voice does not consume Ask quota. Returns **503** when neither key is set.
+Provider priority: `GOOGLE_API_KEY` → Gemini (`GEMINI_STT_MODEL`, default `gemini-3.5-transcribe`, + audio `inline_data`; then `gemini-3.5-flash` → `gemini-3.5-flash-lite` → `gemini-flash-lite-latest` from `gemini_models.GEMINI_STT_FALLBACKS`, 20 s per model). A 404, 429, or 5xx tries the next model in the cascade instead of failing the request. Silence on the dedicated transcriber returns **200** with `text: ""` and stops there — cascading an empty result to a general model only invites it to invent a word (the UI shows "nothing heard", not retryable). If every Gemini model fails and `OPENAI_API_KEY` is set, Whisper is the fallback. Uses a **separate** STT rate limit (`STT_RATE_LIMIT_PER_MINUTE`, default 10/min/IP) so Voice does not consume Ask quota. Returns **503** when neither key is set, and **429** when Gemini's quota is exhausted after the cascade.
 
 ### Chat speech (`POST /chat/tts`)
 
@@ -77,13 +79,13 @@ Content-Type: application/json
 → audio/wav (16-bit mono, 24 kHz)
 ```
 
-Speaks text the client already has. It does not retrieve or answer. Gemini TTS (`GEMINI_TTS_MODEL`, default `gemini-2.5-flash-preview-tts`, voice `GEMINI_TTS_VOICE` / `Kore`) when `GOOGLE_API_KEY` is set. Redis caches the WAV by text + locale + voice for 7 days. Third rate bucket `TTS_RATE_LIMIT_PER_MINUTE` (default 12). **503** when speech is unavailable. The browser `speechSynthesis` voice remains the client fallback.
+Speaks text the client already has. It does not retrieve or answer. Gemini TTS (`GEMINI_TTS_MODEL`, default `gemini-3.1-flash-tts-preview`, then `gemini-2.5-pro-preview-tts` if that model is rate-limited; `gemini-2.5-flash-preview-tts` answers 400 on new keys and is out; voice `GEMINI_TTS_VOICE` / `Kore`) when `GOOGLE_API_KEY` is set, 12 s per model. Redis caches the WAV by text + locale + voice for 7 days. Third rate bucket `TTS_RATE_LIMIT_PER_MINUTE` (default 12). **503** when every speech model is unavailable or too slow. The browser `speechSynthesis` voice remains the client fallback; the web client also aborts its own fetch at 12 s and prefetches the next sentence while the current one plays.
 
 Event payload shapes (`data: {...}`):
 
 | `type` | Fields | Meaning |
 |---|---|---|
-| `status` | `stage` (`looking_cache` \| `retrieving`) | Early progress before first token |
+| `status` | `stage` (`looking_cache` \| `retrieving` \| `generating`) | Early progress before first token |
 | `meta` | `cached`, `promptVersion`, `sources` (`id`, `label`, `kind`, `score`, `channel`, `snippet`, optional `slug` for Project) | Stream start / cache hit |
 | `token` | `text` | Incremental answer chunk |
 | `done` | `answer`, `cached`, `sources` (same shape as meta), `embedMs`, `retrieveMs`, `generateMs` | Final answer. Phase times are milliseconds; cache hits set retrieve and generate to 0 |

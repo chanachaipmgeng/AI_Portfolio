@@ -7,7 +7,9 @@ from typing import Literal
 ChatLocale = Literal["en", "th"]
 
 PROMPT_VERSION = "v1"
-REWRITE_TIMEOUT_S = 1.5
+# Lite model answers the rewrite in ~1.2 s (measured); 1.5 s timed out on ordinary jitter and
+# threw away a rewrite that materially improves follow-up retrieval.
+REWRITE_TIMEOUT_S = 2.5
 RERANK_TIMEOUT_S = 2.0
 RERANK_TOP_K = 8
 

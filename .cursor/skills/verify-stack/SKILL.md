@@ -38,7 +38,7 @@ After seed or schema edits, rebuild the API image (`docker compose up -d --build
 
 ## Chat Voice note
 
-With `GOOGLE_API_KEY`, `GET /api/v1/chat/stt` should report `provider: "gemini"`. Use `GEMINI_MODEL=gemini-flash-latest` (not retired `gemini-1.5-flash`).
+With `GOOGLE_API_KEY`, `GET /api/v1/chat/stt` should report `provider: "gemini"`. Use `GEMINI_MODEL=gemini-3.6-flash` and `GEMINI_STT_MODEL=gemini-3.5-transcribe`. If `docker compose logs api` shows `Gemini stream 429 … brief retry then cascade` on every Ask, the configured id has no quota on this key — pick a Flash id.
 
 ## Playwright
 

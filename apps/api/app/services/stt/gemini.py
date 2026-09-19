@@ -6,12 +6,33 @@ from typing import Literal
 
 from app.core.http_client import get_http_client
 from app.core.settings import get_settings
-from app.services.gemini_models import gemini_model_cascade
+from app.services.gemini_models import (
+    COOLDOWN_RATE_LIMITED_S,
+    COOLDOWN_SERVER_ERROR_S,
+    gemini_stt_cascade,
+    mark_unavailable,
+)
 from app.services.stt.whisper import normalize_audio_content_type
 
 logger = logging.getLogger(__name__)
 
 SttLanguage = Literal["en", "th"] | None
+# Same model often shares one quota. These statuses are worth the next model.
+_TRY_NEXT = frozenset({404, 429, 500, 502, 503, 504})
+# A clip of ≤45 s transcribes in a few seconds; anything past this is a stuck upstream.
+_PER_MODEL_TIMEOUT_S = 20.0
+
+
+def _is_dedicated_transcriber(model: str) -> bool:
+    """`gemini-*-transcribe` returns an empty transcript for silence. A general Flash model
+    returning empty is ambiguous (refusal / glitch) and still worth the next model."""
+    return "transcribe" in model.lower()
+
+
+class GeminiSttError(RuntimeError):
+    def __init__(self, status: int) -> None:
+        self.status = status
+        super().__init__(f"Gemini STT error ({status})")
 
 
 def gemini_stt_available() -> bool:
@@ -19,9 +40,7 @@ def gemini_stt_available() -> bool:
 
 
 def _stt_models() -> list[str]:
-    settings = get_settings()
-    primary = (settings.gemini_stt_model or "").strip() or settings.gemini_model.strip()
-    return gemini_model_cascade(primary)
+    return gemini_stt_cascade()
 
 
 def _normalize_audio_mime(content_type: str | None, filename: str) -> str:
@@ -44,18 +63,20 @@ def _normalize_audio_mime(content_type: str | None, filename: str) -> str:
 def _transcribe_prompt(language: SttLanguage) -> str:
     if language == "th":
         return (
-            "Transcribe the spoken audio to text. The speaker is likely using Thai "
-            "(or mixed Thai/English technical terms). Return ONLY the transcript — "
-            "no quotes, labels, or commentary."
+            "You are an expert transcriber. Transcribe the following spoken audio to text. "
+            "The speaker is using Thai, possibly mixed with English technical terms. "
+            "Please listen carefully and write down exactly what was said in Thai. "
+            "Return ONLY the transcript. Do not include any quotes, labels, or commentary."
         )
     if language == "en":
         return (
-            "Transcribe the spoken audio to text. The speaker is likely using English. "
-            "Return ONLY the transcript — no quotes, labels, or commentary."
+            "You are an expert transcriber. Transcribe the following spoken audio to text. "
+            "The speaker is using English. "
+            "Return ONLY the transcript. Do not include any quotes, labels, or commentary."
         )
     return (
-        "Transcribe the spoken audio to text exactly. "
-        "Return ONLY the transcript — no quotes, labels, or commentary."
+        "You are an expert transcriber. Transcribe the spoken audio to text exactly. "
+        "Return ONLY the transcript. Do not include any quotes, labels, or commentary."
     )
 
 
@@ -69,7 +90,7 @@ async def transcribe_gemini(
     settings = get_settings()
     api_key = settings.google_api_key.strip()
     if not api_key:
-        raise RuntimeError("Google API key is not configured")
+        raise GeminiSttError(503)
 
     mime = _normalize_audio_mime(content_type, filename)
     body = {
@@ -90,7 +111,7 @@ async def transcribe_gemini(
         "generationConfig": {"temperature": 0.0, "maxOutputTokens": 1024},
     }
 
-    last_error = "Gemini STT failed"
+    last_status = 502
     client = get_http_client()
     for model in _stt_models():
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -98,14 +119,18 @@ async def transcribe_gemini(
             url,
             json=body,
             headers={"x-goog-api-key": api_key},
-            timeout=60.0,
+            timeout=_PER_MODEL_TIMEOUT_S,
         )
-        if response.status_code == 404:
+        if response.status_code in _TRY_NEXT:
+            last_status = response.status_code
             logger.warning(
                 "Gemini STT model unavailable; trying next",
-                extra={"status": 404, "model": model, "body": response.text[:200]},
+                extra={"status": response.status_code, "model": model, "body": response.text[:200]},
             )
-            last_error = f"Gemini STT error (404, model={model})"
+            if response.status_code == 429:
+                mark_unavailable(model, COOLDOWN_RATE_LIMITED_S, reason="429")
+            elif response.status_code >= 500:
+                mark_unavailable(model, COOLDOWN_SERVER_ERROR_S, reason=str(response.status_code))
             continue
         if response.status_code >= 400:
             logger.warning(
@@ -116,7 +141,7 @@ async def transcribe_gemini(
                     "model": model,
                 },
             )
-            raise RuntimeError(f"Gemini STT error ({response.status_code})")
+            raise GeminiSttError(response.status_code)
 
         payload = response.json()
         parts: list[str] = []
@@ -127,9 +152,15 @@ async def transcribe_gemini(
                     parts.append(str(text))
         text = "".join(parts).strip()
         if not text:
-            raise RuntimeError("Gemini returned an empty transcript")
+            if _is_dedicated_transcriber(model):
+                # Silence. Cascading here only invites a general model to invent a word.
+                logger.info("Gemini STT heard no speech", extra={"model": model})
+                return ""
+            last_status = 502
+            logger.warning("Gemini STT returned an empty transcript", extra={"model": model})
+            continue
         if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'“”":
             text = text[1:-1].strip()
         return text
 
-    raise RuntimeError(last_error)
+    raise GeminiSttError(last_status)

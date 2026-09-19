@@ -51,11 +51,17 @@
             }
             @if (streaming() && isLast(message) && !message.text.trim() && streamStage()) {
               <p class="status" role="status">
-                {{
-                  streamStage() === 'looking_cache'
-                    ? ('chat.lookingCache' | translate:locale.locale())
-                    : ('chat.searching' | translate:locale.locale())
-                }}
+                @switch (streamStage()) {
+                  @case ('looking_cache') {
+                    {{ 'chat.lookingCache' | translate:locale.locale() }}
+                  }
+                  @case ('generating') {
+                    {{ 'chat.writing' | translate:locale.locale() }}
+                  }
+                  @default {
+                    {{ 'chat.searching' | translate:locale.locale() }}
+                  }
+                }
               </p>
             }
             @if (message.cached) {

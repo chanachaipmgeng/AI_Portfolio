@@ -70,7 +70,7 @@ export class ChatSessionService {
   readonly question = signal(this.locale.t('chat.defaultQuestion'));
   readonly messages = signal<ChatMessage[]>([]);
   readonly streaming = signal(false);
-  /** SSE status before first token: looking_cache | retrieving */
+  /** SSE status before first token: looking_cache | retrieving | generating */
   readonly streamStage = signal<string | null>(null);
   readonly error = signal<string | null>(null);
   readonly rateLimited = signal(false);

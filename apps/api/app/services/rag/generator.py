@@ -11,7 +11,18 @@ import httpx
 
 from app.core.http_client import get_http_client
 from app.core.settings import get_settings
-from app.services.gemini_models import gemini_complete, gemini_model_cascade
+from app.services.gemini_models import (
+    COOLDOWN_RATE_LIMITED_S,
+    COOLDOWN_SERVER_ERROR_S,
+    COOLDOWN_STALLED_S,
+    gemini_complete,
+    gemini_light_cascade,
+    gemini_model_cascade,
+    gemini_text,
+    generation_config,
+    mark_unavailable,
+    without_thinking,
+)
 from app.services.rag.hybrid import RetrievalHit
 from app.services.rag.prompts import (
     PROMPT_VERSION,
@@ -25,6 +36,9 @@ logger = logging.getLogger(__name__)
 
 ChatLocale = Literal["en", "th"]
 HistoryTurn = dict[str, str]
+# Seconds to wait for a model's first byte before cascading. Flash models answer in ~2 s with
+# minimal thinking; anything past this is an upstream tail and the next model is faster.
+STREAM_FIRST_BYTE_S = 10.0
 
 
 def _normalize_locale(locale: str | None) -> ChatLocale:
@@ -280,37 +294,45 @@ async def suggest_followups(
     )
     body = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 220},
+        "generationConfig": generation_config(temperature=0.4, maxOutputTokens=220),
     }
     client = get_http_client()
-    for candidate in gemini_model_cascade(settings.gemini_model):
+    # Chips are a side call: lite cascade keeps them off the answer model's RPM bucket.
+    for candidate in gemini_light_cascade():
         url = (
             f"https://generativelanguage.googleapis.com/v1beta/models/{candidate}"
             f":generateContent"
         )
-        try:
-            response = await client.post(
-                url,
-                json=body,
-                headers={"x-goog-api-key": settings.google_api_key},
-                timeout=20.0,
-            )
-        except httpx.HTTPError:
-            continue
-        if response.status_code >= 400:
-            continue
-        try:
-            data = response.json()
-        except json.JSONDecodeError:
-            continue
-        text = ""
-        for cand in data.get("candidates", []):
-            for part in cand.get("content", {}).get("parts", []):
-                if part.get("text"):
-                    text += part["text"]
-        suggestions = _parse_suggestions(text)
-        if suggestions:
-            return suggestions
+        payload = body
+        for _attempt in range(2):
+            try:
+                response = await client.post(
+                    url,
+                    json=payload,
+                    headers={"x-goog-api-key": settings.google_api_key},
+                    timeout=20.0,
+                )
+            except httpx.HTTPError:
+                break
+            if response.status_code == 400 and (plain := without_thinking(payload)) is not None:
+                payload = plain
+                continue
+            if response.status_code == 429:
+                mark_unavailable(candidate, COOLDOWN_RATE_LIMITED_S, reason="429")
+                break
+            if response.status_code >= 500:
+                mark_unavailable(candidate, COOLDOWN_SERVER_ERROR_S, reason=str(response.status_code))
+                break
+            if response.status_code >= 400:
+                break
+            try:
+                data = response.json()
+            except json.JSONDecodeError:
+                break
+            suggestions = _parse_suggestions(gemini_text(data))
+            if suggestions:
+                return suggestions
+            break
     return _fallback_suggestions(hits, lang)
 
 
@@ -419,94 +441,115 @@ async def _stream_gemini(
     locale: ChatLocale = "en",
     history: list[HistoryTurn] | None = None,
 ) -> AsyncIterator[dict[str, Any]]:
+    # Minimal thinking: grounded QA gains nothing from deliberation and loses ~2.3 s of
+    # time-to-first-token on gemini-3.6-flash (measured 4.0 s → 1.7 s).
     body = {
         "systemInstruction": {"parts": [{"text": _system_instruction(locale)}]},
         "contents": _build_contents(question, hits, history or []),
-        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1200},
+        "generationConfig": generation_config(temperature=0.2, maxOutputTokens=1200),
     }
     answer_parts: list[str] = []
     client = get_http_client()
+    # Headers normally arrive in ~2 s. `read=` also bounds the wait for headers, so a model in
+    # a bad tail (50 s observed on gemini-3.6-flash) is abandoned for the next one instead.
+    stream_timeout = httpx.Timeout(60.0, read=STREAM_FIRST_BYTE_S)
+    completed = False
     for candidate in gemini_model_cascade(model):
-            retried_429 = False
-            while True:
-                url = (
-                    f"https://generativelanguage.googleapis.com/v1beta/models/{candidate}"
-                    f":streamGenerateContent?alt=sse"
-                )
+        if completed:
+            break
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/{candidate}"
+            f":streamGenerateContent?alt=sse"
+        )
+        payload = body
+        for _attempt in range(2):
+            try:
                 async with client.stream(
                     "POST",
                     url,
-                    json=body,
+                    json=payload,
                     headers={"x-goog-api-key": api_key},
-                    timeout=60.0,
+                    timeout=stream_timeout,
                 ) as response:
-                    if response.status_code == 404:
-                        logger.warning(
-                            "Gemini stream model unavailable; trying next model=%s",
+                    if response.status_code == 400 and (plain := without_thinking(payload)) is not None:
+                        logger.info(
+                            "Gemini stream rejected thinkingConfig; retrying plain model=%s",
                             candidate,
                         )
-                        break
-                    if response.status_code == 429 and not retried_429:
-                        retried_429 = True
-                        logger.warning(
-                            "Gemini stream 429 model=%s; brief retry then cascade",
-                            candidate,
-                        )
-                        await asyncio.sleep(1.5)
+                        payload = plain
                         continue
-                    if response.status_code in (429, 500, 502, 503, 504):
+                    if response.status_code != 200:
+                        # 404 retired · 429 this model's bucket is empty (the next model has its
+                        # own, so no sleep) · 5xx overloaded. All mean: next model, now.
                         logger.warning(
-                            "Gemini stream transient failure status=%s model=%s; trying next",
+                            "Gemini stream status=%s model=%s; trying next",
                             response.status_code,
                             candidate,
                         )
-                        break
-                    if response.status_code >= 400:
-                        logger.warning(
-                            "Gemini stream failed status=%s model=%s",
-                            response.status_code,
-                            candidate,
-                        )
+                        if response.status_code == 429:
+                            mark_unavailable(candidate, COOLDOWN_RATE_LIMITED_S, reason="429")
+                        elif response.status_code >= 500:
+                            mark_unavailable(
+                                candidate, COOLDOWN_SERVER_ERROR_S, reason=str(response.status_code)
+                            )
                         break
 
                     async for line in response.aiter_lines():
                         if not line.startswith("data:"):
                             continue
-                        payload = line[5:].strip()
-                        if not payload or payload == "[DONE]":
+                        chunk = line[5:].strip()
+                        if not chunk or chunk == "[DONE]":
                             continue
                         try:
-                            data = json.loads(payload)
+                            data = json.loads(chunk)
                         except json.JSONDecodeError:
                             continue
                         for cand in data.get("candidates", []):
                             parts = cand.get("content", {}).get("parts", [])
                             for part in parts:
+                                if part.get("thought"):
+                                    continue
                                 text = part.get("text")
                                 if text:
                                     answer_parts.append(text)
                                     yield {"type": "token", "text": text}
-
-                    answer = "".join(answer_parts).strip() or build_grounded_fallback(
-                        question, hits, locale
-                    )
-                    yield {
-                        "type": "done",
-                        "answer": answer,
-                        "cached": False,
-                        "sources": _sources_payload(hits),
-                    }
-                    try:
-                        suggestions = await asyncio.wait_for(
-                            suggest_followups(question, answer, hits, locale),
-                            timeout=3.5,
-                        )
-                    except TimeoutError:
-                        suggestions = _fallback_suggestions(hits, locale)
-                    if suggestions:
-                        yield {"type": "suggestions", "items": suggestions}
-                    return
+                    completed = True
+                    break
+            except httpx.TimeoutException:
+                if answer_parts:
+                    # Tokens already reached the client; finish with them rather than restart.
+                    logger.warning("Gemini stream stalled mid-answer model=%s; finishing", candidate)
+                    completed = True
+                    break
+                logger.warning(
+                    "Gemini stream no first byte within %.0fs model=%s; trying next",
+                    STREAM_FIRST_BYTE_S,
+                    candidate,
+                )
+                mark_unavailable(candidate, COOLDOWN_STALLED_S, reason="stalled")
                 break
+            except httpx.HTTPError:
+                logger.warning("Gemini stream transport error model=%s; trying next", candidate, exc_info=True)
+                break
+
+    if completed:
+        answer = "".join(answer_parts).strip() or build_grounded_fallback(question, hits, locale)
+        yield {
+            "type": "done",
+            "answer": answer,
+            "cached": False,
+            "sources": _sources_payload(hits),
+        }
+        try:
+            suggestions = await asyncio.wait_for(
+                suggest_followups(question, answer, hits, locale),
+                timeout=3.5,
+            )
+        except TimeoutError:
+            suggestions = _fallback_suggestions(hits, locale)
+        if suggestions:
+            yield {"type": "suggestions", "items": suggestions}
+        return
 
     fallback = build_grounded_fallback(question, hits, locale)
     for i in range(0, len(fallback), 24):

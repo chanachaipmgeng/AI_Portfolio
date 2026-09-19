@@ -42,7 +42,7 @@ from app.services.embeddings.service import embed_text
 from app.services.rag.generator import rewrite_question, stream_answer, suggestions_from_sources
 from app.services.rag.prompts import PROMPT_VERSION
 from app.services.rag.hybrid import hybrid_retrieve
-from app.services.stt.gemini import gemini_stt_available, transcribe_gemini
+from app.services.stt.gemini import GeminiSttError, gemini_stt_available, transcribe_gemini
 from app.services.stt.whisper import whisper_available, transcribe_whisper
 from app.services.tts.gemini import synthesize_speech
 
@@ -253,6 +253,40 @@ async def chat_transcribe(
             )
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except GeminiSttError as exc:
+        if whisper_available():
+            try:
+                text = await transcribe_whisper(
+                    audio=audio,
+                    filename=filename,
+                    content_type=file.content_type,
+                    language=locale,
+                )
+            except Exception:
+                logger.warning("Whisper STT fallback failed", exc_info=True)
+            else:
+                if text.strip():
+                    return SttTranscriptOut(text=text, provider="whisper", language=locale)
+        logger.warning(
+            "Chat STT failed",
+            extra={
+                "request_id": request_id,
+                "client_ip": ip,
+                "event": "chat_stt_error",
+                "provider": provider,
+                "status": exc.status,
+            },
+        )
+        if exc.status == 429:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=stt_rate_limit_detail(),
+                headers={"Retry-After": "60"},
+            ) from exc
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Speech transcription failed",
+        ) from exc
     except Exception as exc:  # noqa: BLE001
         logger.exception(
             "Chat STT failed",
@@ -453,6 +487,8 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
             started = time.perf_counter()
             hits = await hybrid_retrieve(retrieve_question, locale=body.locale, query_vec=query_vec)
             retrieve_ms = _elapsed_ms(started)
+            # Retrieval is ~100 ms; the next ~2 s is Gemini's first byte. Say so.
+            yield _sse({"type": "status", "stage": "generating"})
             final_answer = ""
             final_sources: list = []
             started = time.perf_counter()

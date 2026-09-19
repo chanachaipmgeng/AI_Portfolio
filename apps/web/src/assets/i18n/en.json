@@ -175,6 +175,7 @@
     "cacheHit": "answered from cache",
     "lookingCache": "Checking cache…",
     "searching": "Searching my experience…",
+    "writing": "Writing the answer…",
     "feedbackGroup": "Answer feedback",
     "feedbackLabel": "Was this useful?",
     "helpful": "Helpful",
