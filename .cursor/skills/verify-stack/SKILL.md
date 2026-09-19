@@ -30,6 +30,8 @@ Expect exit code **0**. Suite order includes:
 | `verify_projects` | Seed + facets/filters + cover/gallery media (SVGs parse as UTF-8 XML) |
 | `verify_graph` / `verify_vector_index` / `verify_admin_sync` / `verify_chat` / `verify_hardening` | As named |
 
+`verify_vector_index.py` asserts `project_embedding` / `skill_embedding` exist, expected dims (**768** with `GOOGLE_API_KEY`, else **64**), and ONLINE/POPULATING.
+
 `verify_chat.py` asserts early SSE `status` plus `meta` / `token` / `done` + chat 429.
 
 After seed or schema edits, rebuild the API image (`docker compose up -d --build api`) — `restart` alone keeps the baked image.

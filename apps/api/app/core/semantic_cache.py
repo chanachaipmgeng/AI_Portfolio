@@ -36,6 +36,7 @@ async def lookup_semantic_cache(
 
     best: dict[str, Any] | None = None
     best_score = -1.0
+    want_q = question.strip().casefold()
     for raw in raw_entries:
         try:
             entry = json.loads(raw)
@@ -47,6 +48,18 @@ async def lookup_semantic_cache(
         entry_locale = _normalize_locale(entry.get("locale"))
         if entry_locale != want_locale:
             continue
+        stored_q = str(entry.get("question") or "").strip().casefold()
+        # Exact question match is a hard hit (avoids embed noise / threshold edge cases).
+        if stored_q and stored_q == want_q:
+            best_score = 1.0
+            best = {
+                "answer": entry.get("answer", ""),
+                "sources": entry.get("sources", []),
+                "score": 1.0,
+                "question": entry.get("question"),
+                "locale": entry_locale,
+            }
+            break
         embedding = entry.get("embedding")
         if not isinstance(embedding, list):
             continue

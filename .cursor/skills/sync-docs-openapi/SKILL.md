@@ -13,18 +13,20 @@ description: Sync OpenAPI and docs after API or public UI changes in AI_Portfoli
 4. New shipped wave → `docs/roadmap.md` + `docs/blueprint-alignment.md` polish list.
 5. New e2e assertion → `docs/testing.md` checklist (nav primary links, admin without public banner, `/graph` Project → case study).
 6. Shell/layout-only changes: still update `docs/frontend.md` + `.cursor/rules/angular-web.mdc` / `AGENTS.md`; no OpenAPI change required.
-7. Chat-specific: keep SSE event types (`status` / `meta` / `token` / `done` / `suggestions` / `error`), optional `history`, STT schemas (`provider`: `gemini`|`whisper`|`none`), and separate chat vs STT rate limits aligned; mention markdown bubbles, Stop, follow-ups, and Voice auto-Ask in frontend.md.
-8. Profile CMS: `ProfilePayload` includes `avatarUrl` / `resumeUrl` / `availability` / `yearsExperience` / `languages` / certifications `{title,evidenceUrl}` / education optional `evidenceUrl` / optional `i18n`. Public proof files may live under `apps/web/public/assets/credentials/` (avoid publishing full transcripts with national ID / DOB).
+7. Chat-specific: keep SSE event types (`status` / `meta` / `token` / `done` / `suggestions` / `error`), optional `history` (skips semantic cache / no `looking_cache`), STT schemas (`provider`: `gemini`|`whisper`|`none`), separate chat vs STT rate limits; mention markdown bubbles, Stop, follow-ups, Voice auto-Ask, and densified grounding / `Grounding: v2` in frontend.md or data-model.md when retrieve packing changes.
+8. Profile CMS: `ProfilePayload` includes `avatarUrl` / `resumeUrl` / `availability` / `yearsExperience` / `languages` / certifications `{title,evidenceUrl}` / education optional `evidenceUrl` / optional `i18n`. Public proof files may live under `apps/web/public/assets/credentials/` (avoid publishing full transcripts with national ID / DOB). Admin profile save must invalidate semantic cache.
 9. Graph workspace: ECharts **2D** only (UMD loader); `GraphNode.slug` for Project → `/work/{slug}`; keep skill `graph-workspace` + ADR-010 current; never document sigma/echarts-gl as current unless reintroduced.
-10. Parse + drift-check:
+10. Embeddings / indexes: document `gemini-embedding-001` (not retired `text-embedding-004`); `verify_vector_index` checks dims + ONLINE; ADR-008 stays Neo4j vectors (no pgvector for this monorepo’s GraphRAG).
+11. Parse + drift-check:
 
 ```bash
 python -c "import yaml; yaml.safe_load(open('contracts/openapi.yaml', encoding='utf-8')); print('ok')"
 python scripts/verify_contract.py
 python scripts/verify_schema.py   # if models / schema_patches changed
+python scripts/verify_vector_index.py   # if embedding / index behavior changed
 ```
 
-11. Commit docs/contract with the feature (or docs-only) when the user asks; push only when asked.
+12. Commit docs/contract with the feature (or docs-only) when the user asks; push only when asked.
 
 ## Do not claim
 

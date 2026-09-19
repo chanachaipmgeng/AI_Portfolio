@@ -29,6 +29,16 @@ def embed_text(text: str, dimensions: int = 64) -> list[float]:
 
 
 def cosine_similarity(a: list[float], b: list[float]) -> float:
+    """Cosine similarity for any vector length (Google embeddings are not unit-norm)."""
     if not a or not b or len(a) != len(b):
         return 0.0
-    return float(sum(x * y for x, y in zip(a, b, strict=True)))
+    dot = 0.0
+    na = 0.0
+    nb = 0.0
+    for x, y in zip(a, b, strict=True):
+        dot += x * y
+        na += x * x
+        nb += y * y
+    if na <= 0.0 or nb <= 0.0:
+        return 0.0
+    return float(dot / (math.sqrt(na) * math.sqrt(nb)))

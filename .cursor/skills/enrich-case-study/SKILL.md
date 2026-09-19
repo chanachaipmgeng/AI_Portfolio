@@ -35,6 +35,21 @@ description: >-
 - Commit/push only when the user asks.
 - For **AI_VISION / IVAP**: refresh `ai-vision-detection-pipelines` from public docs/SLO only; keep `/vision` Face on-device; Admin Face Login uses JSONB descriptors (not InsightFace weights).
 
+## AI_Portfolio self quick map (this monorepo)
+
+| Source signal | Portfolio field |
+|---|---|
+| Hybrid GraphRAG chat + Admin CMS + ECharts 2D `/graph` + on-device `/vision` | title / summary |
+| PG SoT → BackgroundTasks Neo4j sync; Redis semantic cache + rate limits | methodology |
+| Densified `contextText` (`Grounding: v2`), `gemini-embedding-001` 768-d, fail-closed google embeds | methodology / lessons |
+| Semantic cache ≥ 0.92; chat 5 req/min/IP; ECharts 2D (not WebGL FPS) | quantifiedResults |
+| Angular 19, FastAPI, Neo4j, Redis, Gemini, Docker, Playwright | skillSlugs |
+| Independent R&D | client |
+| Applied AI & Knowledge Graph | category |
+| `AGENTS.md` + `docs/architecture.md` + OpenAPI | problemContext backbone |
+
+Portfolio slug: **`graph-rag-portfolio-platform`** · cover `architecture-overview.svg`.
+
 ## eTicket quick map
 
 | Source signal | Portfolio field |

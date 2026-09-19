@@ -55,6 +55,7 @@ DEFAULT_PROFILE = {
                 "Built IVAP multi-tenant video analytics (Angular zoneless + FastAPI + GPU workers) with YOLO/InsightFace pipelines and ops SLOs.",
                 "Led DGF/YNEX enterprise Angular frontend across 7 business modules with JWT RBAC and four backend microservice APIs.",
                 "Coach the team: assign work, unblock delivery, and raise Front-End engineering quality.",
+                "Built this AI Portfolio GraphRAG platform (Angular 19 + FastAPI + Neo4j vectors + Redis) with densified grounding and ECharts 2D graph.",
                 "Led mySkill-X (synto) HRD Angular 21 Nx SPA — zoneless/signals, Syncfusion, six HRD feature libs, and GitLab CI with Playwright/Vitest gates.",
                 "Owned ZeemePlus mobile ESS (Angular 15 + Ionic WebView) — native face-timestamp bridge, company HR modules, and GitLab→nginx delivery.",
             ],
@@ -930,37 +931,56 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
     await _ensure_project(
         session,
         slug="graph-rag-portfolio-platform",
-        title="Intelligent Assistant & GraphRAG Platform",
+        title="AI Portfolio GraphRAG Platform",
         summary=(
-            "Hybrid GraphRAG assistant over skills and case studies — Neo4j relationships, "
-            "dense/sparse retrieval, Gemini streaming, and lean PG→graph sync."
+            "Personal portfolio monorepo with hybrid GraphRAG chat, ECharts 2D knowledge graph, "
+            "Admin CMS, and on-device vision — Angular 19 zoneless + FastAPI + PostgreSQL SoT, "
+            "Neo4j vectors, and Redis semantic cache."
         ),
         problem_context=(
-            "Situation: Answering questions about experience requires multi-hop reasoning across "
-            "skills, projects, and technologies that plain vector search cannot ground reliably."
+            "Situation: Interviewers and collaborators need grounded answers about skills and "
+            "shipped work across many case studies; plain keyword search cannot cite multi-hop "
+            "Skill→Project→Technology relationships or keep CMS edits from lagging chat answers."
         ),
         role_scope=(
-            "Task: Lead / System Architect — owned Angular zoneless UI, FastAPI orchestration, "
-            "PostgreSQL source of truth, Neo4j graph, Redis cost controls, and Docker/Nginx edge."
+            "Task: Lead / System Architect — owned Angular zoneless public shell, FastAPI GraphRAG "
+            "orchestration, PostgreSQL CMS as source of truth, Neo4j derived graph + vector indexes, "
+            "Redis cache/rate limits, Compose/Nginx edge, and agent docs/skills for durable delivery."
         ),
         quantified_results=[
-            {"label": "Chat cost control", "value": ">=0.92", "unit": "semantic cache hit"},
+            {"label": "Semantic cache hit bar", "value": "0.92", "unit": "cosine + locale/provider"},
             {"label": "Public chat rate limit", "value": "5", "unit": "req/min/IP"},
-            {"label": "Graph render target", "value": "60", "unit": "FPS WebGL"},
+            {"label": "Google embedding dims", "value": "768", "unit": "gemini-embedding-001"},
+            {"label": "Graph UI", "value": "ECharts 2D", "unit": "server ForceAtlas2 layout"},
         ],
         methodology=(
-            "Action: Hybrid retrieval combines dense Neo4j vector indexes, sparse matching, and "
-            "Cypher multi-hop over (:Skill)-[:APPLIED_IN]->(:Project), fused with WRRF before Gemini "
-            "SSE. CMS writes commit to PostgreSQL; BackgroundTasks sync Neo4j with centrality, Leiden, "
-            "and server layout. Experience with Gemini API / Genkit informs the assistant design."
+            "Action: Hybrid retrieve fuses Neo4j vector ANN, sparse matching, and Cypher multi-hop "
+            "over (:Skill)-[:APPLIED_IN]->(:Project), WRRF-ranked before Gemini SSE. One "
+            "RETRIEVAL_QUERY embed per Ask feeds semantic cache + dense retrieve. Densified "
+            "contextText packs Browse meta, Six-Beat, gallery, and Skills (Grounding v2). CMS "
+            "writes commit to PostgreSQL; BackgroundTasks sync Neo4j (centrality, Leiden, layout) "
+            "and flush Redis cache; startup re-embeds on embeddingDim / grounding-version drift. "
+            "`/graph` is ECharts 2D with Project slug → case study; `/vision` stays on-device YOLO + face-api."
         ),
         lessons_learned=(
-            "Result: Every answer is retrieved from the published case studies and cites its sources. "
-            "Lean BackgroundTasks beat Kafka at this scale; Neo4j stays behind the API; graph math runs "
-            "at sync time. Data Science / IT foundations show up in embedding strategy and graph "
-            "topology choices."
+            "Result: Answers stay retrieved from published case studies with citations. Lean "
+            "BackgroundTasks beat Kafka at this scale; Neo4j vectors stay behind the API (no "
+            "pgvector migration); Google embed failures fail closed instead of writing 64-d into "
+            "a 768-d index. Agent rules/skills keep OpenAPI, verify scripts, and intake maps aligned."
         ),
-        skill_slugs=["angular", "fastapi", "neo4j", "graphrag", "gemini", "postgresql"],
+        skill_slugs=[
+            "angular",
+            "typescript",
+            "fastapi",
+            "postgresql",
+            "neo4j",
+            "redis",
+            "graphrag",
+            "gemini",
+            "echarts",
+            "docker",
+            "playwright",
+        ],
         skills=skills,
         cover_image_url="/assets/architecture-overview.svg",
         preview_video_url="/assets/previews/feature-loop.webm",
@@ -972,18 +992,22 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         gallery=[
             {
                 "url": "/assets/architecture-overview.svg",
-                "altText": "Reverse proxy in front of the Angular SPA and FastAPI, with PostgreSQL as source of truth, a derived graph, cache, and the language model.",
-                "caption": "Balanced distributed architecture",
+                "altText": (
+                    "Nginx reverse proxy in front of Angular SPA and FastAPI, with PostgreSQL "
+                    "source of truth, Neo4j graph and vectors, Redis cache, and Gemini."
+                ),
+                "caption": "AI Portfolio GraphRAG topology",
             },
         ],
         artifacts=[
             {
-                "title": "Balanced distributed architecture",
+                "title": "AI Portfolio GraphRAG topology",
                 "kind": ArtifactKind.DIAGRAM.value,
                 "url": "/assets/architecture-overview.svg",
                 "alt_text": (
                     "Architecture diagram showing Nginx reverse proxy in front of Angular SPA and FastAPI, "
-                    "with PostgreSQL as source of truth, Neo4j derived graph, Redis cache, and Gemini."
+                    "with PostgreSQL as source of truth, Neo4j derived graph and vector indexes, "
+                    "Redis semantic cache, and Gemini."
                 ),
                 "caption": "Browser never connects to Neo4j; all graph access is FastAPI-mediated.",
             },
@@ -993,6 +1017,13 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
                 "url": "/docs",
                 "alt_text": "Link to the FastAPI OpenAPI documentation for the portfolio API contract.",
                 "caption": "contracts/openapi.yaml is the shared source of truth for web and api.",
+            },
+            {
+                "title": "Case study page",
+                "kind": ArtifactKind.LINK.value,
+                "url": "/work/graph-rag-portfolio-platform",
+                "alt_text": "Six-Beat case study for this GraphRAG portfolio platform.",
+                "caption": "Narrative for the monorepo that powers this site.",
             },
         ],
     )

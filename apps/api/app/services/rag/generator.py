@@ -187,7 +187,17 @@ def _build_contents(
     hits: list[RetrievalHit],
     history: list[HistoryTurn],
 ) -> list[dict[str, Any]]:
-    context = "\n\n".join(f"[{h.kind}] {h.label}: {h.text}" for h in hits) or "No graph context."
+    # Truncate densified contextText for the LLM prompt (full text stays in Neo4j for retrieve).
+    parts: list[str] = []
+    for h in hits:
+        if h.kind == "Person":
+            blurb = _hit_blurb(h, 480)
+        elif h.kind == "Project":
+            blurb = _hit_blurb(h, 520)
+        else:
+            blurb = _hit_blurb(h, 220)
+        parts.append(f"[{h.kind}] {h.label}: {blurb}")
+    context = "\n\n".join(parts) or "No graph context."
     contents: list[dict[str, Any]] = []
     for turn in history:
         contents.append(

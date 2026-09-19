@@ -82,7 +82,7 @@ export class HomePage implements OnInit {
     {
       titleKey: 'home.compBeTitle',
       blurbKey: 'home.compBeBlurb',
-      tags: ['FastAPI', 'Spring Boot', 'Node.js', 'PostgreSQL', 'Oracle', 'pgvector'],
+      tags: ['FastAPI', 'Neo4j', 'PostgreSQL', 'Redis', 'GraphRAG', 'Gemini'],
       link: '/work/graph-rag-portfolio-platform',
       linkLabelKey: 'home.compBeLink',
       icon: 'gitBranch',
