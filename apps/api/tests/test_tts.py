@@ -1,4 +1,4 @@
-from app.services.tts.gemini import pcm_to_wav, tts_cache_key, tts_model_order
+from app.services.tts.gemini import _tts_prompt, pcm_to_wav, tts_cache_key, tts_model_order
 
 
 def test_pcm_to_wav_is_16bit_mono() -> None:
@@ -16,7 +16,7 @@ def test_tts_cache_key_includes_locale_and_voice() -> None:
     other = tts_cache_key("Hello.", "en", "Aoede")
     assert en != th
     assert en != other
-    assert en.startswith("tts:v1:")
+    assert en.startswith("tts:v2:")
 
 
 def test_tts_model_order_keeps_fallbacks_after_primary() -> None:
@@ -32,3 +32,14 @@ def test_tts_model_order_honours_explicit_override() -> None:
     order = tts_model_order("gemini-2.5-flash-preview-tts")
     assert order[0] == "gemini-2.5-flash-preview-tts"
     assert order.count("gemini-2.5-flash-preview-tts") == 1
+
+
+def test_tts_prompt_keeps_transcript_and_pace_notes() -> None:
+    th = _tts_prompt("สวัสดีครับ", "th")
+    en = _tts_prompt("Hello there.", "en")
+    assert "สวัสดีครับ" in th
+    assert "Thai" in th
+    assert "Transcript:" in th
+    assert "Hello there." in en
+    assert "Do not read these instructions" in en
+    assert "slower" in en.lower() or "slower" in th.lower()

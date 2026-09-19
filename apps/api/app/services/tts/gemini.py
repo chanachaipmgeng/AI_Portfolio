@@ -32,6 +32,8 @@ _TTS_FALLBACKS = (
 # One sentence (≤500 chars) synthesises in 1-5 s. Past this the client's browser voice is
 # a better experience than a longer wait.
 _PER_MODEL_TIMEOUT_S = 12.0
+# Bumped when delivery style changes so Redis does not replay rushed clips.
+_CACHE_VERSION = "v2"
 
 
 def tts_model_order(primary: str) -> list[str]:
@@ -48,7 +50,7 @@ def tts_model_order(primary: str) -> list[str]:
 
 def tts_cache_key(text: str, locale: str, voice: str) -> str:
     digest = hashlib.sha256(f"{locale}|{voice}|{text.strip()}".encode("utf-8")).hexdigest()
-    return f"tts:v1:{digest}"
+    return f"tts:{_CACHE_VERSION}:{digest}"
 
 
 def pcm_to_wav(pcm: bytes, rate: int = _SAMPLE_RATE) -> bytes:
@@ -116,6 +118,23 @@ async def _cache_put(key: str, wav: bytes) -> None:
         logger.warning("TTS cache write failed", exc_info=True)
 
 
+def _tts_prompt(spoken: str, locale: str) -> str:
+    """Style the delivery; the model must speak only the transcript, not these notes."""
+    if locale == "th":
+        return (
+            "Read the transcript aloud in Thai. Speak calmly and conversationally, "
+            "slightly slower than a newsreader, with short natural pauses between phrases. "
+            "Do not rush. Do not read these instructions.\n\n"
+            f"Transcript:\n{spoken}"
+        )
+    return (
+        "Read the transcript aloud. Speak calmly and conversationally, "
+        "slightly slower than usual, with short natural pauses between phrases. "
+        "Do not rush. Do not read these instructions.\n\n"
+        f"Transcript:\n{spoken}"
+    )
+
+
 async def synthesize_speech(text: str, locale: str) -> bytes | None:
     settings = get_settings()
     if not settings.google_api_key:
@@ -130,7 +149,7 @@ async def synthesize_speech(text: str, locale: str) -> bytes | None:
         return cached
 
     body = {
-        "contents": [{"role": "user", "parts": [{"text": spoken}]}],
+        "contents": [{"role": "user", "parts": [{"text": _tts_prompt(spoken, locale)}]}],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}},

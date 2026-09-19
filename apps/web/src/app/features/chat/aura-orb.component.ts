@@ -265,8 +265,8 @@ interface Uniforms {
     }
     :host.compact { height: 3.75rem; }
     :host.stage {
-      width: min(88vmin, 34rem);
-      height: min(88vmin, 34rem);
+      width: min(88vmin, 20rem);
+      height: min(88vmin, 20rem);
     }
     canvas { width: min(100%, 16rem); height: 100%; display: block; }
     :host.compact canvas { width: 3.75rem; }

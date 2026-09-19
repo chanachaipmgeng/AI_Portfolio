@@ -1,8 +1,10 @@
-<section class="chat page-shell page-shell--narrow page-enter" aria-labelledby="chat-title">
+<section class="chat page-shell page-shell--chat page-enter" aria-labelledby="chat-title">
   <header class="chat__head">
-    <p class="eyebrow">{{ 'chat.eyebrow' | translate:locale.locale() }}</p>
-    <h1 id="chat-title">{{ 'chat.title' | translate:locale.locale() }}</h1>
-    <p class="lede">{{ 'chat.lede' | translate:locale.locale() }}</p>
+    <div class="chat__intro">
+      <p class="eyebrow">{{ 'chat.eyebrow' | translate:locale.locale() }}</p>
+      <h1 id="chat-title">{{ 'chat.title' | translate:locale.locale() }}</h1>
+      <p class="lede">{{ 'chat.lede' | translate:locale.locale() }}</p>
+    </div>
     @if (session.messages().length) {
       <button type="button" class="export icon-btn" (click)="exportMarkdown()">
         <svg lucideDownload [size]="14" aria-hidden="true"></svg>

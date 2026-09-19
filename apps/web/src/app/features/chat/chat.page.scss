@@ -15,13 +15,23 @@
 
 .chat__head {
   flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+  margin-bottom: var(--space-xs);
 
-  .lede {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  @media (min-width: 960px) {
+    .lede {
+      max-width: 42rem;
+    }
   }
+}
+
+.chat__intro {
+  min-width: 0;
+  flex: 1 1 16rem;
 }
 
 .eyebrow {
@@ -36,18 +46,22 @@
 h1 {
   margin: var(--space-xs) 0 var(--space-xs);
   font-family: "Fraunces", Georgia, serif;
-  font-size: clamp(1.9rem, 4vw, 2.7rem);
+  font-size: clamp(1.75rem, 3.6vw, 2.45rem);
   letter-spacing: -0.03em;
 }
 
 .lede {
   margin: 0;
   color: var(--ink-muted);
-  line-height: 1.6;
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .export {
-  margin: 0.4rem 0 0;
+  margin: 0.15rem 0 0;
   padding: 0.3rem 0.55rem;
   border: 1px solid var(--line);
   background: transparent;
@@ -56,4 +70,5 @@ h1 {
   font-size: 0.78rem;
   font-weight: 650;
   cursor: pointer;
+  flex: none;
 }

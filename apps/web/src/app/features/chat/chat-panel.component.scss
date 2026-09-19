@@ -6,6 +6,176 @@
   flex-direction: column;
 }
 
+:host:not(.panel--dock) {
+  @media (min-width: 960px) {
+    .bubble[data-role='user'] {
+      max-width: min(40rem, 78%);
+    }
+
+    .bubble .md {
+      line-height: 1.62;
+      font-size: 0.98rem;
+      max-width: 46rem;
+    }
+  }
+}
+
+.speak-stage {
+  --speak-neon: var(--accent-ice, #a8d8ff);
+  --speak-level: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding:
+    max(1.5rem, env(safe-area-inset-top, 0px))
+    max(1.25rem, env(safe-area-inset-right, 0px))
+    max(1.5rem, env(safe-area-inset-bottom, 0px))
+    max(1.25rem, env(safe-area-inset-left, 0px));
+  background:
+    radial-gradient(
+      ellipse 70% 62% at 50% 48%,
+      color-mix(in srgb, var(--speak-neon) 28%, transparent),
+      transparent 72%
+    ),
+    color-mix(in srgb, #020b2e 86%, transparent);
+  backdrop-filter: blur(22px) saturate(1.25);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  animation: speak-stage-in 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  &__hud {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+      repeating-conic-gradient(
+        from 0deg,
+        color-mix(in srgb, var(--speak-neon) 70%, transparent) 0 1.2deg,
+        transparent 1.2deg 6deg
+      );
+    -webkit-mask: radial-gradient(circle, transparent 46%, #000 47.2%, #000 48.2%, transparent 49.4%, transparent 58%, #000 59%, #000 59.6%, transparent 60.6%, transparent 72%, #000 73%, transparent 74.2%);
+    mask: radial-gradient(circle, transparent 46%, #000 47.2%, #000 48.2%, transparent 49.4%, transparent 58%, #000 59%, #000 59.6%, transparent 60.6%, transparent 72%, #000 73%, transparent 74.2%);
+    opacity: 0.55;
+    animation: speak-hud-spin 48s linear infinite;
+  }
+
+  &__glow {
+    position: absolute;
+    width: min(96vmin, 40rem);
+    height: min(80vmin, 34rem);
+    border-radius: 58% 42% 54% 46%;
+    background: radial-gradient(
+      ellipse 70% 62% at 48% 52%,
+      color-mix(in srgb, var(--speak-neon) 22%, transparent),
+      transparent 68%
+    );
+    filter: blur(42px);
+    pointer-events: none;
+    opacity: calc(0.28 + var(--speak-level) * 0.4);
+    transform: scale(calc(1 + var(--speak-level) * 0.1)) rotate(8deg);
+    transition:
+      opacity 260ms ease-out,
+      transform 260ms ease-out;
+  }
+
+  &__core {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    animation: speak-orb-slide 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  &__orb {
+    position: relative;
+    z-index: 1;
+  }
+
+  &__footer {
+    position: absolute;
+    left: 50%;
+    bottom: max(1.75rem, env(safe-area-inset-bottom, 0px));
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    transform: translateX(-50%);
+    animation: speak-stage-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+  }
+
+  &__caption {
+    margin: 0;
+    color: color-mix(in srgb, var(--speak-neon) 72%, white);
+    font-size: 0.92rem;
+    font-weight: 550;
+    letter-spacing: 0.04em;
+    text-shadow: 0 0 18px color-mix(in srgb, var(--speak-neon) 40%, transparent);
+  }
+
+  &__stop {
+    margin: 0;
+    padding: 0.65rem 1.2rem;
+    border: 1px solid color-mix(in srgb, var(--speak-neon) 40%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, #020b2e 78%, transparent);
+    color: #e8f7ff;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 650;
+    cursor: pointer;
+    box-shadow: 0 0 24px color-mix(in srgb, var(--speak-neon) 18%, transparent);
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--speak-neon);
+      outline: none;
+      box-shadow: 0 0 32px color-mix(in srgb, var(--speak-neon) 35%, transparent);
+    }
+  }
+}
+
+@keyframes speak-stage-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes speak-orb-slide {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes speak-hud-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speak-stage,
+  .speak-stage__core,
+  .speak-stage__footer,
+  .speak-stage__glow,
+  .speak-stage__hud {
+    animation: none;
+  }
+
+  .speak-stage__glow {
+    transition: none;
+  }
+}
+
 .transcript-wrap {
   position: relative;
   flex: 1;
@@ -425,31 +595,6 @@
   &--busy {
     color: var(--ink-muted) !important;
     animation: blink 1.2s steps(1) infinite;
-  }
-}
-
-.stt-lang {
-  display: inline-flex;
-  border: 1px solid color-mix(in srgb, var(--brand) 22%, transparent);
-  border-radius: 999px;
-  overflow: hidden;
-
-  button {
-    padding: 0.35rem 0.65rem;
-    background: transparent;
-    color: var(--ink-muted);
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-
-    & + button {
-      border-left: 1px solid color-mix(in srgb, var(--brand) 14%, transparent);
-    }
-
-    &.is-on {
-      background: color-mix(in srgb, var(--brand) 10%, var(--panel));
-      color: var(--brand);
-    }
   }
 }
 

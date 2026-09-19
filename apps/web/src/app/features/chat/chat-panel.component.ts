@@ -26,9 +26,6 @@ import { TTS_CHUNK_CHARS, speakableText, speechChunks } from './speech-text';
 type MicState = 'idle' | 'listening' | 'transcribing' | 'unsupported' | 'denied';
 /** Server MediaRecorder STT (Gemini/Whisper) vs browser Web Speech. */
 type SttEngine = 'server' | 'webspeech' | 'none';
-/** `auto` follows the UI locale; TH / EN force the transcription hint. */
-export type SttLang = 'auto' | 'th' | 'en';
-
 type SpeechRecognitionLike = {
   continuous: boolean;
   interimResults: boolean;
@@ -46,7 +43,6 @@ type SpeechRecognitionEventLike = {
   results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
 };
 
-const STT_LANG_KEY = 'ai_portfolio_stt_lang';
 const VOICE_AUTOSEND_KEY = 'ai_portfolio_voice_autosend';
 /** Hard cap so a forgotten mic never hits the 4 MB upload limit. */
 export const MAX_RECORD_SECONDS = 45;
@@ -57,6 +53,10 @@ const MIN_RECORD_MS = 1200;
 const SPEECH_RMS = 0.045;
 const SILENCE_RMS = 0.02;
 const REVIEW_SECONDS = 2;
+/** Brief gap between spoken sentences so playback does not feel clipped. */
+const SPEECH_CHUNK_GAP_MS = 220;
+/** Browser fallback: Windows Thai voices especially rush at 1.0. */
+const BROWSER_SPEECH_RATE = 0.88;
 /** Server TTS for one sentence takes 1–5 s; past this the browser voice is the better wait. */
 const TTS_FETCH_TIMEOUT_MS = 12_000;
 /** Parallel `/chat/tts` fetches. Four at once all stalled past 12 s on the preview TTS model. */
@@ -117,9 +117,6 @@ export class ChatPanelComponent implements OnDestroy {
   readonly previewSourceId = signal<string | null>(null);
   readonly micState = signal<MicState>('idle');
   readonly sttEngine = signal<SttEngine>('none');
-  readonly sttLang = signal<SttLang>(
-    (['auto', 'th', 'en'] as const).find((v) => v === readStored(STT_LANG_KEY)) ?? 'auto',
-  );
   readonly autoSend = signal(readStored(VOICE_AUTOSEND_KEY) !== 'off');
   readonly recordSeconds = signal(0);
   /** Seconds left before a transcript is sent; null when not counting. */
@@ -176,19 +173,6 @@ export class ChatPanelComponent implements OnDestroy {
   readonly micLevel = signal(0);
   readonly speakLevel = signal(0);
 
-  readonly auraState = computed<'idle' | 'listening' | 'thinking' | 'speaking'>(() => {
-    if (this.micState() === 'listening') {
-      return 'listening';
-    }
-    if (this.speakingId()) {
-      return 'speaking';
-    }
-    if (this.micState() === 'transcribing' || this.voiceStep() > 0 || this.streaming()) {
-      return 'thinking';
-    }
-    return 'idle';
-  });
-
   readonly auraLevel = computed(() => {
     if (this.micState() === 'listening') {
       return this.micLevel();
@@ -230,6 +214,8 @@ export class ChatPanelComponent implements OnDestroy {
   private speakChain: Promise<void> = Promise.resolve();
   private spokenMessageId: string | null = null;
   private spokenChars = 0;
+  /** When true, stream the next assistant answer through TTS as tokens arrive. */
+  private speakNextAnswer = false;
   private waveFrame = 0;
   private vadTimer: ReturnType<typeof setInterval> | null = null;
   private clockTimer: ReturnType<typeof setInterval> | null = null;
@@ -257,11 +243,17 @@ export class ChatPanelComponent implements OnDestroy {
       untracked(() => queueMicrotask(() => this.scrollTranscript()));
     });
     effect(() => {
-      const flow = this.voiceFlow();
-      const messages = this.messages();
-      if (!flow || preferReducedMotion()) {
+      const open = !!this.speakingId();
+      if (typeof document === 'undefined') {
         return;
       }
+      document.documentElement.classList.toggle('speak-stage-open', open);
+    });
+    effect(() => {
+      if (preferReducedMotion() || !this.speakNextAnswer) {
+        return;
+      }
+      const messages = this.messages();
       const last = messages.at(-1);
       if (!last || last.role !== 'assistant' || !last.id) {
         return;
@@ -291,6 +283,9 @@ export class ChatPanelComponent implements OnDestroy {
     this.stopListening(true);
     this.cancelReview();
     this.stopSpeaking();
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.remove('speak-stage-open');
+    }
     if (this.copyTimer) {
       clearTimeout(this.copyTimer);
     }
@@ -298,6 +293,11 @@ export class ChatPanelComponent implements OnDestroy {
 
   @HostListener('document:keydown', ['$event'])
   onGlobalKey(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.speakingId()) {
+      event.preventDefault();
+      this.stopSpeaking();
+      return;
+    }
     if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'm') {
       event.preventDefault();
       this.toggleVoice();
@@ -366,11 +366,6 @@ export class ChatPanelComponent implements OnDestroy {
     void this.startListening();
   }
 
-  setSttLang(lang: SttLang): void {
-    this.sttLang.set(lang);
-    writeStored(STT_LANG_KEY, lang);
-  }
-
   toggleAutoSend(): void {
     const next = !this.autoSend();
     this.autoSend.set(next);
@@ -420,6 +415,7 @@ export class ChatPanelComponent implements OnDestroy {
     this.stopSpeaking();
     this.previewSourceId.set(null);
     this.voiceRetryAvailable.set(false);
+    this.speakNextAnswer = !preferReducedMotion();
     await this.session.ask();
   }
 
@@ -470,6 +466,7 @@ export class ChatPanelComponent implements OnDestroy {
   stopSpeaking(): void {
     this.speakGen += 1;
     this.speakChain = Promise.resolve();
+    this.speakNextAnswer = false;
     for (const controller of this.ttsFetches) {
       controller.abort();
     }
@@ -523,6 +520,21 @@ export class ChatPanelComponent implements OnDestroy {
     for (const chunk of speechChunks(spoken, TTS_CHUNK_CHARS, Number.POSITIVE_INFINITY)) {
       this.enqueueSpeech(chunk, id);
     }
+    this.scheduleSpeakIdleClear(this.speakGen, id);
+  }
+
+  /** Drop the stage when the queue drains (keeps speakingId across sentence chunks). */
+  private scheduleSpeakIdleClear(gen: number, messageId: string): void {
+    const chain = this.speakChain;
+    void chain.then(() => {
+      queueMicrotask(() => {
+        if (this.speakChain === chain && gen === this.speakGen && this.speakingId() === messageId) {
+          this.speakingId.set(null);
+          this.speakLevel.set(0);
+          this.speakNextAnswer = false;
+        }
+      });
+    });
   }
 
   /** Queue one chunk: the download starts now, while earlier chunks are still playing. */
@@ -539,9 +551,12 @@ export class ChatPanelComponent implements OnDestroy {
         return;
       }
       if (buffer) {
-        await this.playBuffer(buffer, messageId, gen);
+        await this.playBuffer(buffer, messageId, gen, true);
       } else if (this.speakingId() === messageId) {
-        await this.speakWithBrowser(chunk, messageId);
+        await this.speakWithBrowser(chunk, messageId, true);
+      }
+      if (gen === this.speakGen) {
+        await new Promise<void>((resolve) => setTimeout(resolve, SPEECH_CHUNK_GAP_MS));
       }
     });
   }
@@ -629,11 +644,18 @@ export class ChatPanelComponent implements OnDestroy {
           return;
         }
         analyser.getByteFrequencyData(bins);
+        let peak = 0;
         let sum = 0;
         for (let i = 0; i < bins.length; i += 1) {
-          sum += bins[i];
+          const v = bins[i];
+          sum += v;
+          if (v > peak) {
+            peak = v;
+          }
         }
-        this.speakLevel.set(sum / bins.length / 255);
+        const avg = sum / bins.length / 255;
+        const loud = peak / 255;
+        this.speakLevel.set(Math.min(1, avg * 2.2 + loud * 0.7));
         this.speakFrame = requestAnimationFrame(tick);
       };
       this.speakFrame = requestAnimationFrame(tick);
@@ -664,7 +686,7 @@ export class ChatPanelComponent implements OnDestroy {
     return new Promise<void>((resolve) => {
       const utter = new SpeechSynthesisUtterance(text.slice(0, 500));
       utter.lang = this.locale.speechLang();
-      utter.rate = 1.02;
+      utter.rate = BROWSER_SPEECH_RATE;
       utter.onboundary = () => this.speakLevel.set(0.7);
       utter.onend = () => {
         if (this.speakingId() === messageId && !this.voiceFlow() && !keepSpeaking) {
@@ -781,10 +803,9 @@ export class ChatPanelComponent implements OnDestroy {
     this.micState.set('unsupported');
   }
 
-  /** Explicit chip wins; `auto` follows the UI locale (matches the previous behavior). */
+  /** STT locale follows the UI language switcher (EN/TH). */
   private sttLocale(): 'en' | 'th' {
-    const lang = this.sttLang();
-    return lang === 'auto' ? this.locale.locale() : lang;
+    return this.locale.locale();
   }
 
   private clearStockQuestionForVoice(): void {

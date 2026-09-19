@@ -222,7 +222,7 @@ test.describe('AI Portfolio smoke', () => {
     const dock = page.getByRole('dialog', { name: /^Ask AI$/i });
     await expect(dock).toBeVisible();
     await expect(dock.getByRole('textbox', { name: /Question/i })).toBeFocused();
-    await expect(dock.getByRole('group', { name: /Speech language/i })).toBeVisible();
+    await expect(dock.getByRole('checkbox', { name: /Send voice questions automatically/i })).toBeVisible();
     await expect(page.locator('.ask-ai-launch')).toBeHidden();
     await page.keyboard.press('Escape');
     await expect(dock).toBeHidden();

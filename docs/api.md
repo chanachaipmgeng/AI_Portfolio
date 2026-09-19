@@ -79,7 +79,7 @@ Content-Type: application/json
 → audio/wav (16-bit mono, 24 kHz)
 ```
 
-Speaks text the client already has. It does not retrieve or answer. Gemini TTS (`GEMINI_TTS_MODEL`, default `gemini-3.1-flash-tts-preview`, then `gemini-2.5-pro-preview-tts` if that model is rate-limited; `gemini-2.5-flash-preview-tts` answers 400 on new keys and is out; voice `GEMINI_TTS_VOICE` / `Kore`) when `GOOGLE_API_KEY` is set, 12 s per model. Redis caches the WAV by text + locale + voice for 7 days. Third rate bucket `TTS_RATE_LIMIT_PER_MINUTE` (default 12). **503** when every speech model is unavailable or too slow. The browser `speechSynthesis` voice remains the client fallback; the web client also aborts its own fetch at 12 s and prefetches the next sentence while the current one plays.
+Speaks text the client already has. It does not retrieve or answer. Gemini TTS (`GEMINI_TTS_MODEL`, default `gemini-3.1-flash-tts-preview`, then `gemini-2.5-pro-preview-tts` if that model is rate-limited; `gemini-2.5-flash-preview-tts` answers 400 on new keys and is out; voice `GEMINI_TTS_VOICE` / `Kore`) when `GOOGLE_API_KEY` is set, 12 s per model. The request wraps the transcript in a calm/slightly-slower style prompt (locale-aware) so delivery is conversational rather than rushed. Redis caches the WAV by text + locale + voice for 7 days (`tts:v2:`). Third rate bucket `TTS_RATE_LIMIT_PER_MINUTE` (default 12). **503** when every speech model is unavailable or too slow. The browser `speechSynthesis` voice remains the client fallback (rate ~0.88) with a short gap between sentence chunks; the web client also aborts its own fetch at 12 s and prefetches the next sentence while the current one plays.
 
 Event payload shapes (`data: {...}`):
 

@@ -94,7 +94,7 @@ Admin face login stays descriptor-only cosine vs `users.face_embedding`. No live
 | Shared thread state | `core/chat-session.service.ts` (`messages`, `ask()`, Stop, feedback, Export, `dockOpen`, `pageContext`) |
 | Reusable panel | `features/chat/chat-panel.component` (`variant` page / dock) |
 | Ask dock | `shared/ask-dock.component` — desktop FAB opens a non-modal right drawer; Escape closes; focus returns; hidden ≤719px and on `/chat`, `/graph`, `/admin/**`; case study registers “Tell me about {title}” |
-| Mic UX | icon-only mic, `Ctrl/⌘+M`, `AnalyserNode` silence auto-stop (~1.4 s) + 45 s cap + clock, speech-language chips Auto/TH/EN → `locale`, 2 s review countdown before auto-send (persisted toggle), Retry transcription from the kept blob, Transcribe → Search → Answer stepper |
+| Mic UX | icon-only mic, `Ctrl/⌘+M`, `AnalyserNode` silence auto-stop (~1.4 s) + 45 s cap + clock, STT locale follows UI EN/TH, 2 s review countdown before auto-send (persisted toggle), Retry transcription from the kept blob, Transcribe → Search → Answer stepper |
 | Tests / docs | `smoke.spec.ts` dock test; `docs/frontend.md`; rules `angular-web`, `project-stack`; skill `polish-chat-ux` |
 
 ## Sprint 2 — Vision correctness

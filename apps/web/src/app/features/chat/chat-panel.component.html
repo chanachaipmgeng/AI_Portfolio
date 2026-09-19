@@ -1,6 +1,31 @@
-@defer (on immediate) {
-  <app-aura-orb [state]="auraState()" [level]="auraLevel()" [compact]="variant() === 'dock'" />
+@defer (when speakingId(); prefetch on idle) {
+  <div
+    class="speak-stage"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'chat.speakingStage' | translate:locale.locale()"
+    [style.--speak-level]="auraLevel()"
+  >
+    <div class="speak-stage__glow" aria-hidden="true"></div>
+    <div class="speak-stage__hud" aria-hidden="true"></div>
+    <div class="speak-stage__core">
+      <app-aura-orb
+        class="speak-stage__orb"
+        state="speaking"
+        [level]="auraLevel()"
+        [stage]="true"
+      />
+    </div>
+    <div class="speak-stage__footer">
+      <p class="speak-stage__caption">{{ 'chat.speakingCaption' | translate:locale.locale() }}</p>
+      <button type="button" class="speak-stage__stop icon-btn" (click)="stopSpeaking()">
+        <svg lucideSquare [size]="14" aria-hidden="true"></svg>
+        {{ 'chat.stop' | translate:locale.locale() }}
+      </button>
+    </div>
+  </div>
 }
+
 <div class="transcript-wrap">
   <div class="transcript" #transcript (scroll)="onTranscriptScroll()" aria-live="polite">
     @if (!messages().length) {
@@ -250,15 +275,6 @@
         <svg lucideMic [size]="18" aria-hidden="true"></svg>
       }
     </button>
-    @if (sttEngine() !== 'none' && micState() !== 'unsupported') {
-      <div class="stt-lang" role="group" [attr.aria-label]="'chat.sttLangGroup' | translate:locale.locale()">
-        <button type="button" [class.is-on]="sttLang() === 'auto'" [attr.aria-pressed]="sttLang() === 'auto'" (click)="setSttLang('auto')">
-          {{ 'chat.sttLangAuto' | translate:locale.locale() }}
-        </button>
-        <button type="button" [class.is-on]="sttLang() === 'th'" [attr.aria-pressed]="sttLang() === 'th'" (click)="setSttLang('th')">TH</button>
-        <button type="button" [class.is-on]="sttLang() === 'en'" [attr.aria-pressed]="sttLang() === 'en'" (click)="setSttLang('en')">EN</button>
-      </div>
-    }
     <span class="composer__spacer"></span>
     @if (streaming()) {
       <button type="button" class="stop-stream icon-btn" (click)="stopStreaming()">
