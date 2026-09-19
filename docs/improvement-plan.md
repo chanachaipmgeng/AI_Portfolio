@@ -185,19 +185,19 @@ Shipped ONNX graphs take a fixed 640×640 input. The ladder still letterboxes at
 
 - The brain stays the modular pipeline STT → GraphRAG Ask (SSE) → TTS. **Do not** use Gemini Live / OpenAI Realtime audio-in→audio-out as the answer path: it skips retrieval, citations, semantic cache, feedback reweight, and the chat rate bucket (violates the “no audio→answer that skips retrieval” constraint). Perceived latency comes from sentence-chunked TTS while tokens stream, not from a realtime API.
 - State machine already exists as signals in `chat-panel.component`: `micState`, `voiceStep` (1 transcribe · 2 search · 3 answer), `streaming`, `speakingId`. The orb only subscribes; no backend change in Phase A.
-- Rendering starts as **WebGL2 + short GLSL** (point sphere, simplex noise, fresnel-ish rim, 2-pass blur bloom, ~8–12 KB, no dependency), Canvas 2D fallback like `shared/constellation.component`. Three.js (+postprocessing, ~150–200 KB gzip) only if explicitly requested, and then only `@defer`red inside the panel — never in the initial bundle.
+- Rendering is **WebGL2 raymarch** in `aura-orb.component.ts` (filaments from two noise iso-surfaces, noise baked in a tileable 64³ texture, dotted shell, HUD rings, white-hot core). Voice level goes through an attack/release envelope inside the component (`uLevel` / `uBulge` / `uFlow`), not a CSS scale. Canvas 2D fallback draws strands, dashed rings, core, and sparks. Speak opens a full-viewport stage (`chat-panel` `.speak-stage`, HUD rings, Stop / Escape). Three.js only if explicitly requested, and then only `@defer`red — never in the initial bundle.
 - No GSAP / Anime.js — colour and shape transitions are lerps in the render loop driven by state.
 - Hand gestures (MediaPipe Hands) are **not** part of chat. If wanted, they become a tab in `/vision` (camera, COOP/COEP, worker pattern already there; self-host the wasm because COEP is `credentialless` site-wide).
-- Decorative: `aria-hidden`, text statuses stay; static orb under `prefers-reduced-motion` and high contrast; pause rAF when `document.hidden` or the dock is closed.
+- Decorative: `aria-hidden`, text statuses stay; static orb under `prefers-reduced-motion` and high contrast; pause rAF while the tab is hidden.
 
 | Phase | Item | Status |
 |---|---|---|
-| A | Aura orb: WebGL2 point sphere in `chat-panel` (`@defer`), colour per state, mic RMS on Listening, glow + core passes, Canvas 2D fallback, static under reduced motion / high contrast | Done — `aura-orb.component.ts` |
-| B | Server TTS + talk-while-streaming | Done — Gemini TTS (`gemini-2.5-flash-preview-tts`, voice `Kore`) on the existing `GOOGLE_API_KEY`. Not ElevenLabs. `POST /chat/tts`, Redis `tts:v1:`, `allow_tts_request` (12/min), Nginx `tts_limit`. `speechSynthesis` fallback. |
+| A | Aura orb: WebGL2 filament volume (`@defer` until Speak), electric blue / ice, audio envelope, speak-stage HUD, Canvas 2D fallback, static under reduced motion / high contrast | Done — `aura-orb.component.ts` |
+| B | Server TTS + talk-while-streaming | Done — Gemini TTS (`gemini-3.1-flash-tts-preview`, voice `Kore`; `gemini-2.5-flash-preview-tts` is out of the default cascade) on the existing `GOOGLE_API_KEY`. Not ElevenLabs. `POST /chat/tts`, Redis `tts:v1:`, `allow_tts_request` (12/min), Nginx `tts_limit`. `speechSynthesis` fallback. |
 | C | Silero VAD on the existing `onnxruntime-web` (self-hosted model under `/models/`, loaded on first mic use) replaces RMS thresholds; barge-in (speech during Speaking stops TTS and the stream) | Not started |
 | D (optional) | MediaPipe Hands tab in `/vision` to rotate/zoom the orb or graph | Not started |
 
-**TTS:** Gemini on the existing `GOOGLE_API_KEY` (voice `Kore`). ElevenLabs was not added. Thai quality is whatever that voice returns; the browser voice remains the fallback.
+**TTS:** Gemini on the existing `GOOGLE_API_KEY` (`GEMINI_TTS_MODEL=gemini-3.1-flash-tts-preview`, voice `Kore`). ElevenLabs was not added. Thai quality is whatever that voice returns; the browser voice remains the fallback.
 
 **Exit:** orb changes Idle → Listening → Thinking → Speaking. Server WAV for “GraphRAG keeps the answer grounded.” returned in **14.6 s** (`verify_chat`, 2026-09-19, 136890 bytes). That misses the 1.5 s first-word target: this Gemini TTS model returns the whole clip, not a stream. Sentence chunking still starts that clip before later sentences finish. Playwright smoke was not re-run this pass; the orb is a deferred chunk (not in the initial bundle).
 

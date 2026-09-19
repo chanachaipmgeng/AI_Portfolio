@@ -14,6 +14,7 @@ Current system docs for **AI_Portfolio** (Phases 1–8 + polish, including UX Wa
 | [testing.md](./testing.md) | QA | Smoke matrix (`verify_schema`/`verify_contract`), Playwright, CI |
 | [qa-punch-list.md](./qa-punch-list.md) | QA | Latest Compose rebuild findings / open adjustments |
 | [test-report/index.html](./test-report/index.html) | QA | Browser screenshot tour (regenerate: `e2e` → `npm run test:report`) |
+| [ui-guide/index.html](./ui-guide/index.html) | QA | Full-screen UI guide, 43 routes (regenerate: `e2e` → `npm run test:guide`). Printable copy: [ui-guide/AI-Portfolio-UI-Guide.pdf](./ui-guide/AI-Portfolio-UI-Guide.pdf) |
 | [roadmap.md](./roadmap.md) | Planning | Phase history (1–8) + polish waves |
 | [improvement-plan.md](./improvement-plan.md) | Planning | Sprints 0–5 done; Sprint 6 orb + Gemini TTS shipped (Silero / hands still planned) |
 | [blueprint-alignment.md](./blueprint-alignment.md) | Reviewers | Vision-doc vs shipped stack (keep / skip / polish) |

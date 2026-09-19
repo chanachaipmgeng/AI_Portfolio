@@ -57,7 +57,7 @@ Nginx terminates HTTP at the Compose edge for local demo. For public hosts, term
 ## Polish applied
 
 - Citation hover/focus preview on chat sources (+ case-study link when `slug` present)
-- Home landing IA from the R&D Lead UI blueprint (light editorial theme; real stack; Ask AI → `/chat`)
+- Home landing IA from the R&D Lead UI blueprint (JARVIS blue light/dark theme; real stack; Ask AI → `/chat`)
 - Featured 3–5 gate (`featured` / `featured_rank`) for recruiter-scan IA
 - Chat helpful / not-helpful feedback → Redis penalties soft-reweight hybrid retrieval (not training)
 - Admin sync short-poll after save for live PENDING→SYNCED feel
