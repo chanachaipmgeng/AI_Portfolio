@@ -5,9 +5,11 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map, startWith } from 'rxjs';
 
 import { AppLocale, LocaleService } from './core/locale.service';
+import { ChatSessionService } from './core/chat-session.service';
 import { ContrastService } from './core/contrast.service';
 import { ThemeService } from './core/theme.service';
 import { TranslatePipe } from './core/translate.pipe';
+import { AskDockComponent } from './shared/ask-dock.component';
 import { CommandPaletteComponent } from './shared/command-palette.component';
 import { focusableWithin, trapTab } from './shared/focus-trap';
 import { SHELL_ICONS } from './shared/icons';
@@ -23,6 +25,7 @@ import { ToastHostComponent } from './shared/toast-host.component';
     TranslatePipe,
     CommandPaletteComponent,
     ToastHostComponent,
+    AskDockComponent,
     ...SHELL_ICONS,
   ],
   templateUrl: './app.component.html',
@@ -35,6 +38,7 @@ export class AppComponent implements OnInit {
   readonly locale = inject(LocaleService);
   readonly theme = inject(ThemeService);
   readonly contrast = inject(ContrastService);
+  readonly chatSession = inject(ChatSessionService);
   readonly palette = viewChild(CommandPaletteComponent);
 
   private readonly router = inject(Router);
@@ -69,8 +73,15 @@ export class AppComponent implements OnInit {
       )
       .subscribe(() => {
         this.closeNav();
+        if (!this.askAiVisible(this.currentPath())) {
+          this.chatSession.closeDock(false);
+        }
         queueMicrotask(() => this.observeFooter());
       });
+  }
+
+  openAskDock(event?: Event): void {
+    this.chatSession.openDock(event?.currentTarget as HTMLElement | null);
   }
 
   ngOnInit(): void {

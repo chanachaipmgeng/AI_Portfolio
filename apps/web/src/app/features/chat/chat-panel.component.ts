@@ -1,0 +1,925 @@
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+
+import { ChatMessage, ChatSessionService, ChatSource } from '../../core/chat-session.service';
+import { LocaleService } from '../../core/locale.service';
+import { MarkdownPipe } from '../../core/markdown.pipe';
+import { TranslatePipe } from '../../core/translate.pipe';
+import { CHAT_ICONS } from '../../shared/icons';
+import { preferReducedMotion } from '../../shared/motion';
+
+type MicState = 'idle' | 'listening' | 'transcribing' | 'unsupported' | 'denied';
+/** Server MediaRecorder STT (Gemini/Whisper) vs browser Web Speech. */
+type SttEngine = 'server' | 'webspeech' | 'none';
+/** `auto` follows the UI locale; TH / EN force the transcription hint. */
+export type SttLang = 'auto' | 'th' | 'en';
+
+type SpeechRecognitionLike = {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+};
+
+type SpeechRecognitionEventLike = {
+  resultIndex: number;
+  results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
+};
+
+const STT_LANG_KEY = 'ai_portfolio_stt_lang';
+const VOICE_AUTOSEND_KEY = 'ai_portfolio_voice_autosend';
+/** Hard cap so a forgotten mic never hits the 4 MB upload limit. */
+export const MAX_RECORD_SECONDS = 45;
+/** Silence after speech that ends a recording automatically. */
+const SILENCE_MS = 1400;
+const MIN_RECORD_MS = 1200;
+/** Time-domain RMS thresholds (0..1) for speech vs room noise. */
+const SPEECH_RMS = 0.045;
+const SILENCE_RMS = 0.02;
+const REVIEW_SECONDS = 2;
+
+function createSpeechRecognition(): SpeechRecognitionLike | null {
+  const w = window as Window & {
+    SpeechRecognition?: new () => SpeechRecognitionLike;
+    webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+  };
+  const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+  return Ctor ? new Ctor() : null;
+}
+
+function readStored(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStored(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* private mode */
+  }
+}
+
+/** Transcript + composer shared by `/chat` and the shell Ask dock. */
+@Component({
+  selector: 'app-chat-panel',
+  standalone: true,
+  imports: [FormsModule, TranslatePipe, RouterLink, MarkdownPipe, ...CHAT_ICONS],
+  templateUrl: './chat-panel.component.html',
+  styleUrl: './chat-panel.component.scss',
+  host: { '[class.panel--dock]': 'variant() === "dock"' },
+})
+export class ChatPanelComponent implements OnDestroy {
+  readonly variant = input<'page' | 'dock'>('page');
+
+  readonly locale = inject(LocaleService);
+  readonly session = inject(ChatSessionService);
+
+  readonly question = this.session.question;
+  readonly messages = this.session.messages;
+  readonly streaming = this.session.streaming;
+  readonly streamStage = this.session.streamStage;
+  readonly error = this.session.error;
+  readonly rateLimited = this.session.rateLimited;
+
+  /** Source id currently shown in citation preview (hover / keyboard focus). */
+  readonly previewSourceId = signal<string | null>(null);
+  readonly micState = signal<MicState>('idle');
+  readonly sttEngine = signal<SttEngine>('none');
+  readonly sttLang = signal<SttLang>(
+    (['auto', 'th', 'en'] as const).find((v) => v === readStored(STT_LANG_KEY)) ?? 'auto',
+  );
+  readonly autoSend = signal(readStored(VOICE_AUTOSEND_KEY) !== 'off');
+  readonly recordSeconds = signal(0);
+  /** Seconds left before a transcript is sent; null when not counting. */
+  readonly reviewCountdown = signal<number | null>(null);
+  /** True from transcribe start until the voice-initiated answer finishes. */
+  readonly voiceFlow = signal(false);
+  readonly voiceRetryAvailable = signal(false);
+  readonly speakingId = signal<string | null>(null);
+  readonly copiedId = signal<string | null>(null);
+  readonly showJump = signal(false);
+  readonly ttsSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  readonly maxRecordSeconds = MAX_RECORD_SECONDS;
+
+  private readonly transcript = viewChild<ElementRef<HTMLElement>>('transcript');
+  private readonly questionBox = viewChild<ElementRef<HTMLTextAreaElement>>('questionBox');
+
+  readonly micAriaLabel = computed(() => {
+    const state = this.micState();
+    this.locale.locale();
+    if (state === 'listening') {
+      return this.locale.t('chat.stopVoice');
+    }
+    if (state === 'transcribing') {
+      return this.locale.t('chat.transcribing');
+    }
+    if (state === 'unsupported') {
+      return this.locale.t('chat.voiceUnsupported');
+    }
+    if (state === 'denied') {
+      return this.locale.t('chat.micDeniedAria');
+    }
+    return this.locale.t('chat.startVoice');
+  });
+
+  readonly recordClock = computed(() => {
+    const s = this.recordSeconds();
+    return `0:${String(s).padStart(2, '0')} / 0:${MAX_RECORD_SECONDS}`;
+  });
+
+  /** 1 transcribe · 2 search · 3 answer — only while a voice question is in flight. */
+  readonly voiceStep = computed<0 | 1 | 2 | 3>(() => {
+    if (!this.voiceFlow()) {
+      return 0;
+    }
+    if (this.micState() === 'transcribing') {
+      return 1;
+    }
+    if (this.streaming()) {
+      return this.streamStage() ? 2 : 3;
+    }
+    return 0;
+  });
+
+  readonly suggestedPrompts = computed(() => {
+    this.locale.locale();
+    return this.locale.list('chat.suggestedPrompts');
+  });
+
+  readonly contextPrompt = computed(() => {
+    const context = this.session.pageContext();
+    this.locale.locale();
+    if (!context) {
+      return null;
+    }
+    return this.locale.t('chat.contextPrompt', { title: context.title });
+  });
+
+  private recognition: SpeechRecognitionLike | null = null;
+  private mediaRecorder: MediaRecorder | null = null;
+  private mediaStream: MediaStream | null = null;
+  private audioContext: AudioContext | null = null;
+  private waveFrame = 0;
+  private vadTimer: ReturnType<typeof setInterval> | null = null;
+  private clockTimer: ReturnType<typeof setInterval> | null = null;
+  private reviewTimer: ReturnType<typeof setInterval> | null = null;
+  private recordStartedAt = 0;
+  private lastSpeechAt = 0;
+  private heardSpeech = false;
+  readonly waveBars = signal<number[]>(Array.from({ length: 24 }, () => 0.2));
+  private recordChunks: BlobPart[] = [];
+  private lastVoiceBlob: Blob | null = null;
+  private baseQuestionBeforeListen = '';
+  private sttMaxBytes = 4 * 1024 * 1024;
+  /** When true, Web Speech onend must not auto-Ask (abort / Ask already started). */
+  private suppressVoiceAutoAsk = false;
+  private stickToBottom = true;
+  private programmaticScroll = false;
+  private copyTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    void this.resolveSttEngine();
+    effect(() => {
+      this.messages();
+      this.streaming();
+      this.streamStage();
+      untracked(() => queueMicrotask(() => this.scrollTranscript()));
+    });
+    effect(() => {
+      if (!this.streaming()) {
+        untracked(() => this.voiceFlow.set(false));
+      }
+    });
+    effect(() => {
+      const loc = this.locale.locale();
+      this.stopSpeaking();
+      untracked(() => {
+        const current = this.question().trim();
+        const enDefault = this.locale.tIn('en', 'chat.defaultQuestion');
+        const thDefault = this.locale.tIn('th', 'chat.defaultQuestion');
+        if (!current || current === enDefault || current === thDefault) {
+          this.question.set(this.locale.tIn(loc, 'chat.defaultQuestion'));
+        }
+      });
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.stopListening(true);
+    this.cancelReview();
+    this.stopSpeaking();
+    if (this.copyTimer) {
+      clearTimeout(this.copyTimer);
+    }
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onGlobalKey(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'm') {
+      event.preventDefault();
+      this.toggleVoice();
+    }
+  }
+
+  onTranscriptScroll(): void {
+    if (this.programmaticScroll) {
+      return;
+    }
+    const el = this.transcript()?.nativeElement;
+    if (!el) {
+      return;
+    }
+    const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
+    this.stickToBottom = distance < 80;
+    this.showJump.set(!this.stickToBottom && this.messages().length > 0);
+  }
+
+  jumpToLatest(): void {
+    this.stickToBottom = true;
+    this.scrollTranscript(true);
+  }
+
+  onQuestionInput(value: string): void {
+    this.question.set(value);
+    // Typing means the visitor is reviewing the transcript — do not auto-send.
+    this.cancelReview();
+  }
+
+  onQuestionKey(event: KeyboardEvent): void {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      void this.ask();
+    }
+  }
+
+  async copyAnswer(message: ChatMessage): Promise<void> {
+    if (!message.text.trim()) {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(message.text);
+      this.copiedId.set(message.id);
+      if (this.copyTimer) {
+        clearTimeout(this.copyTimer);
+      }
+      this.copyTimer = setTimeout(() => {
+        if (this.copiedId() === message.id) {
+          this.copiedId.set(null);
+        }
+      }, 1600);
+    } catch {
+      this.copiedId.set(null);
+    }
+  }
+
+  toggleVoice(): void {
+    if (this.streaming() || this.micState() === 'unsupported' || this.micState() === 'transcribing') {
+      return;
+    }
+    if (this.micState() === 'listening') {
+      this.stopListening(false);
+      return;
+    }
+    void this.startListening();
+  }
+
+  setSttLang(lang: SttLang): void {
+    this.sttLang.set(lang);
+    writeStored(STT_LANG_KEY, lang);
+  }
+
+  toggleAutoSend(): void {
+    const next = !this.autoSend();
+    this.autoSend.set(next);
+    writeStored(VOICE_AUTOSEND_KEY, next ? 'on' : 'off');
+    if (!next) {
+      this.cancelReview();
+    }
+  }
+
+  cancelReview(): void {
+    if (this.reviewTimer) {
+      clearInterval(this.reviewTimer);
+      this.reviewTimer = null;
+    }
+    if (this.reviewCountdown() !== null) {
+      this.reviewCountdown.set(null);
+    }
+  }
+
+  retryVoice(): void {
+    const blob = this.lastVoiceBlob;
+    if (!blob || this.micState() !== 'idle' || this.streaming()) {
+      return;
+    }
+    this.error.set(null);
+    void this.transcribeBlob(blob);
+  }
+
+  useSuggestedPrompt(prompt: string): void {
+    if (this.streaming() || this.micState() === 'listening' || this.micState() === 'transcribing') {
+      return;
+    }
+    this.cancelReview();
+    this.question.set(prompt);
+    this.error.set(null);
+    void this.ask();
+  }
+
+  stopStreaming(): void {
+    this.session.stopStreaming();
+  }
+
+  async ask(): Promise<void> {
+    this.suppressVoiceAutoAsk = true;
+    this.cancelReview();
+    this.stopListening(true);
+    this.stopSpeaking();
+    this.previewSourceId.set(null);
+    this.voiceRetryAvailable.set(false);
+    await this.session.ask();
+  }
+
+  toggleSpeak(message: ChatMessage): void {
+    if (!this.ttsSupported || !message.id || !message.text.trim()) {
+      return;
+    }
+    if (this.speakingId() === message.id) {
+      this.stopSpeaking();
+      return;
+    }
+    this.stopSpeaking();
+    if (preferReducedMotion()) {
+      return;
+    }
+    const utter = new SpeechSynthesisUtterance(message.text.slice(0, 1200));
+    utter.lang = this.locale.speechLang();
+    utter.rate = 1.02;
+    utter.onend = () => {
+      if (this.speakingId() === message.id) {
+        this.speakingId.set(null);
+      }
+    };
+    utter.onerror = () => this.speakingId.set(null);
+    this.speakingId.set(message.id);
+    window.speechSynthesis.speak(utter);
+  }
+
+  stopSpeaking(): void {
+    if (this.ttsSupported) {
+      window.speechSynthesis.cancel();
+    }
+    this.speakingId.set(null);
+  }
+
+  sendFeedback(message: ChatMessage, rating: 'up' | 'down'): void {
+    void this.session.sendFeedback(message, rating);
+  }
+
+  showSourcePreview(sourceId: string): void {
+    this.previewSourceId.set(sourceId);
+  }
+
+  hideSourcePreview(sourceId: string): void {
+    if (this.previewSourceId() === sourceId) {
+      this.previewSourceId.set(null);
+    }
+  }
+
+  sourcePreview(source: ChatSource): string {
+    if (source.snippet?.trim()) {
+      return source.snippet.trim();
+    }
+    const bits = [source.kind, source.channel, source.score != null ? `score ${source.score}` : null]
+      .filter(Boolean)
+      .join(' · ');
+    return bits || source.label;
+  }
+
+  caseStudyHref(source: ChatSource): string | null {
+    if (source.kind !== 'Project' || !source.slug?.trim()) {
+      return null;
+    }
+    return `/work/${source.slug.trim()}`;
+  }
+
+  sourceCited(message: ChatMessage, source: ChatSource): boolean {
+    const text = message.text.toLowerCase();
+    const label = source.label.trim().toLowerCase();
+    if (!label) {
+      return false;
+    }
+    return text.includes(label) || text.includes(`(${source.kind.toLowerCase()}: ${label})`);
+  }
+
+  isLast(message: ChatMessage): boolean {
+    return this.session.isLastMessage(message.id);
+  }
+
+  onCiteHover(event: Event): void {
+    const mark = (event.target as HTMLElement | null)?.closest?.('.cite') as HTMLElement | null;
+    const id = mark?.dataset['source'];
+    if (id) {
+      this.previewSourceId.set(id);
+    }
+  }
+
+  onCiteLeave(event: Event): void {
+    const mark = (event.target as HTMLElement | null)?.closest?.('.cite');
+    if (mark) {
+      this.previewSourceId.set(null);
+    }
+  }
+
+  onCiteClick(event: Event): void {
+    const mark = (event.target as HTMLElement | null)?.closest?.('.cite') as HTMLElement | null;
+    const id = mark?.dataset['source'];
+    if (!id) {
+      return;
+    }
+    document.getElementById(`cite-chip-${id}`)?.focus();
+  }
+
+  private async resolveSttEngine(): Promise<void> {
+    try {
+      const res = await fetch('/api/v1/chat/stt');
+      if (res.ok) {
+        const body = (await res.json()) as { available?: boolean; maxBytes?: number };
+        if (
+          body.available &&
+          typeof MediaRecorder !== 'undefined' &&
+          typeof navigator.mediaDevices?.getUserMedia === 'function'
+        ) {
+          this.sttEngine.set('server');
+          if (typeof body.maxBytes === 'number' && body.maxBytes > 0) {
+            this.sttMaxBytes = body.maxBytes;
+          }
+          this.micState.set('idle');
+          return;
+        }
+      }
+    } catch {
+      /* fall through to Web Speech */
+    }
+    if (createSpeechRecognition()) {
+      this.sttEngine.set('webspeech');
+      this.micState.set('idle');
+      return;
+    }
+    this.sttEngine.set('none');
+    this.micState.set('unsupported');
+  }
+
+  /** Explicit chip wins; `auto` follows the UI locale (matches the previous behavior). */
+  private sttLocale(): 'en' | 'th' {
+    const lang = this.sttLang();
+    return lang === 'auto' ? this.locale.locale() : lang;
+  }
+
+  private clearStockQuestionForVoice(): void {
+    const current = this.question().trim();
+    const enDefault = this.locale.tIn('en', 'chat.defaultQuestion');
+    const thDefault = this.locale.tIn('th', 'chat.defaultQuestion');
+    if (!current || current === enDefault || current === thDefault) {
+      this.question.set('');
+      this.baseQuestionBeforeListen = '';
+    } else {
+      this.baseQuestionBeforeListen = current;
+    }
+  }
+
+  private async startListening(): Promise<void> {
+    this.error.set(null);
+    this.cancelReview();
+    this.voiceRetryAvailable.set(false);
+    if (this.sttEngine() === 'server') {
+      await this.startServerRecording();
+      return;
+    }
+    this.startWebSpeechListening();
+  }
+
+  private async startServerRecording(): Promise<void> {
+    this.stopListening(true);
+    this.clearStockQuestionForVoice();
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    } catch {
+      this.micState.set('denied');
+      this.error.set(this.locale.t('chat.micDenied'));
+      return;
+    }
+    try {
+      this.mediaStream = stream;
+      this.recordChunks = [];
+      const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : MediaRecorder.isTypeSupported('audio/webm')
+          ? 'audio/webm'
+          : '';
+      const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      this.mediaRecorder = recorder;
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) {
+          this.recordChunks.push(ev.data);
+        }
+      };
+      recorder.onerror = () => {
+        this.error.set(this.locale.t('chat.voiceFailed'));
+        this.stopMediaTracks();
+        this.stopClocks();
+        this.micState.set('idle');
+      };
+      recorder.onstop = () => {
+        void this.finishServerRecording(recorder.mimeType || 'audio/webm');
+      };
+      recorder.start(250);
+      this.micState.set('listening');
+      this.startAudioMonitor(stream);
+      this.startClocks();
+    } catch {
+      // Permission was granted but recording could not start — keep the mic usable.
+      this.mediaRecorder = null;
+      this.stopMediaTracks();
+      this.stopClocks();
+      this.micState.set('idle');
+      this.error.set(this.locale.t('chat.voiceFailed'));
+    }
+  }
+
+  private async finishServerRecording(mimeType: string): Promise<void> {
+    this.stopMediaTracks();
+    this.stopClocks();
+    const blob = new Blob(this.recordChunks, { type: mimeType || 'audio/webm' });
+    this.recordChunks = [];
+    this.mediaRecorder = null;
+    if (!blob.size) {
+      this.micState.set('idle');
+      this.error.set(this.locale.t('chat.voiceFailed'));
+      return;
+    }
+    if (blob.size > this.sttMaxBytes) {
+      this.micState.set('idle');
+      this.error.set(this.locale.t('chat.audioTooLarge'));
+      return;
+    }
+    this.lastVoiceBlob = blob;
+    await this.transcribeBlob(blob);
+  }
+
+  private async transcribeBlob(blob: Blob): Promise<void> {
+    this.micState.set('transcribing');
+    this.voiceFlow.set(true);
+    this.voiceRetryAvailable.set(false);
+    try {
+      const form = new FormData();
+      const ext = blob.type.includes('wav') ? 'wav' : 'webm';
+      form.append('file', blob, `voice.${ext}`);
+      form.append('locale', this.sttLocale());
+      const res = await fetch('/api/v1/chat/transcribe', { method: 'POST', body: form });
+      if (res.status === 429) {
+        this.rateLimited.set(true);
+        this.error.set(this.locale.t('chat.sttRateLimit'));
+        this.failVoice(true);
+        return;
+      }
+      if (res.status === 503) {
+        this.sttEngine.set(createSpeechRecognition() ? 'webspeech' : 'none');
+        this.error.set(this.locale.t('chat.sttUnavailable'));
+        this.voiceFlow.set(false);
+        this.micState.set(this.sttEngine() === 'none' ? 'unsupported' : 'idle');
+        return;
+      }
+      if (!res.ok) {
+        this.error.set(this.locale.t('chat.voiceFailed'));
+        this.failVoice(true);
+        return;
+      }
+      const body = (await res.json()) as { text?: string };
+      const spoken = (body.text || '').trim();
+      if (!spoken) {
+        this.error.set(this.locale.t('chat.voiceEmpty'));
+        this.failVoice(false);
+        return;
+      }
+      this.acceptTranscript(spoken);
+    } catch {
+      this.error.set(this.locale.t('chat.voiceFailed'));
+      this.failVoice(true);
+    }
+  }
+
+  private failVoice(retryable: boolean): void {
+    this.micState.set('idle');
+    this.voiceFlow.set(false);
+    this.voiceRetryAvailable.set(retryable && !!this.lastVoiceBlob);
+  }
+
+  /** Fill the box, then either count down to Ask or hand over for review. */
+  private acceptTranscript(spoken: string): void {
+    const merged = [this.baseQuestionBeforeListen, spoken].filter(Boolean).join(' ').trim();
+    this.question.set(merged || spoken);
+    this.micState.set('idle');
+    this.error.set(null);
+    if (!this.autoSend()) {
+      this.voiceFlow.set(false);
+      queueMicrotask(() => this.questionBox()?.nativeElement.focus());
+      return;
+    }
+    this.cancelReview();
+    this.reviewCountdown.set(REVIEW_SECONDS);
+    this.reviewTimer = setInterval(() => {
+      const left = (this.reviewCountdown() ?? 1) - 1;
+      if (left <= 0) {
+        this.cancelReview();
+        if (!this.streaming()) {
+          void this.ask();
+        }
+        return;
+      }
+      this.reviewCountdown.set(left);
+    }, 1000);
+  }
+
+  private startWebSpeechListening(): void {
+    const recognition = createSpeechRecognition();
+    if (!recognition) {
+      this.micState.set('unsupported');
+      return;
+    }
+
+    this.suppressVoiceAutoAsk = false;
+    this.stopListening(true);
+    this.recognition = recognition;
+    this.clearStockQuestionForVoice();
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.lang = this.sttLocale() === 'th' ? 'th-TH' : 'en-US';
+
+    recognition.onresult = (event) => {
+      let interim = '';
+      let finalText = '';
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const piece = event.results[i][0]?.transcript ?? '';
+        if (event.results[i].isFinal) {
+          finalText += piece;
+        } else {
+          interim += piece;
+        }
+      }
+      const spoken = (finalText || interim).trim();
+      const merged = [this.baseQuestionBeforeListen, spoken].filter(Boolean).join(' ').trim();
+      this.question.set(merged || spoken);
+    };
+
+    recognition.onerror = (event) => {
+      this.suppressVoiceAutoAsk = true;
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        this.micState.set('denied');
+        this.error.set(this.locale.t('chat.micDenied'));
+      } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
+        this.error.set(this.locale.t('chat.voiceFailed'));
+      }
+      this.micState.set(this.micState() === 'denied' ? 'denied' : 'idle');
+      this.recognition = null;
+      this.stopClocks();
+    };
+
+    recognition.onend = () => {
+      this.stopClocks();
+      if (this.micState() === 'listening') {
+        this.micState.set('idle');
+      }
+      this.recognition = null;
+      if (this.suppressVoiceAutoAsk) {
+        return;
+      }
+      const q = this.question().trim();
+      if (q && !this.streaming()) {
+        this.voiceFlow.set(true);
+        this.acceptTranscript('');
+      }
+    };
+
+    try {
+      recognition.start();
+      this.micState.set('listening');
+      this.startCssWave();
+      this.startClocks();
+      this.error.set(null);
+    } catch {
+      this.micState.set('unsupported');
+      this.recognition = null;
+    }
+  }
+
+  private stopListening(abort: boolean): void {
+    this.stopWave();
+    this.stopClocks();
+    if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+      try {
+        if (abort) {
+          this.mediaRecorder.onstop = null;
+          this.mediaRecorder.stop();
+          this.stopMediaTracks();
+          this.recordChunks = [];
+          this.mediaRecorder = null;
+          if (this.micState() === 'listening' || this.micState() === 'transcribing') {
+            this.micState.set('idle');
+          }
+        } else {
+          this.mediaRecorder.stop();
+        }
+      } catch {
+        this.stopMediaTracks();
+        this.mediaRecorder = null;
+        this.micState.set('idle');
+      }
+      return;
+    }
+
+    const recognition = this.recognition;
+    if (!recognition) {
+      if (this.micState() === 'listening') {
+        this.micState.set('idle');
+      }
+      return;
+    }
+    if (abort) {
+      this.suppressVoiceAutoAsk = true;
+    }
+    try {
+      if (abort) {
+        recognition.abort();
+      } else {
+        recognition.stop();
+      }
+    } catch {
+      /* ignore */
+    }
+    this.recognition = null;
+    if (this.micState() === 'listening') {
+      this.micState.set('idle');
+    }
+  }
+
+  private stopMediaTracks(): void {
+    this.stopWave();
+    if (this.mediaStream) {
+      for (const track of this.mediaStream.getTracks()) {
+        track.stop();
+      }
+      this.mediaStream = null;
+    }
+  }
+
+  /** Recording clock + hard cap; shared by both engines. */
+  private startClocks(): void {
+    this.stopClocks();
+    this.recordStartedAt = performance.now();
+    this.recordSeconds.set(0);
+    this.clockTimer = setInterval(() => {
+      const elapsed = Math.floor((performance.now() - this.recordStartedAt) / 1000);
+      this.recordSeconds.set(Math.min(elapsed, MAX_RECORD_SECONDS));
+      if (elapsed >= MAX_RECORD_SECONDS && this.micState() === 'listening') {
+        this.stopListening(false);
+      }
+    }, 250);
+  }
+
+  /** Only the clock — the VAD interval belongs to the analyser and is cleared in `stopWave`. */
+  private stopClocks(): void {
+    if (this.clockTimer) {
+      clearInterval(this.clockTimer);
+      this.clockTimer = null;
+    }
+  }
+
+  /**
+   * One AnalyserNode drives both the waveform (rAF, skipped under reduced motion)
+   * and silence detection (interval, always on) for server recordings.
+   */
+  private startAudioMonitor(stream: MediaStream): void {
+    this.stopWave();
+    if (typeof AudioContext === 'undefined') {
+      this.waveBars.set(Array.from({ length: 24 }, () => 0.35));
+      return;
+    }
+    try {
+      const context = new AudioContext();
+      const source = context.createMediaStreamSource(stream);
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+      this.audioContext = context;
+
+      const waveData = new Uint8Array(analyser.frequencyBinCount);
+      const timeData = new Uint8Array(analyser.fftSize);
+      this.heardSpeech = false;
+      this.lastSpeechAt = performance.now();
+
+      this.vadTimer = setInterval(() => {
+        analyser.getByteTimeDomainData(timeData);
+        let sum = 0;
+        for (let i = 0; i < timeData.length; i += 1) {
+          const v = (timeData[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / timeData.length);
+        const now = performance.now();
+        if (rms >= SPEECH_RMS) {
+          this.heardSpeech = true;
+          this.lastSpeechAt = now;
+        } else if (rms > SILENCE_RMS) {
+          this.lastSpeechAt = now;
+        }
+        const longEnough = now - this.recordStartedAt >= MIN_RECORD_MS;
+        if (this.heardSpeech && longEnough && now - this.lastSpeechAt >= SILENCE_MS) {
+          if (this.micState() === 'listening') {
+            this.stopListening(false);
+          }
+        }
+      }, 100);
+
+      if (preferReducedMotion()) {
+        this.waveBars.set(Array.from({ length: 24 }, () => 0.35));
+        return;
+      }
+      const tick = (): void => {
+        analyser.getByteFrequencyData(waveData);
+        const step = Math.max(1, Math.floor(waveData.length / 24));
+        this.waveBars.set(Array.from({ length: 24 }, (_, index) => (waveData[index * step] ?? 0) / 255));
+        this.waveFrame = requestAnimationFrame(tick);
+      };
+      this.waveFrame = requestAnimationFrame(tick);
+    } catch {
+      this.startCssWave();
+    }
+  }
+
+  private startCssWave(): void {
+    this.stopWave();
+    if (preferReducedMotion()) {
+      this.waveBars.set(Array.from({ length: 24 }, () => 0.35));
+      return;
+    }
+    const tick = (time: number): void => {
+      this.waveBars.set(
+        Array.from({ length: 24 }, (_, index) => 0.2 + 0.55 * Math.abs(Math.sin(time / 180 + index / 3))),
+      );
+      this.waveFrame = requestAnimationFrame(tick);
+    };
+    this.waveFrame = requestAnimationFrame(tick);
+  }
+
+  private stopWave(): void {
+    if (this.waveFrame) {
+      cancelAnimationFrame(this.waveFrame);
+      this.waveFrame = 0;
+    }
+    if (this.vadTimer) {
+      clearInterval(this.vadTimer);
+      this.vadTimer = null;
+    }
+    void this.audioContext?.close().catch(() => undefined);
+    this.audioContext = null;
+    this.waveBars.set(Array.from({ length: 24 }, () => 0.2));
+  }
+
+  private scrollTranscript(force = false): void {
+    const el = this.transcript()?.nativeElement;
+    if (!el || (!force && !this.stickToBottom)) {
+      return;
+    }
+    this.programmaticScroll = true;
+    el.scrollTop = el.scrollHeight;
+    this.stickToBottom = true;
+    this.showJump.set(false);
+    requestAnimationFrame(() => {
+      this.programmaticScroll = false;
+    });
+  }
+}

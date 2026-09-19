@@ -48,6 +48,13 @@ def main() -> int:
     require_header(headers, "Cross-Origin-Embedder-Policy", "credentialless")
     print("OK model cache + isolation headers")
 
+    # ORT loads its glue via dynamic import(); a non-JS MIME type breaks every YOLO session.
+    status, headers, _ = fetch("/ort/ort-wasm-simd-threaded.mjs", method="HEAD")
+    assert status == 200, status
+    require_header(headers, "Content-Type", "javascript")
+    require_header(headers, "Cache-Control", "max-age")
+    print("OK ORT .mjs served as JavaScript")
+
     got_429 = False
     for i in range(8):
         payload = json.dumps({"question": f"hardening probe {uuid.uuid4()} {i}"}).encode()

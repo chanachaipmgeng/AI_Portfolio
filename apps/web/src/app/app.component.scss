@@ -435,8 +435,11 @@
   z-index: 45;
   max-width: min(16.5rem, calc(100vw - 2rem));
   padding: 0.75rem 1rem;
+  border: 0;
   background: var(--brand);
   color: var(--on-brand);
+  font: inherit;
+  cursor: pointer;
   text-decoration: none;
   font-size: 0.82rem;
   font-weight: 600;

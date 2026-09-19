@@ -106,6 +106,20 @@
             <dt>{{ 'vision.backend' | translate:locale.locale() }}</dt>
             <dd>{{ backend() }}</dd>
           </div>
+          @if (gpuFallback(); as gpu) {
+            <div>
+              <dt>{{ 'vision.gpu' | translate:locale.locale() }}</dt>
+              <dd [class.meters__warn]="gpu !== 'none'">{{
+                gpu === 'none'
+                  ? ('vision.gpuWebgpu' | translate:locale.locale())
+                  : gpu === 'no-navigator-gpu'
+                    ? ('vision.gpuNoApi' | translate:locale.locale())
+                    : gpu === 'session-failed'
+                      ? ('vision.gpuFailed' | translate:locale.locale())
+                      : ('vision.gpuNotRequested' | translate:locale.locale())
+              }}</dd>
+            </div>
+          }
           <div>
             <dt>{{ 'vision.uiFps' | translate:locale.locale() }}</dt>
             <dd>{{ fps() }}</dd>

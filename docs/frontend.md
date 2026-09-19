@@ -11,9 +11,9 @@ App root: `apps/web/`.
 | `/` | `features/home` | Featured work only (`featured=true`); profile teaser links to `/profile`; covers use `coverImageUrl`; optional `previewVideoUrl` muted hover loop |
 | `/work` | `features/work` | Full work index — sticky filter rail (desktop) / collapsible Filters (mobile); search + category / skill / tool-group chips (skills preview + show more); active filter strip; deep links via `?skill=&category=` |
 | `/work/:slug` | `features/case-studies` | Cover/gallery hero + meta row + Six-Beat + JSON-LD; evidence may be `/media/...` |
-| `/profile` | `features/profile` | Seeded headshot (`/assets/avatar-chanachai.jpg`) or CMS avatar; stats; about; languages; SVG skill radar + skill matrix; experience / education / certs (optional `evidenceUrl` proof links) |
-| `/graph` | `features/graph-workspace` | ECharts 2D `graph`; server `x`/`y` spread wide for readable labels; Lengthen-edges force; search / filters / inspector |
-| `/chat` | `features/chat` | SSE GraphRAG client (Voice + Speak TTS + thumbs) |
+| `/profile` | `features/profile` | Seeded headshot (`/assets/avatar-chanachai.jpg`) or CMS avatar; stats; about; languages; SVG skill radar + skill matrix; experience / education / certs (optional `evidenceUrl` proof links). Sticky section sub-nav (`appScrollSpy` → `.profile-subnav`), timeline monogram badges (`logoUrl` optional), radar tooltip (`radar__tip`) |
+| `/graph` | `features/graph-workspace` | ECharts 2D `graph`; server `x`/`y`; Lengthen-edges force; search / filters / inspector; mini-map, selected-node pulse, neighbor list, Ask AI |
+| `/chat` | `features/chat` | SSE GraphRAG client (Voice + Speak TTS + thumbs); `chat-panel.component` is reused by the shell Ask dock |
 | `/vision` | `features/vision` | On-device YOLOv8 detect/pose + face-api Face enroll/match (IndexedDB) |
 | `/admin/login` | `features/admin` | JWT login |
 | `/admin` | `features/admin` | CMS hub — counts + sync status |
@@ -24,13 +24,13 @@ App root: `apps/web/`.
 | `/admin/profile` | `features/admin` | Profile / avatar + resume URL / availability / years / languages / experience / education / certs (`evidenceUrl`) |
 | `/resume.html` | `public/resume.html` | Print/PDF resume — hydrates from `GET /profile` + projects (static competencies) |
 
-Lazy-loaded feature chunks keep the initial bundle small (~486 KB raw / **~100 KB estimated gzip** initial JS+CSS — under the Frontend Blueprint &lt;150 KB compressed target). Theme tokens support **light / dark** (`ThemeService`, `data-theme`, persist `ai-portfolio-theme`) plus high-contrast. Shared layout tokens in `styles.scss`: `--page-max` (72rem), `--page-max-narrow` (48rem chat/case), `--page-max-profile` (64rem), `--page-gutter`, `--danger`, plus `.page-shell` / `--narrow` / `--profile`. Admin uses a sidebar **control-room** shell (GraphRAG motif) with shared rail navigation — **public header/footer/Ask FAB are hidden** on `/admin/**`. Router uses `withComponentInputBinding` + `withViewTransitions` (skipped when `prefers-reduced-motion`).
+Lazy-loaded feature chunks keep the initial bundle small (~486 KB raw / **~100 KB estimated gzip** initial JS+CSS — under the Frontend Blueprint &lt;150 KB compressed target). Theme preference is **System / Light / Dark** (`ThemeService.preference` + `cycle()`; resolved `data-theme` is `light` or `dark`; `data-theme-preference` stores the choice; persist `ai-portfolio-theme`) plus high-contrast. Shared layout tokens in `styles.scss`: `--page-max` (72rem), `--page-max-narrow` (48rem chat/case), `--page-max-profile` (64rem), `--page-gutter`, `--danger`, plus `.page-shell` / `--narrow` / `--profile`. Admin uses a sidebar **control-room** shell (GraphRAG motif) with shared rail navigation — **public header/footer/Ask FAB are hidden** on `/admin/**`. Router uses `withComponentInputBinding` + `withViewTransitions` (skipped when `prefers-reduced-motion`).
 
 ### Icons + signature motion
 
 - Icons: **`@lucide/angular`** (standalone / signal / zoneless). Import per-icon components from `shared/icons.ts` surface sets (`SHELL_ICONS`, `HOME_ICONS`, `CHAT_ICONS`, …). Template: `<svg lucideMic [size]="16" aria-hidden="true"></svg>` beside visible labels — never replace accessible names that Playwright asserts.
 - Motion primitives in `shared/`: `appReveal` (IntersectionObserver once), `appCountUp`, `appSpotlight`, `appMagnetic`, plus `app-constellation` canvas behind the home hero. All respect `prefers-reduced-motion` and high-contrast (`data-contrast="high"` disables constellation / spotlight / scroll-progress).
-- Global CSS in `styles.scss`: `.reveal` / `.is-revealed`, spotlight overlay, sticky-header scroll-progress (`@supports (animation-timeline: scroll())`), mic listening pulse.
+- Global CSS in `styles.scss`: `.reveal` / `.is-revealed`, spotlight overlay, sticky-header scroll-progress (`@supports (animation-timeline: scroll())`), mic listening pulse. Scroll-driven `.sda-rise` / `.sda-grow` run only inside `@supports (animation-timeline: view())` and `prefers-reduced-motion: no-preference` (transform only — they do not fight `.reveal` opacity).
 
 ### Public nav IA
 
@@ -38,7 +38,7 @@ Primary header links: **Work · Profile · Chat · Graph**. **More** disclosure 
 
 ### Locale (EN / TH)
 
-Public chrome (and Admin CMS chrome + runtime status/errors) is bilingual via `LocaleService` + `assets/i18n/{en,th}.json` (header **EN | TH** toggle; persists `ai_portfolio_locale`). CMS project body text stays English; public home/profile may apply lite `profile.i18n.th` overlays (incl. Thai display `name`). Chat POSTs `locale` and optional multi-turn `history` with the stream request; Speak TTS uses `en-US` / `th-TH`. Voice prefers Gemini STT (`GET /chat/stt` + `POST /chat/transcribe` when `GOOGLE_API_KEY` is set), else Whisper (`OPENAI_API_KEY`), else browser Web Speech; a successful transcript auto-sends Ask. Chat empty state shows locale-specific suggested prompt chips that auto-Ask; post-answer follow-ups come from SSE `suggestions`. Semantic cache entries are keyed by question embedding **and** `locale` (skipped when `history` is non-empty) and invalidated on successful project sync. **Noto Sans Thai** loads on demand when locale is `th` (keeps EN first paint lighter).
+Public chrome (and Admin CMS chrome + runtime status/errors) is bilingual via `LocaleService` + `assets/i18n/{en,th}.json` (header **EN | TH** toggle; persists `ai_portfolio_locale`). CMS project body text stays English; public home/profile may apply lite `profile.i18n.th` overlays (incl. Thai display `name`). Chat POSTs `locale` and optional multi-turn `history` with the stream request; Speak TTS uses `en-US` / `th-TH`. Voice prefers Gemini STT (`GET /chat/stt` + `POST /chat/transcribe` when `GOOGLE_API_KEY` is set), else Whisper (`OPENAI_API_KEY`), else browser Web Speech; a successful transcript fills the composer and, with auto-send on, sends after a 2 s review countdown. Chat empty state shows locale-specific suggested prompt chips that auto-Ask; post-answer follow-ups come from SSE `suggestions`. Semantic cache entries are keyed by question embedding **and** `locale` (skipped when `history` is non-empty) and invalidated on successful project sync. **Noto Sans Thai** loads on demand when locale is `th` (keeps EN first paint lighter).
 
 ### Admin CMS notes
 
@@ -60,7 +60,7 @@ IA adapted from the Front-End R&D Lead UI blueprint — **without** dark cyan/In
 4. Featured work Z-pattern (CMS projects marked `featured`) + **See all work** link to `/work`
 5. Profile teaser (years, projects, location) → `/profile`
 6. Ask AI panel → GraphRAG `/chat`
-7. Fixed Ask AI launcher (bottom-right) on public pages; hidden on `/chat`, `/graph`, and `/admin`. On viewports ≤719px it collapses to an icon after 200px of scroll, and it hides while the site footer is in view.
+7. Fixed Ask AI launcher (bottom-right `<button>`) on public pages opens the **Ask dock** — a non-modal right-hand drawer (`shared/ask-dock.component`, `role="dialog"` `aria-modal="false"`, `@defer (when dockOpen())`, width `min(27rem, 100vw)`) hosting `<app-chat-panel variant="dock">`. Escape closes and focus returns to the launcher; the launcher hides while the dock is open; the dock closes on navigation to `/chat`, `/graph`, or `/admin/**`. On `/work/:slug` the case study registers `ChatSessionService.setPageContext` so the dock header shows “Reading: {title}” and the empty state offers a “Tell me about {title}” chip (`chat.contextPrompt`). The launcher is hidden on `/chat`, `/graph`, and `/admin/**`, and while the site footer is in view. On viewports ≤719px a bottom tab bar (Work · Profile · Chat · Graph) replaces the launcher and the dock is `display: none` (the button stays in the DOM, `display: none`).
 
 Visual language stays Fraunces + Sora; dark/light via theme tokens (`--surface`, `--ink`, `--danger`, …). SVG assets under `/assets` use a short cache + `?v=` rev bump so encode fixes are not stuck behind `immutable`.
 
@@ -85,49 +85,58 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 - Rendered with **ECharts 2D** (`graph`, UMD via `/vendor/echarts.min.js` — do not import `echarts-gl`): server ForceAtlas2 `x`/`y` normalized to a wide span so edges stay long and labels remain readable; optional force burst (**Lengthen edges** / Spread) with `edgeLength: [140, 280]`
 - Node **size** ← `degreeCentrality`; colors by type (default) or Leiden; labels on by default with overlap hiding
 - UX: HUD on the viewport (search / type chips / view tools), inspector rail for selection + project jump
+- **Mini-map** (`.graph__minimap`, hidden &lt;720px): dots from server `x`/`y` colored by `colorMode`, viewport rect from `chart.convertFromPixel`. Updates on `graphRoam` and after `renderOption` / zoom / fit (rAF, with a dirty flag so a later frame is not dropped). Click → `setOption({ series: [{ center }] })`
+- **Selected-node pulse** (`.graph__pulse`): `chart.convertToPixel` on the same update path; 1.6s ring; static ring under `prefers-reduced-motion`
+- **Inspector:** neighbors from `collectNeighbors` as `focusNode` buttons (max 8 + “+N”); **Ask AI** → `/chat?q=` (`graph.askAboutQ`). Below 960px, when a node is selected, the card is a bottom sheet (`.graph__card--sheet`, close = `clearSelectionPublic`)
+- **Jump to project** card is `@defer (on viewport)` with a placeholder that still exposes the heading so smoke tests can find it
 - **Click a Project node** (or a project in the rail) with `slug` → navigate to `/work/{slug}`
 - Respects `prefers-reduced-motion`; chart bootstrap errors are separated from API load failures
-- Profile skill radar stays lightweight SVG (`app-skill-radar`) — do **not** use ECharts there
+- Profile skill radar stays lightweight SVG (`app-skill-radar`) — do **not** use ECharts there. Hover/focus a vertex for `radar__tip` (`profile.radarTip`)
 
 ## Chat UI
 
 - `POST /api/v1/chat/stream` via `fetch` + `ReadableStream` (not `EventSource`); body includes `locale` plus optional multi-turn `history` (last 6 turns)
 - Angular Signals for transcript / streaming / errors; the transcript scrolls inside the viewport and the composer stays pinned. Auto-scroll follows new tokens unless the reader has scrolled up (a “Jump to latest” control returns). Early SSE `status` shows “Checking cache…” / “Searching the graph…” with typing dots before tokens
 - User and assistant bubbles are visually distinct; assistant turns include Copy. Assistant bubbles render a **safe markdown subset** (bold/lists/code/links); Stop aborts the in-flight stream (`AbortController`)
-- Citation chips: hover or keyboard focus shows a preview tooltip (`snippet` + kind/channel/score); chips that match labels cited in the answer are highlighted; Project sources with `slug` link to `/work/{slug}`. Inline `(Project: …)` / `(Skill: …)` mentions become superscript `[n]` markers that highlight and focus the matching chip (client-side only)
-- Export downloads the transcript as Markdown. While the mic is listening, a waveform (Web Audio) or static bars (reduced motion / Web Speech) shows in the composer
+- Citation chips: hover or keyboard focus shows a preview tooltip (`snippet` + kind/channel/score); chips that match labels cited in the answer are highlighted (`source--cited` / `source--active`); Project sources with `slug` link to `/work/{slug}`. After HTML escape, `renderSafeMarkdown(raw, sources)` turns `\((Project\|Skill\|Person\|Technology\|โปรเจกต์\|ทักษะ): …\)` into `<sup class="cite" data-source="{id}">[n]</sup>` (n = index in `message.sources`). Bubble `(mouseover)` / `(focusin)` set `previewSourceId`; click focuses `#cite-chip-{id}`. Client-side only — the prompt is unchanged
+- **Export** (`chat.exportMarkdown`, shown when `messages().length`) downloads `# Chat — {date}` + `**Q:**` / `**A:**` + sources as `ai-portfolio-chat-{yyyymmdd}.md` and toasts `chat.exported`
+- While the mic is listening, 24 bars (`.voice-wave`) come from `AudioContext` + `AnalyserNode` on the server-STT `mediaStream` (closed in `stopMediaTracks`). Web Speech (no stream) uses CSS pulsing bars. `prefers-reduced-motion` shows static bars. The same `AnalyserNode` drives **silence detection** (time-domain RMS, 100 ms interval, always on): after speech is heard, ~1.4 s of silence ends the recording; a **45 s hard cap** (`MAX_RECORD_SECONDS`) and a `0:07 / 0:45` clock (`.rec-clock`) sit beside the wave
+- The chat UI lives in `features/chat/chat-panel.component` (`variant` `page` | `dock`); the thread itself (`messages`, `question`, `ask()`, Stop, feedback, Export) is in `core/chat-session.service.ts` so `/chat` and the shell Ask dock share one conversation
 - Theme preference is System / Light / Dark (`ThemeService.cycle`); the shell button shows the current state
 - Suggested prompt chips (locale-aware) and post-answer **follow-up** chips (SSE `suggestions`, sanitized so truncated JSON is dropped) fill the composer **and** auto-Ask
-- Voice button: prefers Gemini (or Whisper) via `MediaRecorder` → `POST /api/v1/chat/transcribe` when configured; otherwise `SpeechRecognition` / `webkitSpeechRecognition`; successful transcript **auto-Ask**s GraphRAG; lang/`locale` follows UI; Permissions-Policy allows `microphone=(self)`
+- Voice button (icon-only, fixed footprint, `Ctrl/⌘+M`): prefers Gemini (or Whisper) via `MediaRecorder` → `POST /api/v1/chat/transcribe` when configured; otherwise `SpeechRecognition` / `webkitSpeechRecognition`. A **speech-language** chip group (`Auto` = UI locale · `TH` · `EN`, persisted `ai_portfolio_stt_lang`) sets the `locale` form field / `recognition.lang`. The transcript is placed in the textarea; with **auto-send** on (`ai_portfolio_voice_autosend`, default on) a 2 s review countdown (`chat.reviewCountdown`, Ask reads `chat.sendNow`) runs — typing or “Edit instead” cancels it; off = the box is focused for manual send. Failed / 429 transcriptions keep the last blob and offer **Retry transcription** without re-recording. A `.voice-steps` stepper (Transcribe → Search → Answer) tracks the voice-initiated turn. Permissions-Policy allows `microphone=(self)`
 - `/chat?q=` prefills the composer and auto-asks once, then the query param is removed (`replaceUrl`)
 - Speak / Stop: browser `speechSynthesis` after an assistant turn completes (client-only TTS; lang follows UI locale)
 - Thumbs feedback → admin can **Apply feedback policy** to soft-reweight retrieval (not training)
 - Surfaces rate-limit errors (429) in the assistant bubble (does not yank it), cache-hit badge, and readable SSE failures
 
-Public shell: hamburger under ~720px opens an overlay drawer (backdrop, `inert` on main/footer, focus-trap, Escape). At ≤719px a bottom tab bar (Work · Profile · Chat · Graph) replaces the Ask FAB and reserves bottom padding; the desktop Ask FAB stays hidden on `/chat`, `/graph`, and `/admin/**` and hides while the footer is in view. Ctrl/Cmd+K (and a desktop search button) opens a command palette for pages, case studies, theme/locale/contrast, and “Ask AI”. Theme cycles System → Light → Dark. Toasts sit above the tab bar. Home hero has an Ask field that navigates to `/chat?q=`, a kinetic headline, and a diagram link to `/graph`; the post-hero hub is a 5-tile bento (`home.hubAria` unchanged). Case studies show a sticky “On this page” rail (chip bar on small screens), reading progress, Copy link, Ask AI, and previous/next cards. `/work` has Grid/List (persisted) and view transitions on filter/sort. Architecture SVGs use `.diagram-frame` (`object-fit: contain`, inverted on dark theme, unchanged in high contrast). `/work` shows a result count and Recent / Impact sort; cards without a cover use a category placeholder. Evidence and hero gallery images share a lightbox (Escape / close). Shared `.page-shell` keeps gutters aligned with the header (`72rem`). Profile has a sticky section sub-nav (scroll-spy). Graph canvas has a mini-map, a selected-node pulse, neighbor chips, and Ask AI (`/chat?q=`). Heavy widgets use `@defer`; same-origin images use `NgOptimizedImage`. Scroll-driven `.sda-rise` / `.sda-grow` run only when `animation-timeline: view()` is supported and motion is not reduced.
+Public shell: hamburger under ~720px opens an overlay drawer (backdrop, `inert` on main/footer, focus-trap, Escape). At ≤719px a bottom tab bar (Work · Profile · Chat · Graph) replaces the Ask FAB and reserves bottom padding; the desktop Ask launcher opens the Ask dock (drawer, shared thread with `/chat`), stays hidden on `/chat`, `/graph`, and `/admin/**` and hides while the footer is in view. Ctrl/Cmd+K (and a desktop search button) opens a command palette for pages, case studies, theme/locale/contrast, and “Ask AI”. Theme cycles System → Light → Dark (`nav.themeSystem` / `themeLight` / `themeDark`; `aria-label` `nav.themeGroup`). Toasts sit above the tab bar. Home hero has an Ask field that navigates to `/chat?q=`, a kinetic headline, and a diagram link to `/graph`; the post-hero hub is a 5-tile bento (`home.hubAria` unchanged). Case studies show a sticky “On this page” rail (chip bar on small screens), reading progress, Copy link, Ask AI, and previous/next cards. `/work` has Grid/List (persisted) and view transitions on filter/sort. Architecture SVGs use `.diagram-frame` (`object-fit: contain`, inverted on dark theme, unchanged in high contrast). Evidence and hero gallery images share a lightbox (Escape / close). Shared `.page-shell` keeps gutters aligned with the header (`72rem`). Graph, profile, chat markers, and performance notes are in the sections above.
 
 ## Edge vision playground
 
 | Piece | Path |
 |---|---|
-| Page | `features/vision/vision.page.*` |
-| Worker | `features/vision/yolo.worker.ts` |
-| Session | `features/vision/yolo-session.ts` (WebGPU → WASM; `numThreads` gated on isolation) |
-| Pre/post | `features/vision/yolo-core.ts` (detect NMS + pose COCO-17) |
+| Page | `features/vision/vision.page.*` (`cameraErrorKey` maps `getUserMedia` DOMExceptions → `vision.cam*`) |
+| Config | `features/vision/vision.config.ts` — input size, score / IoU / keypoint / face thresholds, face cadence, dispose timeout |
+| Worker | `features/vision/yolo.worker.ts` (`init` with a model list, `infer` / `inferSab` per task, `dispose` → `disposed`) |
+| Session | `features/vision/yolo-session.ts` (WebGPU → WASM with a `gpuFallback` reason; `dispose()` releases ORT; `numThreads` gated on isolation) |
+| Pre/post | `features/vision/yolo-core.ts` (letterbox, `nms`, detect + pose COCO-17 parsers — Karma specs in `yolo-core.spec.ts`) |
 | Face | `features/vision/face-session.ts` + `face-gallery.ts` (face-api.js + IndexedDB) |
 
-UI FPS sparkline (~60 samples) sits beside numeric meters to show Proxy Worker vs main-thread smoothness. Meters also show COOP/COEP isolation and SAB path on/off. On narrow viewports meters sit in a **Details** disclosure; desktop keeps the full metrics column.
+UI FPS sparkline (~60 samples) sits beside numeric meters to show Proxy Worker vs main-thread smoothness; under `prefers-reduced-motion` the numeric FPS still updates but the trend line is not redrawn. Meters also show the **GPU** line (WebGPU, or why it fell back to WASM), COOP/COEP isolation, and SAB path on/off. On narrow viewports meters sit in a **Details** disclosure; desktop keeps the full metrics column.
 
 Behavior:
 
 - Camera frames stay in the browser
-- Overlay modes: bounding boxes, skeleton/keypoints (`yolov8n-pose`), both, or **Face** (local enroll/match)
-- Adaptive frame drop while inference is busy
+- Overlay modes: bounding boxes, skeleton/keypoints (`yolov8n-pose`), **both** (two sessions — detect and pose alternate per inference, each refreshing its own layer), or **Face** (local enroll/match)
+- Adaptive frame drop while inference is busy; Face runs on the main thread capped at `faceMinIntervalMs`
 - Concurrency switch: **Web Worker** vs **main thread** (intentional jank demo; ignored in Face mode)
 - When `crossOriginIsolated`, worker mode prefers a **SharedArrayBuffer** RGBA ring (ImageBitmap fallback)
+- Stop and engine swap ask the worker to `dispose` ORT sessions (bounded wait) before `terminate`; main-thread sessions are released too — repeated Start/Stop does not grow the WASM heap
+- Errors are typed copy, not raw exceptions: `vision.camDenied` / `camNotFound` / `camBusy` / `camInsecure` / `camGeneric`, `modelLoadFailed`, `inferFailed`
 - Assets: `/models/yolov8n.onnx`, `/models/yolov8n-pose.onnx`, `/models/face-api/*`, `/ort/*.wasm`
 
-Requires COOP/COEP (Compose site). Local `ng serve` alone is not cross-origin isolated.
+Requires COOP/COEP (Compose site). Local `ng serve` alone is not cross-origin isolated. Nginx must serve `/ort/*.mjs` as `application/javascript` (ORT loads it with a dynamic `import()`); `scripts/verify_hardening.py` checks this.
 
 ### Asset scripts
 
@@ -158,6 +167,10 @@ Shipped mitigations:
 - `prefers-reduced-motion` disables decorative animations / view transitions
 - Hashed static assets cached 7 days at Nginx
 - Vision ORT/models stay on `/vision` lazy routes (not initial bundle)
+- `@defer`: home `app-constellation` on idle; profile `app-skill-radar`, work `app-project-gallery`, and the graph Jump-to-project card on viewport (placeholders keep the previous empty state / heading)
+- `NgOptimizedImage` (`ngSrc`, `priority` on the hero diagram, `sizes` on gallery) with a same-origin `IMAGE_LOADER` passthrough in `app.config.ts` (`config.src`)
+- `content-visibility: auto; contain-intrinsic-size: auto 40rem` on home `.section` (not the hero/hub) and profile sections
+- Home and graph page SCSS may exceed the 8 kB style budget; those warnings are accepted
 
 ## Local develop
 
@@ -179,7 +192,7 @@ Master index: [testing.md](./testing.md)
 | Case | How | Pass when |
 |---|---|---|
 | Public pages reachable | Manual / browser | `/`, `/work/:slug`, `/graph`, `/chat`, `/vision` load |
-| Graph empty | Manual + API empty payload | Empty state; no Sigma crash |
+| Graph empty | Manual + API empty payload | Empty state; chart does not throw |
 | Chat errors | Manual after 429 | Friendly rate-limit copy |
 | Vision assets | `verify_hardening.py` | `/models/yolov8n.onnx` (+ pose) 200 + COEP |
 
@@ -199,7 +212,7 @@ Master index: [testing.md](./testing.md)
 
 | Pri | Item | Done when |
 |---|---|---|
-| P0 | Graph empty / loading states | Done — empty copy when 0 nodes; Sigma skipped |
+| P0 | Graph empty / loading states | Done — empty copy when 0 nodes (ECharts 2D; no sigma.js) |
 | P0 | Chat error UX | Done — readable 429 / SSE / HTTP errors |
 | P1 | Admin sync clarity | Done — notice + PENDING hint + Retrying state |
 | P2 | Playwright e2e | Done — smoke (contrast / graph Lengthen edges / SAB meters), chat, admin-flow, **admin-media** upload, vision isolation (`e2e/`) |

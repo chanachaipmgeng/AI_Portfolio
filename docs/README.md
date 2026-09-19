@@ -1,6 +1,6 @@
 # Documentation index
 
-Current system docs for **AI_Portfolio** (Phases 1–8 + polish: micro / deferred / EN–TH / UX + GraphRAG).
+Current system docs for **AI_Portfolio** (Phases 1–8 + polish, including UX Waves 2–3). Next work: [improvement-plan.md](./improvement-plan.md).
 
 | Document | Audience | Contents |
 |---|---|---|
@@ -15,6 +15,7 @@ Current system docs for **AI_Portfolio** (Phases 1–8 + polish: micro / deferre
 | [qa-punch-list.md](./qa-punch-list.md) | QA | Latest Compose rebuild findings / open adjustments |
 | [test-report/index.html](./test-report/index.html) | QA | Browser screenshot tour (regenerate: `e2e` → `npm run test:report`) |
 | [roadmap.md](./roadmap.md) | Planning | Phase history (1–8) + polish waves |
+| [improvement-plan.md](./improvement-plan.md) | Planning | Sprints 0–2 done (docs, chat correctness, vision correctness); 3–5 queued; Sprint 6 voice persona planned |
 | [blueprint-alignment.md](./blueprint-alignment.md) | Reviewers | Vision-doc vs shipped stack (keep / skip / polish) |
 | [../AGENTS.md](../AGENTS.md) | Agents | Repo map + conventions for Cursor |
 | [../contracts/openapi.yaml](../contracts/openapi.yaml) | Contract | OpenAPI 3.1 source of truth |

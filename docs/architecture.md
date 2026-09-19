@@ -19,7 +19,7 @@ Enterprise-grade interactive portfolio that serves three goals:
 |---|---|
 | Source of truth | PostgreSQL (ACID) |
 | Derived graph | Neo4j, synced eventually via FastAPI `BackgroundTasks` |
-| Cache / rate limit | Redis (semantic cache list + sliding-window chat limit) |
+| Cache / rate limit | Redis (semantic cache list + fixed-window chat and STT limits) |
 | Media files | Docker volume `media_data` (no S3); Nginx serves `/media/` |
 | Profile CMS | Singleton `profile_settings` row; public `GET /profile` |
 | Embeddings | `auto`: Google `gemini-embedding-001` (768-d via `outputDimensionality`) when `GOOGLE_API_KEY` set, else local hashing (64-d) |
@@ -118,8 +118,10 @@ See [frontend.md](./frontend.md) for detail.
 
 | Route | Responsibility |
 |---|---|
-| `/` | Brand hero + selected work (profile API + cover images) |
+| `/` | Brand hero + featured work (profile API + cover images) |
+| `/work` | Filterable work index |
 | `/work/:slug` | Six-Beat case study |
+| `/profile` | Person page (sub-nav, radar, timeline) |
 | `/graph` | Knowledge graph workspace |
 | `/chat` | GraphRAG SSE client |
 | `/vision` | Edge YOLO playground |
@@ -161,7 +163,7 @@ API startup re-syncs **PENDING/FAILED** projects then `recompute_graph_metrics()
 
 ### Cost & safety controls
 
-- Redis sliding window: **5 / min / IP** on chat (+ Nginx zone)
+- Redis fixed window: **5 / min / IP** on chat, **10 / min / IP** on STT (`STT_RATE_LIMIT_PER_MINUTE`), plus Nginx zones
 - Semantic cache: cosine ≥ **0.92** over last 100 entries (24h TTL)
 - Nginx: chat / auth / api rate zones, connection limit, COOP/COEP + security headers, `client_max_body_size 22m`  
   Details: [security.md](./security.md), [runbook.md](./runbook.md)
@@ -260,3 +262,10 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 - **Context:** Portfolio owner and Thai recruiters need Thai chrome and chat replies without duplicating CMS content.
 - **Decision:** Runtime `LocaleService` + static `assets/i18n/{en,th}.json`; header EN|TH toggle; `ChatRequest.locale` steers Gemini via `systemInstruction` (professional Thai/EN policy, GraphRAG-only, keep technical terms in English) and client Voice/TTS (`en-US`/`th-TH`). When `locale=th`, hybrid WRRF biases dense retrieval (multilingual embeddings) over sparse whitespace matching. Admin CMS **chrome** follows the same locale. Profile/project body SoT stays English, with optional lite Thai overlay via `profile.i18n.th`. Reply policy lives in FastAPI `generator.py` (raw Gemini HTTP) — not Genkit. Voice prefers Gemini multimodal STT (`GOOGLE_API_KEY`) then Whisper, then Web Speech; transcript always feeds the normal GraphRAG Ask path (no audio→answer bypass). Chat SSE emits early `status` (`looking_cache` / `retrieving`) for perceived latency; default model `gemini-flash-latest`.
 - **Consequences:** No bilingual DB columns for projects; full CMS bilingual schema remains a separate wave. PyThaiNLP / Neo4j full-text not required while CMS text stays English.
+
+### ADR-014: Progressive enhancement and theme preference
+
+- **Status:** Accepted
+- **Context:** Motion, images, and color should stay usable when the browser lacks view timelines, the user asks for reduced motion, or the OS theme changes.
+- **Decision:** Theme preference is System / Light / Dark (`ThemeService.preference`; resolved `data-theme` is only `light` or `dark`; `data-theme-preference` stores the choice). Scroll-driven `.sda-rise` / `.sda-grow` run only under `@supports (animation-timeline: view())` and `prefers-reduced-motion: no-preference`. Heavy widgets use `@defer`; same-origin images use `NgOptimizedImage` with a passthrough `IMAGE_LOADER`. Every animation no-ops under reduced motion; high contrast disables decorative filters.
+- **Consequences:** No new animation library. Older browsers keep the IntersectionObserver reveal. Graph chart colors read the resolved theme, not the preference.

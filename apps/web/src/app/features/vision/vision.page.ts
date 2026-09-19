@@ -12,6 +12,8 @@ import { FormsModule } from '@angular/forms';
 import { LocaleService } from '../../core/locale.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { VISION_ICONS } from '../../shared/icons';
+import { preferReducedMotion } from '../../shared/motion';
+import { VISION_CONFIG } from './vision.config';
 import {
   clearFaceGallery,
   deleteFaceGalleryEntry,
@@ -26,13 +28,35 @@ import {
   matchDescriptor,
 } from './face-session';
 import { Detection, OrtBackend, POSE_EDGES, PoseDetection } from './yolo-core';
-import { YoloSession, YoloTask } from './yolo-session';
-import type { WorkerInMessage, WorkerOutMessage } from './yolo.worker';
+import { GpuFallback, YoloSession, YoloTask } from './yolo-session';
+import type { WorkerInMessage, WorkerModel, WorkerOutMessage } from './yolo.worker';
 
 type ConcurrencyMode = 'worker' | 'main';
 type OverlayMode = 'detect' | 'pose' | 'both' | 'face';
 
 const HEADER_INTS = 2;
+
+/** Map a getUserMedia failure to a `vision.*` copy key instead of a raw DOMException string. */
+export function cameraErrorKey(err: unknown): string {
+  const name = err instanceof DOMException ? err.name : '';
+  switch (name) {
+    case 'NotAllowedError':
+    case 'PermissionDeniedError':
+      return 'vision.camDenied';
+    case 'NotFoundError':
+    case 'DevicesNotFoundError':
+    case 'OverconstrainedError':
+      return 'vision.camNotFound';
+    case 'NotReadableError':
+    case 'TrackStartError':
+    case 'AbortError':
+      return 'vision.camBusy';
+    case 'SecurityError':
+      return 'vision.camInsecure';
+    default:
+      return 'vision.camGeneric';
+  }
+}
 
 @Component({
   selector: 'app-vision-page',
@@ -52,6 +76,8 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   readonly running = signal(false);
   readonly busy = signal(false);
   readonly backend = signal<OrtBackend | 'face-api' | 'starting' | 'idle'>('idle');
+  /** WebGPU outcome for the current YOLO engine; `null` for face / idle. */
+  readonly gpuFallback = signal<GpuFallback | null>(null);
   readonly fps = signal(0);
   readonly inferMs = signal(0);
   readonly dropped = signal(0);
@@ -67,7 +93,10 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   readonly faceBusy = signal(false);
 
   private worker: Worker | null = null;
-  private mainSession: YoloSession | null = null;
+  private readonly mainSessions = new Map<YoloTask, YoloSession>();
+  /** “Both” alternates detect / pose per inference. */
+  private nextTask: YoloTask = 'detect';
+  private lastFaceAt = 0;
   private raf = 0;
   private requestId = 0;
   private stream: MediaStream | null = null;
@@ -99,15 +128,28 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     this.error.set(null);
     try {
       const facing = this.overlay() === 'face' ? 'user' : 'environment';
-      this.stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: false,
-      });
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false,
+        });
+      } catch (err) {
+        this.error.set(this.locale.t(cameraErrorKey(err)));
+        await this.stop();
+        return;
+      }
       const video = this.videoRef.nativeElement;
       video.srcObject = this.stream;
       await video.play();
 
-      await this.prepareEngine();
+      try {
+        await this.prepareEngine();
+      } catch (err) {
+        const detail = err instanceof Error ? err.message : String(err);
+        this.error.set(this.locale.t('vision.modelLoadFailed', { detail }));
+        await this.stop();
+        return;
+      }
       this.running.set(true);
       this.fpsWindowStart = performance.now();
       this.frames = 0;
@@ -120,9 +162,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
         }),
       );
     } catch (err) {
-      this.error.set(
-        err instanceof Error ? err.message : this.locale.t('vision.statusCameraDenied'),
-      );
+      this.error.set(err instanceof Error ? err.message : this.locale.t('vision.camGeneric'));
       await this.stop();
     }
   }
@@ -136,6 +176,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     this.faces = [];
     this.detections.set(0);
     this.backend.set('idle');
+    this.gpuFallback.set(null);
     this.sabPath.set(false);
     this.sab = null;
 
@@ -150,10 +191,38 @@ export class VisionPage implements AfterViewInit, OnDestroy {
       video.srcObject = null;
     }
 
-    this.worker?.terminate();
-    this.worker = null;
-    this.mainSession = null;
+    await this.releaseEngine();
     this.status.set(this.locale.t('vision.statusStopped'));
+  }
+
+  /**
+   * Release ORT sessions (WASM heap / WebGPU buffers) before dropping references.
+   * The worker is asked to dispose first; terminate is the backstop, not the release.
+   */
+  private async releaseEngine(): Promise<void> {
+    const worker = this.worker;
+    this.worker = null;
+    if (worker) {
+      await new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, VISION_CONFIG.disposeTimeoutMs);
+        worker.onmessage = (event: MessageEvent<WorkerOutMessage>) => {
+          if (event.data.type === 'disposed') {
+            clearTimeout(timer);
+            resolve();
+          }
+        };
+        worker.onerror = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+        const msg: WorkerInMessage = { type: 'dispose' };
+        worker.postMessage(msg);
+      });
+      worker.terminate();
+    }
+    const sessions = Array.from(this.mainSessions.values());
+    this.mainSessions.clear();
+    await Promise.all(sessions.map((s) => s.dispose()));
   }
 
   async onModeChange(mode: ConcurrencyMode): Promise<void> {
@@ -161,8 +230,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     if (!this.running() || this.overlay() === 'face') {
       return;
     }
-    this.busy.set(false);
-    await this.prepareEngine();
+    await this.swapEngine();
   }
 
   async onOverlayChange(overlay: OverlayMode): Promise<void> {
@@ -170,8 +238,19 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     if (!this.running()) {
       return;
     }
+    await this.swapEngine();
+  }
+
+  private async swapEngine(): Promise<void> {
     this.busy.set(false);
-    await this.prepareEngine();
+    this.error.set(null);
+    try {
+      await this.prepareEngine();
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      this.error.set(this.locale.t('vision.modelLoadFailed', { detail }));
+      await this.stop();
+    }
   }
 
   async enrollCurrentFace(): Promise<void> {
@@ -213,24 +292,44 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     this.gallery.set(await listFaceGallery());
   }
 
-  private taskForOverlay(): YoloTask {
-    return this.overlay() === 'detect' ? 'detect' : 'pose';
+  /** “Both” really loads both models and alternates them per inference. */
+  private tasksForOverlay(): YoloTask[] {
+    switch (this.overlay()) {
+      case 'detect':
+        return ['detect'];
+      case 'both':
+        return ['detect', 'pose'];
+      default:
+        return ['pose'];
+    }
   }
 
   private modelUrlForTask(task: YoloTask): string {
     return task === 'pose' ? '/models/yolov8n-pose.onnx' : '/models/yolov8n.onnx';
   }
 
+  /** Which task the next inference runs; alternates only in “Both”. */
+  private pickTask(): YoloTask {
+    const tasks = this.tasksForOverlay();
+    if (tasks.length === 1) {
+      return tasks[0];
+    }
+    const task = this.nextTask;
+    this.nextTask = task === 'detect' ? 'pose' : 'detect';
+    return task;
+  }
+
   private async prepareEngine(): Promise<void> {
     this.backend.set('starting');
-    this.worker?.terminate();
-    this.worker = null;
-    this.mainSession = null;
+    this.gpuFallback.set(null);
+    await this.releaseEngine();
     this.sab = null;
     this.sabPath.set(false);
     this.boxes = [];
     this.poses = [];
     this.faces = [];
+    this.nextTask = 'detect';
+    this.lastFaceAt = 0;
 
     if (this.overlay() === 'face') {
       await ensureFaceModels();
@@ -238,42 +337,47 @@ export class VisionPage implements AfterViewInit, OnDestroy {
       return;
     }
 
-    const task = this.taskForOverlay();
-    const modelUrl = this.modelUrlForTask(task);
+    const models: WorkerModel[] = this.tasksForOverlay().map((task) => ({
+      task,
+      modelUrl: this.modelUrlForTask(task),
+    }));
     if (this.mode() === 'worker') {
-      this.worker = new Worker(new URL('./yolo.worker', import.meta.url), { type: 'module' });
+      const worker = new Worker(new URL('./yolo.worker', import.meta.url), { type: 'module' });
+      this.worker = worker;
       await new Promise<void>((resolve, reject) => {
-        if (!this.worker) {
-          reject(new Error('Worker failed to start'));
-          return;
-        }
-        this.worker.onmessage = (event: MessageEvent<WorkerOutMessage>) => {
+        worker.onmessage = (event: MessageEvent<WorkerOutMessage>) => {
           const msg = event.data;
           if (msg.type === 'ready') {
             this.backend.set(msg.backend);
+            this.gpuFallback.set(msg.gpuFallback);
             this.sabPath.set(!!msg.sab && !!crossOriginIsolated);
             resolve();
           } else if (msg.type === 'error') {
-            reject(new Error(msg.message));
+            if (this.backend() === 'starting') {
+              reject(new Error(msg.message));
+            } else {
+              this.error.set(this.locale.t('vision.inferFailed', { detail: msg.message }));
+              this.busy.set(false);
+            }
           } else if (msg.type === 'result') {
-            this.onInferResult(msg.boxes, msg.poses, msg.ms, msg.backend);
+            this.onInferResult(msg.task, msg.boxes, msg.poses, msg.ms, msg.backend);
           }
         };
-        this.worker.onerror = (e) => reject(e.error ?? new Error('Worker error'));
-        const init: WorkerInMessage = {
-          type: 'init',
-          modelUrl,
-          preferWebGpu: true,
-          task,
-        };
-        this.worker.postMessage(init);
+        worker.onerror = (e) => reject(e.error ?? new Error('Worker error'));
+        const init: WorkerInMessage = { type: 'init', models, preferWebGpu: true };
+        worker.postMessage(init);
       });
-    } else {
-      this.mainSession = new YoloSession();
-      const backend = await this.mainSession.init(modelUrl, true, task);
-      this.backend.set(backend);
-      this.sabPath.set(false);
+      return;
     }
+
+    for (const model of models) {
+      const session = new YoloSession();
+      const result = await session.init(model.modelUrl, true, model.task);
+      this.mainSessions.set(model.task, session);
+      this.backend.set(result.backend);
+      this.gpuFallback.set(result.gpuFallback);
+    }
+    this.sabPath.set(false);
   }
 
   private ensureSab(width: number, height: number): SharedArrayBuffer | null {
@@ -338,7 +442,10 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     if (this.fpsHistory.length > this.fpsHistoryMax) {
       this.fpsHistory.shift();
     }
-    this.drawFpsSparkline();
+    // Reduced motion: keep the numeric FPS, do not animate the trend line.
+    if (!preferReducedMotion()) {
+      this.drawFpsSparkline();
+    }
   }
 
   private drawFpsSparkline(): void {
@@ -385,6 +492,13 @@ export class VisionPage implements AfterViewInit, OnDestroy {
       this.dropped.update((n) => n + 1);
       return;
     }
+    if (this.overlay() === 'face') {
+      // face-api has no worker port: cap cadence so the main thread keeps painting.
+      if (performance.now() - this.lastFaceAt < VISION_CONFIG.faceMinIntervalMs) {
+        return;
+      }
+      this.lastFaceAt = performance.now();
+    }
 
     this.busy.set(true);
     try {
@@ -411,6 +525,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
 
       if (this.mode() === 'worker' && this.worker) {
         const requestId = ++this.requestId;
+        const task = this.pickTask();
         const sab = this.sabPath() ? this.ensureSab(canvas.width, canvas.height) : null;
         if (sab) {
           const ctx = canvas.getContext('2d')!;
@@ -425,6 +540,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
           const msg: WorkerInMessage = {
             type: 'inferSab',
             requestId,
+            task,
             width: canvas.width,
             height: canvas.height,
             frameId: this.sabFrameId,
@@ -435,32 +551,52 @@ export class VisionPage implements AfterViewInit, OnDestroy {
         }
 
         const bitmap = await createImageBitmap(canvas);
-        const msg: WorkerInMessage = { type: 'infer', requestId, bitmap };
+        const msg: WorkerInMessage = { type: 'infer', requestId, task, bitmap };
         this.worker.postMessage(msg, [bitmap]);
         return;
       }
 
-      if (this.mainSession) {
+      const task = this.pickTask();
+      const session = this.mainSessions.get(task);
+      if (session) {
         const ctx = canvas.getContext('2d')!;
         const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const { boxes, poses, ms } = await this.mainSession.inferImageData(image);
-        this.onInferResult(boxes, poses, ms, this.mainSession.backend);
+        const { boxes, poses, ms } = await session.inferImageData(image);
+        this.onInferResult(task, boxes, poses, ms, session.backend);
+      } else {
+        this.busy.set(false);
       }
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : String(err));
+      const detail = err instanceof Error ? err.message : String(err);
+      this.error.set(this.locale.t('vision.inferFailed', { detail }));
       this.busy.set(false);
     }
   }
 
+  /**
+   * In “Both” each task refreshes only its own layer, so boxes and skeletons
+   * from alternate frames stay on screen together.
+   */
   private onInferResult(
+    task: YoloTask,
     boxes: Detection[],
     poses: PoseDetection[],
     ms: number,
     backend: OrtBackend,
   ): void {
-    this.boxes = boxes;
-    this.poses = poses;
-    this.detections.set(this.overlay() === 'pose' ? poses.length : boxes.length);
+    const overlay = this.overlay();
+    if (task === 'detect') {
+      this.boxes = boxes;
+      if (overlay === 'detect') {
+        this.poses = [];
+      }
+    } else {
+      this.poses = poses;
+      if (overlay === 'pose') {
+        this.boxes = boxes;
+      }
+    }
+    this.detections.set(overlay === 'pose' ? this.poses.length : this.boxes.length);
     this.inferMs.set(Math.round(ms));
     this.backend.set(backend);
     this.busy.set(false);

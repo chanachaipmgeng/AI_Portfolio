@@ -1,5 +1,6 @@
 import type { InferenceSession, Tensor } from 'onnxruntime-web';
 
+import { VISION_CONFIG } from './vision.config';
 import {
   Detection,
   OrtBackend,
@@ -13,36 +14,47 @@ type OrtModule = typeof import('onnxruntime-web');
 
 export type YoloTask = 'detect' | 'pose';
 
+/** Why WebGPU was not used — shown in the Details meters, never silent. */
+export type GpuFallback =
+  | 'none' // webgpu is active
+  | 'not-requested'
+  | 'no-navigator-gpu'
+  | 'session-failed';
+
+export interface YoloInitResult {
+  backend: OrtBackend;
+  gpuFallback: GpuFallback;
+}
+
 export class YoloSession {
   private session: InferenceSession | null = null;
   private inputName = 'images';
   private ort: OrtModule | null = null;
   private task: YoloTask = 'detect';
   backend: OrtBackend = 'wasm';
+  gpuFallback: GpuFallback = 'not-requested';
 
-  async init(
-    modelUrl: string,
-    preferWebGpu: boolean,
-    task: YoloTask = 'detect',
-  ): Promise<OrtBackend> {
+  async init(modelUrl: string, preferWebGpu: boolean, task: YoloTask = 'detect'): Promise<YoloInitResult> {
+    await this.dispose();
     this.task = task;
     const isolated = typeof crossOriginIsolated !== 'undefined' && crossOriginIsolated;
-    const threads = isolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
+    const threads = isolated ? Math.min(VISION_CONFIG.maxWasmThreads, navigator.hardwareConcurrency || 2) : 1;
 
-    this.ort = await this.loadOrt(preferWebGpu);
-    this.ort.env.wasm.wasmPaths = '/ort/';
-    this.ort.env.wasm.numThreads = threads;
-
-    if (preferWebGpu && (await this.webGpuAvailable())) {
+    this.gpuFallback = preferWebGpu ? 'no-navigator-gpu' : 'not-requested';
+    if (preferWebGpu && this.webGpuAvailable()) {
+      this.ort = await this.loadOrt(true);
+      this.ort.env.wasm.wasmPaths = '/ort/';
+      this.ort.env.wasm.numThreads = threads;
       try {
         this.session = await this.ort.InferenceSession.create(modelUrl, {
           executionProviders: ['webgpu'],
         });
         this.backend = 'webgpu';
+        this.gpuFallback = 'none';
         this.captureInputName();
-        return this.backend;
+        return { backend: this.backend, gpuFallback: this.gpuFallback };
       } catch {
-        // Fall through to WASM
+        this.gpuFallback = 'session-failed';
       }
     }
 
@@ -54,18 +66,35 @@ export class YoloSession {
     });
     this.backend = 'wasm';
     this.captureInputName();
-    return this.backend;
+    return { backend: this.backend, gpuFallback: this.gpuFallback };
   }
 
-  async inferImageData(
-    image: ImageData,
-  ): Promise<{ boxes: Detection[]; poses: PoseDetection[]; ms: number }> {
+  /** Release ORT (WASM heap / WebGPU buffers). Safe to call twice. */
+  async dispose(): Promise<void> {
+    const session = this.session;
+    this.session = null;
+    if (!session) {
+      return;
+    }
+    try {
+      await session.release();
+    } catch {
+      /* already released */
+    }
+  }
+
+  get ready(): boolean {
+    return !!this.session;
+  }
+
+  async inferImageData(image: ImageData): Promise<{ boxes: Detection[]; poses: PoseDetection[]; ms: number }> {
     if (!this.session || !this.ort) {
       throw new Error('YOLO session not initialized');
     }
     const started = performance.now();
-    const { tensor, meta } = letterboxImageData(image, 640);
-    const input = new this.ort.Tensor('float32', tensor, [1, 3, 640, 640]);
+    const size = VISION_CONFIG.inputSize;
+    const { tensor, meta } = letterboxImageData(image, size);
+    const input = new this.ort.Tensor('float32', tensor, [1, 3, size, size]);
     const feeds: Record<string, Tensor> = { [this.inputName]: input };
     const results = await this.session.run(feeds);
     const outName = this.session.outputNames[0];
@@ -94,7 +123,7 @@ export class YoloSession {
     }
   }
 
-  private async webGpuAvailable(): Promise<boolean> {
+  private webGpuAvailable(): boolean {
     return typeof navigator !== 'undefined' && !!(navigator as Navigator & { gpu?: unknown }).gpu;
   }
 

@@ -235,6 +235,25 @@ def _fallback_suggestions(hits: list[RetrievalHit], locale: ChatLocale) -> list[
     return out[:3]
 
 
+def suggestions_from_sources(sources: list[dict[str, Any]] | None, locale: str | None) -> list[str]:
+    """Follow-ups from a cached source list — no extra model call."""
+    hits: list[RetrievalHit] = []
+    for source in sources or []:
+        if not isinstance(source, dict):
+            continue
+        hits.append(
+            RetrievalHit(
+                id=str(source.get("id") or ""),
+                label=str(source.get("label") or ""),
+                kind=str(source.get("kind") or ""),
+                text="",
+                score=0.0,
+                channel=str(source.get("channel") or "cache"),
+            )
+        )
+    return _fallback_suggestions(hits, _normalize_locale(locale))
+
+
 async def suggest_followups(
     question: str,
     answer: str,

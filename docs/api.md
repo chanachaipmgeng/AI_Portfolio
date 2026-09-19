@@ -76,7 +76,7 @@ Event payload shapes (`data: {...}`):
 | `meta` | `cached`, `sources` (`id`, `label`, `kind`, `score`, `channel`, `snippet`, optional `slug` for Project) | Stream start / cache hit |
 | `token` | `text` | Incremental answer chunk |
 | `done` | `answer`, `cached`, `sources` (same shape as meta) | Final answer |
-| `suggestions` | `items` (string[]) | Follow-up question chips (after `done`) |
+| `suggestions` | `items` (string[]) | Follow-up chips after `done`, including cache hits (fallback chips, no extra model call) |
 | `error` | `message`, `detail` (generic), optional `requestId` | Stream failure (no internal exception text) |
 
 Rate limit: **5 chat requests / minute / IP** (Redis + Nginx outer shield); STT uses its own bucket.  

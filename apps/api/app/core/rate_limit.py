@@ -45,3 +45,13 @@ async def allow_face_login_request(ip: str) -> tuple[bool, int]:
         ip=ip,
         limit=settings.face_login_rate_limit_per_minute,
     )
+
+
+def chat_rate_limit_detail() -> str:
+    limit = get_settings().chat_rate_limit_per_minute
+    return f"Rate limit exceeded: max {limit} chat requests per minute per IP"
+
+
+def stt_rate_limit_detail() -> str:
+    limit = get_settings().stt_rate_limit_per_minute
+    return f"Rate limit exceeded: max {limit} speech-to-text requests per minute per IP"

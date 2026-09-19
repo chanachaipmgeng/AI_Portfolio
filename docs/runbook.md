@@ -192,6 +192,7 @@ On every push/PR to `master`, GitHub Actions runs web build, API compile, Compos
 | Vision model 404 | Rebuild `web` image or run `fetch-model` / `sync-ort` |
 | Media 404 after upload | Confirm `media_data` mounted on both `api` and `nginx`; check `/media/` location |
 | SharedArrayBuffer / ORT threads fail | Confirm COOP/COEP on HTML (Compose URL, not bare `ng serve`) |
+| Vision “Model could not load: no available backend found … Failed to fetch dynamically imported module …/ort/*.mjs” | `curl -I /ort/ort-wasm-simd-threaded.mjs` must be `Content-Type: application/javascript` (`types { application/javascript mjs; }` in `infra/nginx/web.conf`); after editing bind-mounted nginx configs run `docker compose exec nginx nginx -s reload`; a browser that cached the old `octet-stream` response needs a hard reload |
 | Gemini not used | Empty `GOOGLE_API_KEY` → grounded fallback is expected |
 | Gemini / Voice 404 | Set `GEMINI_MODEL=gemini-flash-latest` (retired `gemini-1.5-flash`); recreate `api`; STT prefers Gemini then Whisper |
 | Voice input failed | `GET /api/v1/chat/stt` should show `provider: gemini` or `whisper`; check api logs for STT 404/502 |
@@ -201,4 +202,6 @@ On every push/PR to `master`, GitHub Actions runs web build, API compile, Compos
 - Fonts: non-blocking load in `apps/web/src/index.html`
 - Hero: `fetchpriority="high"` on architecture SVG
 - Motion: `prefers-reduced-motion` respected
+- `@defer` (idle constellation; viewport radar / gallery / graph Jump card), `NgOptimizedImage` with same-origin `IMAGE_LOADER` passthrough, and `content-visibility: auto` on long home/profile sections
+- Home and graph page SCSS may exceed the 8 kB component style budget; those warnings are accepted
 - See [frontend.md](./frontend.md)

@@ -42,18 +42,27 @@ With `GOOGLE_API_KEY`, `GET /api/v1/chat/stt` should report `provider: "gemini"`
 
 ## Playwright
 
-```bash
-cd e2e
-npm ci
-npx playwright install chromium
-BASE_URL=http://localhost:18080 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=change-me npm test
+PowerShell:
+
+```powershell
+$env:BASE_URL='http://localhost:18080'
+$env:ADMIN_EMAIL='admin@example.com'
+$env:ADMIN_PASSWORD='change-me'
+npm test
 ```
 
-Smoke forces `ai_portfolio_locale=en` then asserts EN|TH toggle flips `html[lang]`. Also covers `/work` filters, `/profile`, featured home, `/graph` (Lengthen edges / Labels), vision, chat, primary nav IA (Admin in footer), and admin CMS without public chrome (scope CMS nav with `aria-label="CMS"`).
+Smoke `beforeEach` forces `ai_portfolio_locale=en` then asserts EN|TH toggle flips `html[lang]`. Current cases also cover `/work` filters, `/profile` (scroll the radar heading into view before asserting the deferred chart), featured home, `/graph` (Lengthen edges, Labels, Jump to project), vision controls, chat composer, `/chat?q=` auto-ask, the Ask dock (FAB is a button; Escape returns focus), case-study TOC, ≤390px tab bar, Ctrl+K palette, profile sub-nav, theme cycle (`html[data-theme]`), primary nav IA (Admin in footer), and admin CMS without public chrome (scope CMS nav with `aria-label="CMS"`). `chat-flow` asserts Export after an assistant answer and a Thai Ask. Admin profile name uses `.first()` because language rows share `formcontrolname="name"`.
 
 ## Vision note
 
-COOP/COEP only on Compose Nginx — bare `ng serve` is not cross-origin isolated.
+COOP/COEP only on Compose Nginx — bare `ng serve` is not cross-origin isolated. `verify_hardening.py` asserts `/ort/*.mjs` is `Content-Type: application/javascript`. After editing a bind-mounted nginx config, `docker compose exec nginx nginx -s reload`.
+
+Web unit tests (Karma, not Vitest):
+
+```powershell
+cd apps/web
+npx ng test --watch=false --browsers=ChromeHeadless
+```
 
 ## Screenshot report (optional)
 

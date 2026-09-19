@@ -1,8 +1,10 @@
 import * as faceapi from '@vladmandic/face-api';
 
+import { VISION_CONFIG } from './vision.config';
+
 export const FACE_MODELS_URL = '/models/face-api';
 export const FACE_DESCRIPTOR_DIM = 128;
-export const FACE_MATCH_THRESHOLD = 0.55;
+export const FACE_MATCH_THRESHOLD = VISION_CONFIG.faceMatchThreshold;
 
 export type FaceMatch = {
   box: { x: number; y: number; width: number; height: number };
@@ -55,7 +57,13 @@ export async function detectFaces(
 ): Promise<FaceMatch[]> {
   await ensureFaceModels();
   const detections = await faceapi
-    .detectAllFaces(input, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 }))
+    .detectAllFaces(
+      input,
+      new faceapi.TinyFaceDetectorOptions({
+        inputSize: VISION_CONFIG.faceInputSize,
+        scoreThreshold: VISION_CONFIG.faceScoreThreshold,
+      }),
+    )
     .withFaceLandmarks(true)
     .withFaceDescriptors();
 

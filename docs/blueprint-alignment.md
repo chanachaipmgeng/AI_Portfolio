@@ -68,6 +68,8 @@ Nginx terminates HTTP at the Compose edge for local demo. For public hosts, term
 - Bilingual EN/TH public chrome + chat `locale` (ADR-013); Admin chrome follows locale; CMS body SoT English with optional `profile.i18n.th`
 - Rich GraphRAG grounding: Project Six-Beat + quantified + evidence + Person profile in retrieve context; Gemini tries fallback models on 429/5xx
 - UX + chat polish: skeleton loaders, mobile hamburger nav, safe markdown bubbles, evidence lightbox; multi-turn `history`, SSE `suggestions`, Stop streaming, citation highlight; `RETRIEVAL_QUERY` embeds; admin role gate; STT vs chat rate buckets; semantic cache invalidate on sync + profile save; densified `Grounding: v2` context
-- Layout polish: shared `.page-shell` tokens, `/work` sticky filter rail, primary nav Work·Profile·Chat (+ Explore), public chrome hidden on `/admin/**`, case-study gallery/meta hero, theme `--danger` / vision Details on narrow
+- Layout polish: shared `.page-shell` tokens, `/work` sticky filter rail, primary nav **Work · Profile · Chat · Graph** (More = Vision · Contact), public chrome hidden on `/admin/**`, case-study gallery/meta hero, theme `--danger` / vision Details on narrow
+- UX Wave 2: chat-first home hero + bento hub; case-study TOC / progress / prev-next / lightbox; `/work` grid-list + view transitions; mobile overlay drawer + bottom tab bar (replaces Ask FAB ≤719px); Ctrl/Cmd+K palette; toast host; `/chat?q=` auto-ask
+- UX Wave 3: scroll-driven `.sda-rise` / `.sda-grow`; chat `sup.cite` markers, voice waveform, Markdown export; theme System/Light/Dark; graph mini-map, pulse, neighbor sheet + Ask AI; profile `appScrollSpy` sub-nav, timeline badges, radar tooltip; `@defer` + `NgOptimizedImage`
 
 Use this page to explain trade-offs (Neo4j vectors vs pgvector; sync_logs vs RabbitMQ; reweight vs fine-tune; Karma vs Vitest) — that critical-thinking story is what the blueprints reward.

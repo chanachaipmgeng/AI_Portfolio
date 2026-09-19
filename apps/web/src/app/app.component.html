@@ -138,11 +138,23 @@
   <router-outlet />
 </main>
 
-@if (showAskAi() && !fabNearFooter()) {
-  <a class="ask-ai-launch icon-inline" routerLink="/chat">
+@if (showAskAi() && !fabNearFooter() && !chatSession.dockOpen()) {
+  <button
+    type="button"
+    class="ask-ai-launch icon-inline"
+    aria-controls="ask-dock"
+    [attr.aria-expanded]="chatSession.dockOpen()"
+    (click)="openAskDock($event)"
+  >
     <svg lucideSparkles [size]="16" aria-hidden="true"></svg>
     <span class="ask-ai-launch__label">{{ 'shell.askAiFab' | translate:locale.locale() }}</span>
-  </a>
+  </button>
+}
+
+@defer (when chatSession.dockOpen()) {
+  @if (chatSession.dockOpen() && showAskAi()) {
+    <app-ask-dock />
+  }
 }
 
 @if (showPublicChrome()) {

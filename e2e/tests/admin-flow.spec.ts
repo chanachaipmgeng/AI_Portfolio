@@ -99,7 +99,7 @@ test.describe('Admin CMS flow', () => {
       timeout: 10_000,
     });
     await reloadUntil(page, async () => {
-      await expect(page.locator('input[formcontrolname="name"]')).toHaveValue(/.+/);
+      await expect(page.locator('input[formcontrolname="name"]').first()).toHaveValue(/.+/);
     });
     await expect(page.getByRole('button', { name: /Save profile/i })).toBeVisible();
   });

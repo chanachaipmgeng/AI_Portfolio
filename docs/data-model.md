@@ -212,7 +212,7 @@ Delete path: admin delete enqueues Neo4j project subgraph cleanup.
 | Semantic cache | `semcache:chat:entries` | Redis list of JSON `{question, answer, sources, embedding, locale, provider}` | max 100 entries; key TTL 24h; hit requires locale+provider match; flushed after project sync and Admin profile save |
 | Feedback penalties | `feedback:penalties` | hash `sourceId → penalty weight` (from down votes) | refreshed by admin apply |
 
-Rate limiter: **sliding-window counter** — allow if `count <= CHAT_RATE_LIMIT_PER_MINUTE` (default 5).
+Rate limiter: **fixed-window counter** (`INCR` + 60s `EXPIRE`) — allow if `count <= CHAT_RATE_LIMIT_PER_MINUTE` (default 5). STT uses `ratelimit:stt:{ip}` (default 10).
 
 Semantic cache hit: best cosine similarity of query embedding vs entry embeddings **≥ `SEMANTIC_CACHE_SIMILARITY_THRESHOLD`** (default **0.92**).
 

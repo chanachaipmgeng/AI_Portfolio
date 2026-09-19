@@ -7,7 +7,8 @@ info:
     PostgreSQL is the source of truth; Neo4j and Redis are accessed only via this API.
     Media files live on Docker volume media_data and are served at /media/ by Nginx
     (images + short mp4/webm; MEDIA_MAX_BYTES default 20 MiB).
-    Chat uses a Redis sliding-window limit (default 5/min/IP) plus Nginx outer shields.
+    Chat uses a Redis fixed-window limit (default 5/min/IP on `ratelimit:chat`) plus a separate
+    STT bucket (default 10/min/IP, `STT_RATE_LIMIT_PER_MINUTE`) and Nginx outer shields.
     Down-voted chat citations soft-reweight hybrid retrieval via Redis feedback:penalties
     (POST /admin/chat-feedback/apply) — not model fine-tuning.
     Dense retrieval and semantic cache use Google gemini-embedding-001 (768-d) when GOOGLE_API_KEY
@@ -165,9 +166,10 @@ paths:
       description: |
         Hybrid search (dense + sparse + Cypher) fused with WRRF, then Gemini when configured
         (otherwise a grounded template stream). Rate limited to 5 requests per minute per IP
-        (Redis sliding window + Nginx). Semantic cache hit (cosine >= 0.92 and matching
+        (Redis fixed window + Nginx). Semantic cache hit (cosine >= 0.92 and matching
         `locale`) may short-circuit generation. The stream may emit early `status` events
-        (`looking_cache`, `retrieving`) before `meta` / `token` / `done`.
+        (`looking_cache`, `retrieving`) before `meta` / `token` / `done`, then optional
+        `suggestions`. Failures emit `error` with a generic `detail` and `requestId`.
       parameters: []
       requestBody:
         required: true
@@ -192,10 +194,11 @@ paths:
               schema:
                 type: string
                 description: |
-                  SSE events, e.g. `data: {"type":"status","stage":"retrieving"}`,
-                  `data: {"type":"meta","sources":[...]}` (Project sources may include `slug`),
-                  `data: {"type":"token","text":"..."}`,
-                  and a final `data: {"type":"done"}`.
+                  SSE events: `status` (`looking_cache` | `retrieving`),
+                  `meta` (`sources`; Project sources may include `slug`; `cached`),
+                  `token` (`text`), `done` (`answer`, `cached`, `sources`),
+                  `suggestions` (`items`, after `done`, including cache hits),
+                  and `error` (`detail` generic only, optional `requestId`).
         "429":
           description: Rate limit exceeded
           content:
@@ -224,7 +227,8 @@ paths:
       description: |
         Multipart `file` (webm/wav/mp3/…) plus optional `locale` (`en`|`th`) language hint.
         Provider priority: `GOOGLE_API_KEY` → Gemini multimodal STT; else `OPENAI_API_KEY` → Whisper.
-        Shares the chat rate limit (5/min/IP). Max body ~4 MiB.
+        Provider priority: `GOOGLE_API_KEY` → Gemini multimodal STT; else `OPENAI_API_KEY` → Whisper.
+        Separate STT bucket (`STT_RATE_LIMIT_PER_MINUTE`, default 10/min/IP). Max body ~4 MiB.
       requestBody:
         required: true
         content:
@@ -275,7 +279,7 @@ paths:
     post:
       tags: [chat]
       operationId: submitChatFeedback
-      summary: Store-only thumbs on a chat answer (no MLOps consumer)
+      summary: Store thumbs on a chat answer; admin apply writes Redis soft-reweight (ADR-012)
       requestBody:
         required: true
         content:

@@ -15,7 +15,11 @@ description: Maintain the AI_Portfolio /graph ECharts 2D knowledge graph UI and 
 ## UX contracts
 
 - HUD: search, type filters, By type / By community, Labels, Spread / Lengthen edges, zoom, Fit, Reset.
-- Inspector rail: key, selection, jump-to-project list.
+- Inspector rail: key, selection (neighbors ≤8 + “+N”, Ask AI → `/chat?q=`), jump-to-project list.
+- **Mini-map** (`.graph__minimap`, hidden &lt;720px): dots from server `x`/`y`, viewport rect via `convertFromPixel`. Update on `graphRoam` and after render/zoom/fit. `scheduleOverlay` uses rAF plus a dirty flag so a second call in the same frame is not dropped. Click centers via `setOption({ series: [{ center }] })`.
+- **Pulse** (`.graph__pulse`): `convertToPixel` on the same path; static ring under reduced motion.
+- Below 960px a selected inspector card is `.graph__card--sheet` (close = `clearSelectionPublic`).
+- Jump-to-project card is `@defer (on viewport)` with a placeholder that still shows the heading.
 - Labels **on** by default; `labelLayout.hideOverlap` / `moveOverlap: 'shiftY'`.
 - Server coords normalized to a wide span (~920) so edges stay long enough for labels.
 - **Lengthen edges** / Spread = short force burst (`repulsion` + `edgeLength: [140, 280]`), then freeze to `layout: 'none'`.

@@ -1,0 +1,17 @@
+---
+description: Playwright and verify-script conventions for AI_Portfolio
+globs: "{e2e/**,scripts/verify_*.py}"
+alwaysApply: false
+---
+
+# E2E and verify scripts
+
+- Smoke `beforeEach` sets `localStorage.ai_portfolio_locale=en` before navigation.
+- CSS-hidden chrome (Ask FAB under the tab bar) is still in the DOM. Assert `toBeHidden()`, not `toHaveCount(0)`.
+- `@defer (on viewport)` content is absent until scrolled. Call `scrollIntoViewIfNeeded()` on the heading before asserting the deferred widget (profile radar).
+- PowerShell has no `&&` and no `head`. Set `$env:BASE_URL`, `$env:ADMIN_EMAIL`, `$env:ADMIN_PASSWORD` on separate lines.
+- Theme button accessible name is `nav.themeGroup` (“Color theme”), not the destination label. Cycle assertions read `html[data-theme]`.
+- Admin profile form: `input[formcontrolname="name"]` also matches language rows. Scope the profile name with `.first()` (or a tighter locator). Keep the non-empty value assertion.
+- `verify_chat.py` must keep asserting `status` / `meta` / `token|done` / `done`, `suggestions` (including a cache-eligible ask), and chat 429. Do not drop those when adding history checks.
+- `verify_hardening.py` must keep asserting `/ort/*.mjs` is `Content-Type` javascript. ORT loads that file with `import()`.
+- Do not point Playwright at bare `ng serve` for vision isolation. Base URL is `http://localhost:18080`.

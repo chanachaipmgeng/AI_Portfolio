@@ -17,13 +17,13 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_admin
-from app.core.rate_limit import allow_chat_request, allow_stt_request
+from app.core.rate_limit import allow_chat_request, allow_stt_request, chat_rate_limit_detail, stt_rate_limit_detail
 from app.core.semantic_cache import lookup_semantic_cache, store_semantic_cache
 from app.core.settings import get_settings
 from app.persistence.postgres.database import get_db
 from app.persistence.postgres.models import ChatFeedback, User
 from app.services.embeddings.service import embed_text
-from app.services.rag.generator import stream_answer
+from app.services.rag.generator import stream_answer, suggestions_from_sources
 from app.services.rag.hybrid import hybrid_retrieve
 from app.services.stt.gemini import gemini_stt_available, transcribe_gemini
 from app.services.stt.whisper import whisper_available, transcribe_whisper
@@ -167,7 +167,7 @@ async def chat_transcribe(
         )
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Rate limit exceeded: max STT requests per minute per IP",
+            detail=stt_rate_limit_detail(),
             headers={"Retry-After": "60", "X-RateLimit-Remaining": "0"},
         )
 
@@ -299,7 +299,7 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
         )
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Rate limit exceeded: max 5 chat requests per minute per IP",
+            detail=chat_rate_limit_detail(),
             headers={"Retry-After": "60", "X-RateLimit-Remaining": "0"},
         )
 
@@ -337,6 +337,12 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
                     yield _sse({"type": "token", "text": answer[i : i + chunk]})
                     await asyncio.sleep(0.012)
                 yield _sse({"type": "done", "answer": answer, "cached": True, "sources": sources})
+                chips = suggestions_from_sources(
+                    sources if isinstance(sources, list) else [],
+                    body.locale,
+                )
+                if chips:
+                    yield _sse({"type": "suggestions", "items": chips})
                 return
 
             if use_cache:

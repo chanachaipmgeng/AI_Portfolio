@@ -8,7 +8,11 @@ from typing import Any
 from app.persistence.neo4j.client import get_neo4j_driver
 from app.persistence.neo4j.indexes import PROJECT_VECTOR_INDEX, SKILL_VECTOR_INDEX
 from app.services.embeddings.service import cosine_similarity, embed_text
+from app.services.rag.feedback_policy import canonical_source_id
 from app.services.rag.grounding_text import project_text_from_neo4j_props
+
+WRRF_WEIGHTS_EN = [0.45, 0.25, 0.30]
+WRRF_WEIGHTS_TH = [0.70, 0.10, 0.20]
 
 logger = logging.getLogger(__name__)
 
@@ -331,12 +335,11 @@ async def graph_retrieve(question: str, limit: int = 10) -> list[RetrievalHit]:
     # Deduplicate by project id preferring longer text
     by_project: dict[str, RetrievalHit] = {}
     for hit in hits:
-        project_id = hit.id.split(":")[1] if hit.id.startswith("graph:") else hit.id
-        key = f"project:{project_id}"
-        existing = by_project.get(key)
+        project_id = canonical_source_id(hit.id)
+        existing = by_project.get(project_id)
         if existing is None or len(hit.text) > len(existing.text):
-            by_project[key] = RetrievalHit(
-                id=key,
+            by_project[project_id] = RetrievalHit(
+                id=project_id,
                 label=hit.label,
                 kind=hit.kind,
                 text=hit.text,
@@ -345,7 +348,7 @@ async def graph_retrieve(question: str, limit: int = 10) -> list[RetrievalHit]:
                 slug=hit.slug or (existing.slug if existing else None),
             )
         elif hit.slug and existing and not existing.slug:
-            by_project[key] = RetrievalHit(
+            by_project[project_id] = RetrievalHit(
                 id=existing.id,
                 label=existing.label,
                 kind=existing.kind,
@@ -396,7 +399,7 @@ async def hybrid_retrieve(
     query_vec: list[float] | None = None,
 ) -> list[RetrievalHit]:
     """Fuse dense/sparse/graph channels. Ask should pass query_vec from a single RETRIEVAL_QUERY embed."""
-    from app.services.rag.feedback_policy import load_penalty_factors
+    from app.services.rag.feedback_policy import canonical_source_id, factor_for_source, load_penalty_factors
 
     dense, sparse, graph, person = await asyncio.gather(
         dense_retrieve(question, query_vec=query_vec),
@@ -406,7 +409,7 @@ async def hybrid_retrieve(
     )
     # Thai UI questions: lean on multilingual dense embeddings (CMS body stays English).
     loc = (locale or "en").lower()
-    weights = [0.70, 0.10, 0.20] if loc.startswith("th") else [0.45, 0.25, 0.30]
+    weights = WRRF_WEIGHTS_TH if loc.startswith("th") else WRRF_WEIGHTS_EN
     fused = weighted_rrf(
         [dense, sparse, graph],
         weights=weights,
@@ -415,7 +418,7 @@ async def hybrid_retrieve(
     if penalties:
         adjusted: list[RetrievalHit] = []
         for hit in fused:
-            factor = penalties.get(hit.id, 1.0)
+            factor = factor_for_source(penalties, hit.id)
             if factor != 1.0:
                 adjusted.append(
                     RetrievalHit(

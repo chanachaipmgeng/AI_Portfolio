@@ -9,19 +9,25 @@ import uuid
 
 from verify_lib import BASE, fetch
 
+GENERIC_ERROR = "An unexpected error occurred. Please try again."
 
-def chat(question: str) -> tuple[int, str]:
+
+def chat(question: str, extra: dict | None = None) -> tuple[int, str]:
+    payload: dict = {"question": question}
+    if extra:
+        payload.update(extra)
     status, _, raw = fetch(
         "/api/v1/chat/stream",
         method="POST",
-        body=json.dumps({"question": question}).encode("utf-8"),
+        body=json.dumps(payload).encode("utf-8"),
         headers={"Content-Type": "application/json", "Accept": "text/event-stream"},
         timeout=90,
     )
     return status, raw.decode("utf-8", errors="replace")
 
 
-def has_event(body: str, event_type: str) -> bool:
+def events(body: str) -> list[dict]:
+    found: list[dict] = []
     for line in body.splitlines():
         if not line.startswith("data:"):
             continue
@@ -29,9 +35,21 @@ def has_event(body: str, event_type: str) -> bool:
             payload = json.loads(line[5:].strip())
         except json.JSONDecodeError:
             continue
-        if payload.get("type") == event_type:
-            return True
-    return False
+        if isinstance(payload, dict):
+            found.append(payload)
+    return found
+
+
+def has_event(body: str, event_type: str) -> bool:
+    return any(item.get("type") == event_type for item in events(body))
+
+
+def assert_error_shape(body: str) -> None:
+    for item in events(body):
+        if item.get("type") != "error":
+            continue
+        assert item.get("detail") == GENERIC_ERROR, item
+        assert "requestId" in item, item
 
 
 def main() -> int:
@@ -43,7 +61,28 @@ def main() -> int:
     assert has_event(body1, "meta"), "missing meta"
     assert has_event(body1, "token") or has_event(body1, "done"), "missing token/done"
     assert has_event(body1, "done"), "missing done"
-    print("OK SSE status/meta/token/done")
+    assert has_event(body1, "suggestions"), "missing suggestions"
+    assert_error_shape(body1)
+    print("OK SSE status/meta/token/done/suggestions")
+
+    code_th, body_th = chat("สรุปสถาปัตยกรรมของพอร์ตนี้", {"locale": "th"})
+    assert code_th == 200, f"TH {code_th} {body_th[:300]}"
+    assert has_event(body_th, "status"), "thai ask missing status"
+    assert has_event(body_th, "done"), "thai ask missing done"
+    assert_error_shape(body_th)
+    print("OK locale th status/done")
+
+    code_hist, body_hist = chat(
+        q,
+        {"history": [{"role": "user", "text": "What stack is this?"}, {"role": "assistant", "text": "FastAPI and Neo4j."}]},
+    )
+    assert code_hist == 200, f"HIST {code_hist} {body_hist[:300]}"
+    stages = [item.get("stage") for item in events(body_hist) if item.get("type") == "status"]
+    assert "retrieving" in stages, stages
+    assert "looking_cache" not in stages, stages
+    assert '"cached": true' not in body_hist and '"cached":true' not in body_hist
+    assert_error_shape(body_hist)
+    print("OK history skips cache")
 
     code2, body2 = chat(q)
     if code2 == 200:

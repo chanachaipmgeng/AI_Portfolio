@@ -11,10 +11,13 @@ alwaysApply: false
 - Public projects: `GET /projects` supports `featured`, `category`, `skill` (repeatable), `skillCategory`, `q`; `GET /projects/facets` powers the work index chips. Summaries include `category` / `client` / `period` / `gallery`.
 - Schema: new columns on existing tables need both `models.py` and `schema_patches.PATCH_STATEMENTS`. Prefer typed `response_model=` over bare `dict` so `/openapi.json` stays complete. After changes: `verify_schema.py` + `verify_contract.py`.
 - Chat stream: early SSE `status` (`looking_cache` only when eligible; `retrieving` when `history` skips cache); embed once with `taskType=RETRIEVAL_QUERY`; reuse `query_vec` for cache + dense + store; `asyncio.gather` dense/sparse/graph.
-- Chat reply: `locale` → systemInstruction + WRRF weights; cite Context labels inline; yield `suggestions` after `done` (≤3.5s timeout → fallback chips); SSE `error.detail` must be generic (log internals with `request_id`).
+- Chat reply: `locale` → systemInstruction + WRRF weights (`WRRF_WEIGHTS_EN` / `WRRF_WEIGHTS_TH`); cite Context labels inline; yield `suggestions` after `done`, including cache hits via `suggestions_from_sources` (no extra model call; live path ≤3.5s timeout → fallback chips); SSE `error` is `{ type, detail, requestId }` with a generic `detail` (log internals with `request_id`).
+- Feedback penalties key on `canonical_source_id` so graph `project:{uuid}` and dense node ids match. `factor_for_source` still accepts the legacy `project:` form.
+- Rate-limit copy must read `settings.chat_rate_limit_per_minute` / `stt_rate_limit_per_minute` — do not hard-code “max 5”. Windows are fixed (`INCR` + 60s `EXPIRE`), not sliding.
 - Model cascade: use `app.services.gemini_models.gemini_model_cascade` for chat + STT (do not duplicate fallback lists).
 - Embeddings: Google `gemini-embedding-001` (768-d) when keyed; never silent-fallback to local 64-d under provider=`google`. Densified Project `contextText` includes Browse/Skills/Gallery + `Grounding: v2`.
-- STT: separate `allow_stt_request` bucket (`STT_RATE_LIMIT_PER_MINUTE`); Gemini → Whisper → none; never skip GraphRAG for voice.
+- STT: separate `allow_stt_request` bucket (`STT_RATE_LIMIT_PER_MINUTE`, default 10); Gemini → Whisper → none; never skip GraphRAG for voice.
+- RAG changes need unit tests in `apps/api/tests/` (hybrid, cache, generator, rate limit) — do not leave retrieve/prompt behavior covered only by `verify_chat.py`.
 - Sync success **and** Admin profile save: call `invalidate_semantic_cache()` so answers cannot lag CMS 24h. Log `semcache_hit` / `semcache_miss`.
 - Startup: `ensure_vector_indexes` (drop on dim None/mismatch) + `mark_stale_embedding_projects_pending` then `_sync_pending_projects`.
 - Feedback: Redis soft-reweight after WRRF — never claim model fine-tuning. Typed ack/apply/penalties responses (`ChatFeedbackAck`, etc.).

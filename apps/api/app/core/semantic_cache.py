@@ -20,6 +20,33 @@ def _normalize_locale(locale: str | None) -> ChatLocale:
     return "th" if locale == "th" else "en"
 
 
+def cache_entry_score(
+    entry: dict[str, Any],
+    *,
+    question: str,
+    locale: str | None,
+    provider: str,
+    query_vec: list[float],
+    threshold: float,
+) -> float | None:
+    """Match score for one cache row, or None when locale/provider/similarity reject it."""
+    if entry.get("provider") and entry.get("provider") != provider:
+        return None
+    if _normalize_locale(entry.get("locale")) != _normalize_locale(locale):
+        return None
+    stored_q = str(entry.get("question") or "").strip().casefold()
+    want_q = question.strip().casefold()
+    if stored_q and stored_q == want_q:
+        return 1.0
+    embedding = entry.get("embedding")
+    if not isinstance(embedding, list):
+        return None
+    score = cosine_similarity(query_vec, [float(v) for v in embedding])
+    if score >= threshold:
+        return score
+    return None
+
+
 async def lookup_semantic_cache(
     question: str,
     locale: str | None = None,
@@ -36,43 +63,31 @@ async def lookup_semantic_cache(
 
     best: dict[str, Any] | None = None
     best_score = -1.0
-    want_q = question.strip().casefold()
     for raw in raw_entries:
         try:
             entry = json.loads(raw)
         except json.JSONDecodeError:
             continue
-        if entry.get("provider") and entry.get("provider") != provider:
+        score = cache_entry_score(
+            entry,
+            question=question,
+            locale=want_locale,
+            provider=provider,
+            query_vec=vec,
+            threshold=threshold,
+        )
+        if score is None or score <= best_score:
             continue
-        # Legacy entries without locale are treated as English only.
-        entry_locale = _normalize_locale(entry.get("locale"))
-        if entry_locale != want_locale:
-            continue
-        stored_q = str(entry.get("question") or "").strip().casefold()
-        # Exact question match is a hard hit (avoids embed noise / threshold edge cases).
-        if stored_q and stored_q == want_q:
-            best_score = 1.0
-            best = {
-                "answer": entry.get("answer", ""),
-                "sources": entry.get("sources", []),
-                "score": 1.0,
-                "question": entry.get("question"),
-                "locale": entry_locale,
-            }
+        best_score = score
+        best = {
+            "answer": entry.get("answer", ""),
+            "sources": entry.get("sources", []),
+            "score": score,
+            "question": entry.get("question"),
+            "locale": _normalize_locale(entry.get("locale")),
+        }
+        if score >= 1.0:
             break
-        embedding = entry.get("embedding")
-        if not isinstance(embedding, list):
-            continue
-        score = cosine_similarity(vec, [float(v) for v in embedding])
-        if score >= threshold and score > best_score:
-            best_score = score
-            best = {
-                "answer": entry.get("answer", ""),
-                "sources": entry.get("sources", []),
-                "score": score,
-                "question": entry.get("question"),
-                "locale": entry_locale,
-            }
 
     if best is not None:
         logger.info(

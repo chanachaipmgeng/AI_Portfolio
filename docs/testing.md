@@ -26,6 +26,15 @@ Individual scripts:
 
 Pass criteria: `verify_all.py` exits **0**.
 
+## Unit tests
+
+| Where | Command | Covers |
+|---|---|---|
+| `apps/api/tests` | `cd apps/api && python -m pytest` | WRRF fusion + canonical ids, semantic-cache entry scoring, suggestion parsing, rate-limit copy, face cosine |
+| `apps/web/src/**/*.spec.ts` (Karma + Jasmine, ChromeHeadless) | `cd apps/web && npx ng test --watch=false --browsers=ChromeHeadless` | `yolo-core` letterbox / IoU / NMS / detect + pose parsers, `cameraErrorKey` |
+
+Karma stays the web runner (no Vitest migration — see “Explicitly out of v1”).
+
 ## Browser screenshot report (HTML)
 
 Full visual tour of public + admin screens (with checks) writes:
@@ -48,7 +57,7 @@ GitHub Actions (`.github/workflows/ci.yml`) on `push` / `pull_request` to `maste
 1. **Angular production build** (`apps/web`)
 2. **API compile + import** (`apps/api`)
 3. **Compose smoke** ? `docker compose up --build` then `python scripts/verify_all.py`
-4. **Playwright e2e** ? `e2e/` Chromium: smoke routes, chat Ask, `/chat?q=` auto-ask, case-study TOC, mobile tab bar, Ctrl+K palette, profile sub-nav, theme cycle, chat export, graph Jump to project, admin hub/login, **admin-media** upload, vision COOP/COEP
+4. **Playwright e2e** ? `e2e/` Chromium: smoke routes, chat Ask, Thai Ask, `/chat?q=` auto-ask, case-study TOC, mobile tab bar, Ctrl+K palette, profile sub-nav, theme cycle, chat export, graph Jump to project, admin hub/login, face sign-in control (no webcam required), **admin-media** upload, vision COOP/COEP, vision Start camera (running state or readable error). Assertions on `@defer` content scroll the heading into view first (`scrollIntoViewIfNeeded`).
 
 Local equivalent:
 
@@ -79,7 +88,7 @@ cd e2e && npm ci && npx playwright install chromium && \
 - [ ] `/chat` streams tokens; early status before first token; Stop aborts stream; safe markdown in assistant bubble; follow-up chips after `suggestions`; Project citation preview links to `/work/{slug}`; Voice (Gemini when `GOOGLE_API_KEY`, else Whisper/`OPENAI_API_KEY`, else Web Speech) auto-asks after transcript + Speak; `locale` (+ optional `history`) sent with Ask; Thai Ask yields Thai script (or readable 429); 429 message readable in bubble; SSE error readable
 - [ ] Public shell: primary Work · Profile · Chat · Graph; More holds Vision/Contact; Admin in footer only; hamburger under ~720px; skeleton loaders; Six-Beat evidence lightbox
 - [ ] `/work`: filter rail + cards visible without scrolling on desktop; Clear filters scoped to filter form when active strip also shows Clear
-- [ ] `/vision` (Compose URL): camera, worker mode smooth, dropped frames rise under load; meters show COOP/COEP / SAB path (Details disclosure on narrow); pose/both/**face** overlay modes available; Face gallery stays local (IndexedDB)
+- [ ] `/vision` (Compose URL): camera, worker mode smooth, dropped frames rise under load; meters show GPU line (WebGPU or fallback reason) / COOP/COEP / SAB path (Details disclosure on narrow); pose/**both** (boxes and skeleton together)/**face** overlay modes available; Start → Stop ×20 keeps the worker WASM heap flat; denied camera shows the typed copy, not a DOMException string; Face gallery stays local (IndexedDB)
 - [ ] `/admin/login`: no public banner/footer; View site link; password login + Face Sign-in; hub Enroll face / Clear face after password login
 - [ ] `/admin`: login → hub; projects sync badge PENDING→SYNCED; Retry on FAILED; CMS nav only (`aria-label=CMS`)
 - [ ] `/admin`: chat feedback list; **Apply feedback policy** refreshes penalties (soft-reweight, not training)

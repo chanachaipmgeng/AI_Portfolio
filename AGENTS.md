@@ -14,7 +14,7 @@ Guidance for coding agents working in this monorepo.
 | `e2e/` | Playwright |
 | `scripts/` | `verify_*.py` (incl. schema + contract drift), model fetch |
 | `.cursor/rules/` | Persistent project rules |
-| `.cursor/skills/` | `enrich-case-study`, `add-i18n-string`, `verify-stack`, `sync-docs-openapi`, `polish-chat-ux`, `graph-workspace` |
+| `.cursor/skills/` | `enrich-case-study`, `add-i18n-string`, `verify-stack`, `sync-docs-openapi`, `polish-chat-ux`, `graph-workspace`, `edge-vision` |
 
 ## Hard constraints
 
@@ -31,7 +31,10 @@ Guidance for coding agents working in this monorepo.
 - Default chat model: `GEMINI_MODEL=gemini-flash-latest` (retired `gemini-1.5-flash` returns 404 on current AI Studio keys). Embeddings: `gemini-embedding-001` (768-d) when `GOOGLE_API_KEY` is set.
 - Public IA: home = featured work; `/work` = full filterable index (sticky filter rail); `/profile` = person page; case study = gallery/meta + Six-Beat. Avoid demo/playground wording in UI chrome.
 - `/graph` = ECharts 2D knowledge graph (server layout + Lengthen edges); Project `slug` click opens `/work/{slug}`. No browser → Neo4j Bolt; no sigma.js / echarts-gl unless requested.
-- Shell: primary **Work · Profile · Chat · Graph**; More holds Vision · Contact; Admin footer-only. ≤719px: bottom tab bar Work · Profile · Chat · Graph replaces the Ask FAB; hamburger opens an overlay drawer with focus-trap. Desktop Ask FAB hidden on `/chat` and `/graph`. Ctrl/Cmd+K command palette. Theme preference is System / Light / Dark. Home hub is a bento after the hero. Hide public chrome on `/admin/**`. Layout tokens: `--page-max` / `.page-shell` (see `docs/frontend.md`).
+- Shell: primary **Work · Profile · Chat · Graph**; More holds Vision · Contact; Admin footer-only. ≤719px: bottom tab bar Work · Profile · Chat · Graph replaces the Ask FAB; hamburger opens an overlay drawer with focus-trap. Desktop Ask FAB (a `<button>`) opens the **Ask dock** — a non-modal right drawer (`shared/ask-dock.component`) that reuses `features/chat/chat-panel.component` and shares the thread with `/chat` via `core/chat-session.service.ts`; hidden on `/chat`, `/graph`, and `/admin/**`. Case study pages register `setPageContext` for the “Tell me about {title}” chip.
+- Chat Voice UX: icon-only mic (`Ctrl/⌘+M`), silence auto-stop + 45 s cap + clock, speech-language chips (Auto/TH/EN → `locale`), 2 s review countdown before auto-send (toggle persisted), Retry transcription reuses the last blob. Keep these when touching `chat-panel.component`. Ctrl/Cmd+K command palette. Theme preference is System / Light / Dark. Home hub is a bento after the hero. Hide public chrome on `/admin/**`. Layout tokens: `--page-max` / `.page-shell` (see `docs/frontend.md`).
+- `/vision`: tunables live in `features/vision/vision.config.ts`. `stop()` and engine swaps call `releaseEngine()` (worker `dispose` → `disposed`, then `terminate`; main sessions `YoloSession.dispose()`). “Both” loads detect and pose and alternates them per frame. Details shows a typed GPU row (`GpuFallback`). Face stays main-thread, capped by `faceMinIntervalMs`. Karma: `cd apps/web && npx ng test --watch=false --browsers=ChromeHeadless`.
+- Nginx must serve `/ort/*.mjs` as `application/javascript` (ORT `import()`). `scripts/verify_hardening.py` asserts this. After a bind-mounted nginx edit: `docker compose exec nginx nginx -s reload`.
 
 ## Local demo
 
@@ -42,4 +45,4 @@ Guidance for coding agents working in this monorepo.
 
 ## Docs index
 
-Start at [docs/README.md](docs/README.md). Interview trade-offs: [docs/blueprint-alignment.md](docs/blueprint-alignment.md). Schema patches: [docs/runbook.md](docs/runbook.md#schema-changes-no-alembic).
+Start at [docs/README.md](docs/README.md). Sprint backlog: [docs/improvement-plan.md](docs/improvement-plan.md) (Sprint 0–2 done; 3–5 queued; Sprint 6 voice persona planned). Interview trade-offs: [docs/blueprint-alignment.md](docs/blueprint-alignment.md). Schema patches: [docs/runbook.md](docs/runbook.md#schema-changes-no-alembic).

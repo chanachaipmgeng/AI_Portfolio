@@ -1,3 +1,5 @@
+import { VISION_CONFIG } from './vision.config';
+
 /** COCO 80 class labels for YOLOv8 detection. */
 export const COCO_LABELS = [
   'person', 'bicycle', 'car', 'motorcycle', 'airplane', 'bus', 'train', 'truck', 'boat',
@@ -33,7 +35,7 @@ export interface LetterboxMeta {
 
 export function letterboxImageData(
   source: ImageData,
-  inputSize = 640,
+  inputSize: number = VISION_CONFIG.inputSize,
 ): { tensor: Float32Array; meta: LetterboxMeta } {
   const { width: srcW, height: srcH } = source;
   const scale = Math.min(inputSize / srcW, inputSize / srcH);
@@ -70,8 +72,8 @@ export function parseYoloOutput(
   output: Float32Array,
   dims: readonly number[],
   meta: LetterboxMeta,
-  scoreThresh = 0.35,
-  iouThresh = 0.45,
+  scoreThresh: number = VISION_CONFIG.scoreThreshold,
+  iouThresh: number = VISION_CONFIG.iouThreshold,
 ): Detection[] {
   // YOLOv8 typical: [1, 84, 8400] => transpose to [8400, 84]
   let rows: number;
@@ -135,7 +137,7 @@ export function parseYoloOutput(
     });
   }
 
-  return nms(candidates, iouThresh).slice(0, 50);
+  return nms(candidates, iouThresh).slice(0, VISION_CONFIG.maxDetections);
 }
 
 /** COCO-17 pose skeleton edges (0-indexed). */
@@ -177,9 +179,9 @@ export function parseYoloPoseOutput(
   output: Float32Array,
   dims: readonly number[],
   meta: LetterboxMeta,
-  scoreThresh = 0.35,
-  iouThresh = 0.45,
-  kptThresh = 0.35,
+  scoreThresh: number = VISION_CONFIG.scoreThreshold,
+  iouThresh: number = VISION_CONFIG.iouThreshold,
+  kptThresh: number = VISION_CONFIG.keypointThreshold,
 ): PoseDetection[] {
   // YOLOv8-pose typical: [1, 56, N] => 4 box + 1 score + 17*3 keypoints
   let rows: number;
@@ -245,10 +247,10 @@ export function parseYoloPoseOutput(
   const kept = new Set(nms(asDet, iouThresh).map((d) => `${d.x1}|${d.y1}|${d.score}`));
   return candidates
     .filter((c) => kept.has(`${c.x1}|${c.y1}|${c.score}`))
-    .slice(0, 25);
+    .slice(0, VISION_CONFIG.maxPoses);
 }
 
-function iou(a: Detection, b: Detection): number {
+export function iou(a: Detection, b: Detection): number {
   const x1 = Math.max(a.x1, b.x1);
   const y1 = Math.max(a.y1, b.y1);
   const x2 = Math.min(a.x2, b.x2);
@@ -259,7 +261,7 @@ function iou(a: Detection, b: Detection): number {
   return inter / (areaA + areaB - inter + 1e-6);
 }
 
-function nms(dets: Detection[], iouThresh: number): Detection[] {
+export function nms(dets: Detection[], iouThresh: number): Detection[] {
   const sorted = [...dets].sort((a, b) => b.score - a.score);
   const keep: Detection[] = [];
   for (const det of sorted) {

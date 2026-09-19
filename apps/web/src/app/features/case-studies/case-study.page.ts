@@ -1,8 +1,9 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LucideCopy, LucideSparkles } from '@lucide/angular';
 import { switchMap } from 'rxjs';
 
+import { ChatSessionService } from '../../core/chat-session.service';
 import { LocaleService } from '../../core/locale.service';
 import { ProjectsApi } from '../../core/projects.api';
 import { SeoService } from '../../core/seo.service';
@@ -30,11 +31,12 @@ import { ToastService } from '../../shared/toast.service';
   templateUrl: './case-study.page.html',
   styleUrl: './case-study.page.scss',
 })
-export class CaseStudyPage implements OnInit {
+export class CaseStudyPage implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly projectsApi = inject(ProjectsApi);
   private readonly seo = inject(SeoService);
   private readonly toast = inject(ToastService);
+  private readonly chatSession = inject(ChatSessionService);
   readonly locale = inject(LocaleService);
 
   private static catalog: ProjectSummary[] | null = null;
@@ -74,6 +76,8 @@ export class CaseStudyPage implements OnInit {
         next: (project) => {
           this.project.set(project);
           this.seo.setCaseStudy(project);
+          // Lets the Ask dock offer a "tell me about this project" chip.
+          this.chatSession.setPageContext({ kind: 'project', slug: project.slug, title: project.title });
           this.loading.set(false);
           this.error.set(null);
           this.activeBeat.set('beat-problem');
@@ -85,6 +89,10 @@ export class CaseStudyPage implements OnInit {
           this.loading.set(false);
         },
       });
+  }
+
+  ngOnDestroy(): void {
+    this.chatSession.setPageContext(null);
   }
 
   onBeat(id: string): void {

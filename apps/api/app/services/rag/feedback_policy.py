@@ -23,6 +23,33 @@ DOWN_FACTOR = 0.82
 MIN_SCORE_FACTOR = 0.35
 
 
+def canonical_source_id(raw: str) -> str:
+    """Dense and graph channels must share one id so a thumb-down hits both."""
+    sid = (raw or "").strip()
+    if sid.startswith("project:"):
+        rest = sid.split(":", 1)[1].strip()
+        return rest or sid
+    if sid.startswith("graph:"):
+        parts = sid.split(":")
+        if len(parts) >= 2 and parts[1].strip():
+            return parts[1].strip()
+    return sid
+
+
+def penalty_factor(downs: int) -> float:
+    if downs <= 0:
+        return 1.0
+    return max(MIN_SCORE_FACTOR, DOWN_FACTOR**downs)
+
+
+def factor_for_source(factors: dict[str, float], source_id: str) -> float:
+    """Match the live id and a legacy `project:{id}` key already stored in Redis."""
+    canon = canonical_source_id(source_id)
+    candidates = (source_id, canon, f"project:{canon}")
+    found = [factors[key] for key in candidates if key in factors]
+    return min(found) if found else 1.0
+
+
 async def apply_feedback_penalties(db: AsyncSession) -> dict[str, Any]:
     """Aggregate down-voted citation ids → Redis hash used by hybrid_retrieve."""
     cutoff = datetime.now(UTC) - timedelta(days=LOOKBACK_DAYS)
@@ -38,7 +65,7 @@ async def apply_feedback_penalties(db: AsyncSession) -> dict[str, Any]:
         for src in row.sources or []:
             if not isinstance(src, dict):
                 continue
-            sid = str(src.get("id") or "").strip()
+            sid = canonical_source_id(str(src.get("id") or ""))
             if sid:
                 counts[sid] += 1
 
@@ -75,8 +102,10 @@ async def load_penalty_factors() -> dict[str, float]:
             downs = int(count_s)
         except (TypeError, ValueError):
             continue
-        factor = DOWN_FACTOR**downs
-        factors[key] = max(MIN_SCORE_FACTOR, factor)
+        factor = penalty_factor(downs)
+        for alias in (key, canonical_source_id(key)):
+            previous = factors.get(alias)
+            factors[alias] = factor if previous is None else min(previous, factor)
     return factors
 
 

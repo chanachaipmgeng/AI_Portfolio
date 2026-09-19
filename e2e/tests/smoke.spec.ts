@@ -13,7 +13,7 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.getByRole('heading', { level: 1, name: /R&D Lead Developer/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Executive summary & core competencies/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Featured work/i })).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByRole('link', { name: /Ask AI about my experience/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Ask AI about my experience/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /See all work/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /About me/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /View full profile/i })).toBeVisible();
@@ -213,6 +213,20 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.getByRole('heading', { name: /Chat with my experience/i })).toBeVisible();
     await expect(page.getByText('What is the portfolio stack?').first()).toBeVisible({ timeout: 15_000 });
     await expect(page).not.toHaveURL(/[?&]q=/);
+  });
+
+  test('ask button opens the dock and keeps the thread on /chat', async ({ page }) => {
+    await page.goto('/work');
+    await expect(page.getByRole('heading', { level: 1, name: /All work/i })).toBeVisible({ timeout: 15_000 });
+    await page.getByRole('button', { name: /Ask AI about my experience/i }).click();
+    const dock = page.getByRole('dialog', { name: /^Ask AI$/i });
+    await expect(dock).toBeVisible();
+    await expect(dock.getByRole('textbox', { name: /Question/i })).toBeFocused();
+    await expect(dock.getByRole('group', { name: /Speech language/i })).toBeVisible();
+    await expect(page.locator('.ask-ai-launch')).toBeHidden();
+    await page.keyboard.press('Escape');
+    await expect(dock).toBeHidden();
+    await expect(page.getByRole('button', { name: /Ask AI about my experience/i })).toBeFocused();
   });
 
   test('mobile tab bar replaces the ask button', async ({ page }) => {
