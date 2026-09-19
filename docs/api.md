@@ -52,7 +52,7 @@ Request body:
 
 Optional `locale`: `en` (default) or `th` — steers Gemini `systemInstruction` (versioned in `services/rag/prompts.py`, echoed as SSE `meta.promptVersion`) + grounded fallback, and biases WRRF toward dense retrieval when `th`. Optional `history` (up to 6 prior `{role,text}` turns) enables multi-turn context; **semantic cache is skipped** when history is non-empty, and the latest question is rewritten into a standalone retrieval query (Gemini, 1.5s timeout, otherwise the raw question). The answer still uses the original question plus history. `RAG_RERANK=1` listwise-reranks the top 8 fused hits (2s timeout, else WRRF order); default is off. Speak TTS uses matching BCP-47 tags. Voice prefers **Gemini STT** (`GOOGLE_API_KEY`) via `POST /chat/transcribe`, else **OpenAI Whisper** (`OPENAI_API_KEY`), else browser Web Speech. After a successful transcript the UI auto-asks GraphRAG (does not skip retrieval).
 
-Early SSE `status` events: `looking_cache` only when semantic cache is eligible (no `history`); otherwise the stream starts at `retrieving`. Query embedding uses `RETRIEVAL_QUERY` once and is reused for semantic cache + dense retrieve + cache store; dense/sparse/graph channels run in parallel. Successful project sync **and** Admin profile save invalidate the Redis semantic cache.
+Early SSE `status` events: `looking_cache` only when semantic cache is eligible (no `history`); otherwise the stream starts at `retrieving`. An exact-question hash hit skips the embedding call. On a miss, one in-process singleflight leader embeds, retrieves, and generates; identical in-flight Asks wait and replay that answer instead of calling Gemini again. Query embedding uses `RETRIEVAL_QUERY` once and is reused for semantic cache cosine + dense retrieve + cache store. Dense Project and Skill ANN queries run in parallel; sparse uses the Neo4j full-text index `portfolio_text` (CONTAINS scan if the index is down). Successful project sync **and** Admin profile save invalidate the Redis semantic cache.
 
 ### Chat STT (Gemini / Whisper)
 
@@ -75,7 +75,7 @@ Event payload shapes (`data: {...}`):
 | `status` | `stage` (`looking_cache` \| `retrieving`) | Early progress before first token |
 | `meta` | `cached`, `promptVersion`, `sources` (`id`, `label`, `kind`, `score`, `channel`, `snippet`, optional `slug` for Project) | Stream start / cache hit |
 | `token` | `text` | Incremental answer chunk |
-| `done` | `answer`, `cached`, `sources` (same shape as meta) | Final answer |
+| `done` | `answer`, `cached`, `sources` (same shape as meta), `embedMs`, `retrieveMs`, `generateMs` | Final answer. Phase times are milliseconds; cache hits set retrieve and generate to 0 |
 | `suggestions` | `items` (string[]) | Follow-up chips after `done`, including cache hits (fallback chips, no extra model call) |
 | `error` | `message`, `detail` (generic), optional `requestId` | Stream failure (no internal exception text) |
 
@@ -83,7 +83,7 @@ Rate limit: **5 chat requests / minute / IP** (Redis + Nginx outer shield); STT 
 HTTP **429** with `Retry-After: 60` and `X-RateLimit-Remaining: 0` when exceeded.  
 Successful streams include `X-RateLimit-Remaining`.
 
-Semantic cache: list key `semcache:chat:entries` (max 100, TTL 24h). Hit when cosine similarity of the **same embedding provider** (Google 768-d or local 64-d) ≥ **0.92** **and** entry `locale` matches the request (`en`|`th`; legacy entries without `locale` count as `en`) **and** entry `provider` matches. Structured logs emit `semcache_hit` / `semcache_miss`.
+Semantic cache: list key `semcache:chat:entries` plus exact hash index `semcache:chat:index` (max 100, TTL 24h, both deleted on invalidate). Hit when the hash matches, or cosine similarity of the **same embedding provider** (Google 768-d or local 64-d) ≥ **0.92** **and** entry `locale` matches the request (`en`|`th`; legacy entries without `locale` count as `en`) **and** entry `provider` matches. Identical questions already in flight share one leader (`begin_singleflight`). Structured logs emit `semcache_hit` / `semcache_miss` and `chat_timings` (`embed_ms`, `retrieve_ms`, `generate_ms`). SSE `done` echoes those durations as `embedMs` / `retrieveMs` / `generateMs`.
 
 Without `GOOGLE_API_KEY`, the generator streams a grounded template from retrieved graph hits (no Gemini call).
 

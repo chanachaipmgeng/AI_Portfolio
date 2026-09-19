@@ -81,7 +81,7 @@ Expect HTTP **429** on chat when exceeded (`Retry-After: 60`).
 - Non-hashed `*.svg` (architecture diagrams): `max-age=3600` **without** `immutable` (edge + web Nginx); SPA also bumps via `mediaUrl(?v=)`
 - HTML / SPA shell: `no-cache`
 - Chat SSE: `proxy_buffering off`, `X-Accel-Buffering: no`, long read timeout
-- Chat semantic cache (`semcache:chat:entries`): flushed after successful project Neo4j sync and Admin profile save
+- Chat semantic cache (`semcache:chat:entries` and `semcache:chat:index`): flushed after successful project Neo4j sync and Admin profile save
 
 ## Embeddings / vector index recovery
 
@@ -99,7 +99,7 @@ Do **not** rely on Google→local silent fallback when provider is `google` — 
 - `APP_ENV=production` → JSON stdout logs
 - Every response: `X-Request-ID`
 - Sync: `event=sync_failed` / `sync_synced`; failures also in `sync_logs` + `projects.sync_error`
-- Chat: `event=chat_rate_limited` / `chat_stream_error` / `semcache_hit` / `semcache_miss`; SSE `{type:"error"}` on stream failure
+- Chat: `event=chat_rate_limited` / `chat_stream_error` / `semcache_hit` / `semcache_miss` / `chat_timings`; SSE `{type:"error"}` on stream failure; `done.embedMs` / `retrieveMs` / `generateMs`
 
 ```bash
 docker compose logs -f api

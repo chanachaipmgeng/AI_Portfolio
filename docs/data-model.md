@@ -165,7 +165,8 @@ Authoritative content always originates in PostgreSQL. Neo4j holds embeddings, r
 - **Google:** `gemini-embedding-001` (768-d) when `GOOGLE_API_KEY` is set (`auto`/`google`)
 - **Local fallback:** hashing-trick 64-d (`app.services.embeddings.local`)
 - Stored on `Project` and `Skill` nodes as `embedding` lists plus `embeddingProvider` / `embeddingDim`
-- Neo4j vector indexes: `project_embedding`, `skill_embedding` on `embedding` (dimensions follow active provider; recreated on mismatch or unparseable options)
+- Neo4j vector indexes: `project_embedding`, `skill_embedding` on `embedding` (dimensions follow active provider; recreated on mismatch or unparseable options). Dense ANN queries those two indexes in parallel.
+- Neo4j full-text index: `portfolio_text` on Project, Skill, Technology, and Person text properties (English CMS). Sparse retrieve uses it; CONTAINS remains the fallback. No Thai tokenizer.
 - Startup marks projects `PENDING` when Neo4j `embeddingDim` mismatches the active provider or `contextText` lacks densify marker `Grounding: v2`
 - Re-sync projects after switching providers so dense retrieve stays consistent (restart API or Admin Retry)
 
@@ -209,7 +210,7 @@ Delete path: admin delete enqueues Neo4j project subgraph cleanup.
 | Purpose | Key | Value | TTL / retention |
 |---|---|---|---|
 | Chat rate limit | `ratelimit:chat:{ip}` | integer counter (INCR) | 60s window |
-| Semantic cache | `semcache:chat:entries` | Redis list of JSON `{question, answer, sources, embedding, locale, provider}` | max 100 entries; key TTL 24h; hit requires locale+provider match; flushed after project sync and Admin profile save |
+| Semantic cache | `semcache:chat:entries`, `semcache:chat:index` | Redis list of JSON `{question, answer, sources, embedding, locale, provider}` plus a hash (locale + provider + question) pointing at the same JSON | max 100 entries; key TTL 24h; exact hash hit or cosine ≥ 0.92 with locale+provider match; both keys flushed after project sync and Admin profile save; in-process singleflight coalesces identical in-flight Asks |
 | Feedback penalties | `feedback:penalties` | hash `sourceId → penalty weight` (from down votes) | refreshed by admin apply |
 
 Rate limiter: **fixed-window counter** (`INCR` + 60s `EXPIRE`) — allow if `count <= CHAT_RATE_LIMIT_PER_MINUTE` (default 5). STT uses `ratelimit:stt:{ip}` (default 10).

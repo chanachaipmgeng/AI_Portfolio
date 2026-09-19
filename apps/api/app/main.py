@@ -9,11 +9,16 @@ from sqlalchemy import select, text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.v1.router import api_router
+from app.core.http_client import close_http_client, get_http_client
 from app.core.logging import RequestContextMiddleware, configure_logging
 from app.core.redis_client import close_redis
 from app.core.settings import get_settings
 from app.persistence.neo4j.client import close_neo4j_driver
-from app.persistence.neo4j.indexes import ensure_vector_indexes, mark_stale_embedding_projects_pending
+from app.persistence.neo4j.indexes import (
+    ensure_fulltext_index,
+    ensure_vector_indexes,
+    mark_stale_embedding_projects_pending,
+)
 from app.persistence.postgres.database import Base, SessionLocal, engine
 from app.persistence.postgres import models as _models  # noqa: F401
 from app.domain.enums import Neo4jSyncStatus
@@ -65,6 +70,13 @@ async def lifespan(_app: FastAPI):
     except Exception:  # noqa: BLE001
         logger.exception("Failed to ensure Neo4j vector indexes on startup")
 
+    try:
+        await ensure_fulltext_index()
+    except Exception:  # noqa: BLE001
+        logger.exception("Failed to ensure Neo4j fulltext index on startup")
+
+    get_http_client()
+
     # Await pending sync before serving so graph metrics are ready for smoke/CI.
     await _sync_pending_projects()
 
@@ -75,6 +87,7 @@ async def lifespan(_app: FastAPI):
 
     yield
 
+    await close_http_client()
     await close_redis()
     await close_neo4j_driver()
     await engine.dispose()

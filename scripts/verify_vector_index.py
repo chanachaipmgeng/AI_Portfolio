@@ -141,6 +141,26 @@ def main() -> int:
             print(f"WARN {name}: could not parse dimensions from options (names OK)")
 
     print(f"OK vector indexes={sorted(found_names)} dim={want_dim}")
+
+    ft_cypher = (
+        "SHOW INDEXES YIELD name, type, state "
+        "WHERE name = 'portfolio_text' "
+        "RETURN name, type, state;"
+    )
+    ft = subprocess.run(
+        [*cmd[:-1], ft_cypher],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    ft_out = (ft.stdout or "") + "\n" + (ft.stderr or "")
+    if ft.returncode != 0 or "portfolio_text" not in ft_out:
+        raise AssertionError(f"missing fulltext index portfolio_text; output:\n{ft_out}")
+    if "FAILED" in ft_out.upper():
+        raise AssertionError(f"portfolio_text failed; output:\n{ft_out}")
+    print("OK fulltext index portfolio_text")
     return 0
 
 

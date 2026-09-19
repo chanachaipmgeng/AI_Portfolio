@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 
 PROJECT_VECTOR_INDEX = "project_embedding"
 SKILL_VECTOR_INDEX = "skill_embedding"
+FULLTEXT_INDEX = "portfolio_text"
 
 VECTOR_INDEXES: tuple[tuple[str, str], ...] = (
     (PROJECT_VECTOR_INDEX, "Project"),
@@ -107,6 +108,24 @@ async def ensure_vector_indexes() -> None:
             SKILL_VECTOR_INDEX,
             dim,
         )
+
+
+async def ensure_fulltext_index() -> None:
+    """English CMS text for the sparse channel. Thai questions stay on dense retrieve."""
+    driver = get_neo4j_driver()
+    async with driver.session() as session:
+        await session.run(
+            f"""
+            CREATE FULLTEXT INDEX {FULLTEXT_INDEX} IF NOT EXISTS
+            FOR (n:Project|Skill|Technology|Person)
+            ON EACH [
+              n.title, n.name, n.summary, n.methodology, n.problemContext,
+              n.roleScope, n.lessonsLearned, n.quantifiedText, n.contextText,
+              n.experience, n.headline, n.about, n.slug, n.category
+            ]
+            """
+        )
+    logger.info("Neo4j fulltext index ensured (%s)", FULLTEXT_INDEX)
 
 
 async def mark_stale_embedding_projects_pending() -> int:

@@ -165,16 +165,21 @@ paths:
       summary: GraphRAG answer as Server-Sent Events
       description: |
         Hybrid search (dense + sparse + Cypher) fused with WRRF, then Gemini when configured
-        (otherwise a grounded template stream). Rate limited to 5 requests per minute per IP
-        (Redis fixed window + Nginx). Semantic cache hit (cosine >= 0.92 and matching
-        `locale`) may short-circuit generation. The stream may emit early `status` events
+        (otherwise a grounded template stream). Dense ANN queries Project and Skill indexes
+        in parallel. Sparse uses the Neo4j full-text index `portfolio_text` (CONTAINS if it
+        is unavailable). Rate limited to 5 requests per minute per IP
+        (Redis fixed window + Nginx). Semantic cache hit (exact hash, or cosine >= 0.92
+        and matching `locale` + provider) may short-circuit generation. Identical in-flight
+        questions share one singleflight leader. The stream may emit early `status` events
         (`looking_cache`, `retrieving`) before `meta` / `token` / `done`, then optional
-        `suggestions`. `meta` includes `promptVersion` (prompt registry). When `history` is
+        `suggestions`. `meta` includes `promptVersion` (prompt registry). `done` includes
+        `embedMs`, `retrieveMs`, and `generateMs`. When `history` is
         non-empty, cache is skipped and the question is rewritten for retrieval only
         (Gemini, 1.5s timeout, else the raw question). Listwise rerank of the top 8 hits
         runs only when `RAG_RERANK=1` (2s timeout, else WRRF order). A thumb-down schedules
         a debounced penalty refresh; Admin Apply stays immediate. Failures emit `error`
-        with a generic `detail` and `requestId`.
+        with a generic `detail` and `requestId`. Outbound Gemini/embedding HTTP uses one
+        process-wide client.
       parameters: []
       requestBody:
         required: true

@@ -77,3 +77,39 @@ def test_cosine_must_clear_threshold() -> None:
     )
     assert hit is not None and hit >= 0.92
     assert miss is None
+
+
+def test_exact_cache_key_changes_with_locale() -> None:
+    from app.core.semantic_cache import exact_cache_key
+
+    en = exact_cache_key("How does retrieval work?", "en", "local")
+    th = exact_cache_key("How does retrieval work?", "th", "local")
+    again = exact_cache_key("  how does retrieval work? ", "en", "local")
+    assert en == again
+    assert en != th
+
+
+def test_singleflight_runs_the_leader_once() -> None:
+    import asyncio
+
+    from app.core.semantic_cache import begin_singleflight, end_singleflight
+
+    async def run() -> int:
+        calls = 0
+
+        async def once() -> str:
+            nonlocal calls
+            leader, fut = await begin_singleflight("same-question")
+            if not leader:
+                return await fut
+            calls += 1
+            await asyncio.sleep(0.02)
+            end_singleflight("same-question", "only-once")
+            return "only-once"
+
+        first, second = await asyncio.gather(once(), once())
+        assert first == "only-once"
+        assert second == "only-once"
+        return calls
+
+    assert asyncio.run(run()) == 1

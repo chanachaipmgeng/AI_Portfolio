@@ -3,8 +3,7 @@ from __future__ import annotations
 import logging
 from typing import Literal
 
-import httpx
-
+from app.core.http_client import get_http_client
 from app.core.settings import get_settings
 
 logger = logging.getLogger(__name__)
@@ -74,13 +73,14 @@ async def transcribe_whisper(
 
     files = {"file": (filename or "audio.webm", audio, mime if mime.startswith("audio/") else "audio/webm")}
 
-    async with httpx.AsyncClient(timeout=60.0) as client:
-        response = await client.post(
-            "https://api.openai.com/v1/audio/transcriptions",
-            headers={"Authorization": f"Bearer {api_key}"},
-            data=data,
-            files=files,
-        )
+    client = get_http_client()
+    response = await client.post(
+        "https://api.openai.com/v1/audio/transcriptions",
+        headers={"Authorization": f"Bearer {api_key}"},
+        data=data,
+        files=files,
+        timeout=60.0,
+    )
 
     if response.status_code >= 400:
         logger.warning(

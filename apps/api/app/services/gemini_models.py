@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from app.core.http_client import get_http_client
 from app.core.settings import get_settings
 
 # Prefer configured model, then lite/latest aliases that often remain callable on AI Studio keys.
@@ -40,8 +41,8 @@ async def gemini_complete(
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": temperature, "maxOutputTokens": max_output_tokens},
     }
-    async with httpx.AsyncClient(timeout=8.0) as client:
-        for candidate in gemini_model_cascade(settings.gemini_model):
+    client = get_http_client()
+    for candidate in gemini_model_cascade(settings.gemini_model):
             url = (
                 f"https://generativelanguage.googleapis.com/v1beta/models/{candidate}"
                 f":generateContent"
@@ -51,6 +52,7 @@ async def gemini_complete(
                     url,
                     json=body,
                     headers={"x-goog-api-key": settings.google_api_key},
+                    timeout=8.0,
                 )
             except httpx.HTTPError:
                 continue

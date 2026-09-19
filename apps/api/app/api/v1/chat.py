@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import json
 import logging
+import time
 from collections.abc import AsyncIterator
 from datetime import datetime
 from uuid import UUID
@@ -18,7 +19,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_admin
 from app.core.rate_limit import allow_chat_request, allow_stt_request, chat_rate_limit_detail, stt_rate_limit_detail
-from app.core.semantic_cache import lookup_semantic_cache, store_semantic_cache
+from app.core.semantic_cache import (
+    begin_singleflight,
+    end_singleflight,
+    exact_cache_key,
+    flight_wait_seconds,
+    lookup_exact_cache,
+    lookup_semantic_cache,
+    store_semantic_cache,
+)
 from app.core.settings import get_settings
 from app.persistence.postgres.database import get_db
 from app.persistence.postgres.models import ChatFeedback, User
@@ -31,6 +40,37 @@ from app.services.stt.whisper import whisper_available, transcribe_whisper
 
 router = APIRouter(tags=["chat"])
 logger = logging.getLogger(__name__)
+
+SttProvider = Literal["gemini", "whisper", "none"]
+
+
+def _elapsed_ms(started: float) -> int:
+    return max(0, int((time.perf_counter() - started) * 1000))
+
+
+def _timing_fields(embed_ms: int, retrieve_ms: int, generate_ms: int) -> dict[str, int]:
+    return {"embedMs": embed_ms, "retrieveMs": retrieve_ms, "generateMs": generate_ms}
+
+
+def _log_timings(
+    *,
+    request_id: str | None,
+    embed_ms: int,
+    retrieve_ms: int,
+    generate_ms: int,
+    cached: bool,
+) -> None:
+    logger.info(
+        "Chat phase timings",
+        extra={
+            "event": "chat_timings",
+            "request_id": request_id,
+            "embed_ms": embed_ms,
+            "retrieve_ms": retrieve_ms,
+            "generate_ms": generate_ms,
+            "cached": cached,
+        },
+    )
 
 SttProvider = Literal["gemini", "whisper", "none"]
 
@@ -315,68 +355,139 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
     use_cache = len(history) == 0
 
     async def event_generator() -> AsyncIterator[str]:
+        embed_ms = 0
+        retrieve_ms = 0
+        generate_ms = 0
+        flight_key: str | None = None
+        flight_leader = False
+        query_vec: list[float] | None = None
+
+        async def replay(cached: dict) -> AsyncIterator[str]:
+            answer = str(cached.get("answer") or "")
+            sources = cached.get("sources") or []
+            _log_timings(
+                request_id=request_id,
+                embed_ms=embed_ms,
+                retrieve_ms=0,
+                generate_ms=0,
+                cached=True,
+            )
+            yield _sse(
+                {
+                    "type": "meta",
+                    "cached": True,
+                    "score": cached.get("score"),
+                    "sources": sources,
+                    "promptVersion": PROMPT_VERSION,
+                }
+            )
+            for i in range(0, len(answer), 28):
+                yield _sse({"type": "token", "text": answer[i : i + 28]})
+                await asyncio.sleep(0.012)
+            yield _sse(
+                {
+                    "type": "done",
+                    "answer": answer,
+                    "cached": True,
+                    "sources": sources,
+                    **_timing_fields(embed_ms, 0, 0),
+                }
+            )
+            chips = suggestions_from_sources(
+                sources if isinstance(sources, list) else [],
+                body.locale,
+            )
+            if chips:
+                yield _sse({"type": "suggestions", "items": chips})
+
         try:
             retrieve_question = question
+            cached: dict | None = None
             if not use_cache:
-                # Multi-turn history skips semantic cache. Rewrite is retrieval-only.
                 yield _sse({"type": "status", "stage": "retrieving"})
                 retrieve_question = await rewrite_question(question, history, body.locale)
 
-            # Embed once per Ask; reuse for cache cosine + dense retrieve + store.
-            query_vec = await embed_text(retrieve_question, task_type="RETRIEVAL_QUERY")
             if use_cache:
                 yield _sse({"type": "status", "stage": "looking_cache"})
-                cached = await lookup_semantic_cache(
-                    question, body.locale, query_vec=query_vec
-                )
-            else:
-                cached = None
+                cached = await lookup_exact_cache(question, body.locale)
+                if cached is None:
+                    flight_key = exact_cache_key(question, body.locale)
+                    flight_leader, fut = await begin_singleflight(flight_key)
+                    if not flight_leader:
+                        waited = await asyncio.wait_for(asyncio.shield(fut), flight_wait_seconds())
+                        if isinstance(waited, dict) and "answer" in waited:
+                            cached = waited
+                        else:
+                            raise RuntimeError("coalesced chat produced no answer")
 
-            if cached:
-                answer = str(cached.get("answer") or "")
-                sources = cached.get("sources") or []
-                yield _sse(
-                    {
-                        "type": "meta",
-                        "cached": True,
-                        "score": cached.get("score"),
-                        "sources": sources,
-                        "promptVersion": PROMPT_VERSION,
-                    }
-                )
-                chunk = 28
-                for i in range(0, len(answer), chunk):
-                    yield _sse({"type": "token", "text": answer[i : i + chunk]})
-                    await asyncio.sleep(0.012)
-                yield _sse({"type": "done", "answer": answer, "cached": True, "sources": sources})
-                chips = suggestions_from_sources(
-                    sources if isinstance(sources, list) else [],
-                    body.locale,
-                )
-                if chips:
-                    yield _sse({"type": "suggestions", "items": chips})
+            if cached is None:
+                started = time.perf_counter()
+                query_vec = await embed_text(retrieve_question, task_type="RETRIEVAL_QUERY")
+                embed_ms = _elapsed_ms(started)
+                if use_cache:
+                    cached = await lookup_semantic_cache(question, body.locale, query_vec=query_vec)
+
+            if cached is not None:
+                if flight_leader and flight_key:
+                    end_singleflight(flight_key, cached)
+                    flight_leader = False
+                async for chunk in replay(cached):
+                    yield chunk
                 return
 
             if use_cache:
                 yield _sse({"type": "status", "stage": "retrieving"})
+            started = time.perf_counter()
             hits = await hybrid_retrieve(retrieve_question, locale=body.locale, query_vec=query_vec)
+            retrieve_ms = _elapsed_ms(started)
             final_answer = ""
             final_sources: list = []
+            started = time.perf_counter()
             async for event in stream_answer(question, hits, body.locale, history=history):
                 if event.get("type") == "done":
+                    generate_ms = _elapsed_ms(started)
                     final_answer = str(event.get("answer") or "")
                     final_sources = list(event.get("sources") or [])
+                    event = {**event, **_timing_fields(embed_ms, retrieve_ms, generate_ms)}
+                    _log_timings(
+                        request_id=request_id,
+                        embed_ms=embed_ms,
+                        retrieve_ms=retrieve_ms,
+                        generate_ms=generate_ms,
+                        cached=False,
+                    )
+                    if use_cache and final_answer and query_vec is not None:
+                        try:
+                            await store_semantic_cache(
+                                question,
+                                final_answer,
+                                final_sources,
+                                body.locale,
+                                embedding=query_vec,
+                            )
+                        except Exception:  # noqa: BLE001
+                            logger.exception("Semantic cache store failed")
+                    if flight_leader and flight_key:
+                        end_singleflight(
+                            flight_key,
+                            {
+                                "answer": final_answer,
+                                "sources": final_sources,
+                                "score": 1.0,
+                            },
+                        )
+                        flight_leader = False
                 yield _sse(event)
-
-            if final_answer and use_cache:
-                await store_semantic_cache(
-                    question,
-                    final_answer,
-                    final_sources,
-                    body.locale,
-                    embedding=query_vec,
+            if flight_leader and flight_key:
+                end_singleflight(
+                    flight_key,
+                    {"answer": final_answer, "sources": final_sources, "score": 1.0},
                 )
-        except Exception:  # noqa: BLE001
+                flight_leader = False
+        except Exception as exc:  # noqa: BLE001
+            if flight_leader and flight_key:
+                end_singleflight(flight_key, error=exc)
+                flight_leader = False
             logger.exception(
                 "Chat stream failed",
                 extra={

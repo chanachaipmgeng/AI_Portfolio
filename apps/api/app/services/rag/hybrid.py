@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from dataclasses import dataclass
 from typing import Any
 
 from app.persistence.neo4j.client import get_neo4j_driver
-from app.persistence.neo4j.indexes import PROJECT_VECTOR_INDEX, SKILL_VECTOR_INDEX
+from app.persistence.neo4j.indexes import FULLTEXT_INDEX, PROJECT_VECTOR_INDEX, SKILL_VECTOR_INDEX
 from app.services.embeddings.service import cosine_similarity, embed_text
 from app.services.rag.feedback_policy import canonical_source_id
 from app.services.rag.grounding_text import project_text_from_neo4j_props
@@ -126,50 +127,58 @@ async def dense_retrieve(
 async def _dense_retrieve_vector_index(
     query_vec: list[float], *, limit: int
 ) -> list[RetrievalHit]:
-    """ANN via Neo4j vector indexes (Project + Skill)."""
-    driver = get_neo4j_driver()
+    """ANN via Neo4j vector indexes. Project and Skill queries run together."""
     per_index = max(limit, 4)
-    hits: list[RetrievalHit] = []
-    async with driver.session() as session:
-        for index_name in (PROJECT_VECTOR_INDEX, SKILL_VECTOR_INDEX):
-            result = await session.run(
-                """
-                CALL db.index.vector.queryNodes($index_name, $k, $embedding)
-                YIELD node, score
-                RETURN node.id AS id,
-                       coalesce(node.title, node.name, node.slug, node.id) AS label,
-                       labels(node)[0] AS kind,
-                       node.slug AS slug,
-                       node.summary AS summary,
-                       node.methodology AS methodology,
-                       node.problemContext AS problemContext,
-                       node.roleScope AS roleScope,
-                       node.lessonsLearned AS lessonsLearned,
-                       node.quantifiedText AS quantifiedText,
-                       node.contextText AS contextText,
-                       coalesce(node.category, node.name, '') AS text,
-                       score AS score
-                """,
-                index_name=index_name,
-                k=per_index,
-                embedding=query_vec,
-            )
-            async for record in result:
-                kind = str(record["kind"])
-                slug = record.get("slug")
-                hits.append(
-                    RetrievalHit(
-                        id=str(record["id"]),
-                        label=str(record["label"]),
-                        kind=kind,
-                        text=_hit_text_from_record(record, kind=kind),
-                        score=float(record["score"]),
-                        channel="dense",
-                        slug=str(slug) if slug else None,
-                    )
-                )
+    groups = await asyncio.gather(
+        _query_vector_index(PROJECT_VECTOR_INDEX, query_vec, per_index),
+        _query_vector_index(SKILL_VECTOR_INDEX, query_vec, per_index),
+    )
+    hits = [hit for group in groups for hit in group]
     hits.sort(key=lambda h: h.score, reverse=True)
     return hits[:limit]
+
+
+async def _query_vector_index(index_name: str, query_vec: list[float], k: int) -> list[RetrievalHit]:
+    driver = get_neo4j_driver()
+    hits: list[RetrievalHit] = []
+    async with driver.session() as session:
+        result = await session.run(
+            """
+            CALL db.index.vector.queryNodes($index_name, $k, $embedding)
+            YIELD node, score
+            RETURN node.id AS id,
+                   coalesce(node.title, node.name, node.slug, node.id) AS label,
+                   labels(node)[0] AS kind,
+                   node.slug AS slug,
+                   node.summary AS summary,
+                   node.methodology AS methodology,
+                   node.problemContext AS problemContext,
+                   node.roleScope AS roleScope,
+                   node.lessonsLearned AS lessonsLearned,
+                   node.quantifiedText AS quantifiedText,
+                   node.contextText AS contextText,
+                   coalesce(node.category, node.name, '') AS text,
+                   score AS score
+            """,
+            index_name=index_name,
+            k=k,
+            embedding=query_vec,
+        )
+        async for record in result:
+            kind = str(record["kind"])
+            slug = record.get("slug")
+            hits.append(
+                RetrievalHit(
+                    id=str(record["id"]),
+                    label=str(record["label"]),
+                    kind=kind,
+                    text=_hit_text_from_record(record, kind=kind),
+                    score=float(record["score"]),
+                    channel="dense",
+                    slug=str(slug) if slug else None,
+                )
+            )
+    return hits
 
 
 async def _dense_retrieve_scan(query_vec: list[float], *, limit: int) -> list[RetrievalHit]:
@@ -219,8 +228,83 @@ async def _dense_retrieve_scan(query_vec: list[float], *, limit: int) -> list[Re
     return hits[:limit]
 
 
+_LUCENE_SPECIAL = re.compile(r'([+\-!(){}\[\]^"~*?:\\/])')
+
+
+def sparse_tokens(question: str) -> list[str]:
+    return [token for token in question.lower().split() if len(token) > 2][:8]
+
+
+def fulltext_query(question: str) -> str:
+    """Lucene OR query. English tokens only; no Thai tokenizer."""
+    parts: list[str] = []
+    for token in sparse_tokens(question):
+        escaped = _LUCENE_SPECIAL.sub(r"\\\1", token)
+        if escaped:
+            parts.append(escaped)
+    return " OR ".join(parts)
+
+
 async def sparse_retrieve(question: str, limit: int = 10) -> list[RetrievalHit]:
-    tokens = [t for t in question.lower().split() if len(t) > 2][:8]
+    query = fulltext_query(question)
+    if not query:
+        return []
+    try:
+        return await _sparse_fulltext(query, limit=limit)
+    except Exception:  # noqa: BLE001
+        logger.info("Fulltext sparse retrieve unavailable; falling back to CONTAINS")
+    return await _sparse_contains(question, limit=limit)
+
+
+async def _sparse_fulltext(query: str, *, limit: int) -> list[RetrievalHit]:
+    driver = get_neo4j_driver()
+    hits: list[RetrievalHit] = []
+    async with driver.session() as session:
+        result = await session.run(
+            """
+            CALL db.index.fulltext.queryNodes($index_name, $q)
+            YIELD node, score
+            WITH node, score
+            WHERE node:Project OR node:Skill OR node:Technology OR node:Person
+            RETURN node.id AS id,
+                   coalesce(node.title, node.name, node.slug, node.id) AS label,
+                   labels(node)[0] AS kind,
+                   node.slug AS slug,
+                   node.summary AS summary,
+                   node.methodology AS methodology,
+                   node.problemContext AS problemContext,
+                   node.roleScope AS roleScope,
+                   node.lessonsLearned AS lessonsLearned,
+                   node.quantifiedText AS quantifiedText,
+                   node.contextText AS contextText,
+                   coalesce(node.category, node.name, node.headline, '') AS text,
+                   score AS score
+            LIMIT $limit
+            """,
+            index_name=FULLTEXT_INDEX,
+            q=query,
+            limit=limit,
+        )
+        async for record in result:
+            kind = str(record["kind"])
+            slug = record.get("slug")
+            hits.append(
+                RetrievalHit(
+                    id=str(record["id"]),
+                    label=str(record["label"]),
+                    kind=kind,
+                    text=_hit_text_from_record(record, kind=kind),
+                    score=float(record["score"]),
+                    channel="sparse",
+                    slug=str(slug) if kind == "Project" and slug else None,
+                )
+            )
+    hits.sort(key=lambda h: h.score, reverse=True)
+    return hits[:limit]
+
+
+async def _sparse_contains(question: str, limit: int = 10) -> list[RetrievalHit]:
+    tokens = sparse_tokens(question)
     if not tokens:
         return []
     driver = get_neo4j_driver()

@@ -9,6 +9,7 @@ from typing import Any, Literal
 
 import httpx
 
+from app.core.http_client import get_http_client
 from app.core.settings import get_settings
 from app.services.gemini_models import gemini_complete, gemini_model_cascade
 from app.services.rag.hybrid import RetrievalHit
@@ -281,34 +282,35 @@ async def suggest_followups(
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.4, "maxOutputTokens": 220},
     }
-    async with httpx.AsyncClient(timeout=20.0) as client:
-        for candidate in gemini_model_cascade(settings.gemini_model):
-            url = (
-                f"https://generativelanguage.googleapis.com/v1beta/models/{candidate}"
-                f":generateContent"
+    client = get_http_client()
+    for candidate in gemini_model_cascade(settings.gemini_model):
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/{candidate}"
+            f":generateContent"
+        )
+        try:
+            response = await client.post(
+                url,
+                json=body,
+                headers={"x-goog-api-key": settings.google_api_key},
+                timeout=20.0,
             )
-            try:
-                response = await client.post(
-                    url,
-                    json=body,
-                    headers={"x-goog-api-key": settings.google_api_key},
-                )
-            except httpx.HTTPError:
-                continue
-            if response.status_code >= 400:
-                continue
-            try:
-                data = response.json()
-            except json.JSONDecodeError:
-                continue
-            text = ""
-            for cand in data.get("candidates", []):
-                for part in cand.get("content", {}).get("parts", []):
-                    if part.get("text"):
-                        text += part["text"]
-            suggestions = _parse_suggestions(text)
-            if suggestions:
-                return suggestions
+        except httpx.HTTPError:
+            continue
+        if response.status_code >= 400:
+            continue
+        try:
+            data = response.json()
+        except json.JSONDecodeError:
+            continue
+        text = ""
+        for cand in data.get("candidates", []):
+            for part in cand.get("content", {}).get("parts", []):
+                if part.get("text"):
+                    text += part["text"]
+        suggestions = _parse_suggestions(text)
+        if suggestions:
+            return suggestions
     return _fallback_suggestions(hits, lang)
 
 
@@ -423,8 +425,8 @@ async def _stream_gemini(
         "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1200},
     }
     answer_parts: list[str] = []
-    async with httpx.AsyncClient(timeout=60.0) as client:
-        for candidate in gemini_model_cascade(model):
+    client = get_http_client()
+    for candidate in gemini_model_cascade(model):
             retried_429 = False
             while True:
                 url = (
@@ -436,6 +438,7 @@ async def _stream_gemini(
                     url,
                     json=body,
                     headers={"x-goog-api-key": api_key},
+                    timeout=60.0,
                 ) as response:
                     if response.status_code == 404:
                         logger.warning(

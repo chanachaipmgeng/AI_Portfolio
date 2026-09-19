@@ -4,8 +4,7 @@ from __future__ import annotations
 
 import logging
 
-import httpx
-
+from app.core.http_client import get_http_client
 from app.core.settings import get_settings
 from app.services.embeddings.local import cosine_similarity, embed_text as embed_text_local
 
@@ -85,14 +84,15 @@ async def _embed_google(
             for text in texts
         ]
     }
-    async with httpx.AsyncClient(timeout=60.0) as client:
-        response = await client.post(
-            url,
-            json=payload,
-            headers={"x-goog-api-key": api_key},
-        )
-        response.raise_for_status()
-        data = response.json()
+    client = get_http_client()
+    response = await client.post(
+        url,
+        json=payload,
+        headers={"x-goog-api-key": api_key},
+        timeout=60.0,
+    )
+    response.raise_for_status()
+    data = response.json()
 
     embeddings = data.get("embeddings") or []
     if len(embeddings) != len(texts):

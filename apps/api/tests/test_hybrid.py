@@ -15,6 +15,14 @@ def _hit(source_id: str, label: str = "GraphRAG") -> RetrievalHit:
     )
 
 
+def test_fulltext_query_escapes_lucene_and_drops_short_tokens() -> None:
+    from app.services.rag.hybrid import fulltext_query
+
+    assert fulltext_query("a neo4j graph") == "neo4j OR graph"
+    assert fulltext_query("ok") == ""
+    assert fulltext_query("use (rag) please") == r"use OR \(rag\) OR please"
+
+
 def test_weighted_rrf_merges_shared_canonical_id() -> None:
     fused = weighted_rrf(
         [[_hit("abc")], [_hit("abc")], []],

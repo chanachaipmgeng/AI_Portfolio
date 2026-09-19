@@ -4,8 +4,7 @@ import base64
 import logging
 from typing import Literal
 
-import httpx
-
+from app.core.http_client import get_http_client
 from app.core.settings import get_settings
 from app.services.gemini_models import gemini_model_cascade
 from app.services.stt.whisper import normalize_audio_content_type
@@ -92,47 +91,45 @@ async def transcribe_gemini(
     }
 
     last_error = "Gemini STT failed"
-    async with httpx.AsyncClient(timeout=60.0) as client:
-        for model in _stt_models():
-            url = (
-                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    client = get_http_client()
+    for model in _stt_models():
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        response = await client.post(
+            url,
+            json=body,
+            headers={"x-goog-api-key": api_key},
+            timeout=60.0,
+        )
+        if response.status_code == 404:
+            logger.warning(
+                "Gemini STT model unavailable; trying next",
+                extra={"status": 404, "model": model, "body": response.text[:200]},
             )
-            response = await client.post(
-                url,
-                json=body,
-                headers={"x-goog-api-key": api_key},
+            last_error = f"Gemini STT error (404, model={model})"
+            continue
+        if response.status_code >= 400:
+            logger.warning(
+                "Gemini STT failed",
+                extra={
+                    "status": response.status_code,
+                    "body": response.text[:300],
+                    "model": model,
+                },
             )
-            if response.status_code == 404:
-                logger.warning(
-                    "Gemini STT model unavailable; trying next",
-                    extra={"status": 404, "model": model, "body": response.text[:200]},
-                )
-                last_error = f"Gemini STT error (404, model={model})"
-                continue
-            if response.status_code >= 400:
-                logger.warning(
-                    "Gemini STT failed",
-                    extra={
-                        "status": response.status_code,
-                        "body": response.text[:300],
-                        "model": model,
-                    },
-                )
-                raise RuntimeError(f"Gemini STT error ({response.status_code})")
+            raise RuntimeError(f"Gemini STT error ({response.status_code})")
 
-            payload = response.json()
-            parts: list[str] = []
-            for cand in payload.get("candidates", []):
-                for part in cand.get("content", {}).get("parts", []):
-                    text = part.get("text")
-                    if text:
-                        parts.append(str(text))
-            text = "".join(parts).strip()
-            if not text:
-                raise RuntimeError("Gemini returned an empty transcript")
-            # Strip common wrapping quotes from over-helpful models.
-            if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'“”":
-                text = text[1:-1].strip()
-            return text
+        payload = response.json()
+        parts: list[str] = []
+        for cand in payload.get("candidates", []):
+            for part in cand.get("content", {}).get("parts", []):
+                text = part.get("text")
+                if text:
+                    parts.append(str(text))
+        text = "".join(parts).strip()
+        if not text:
+            raise RuntimeError("Gemini returned an empty transcript")
+        if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'“”":
+            text = text[1:-1].strip()
+        return text
 
     raise RuntimeError(last_error)

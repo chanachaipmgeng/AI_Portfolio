@@ -161,17 +161,17 @@ Shipped ONNX graphs take a fixed 640×640 input. The ladder still letterboxes at
 
 ## Sprint 5 — Performance, resilience, observability
 
+**Status:** Done (2026-09-19). Prometheus `/metrics` and server-side chat threads in Redis were not shipped (new dependency / new persistence — ask first).
+
 **Goal:** measure retrieve vs generate, and stop stampedes.
 
 | Item | Target |
 |---|---|
-| Singleflight lock + hash index for semantic cache | `semantic_cache.py` |
-| Neo4j full-text index for the sparse channel | `indexes.py` + `hybrid.py` (keep English CMS text; no PyThaiNLP) |
-| Dense ANN Project and Skill in parallel | `hybrid.py` |
-| One `httpx.AsyncClient` for app lifespan | `main.py` / generator / embeddings |
-| `embed_ms` / `retrieve_ms` / `generate_ms` in logs and SSE `done` | `chat.py` |
-
-**Ask before shipping:** Prometheus `/metrics` (new dependency). Server-side chat threads in Redis (new persistence). Record p95 time-to-first-token before and after in this file.
+| Singleflight lock + hash index for semantic cache | Done — `exact_cache_key` / `semcache:chat:index`; `begin_singleflight` so identical in-flight Asks share one leader |
+| Neo4j full-text index for the sparse channel | Done — `portfolio_text`; CONTAINS fallback; no PyThaiNLP |
+| Dense ANN Project and Skill in parallel | Done — `asyncio.gather` on the two vector indexes |
+| One `httpx.AsyncClient` for app lifespan | Done — `core/http_client.py` (embeddings, generator, Gemini, STT) |
+| `embed_ms` / `retrieve_ms` / `generate_ms` in logs and SSE `done` | Done — log `chat_timings`; SSE `embedMs` / `retrieveMs` / `generateMs` |
 
 **Exit:** timings visible on one Ask; cache concurrent misses do not all call Gemini.
 

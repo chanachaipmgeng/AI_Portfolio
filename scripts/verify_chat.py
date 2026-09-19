@@ -63,6 +63,9 @@ def main() -> int:
     assert meta.get("promptVersion"), meta
     assert has_event(body1, "token") or has_event(body1, "done"), "missing token/done"
     assert has_event(body1, "done"), "missing done"
+    done = next(item for item in events(body1) if item.get("type") == "done")
+    for field in ("embedMs", "retrieveMs", "generateMs"):
+        assert isinstance(done.get(field), int), done
     assert has_event(body1, "suggestions"), "missing suggestions"
     assert_error_shape(body1)
     print("OK SSE status/meta/token/done/suggestions")
