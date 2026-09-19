@@ -3,12 +3,24 @@
  * Sprint 4 adds Details sliders / `?score=` on top of these defaults.
  */
 export const VISION_CONFIG = {
-  /** YOLOv8 letterbox input edge (px). */
+  /** YOLOv8 letterbox rung. Shipped ONNX inputs are fixed at `modelInputSize`. */
   inputSize: 640,
-  /** Detection box confidence floor. */
+  modelInputSize: 640,
+  inputLadder: [640, 480, 384],
+  /** UI FPS below this for `fpsStreak` samples steps the ladder down. */
+  fpsLow: 12,
+  fpsHigh: 24,
+  fpsStreak: 3,
+  /** Detection box confidence floor. Slider / `?score=` clamp to this range. */
   scoreThreshold: 0.35,
-  /** NMS IoU threshold. */
+  scoreMin: 0.05,
+  scoreMax: 0.9,
+  scoreStep: 0.05,
+  /** NMS IoU threshold. Slider clamps to this range. */
   iouThreshold: 0.45,
+  iouMin: 0.1,
+  iouMax: 0.9,
+  iouStep: 0.05,
   /** Pose keypoint confidence floor; lower scores are zeroed. */
   keypointThreshold: 0.35,
   /** Max boxes / poses kept after NMS. */
@@ -28,6 +40,9 @@ export const VISION_CONFIG = {
   disposeTimeoutMs: 1500,
   /** WebGPU threads cap when `crossOriginIsolated`. */
   maxWasmThreads: 4,
+  modelCacheName: 'ai-portfolio-vision-models',
+  manifestUrl: '/models/manifest.json',
+  wasmUrls: ['/ort/ort-wasm-simd-threaded.wasm', '/ort/ort-wasm-simd-threaded.jsep.wasm'],
 } as const;
 
 export type VisionConfig = typeof VISION_CONFIG;

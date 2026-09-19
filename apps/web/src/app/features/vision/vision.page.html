@@ -5,6 +5,8 @@
     <p class="lede">{{ 'vision.lede' | translate:locale.locale() }}</p>
   </header>
 
+  <p class="hint privacy">{{ 'vision.privacy' | translate:locale.locale() }}</p>
+
   <div class="controls">
     <label class="mode">
       {{ 'vision.concurrency' | translate:locale.locale() }}
@@ -30,6 +32,20 @@
         <option value="face">{{ 'vision.face' | translate:locale.locale() }}</option>
       </select>
     </label>
+    @if (overlay() !== 'face' && detectModels().length) {
+      <label class="mode">
+        {{ 'vision.model' | translate:locale.locale() }}
+        <select
+          [ngModel]="modelId()"
+          (ngModelChange)="onModelChange($event)"
+          [disabled]="backend() === 'starting'"
+        >
+          @for (model of detectModels(); track model.id) {
+            <option [value]="model.id">{{ model.label }}</option>
+          }
+        </select>
+      </label>
+    }
     @if (!running()) {
       <button type="button" class="icon-btn" (click)="start()">
         <svg lucideCamera [size]="16" aria-hidden="true"></svg>
@@ -40,7 +56,22 @@
         <svg lucideCameraOff [size]="16" aria-hidden="true"></svg>
         {{ 'vision.stop' | translate:locale.locale() }}
       </button>
+      <button type="button" class="ghost icon-btn" (click)="snapshot()">
+        <svg lucideDownload [size]="16" aria-hidden="true"></svg>
+        {{ 'vision.snapshot' | translate:locale.locale() }}
+      </button>
     }
+    <label class="file-btn icon-btn">
+      <svg lucideImage [size]="16" aria-hidden="true"></svg>
+      {{ 'vision.videoFile' | translate:locale.locale() }}
+      <input
+        type="file"
+        accept="video/*"
+        class="sr-only"
+        [disabled]="backend() === 'starting'"
+        (change)="onVideoFile($event)"
+      />
+    </label>
   </div>
 
   @if (overlay() === 'face') {
@@ -87,6 +118,14 @@
     </div>
   }
 
+  @if (loadProgress() !== null) {
+    <progress
+      class="load-progress"
+      [value]="loadProgress()"
+      max="1"
+      [attr.aria-label]="'vision.progressAria' | translate:locale.locale()"
+    ></progress>
+  }
   @if (error()) {
     <p class="error" role="alert">{{ error() }}</p>
   }
@@ -141,6 +180,18 @@
             <dd>{{ inferMs() }} ms</dd>
           </div>
           <div>
+            <dt>{{ 'vision.inferP50' | translate:locale.locale() }}</dt>
+            <dd>{{ inferP50() }} ms</dd>
+          </div>
+          <div>
+            <dt>{{ 'vision.inferP95' | translate:locale.locale() }}</dt>
+            <dd>{{ inferP95() }} ms</dd>
+          </div>
+          <div>
+            <dt>{{ 'vision.inputSize' | translate:locale.locale() }}</dt>
+            <dd>{{ inputSize() }}</dd>
+          </div>
+          <div>
             <dt>{{ 'vision.detections' | translate:locale.locale() }}</dt>
             <dd>{{ detections() }}</dd>
           </div>
@@ -173,6 +224,32 @@
             }}</dd>
           </div>
         </dl>
+        @if (overlay() !== 'face') {
+          <label class="slider">
+            {{ 'vision.score' | translate:locale.locale() }}
+            <span>{{ scoreThreshold() }}</span>
+            <input
+              type="range"
+              [min]="config.scoreMin"
+              [max]="config.scoreMax"
+              [step]="config.scoreStep"
+              [ngModel]="scoreThreshold()"
+              (ngModelChange)="onScoreChange($event)"
+            />
+          </label>
+          <label class="slider">
+            {{ 'vision.iou' | translate:locale.locale() }}
+            <span>{{ iouThreshold() }}</span>
+            <input
+              type="range"
+              [min]="config.iouMin"
+              [max]="config.iouMax"
+              [step]="config.iouStep"
+              [ngModel]="iouThreshold()"
+              (ngModelChange)="onIouChange($event)"
+            />
+          </label>
+        }
         <p class="hint">{{ 'vision.hint' | translate:locale.locale() }}</p>
       </details>
     </aside>

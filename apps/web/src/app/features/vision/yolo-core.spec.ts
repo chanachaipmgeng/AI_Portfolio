@@ -2,11 +2,15 @@ import { VISION_CONFIG } from './vision.config';
 import {
   Detection,
   LetterboxMeta,
+  inferStride,
   iou,
   letterboxImageData,
+  nextInputSize,
   nms,
   parseYoloOutput,
   parseYoloPoseOutput,
+  resampleChw,
+  tensorForModel,
 } from './yolo-core';
 
 /**
@@ -168,5 +172,48 @@ describe('parseYoloPoseOutput', () => {
     const scores = poses.map((p) => p.score).sort((a, b) => a - b);
     expect(scores[0]).toBeCloseTo(0.7, 5);
     expect(scores[1]).toBeCloseTo(0.9, 5);
+  });
+});
+
+describe('input ladder', () => {
+  it('steps down only after a low-FPS streak', () => {
+    expect(nextInputSize(640, 8, false)).toBe(640);
+    expect(nextInputSize(640, 8, true)).toBe(480);
+    expect(nextInputSize(480, 8, true)).toBe(384);
+    expect(nextInputSize(384, 8, true)).toBe(384);
+  });
+
+  it('steps up only after a high-FPS streak', () => {
+    expect(nextInputSize(384, 30, false)).toBe(384);
+    expect(nextInputSize(384, 30, true)).toBe(480);
+    expect(nextInputSize(480, 30, true)).toBe(640);
+    expect(nextInputSize(640, 18, true)).toBe(640);
+  });
+
+  it('widens infer stride as the rung drops', () => {
+    expect(inferStride(640)).toBe(1);
+    expect(inferStride(480)).toBe(2);
+    expect(inferStride(384)).toBe(3);
+  });
+});
+
+describe('tensorForModel', () => {
+  it('resamples a smaller letterbox back to the fixed ONNX size', () => {
+    const source = new ImageData(new Uint8ClampedArray(2 * 2 * 4).fill(255), 2, 2);
+    const requested = 4;
+    const model = 8;
+    const direct = resampleChw(new Float32Array(3 * requested * requested).fill(0.25), requested, model);
+    expect(direct.length).toBe(3 * model * model);
+    const { tensor, meta } = tensorForModel(source, requested, model);
+    expect(tensor.length).toBe(3 * model * model);
+    expect(meta.inputSize).toBe(model);
+    expect(meta.scale).toBeGreaterThan(0);
+  });
+
+  it('keeps the 640 tensor when the rung already matches the model', () => {
+    const source = new ImageData(new Uint8ClampedArray(8 * 8 * 4).fill(10), 8, 8);
+    const { tensor, meta } = tensorForModel(source, VISION_CONFIG.modelInputSize);
+    expect(tensor.length).toBe(3 * VISION_CONFIG.modelInputSize * VISION_CONFIG.modelInputSize);
+    expect(meta.inputSize).toBe(VISION_CONFIG.modelInputSize);
   });
 });

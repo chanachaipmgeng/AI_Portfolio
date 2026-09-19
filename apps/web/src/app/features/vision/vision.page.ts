@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 
 import { LocaleService } from '../../core/locale.service';
 import { TranslatePipe } from '../../core/translate.pipe';
@@ -27,8 +28,10 @@ import {
   FaceMatch,
   matchDescriptor,
 } from './face-session';
-import { Detection, OrtBackend, POSE_EDGES, PoseDetection } from './yolo-core';
-import { GpuFallback, YoloSession, YoloTask } from './yolo-session';
+import { Detection, OrtBackend, POSE_EDGES, PoseDetection, inferStride, nextInputSize } from './yolo-core';
+import { VisionModelEntry, loadManifest, loadModelBytes } from './model-cache';
+import { GpuFallback, InferTune, YoloSession, YoloTask } from './yolo-session';
+import { clampScore, percentile } from './vision-metrics';
 import type { WorkerInMessage, WorkerModel, WorkerOutMessage } from './yolo.worker';
 
 type ConcurrencyMode = 'worker' | 'main';
@@ -71,6 +74,8 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   @ViewChild('fpsSpark', { static: false }) fpsSparkRef?: ElementRef<HTMLCanvasElement>;
 
   readonly locale = inject(LocaleService);
+  readonly config = VISION_CONFIG;
+  private readonly route = inject(ActivatedRoute);
   readonly mode = signal<ConcurrencyMode>('worker');
   readonly overlay = signal<OverlayMode>('pose');
   readonly running = signal(false);
@@ -80,8 +85,17 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   readonly gpuFallback = signal<GpuFallback | null>(null);
   readonly fps = signal(0);
   readonly inferMs = signal(0);
+  readonly inferP50 = signal(0);
+  readonly inferP95 = signal(0);
   readonly dropped = signal(0);
   readonly detections = signal(0);
+  readonly scoreThreshold = signal<number>(VISION_CONFIG.scoreThreshold);
+  readonly iouThreshold = signal<number>(VISION_CONFIG.iouThreshold);
+  readonly inputSize = signal<number>(VISION_CONFIG.inputSize);
+  readonly loadProgress = signal<number | null>(null);
+  readonly loadCached = signal(false);
+  readonly detectModels = signal<VisionModelEntry[]>([]);
+  readonly modelId = signal('yolov8n');
   readonly isolated = signal(
     typeof crossOriginIsolated !== 'undefined' ? crossOriginIsolated : false,
   );
@@ -112,11 +126,19 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   private sabWidth = 0;
   private sabHeight = 0;
   private sabFrameId = 0;
+  private lowStreak = 0;
+  private highStreak = 0;
+  private frameTick = 0;
+  private videoObjectUrl: string | null = null;
+  private readonly inferSamples: number[] = [];
+  private manifest: VisionModelEntry[] = [];
 
   ngAfterViewInit(): void {
     this.isolated.set(!!crossOriginIsolated);
+    this.scoreThreshold.set(clampScore(this.route.snapshot.queryParamMap.get('score')));
     this.status.set(this.locale.t('vision.statusReady'));
     void this.refreshGallery();
+    void this.loadModelChoices();
   }
 
   ngOnDestroy(): void {
@@ -124,23 +146,33 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     void this.stop();
   }
 
-  async start(): Promise<void> {
+  async start(videoUrl?: string): Promise<void> {
     this.error.set(null);
+    this.revokeVideo();
     try {
-      const facing = this.overlay() === 'face' ? 'user' : 'environment';
-      try {
-        this.stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false,
-        });
-      } catch (err) {
-        this.error.set(this.locale.t(cameraErrorKey(err)));
-        await this.stop();
-        return;
-      }
       const video = this.videoRef.nativeElement;
-      video.srcObject = this.stream;
-      await video.play();
+      if (videoUrl) {
+        this.videoObjectUrl = videoUrl;
+        video.srcObject = null;
+        video.src = videoUrl;
+        video.loop = true;
+        await video.play();
+      } else {
+        const facing = this.overlay() === 'face' ? 'user' : 'environment';
+        try {
+          this.stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false,
+          });
+        } catch (err) {
+          this.error.set(this.locale.t(cameraErrorKey(err)));
+          await this.stop();
+          return;
+        }
+        video.src = '';
+        video.srcObject = this.stream;
+        await video.play();
+      }
 
       try {
         await this.prepareEngine();
@@ -177,8 +209,13 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     this.detections.set(0);
     this.backend.set('idle');
     this.gpuFallback.set(null);
+    this.loadProgress.set(null);
     this.sabPath.set(false);
     this.sab = null;
+    this.inferSamples.length = 0;
+    this.inferP50.set(0);
+    this.inferP95.set(0);
+    this.frameTick = 0;
 
     if (this.stream) {
       for (const track of this.stream.getTracks()) {
@@ -189,7 +226,10 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     const video = this.videoRef?.nativeElement;
     if (video) {
       video.srcObject = null;
+      video.removeAttribute('src');
+      video.load();
     }
+    this.revokeVideo();
 
     await this.releaseEngine();
     this.status.set(this.locale.t('vision.statusStopped'));
@@ -305,7 +345,16 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   }
 
   private modelUrlForTask(task: YoloTask): string {
-    return task === 'pose' ? '/models/yolov8n-pose.onnx' : '/models/yolov8n.onnx';
+    if (task === 'pose') {
+      const pose =
+        this.manifest.find((model) => model.task === 'pose' && model.id.startsWith(this.modelId())) ??
+        this.manifest.find((model) => model.task === 'pose');
+      return pose?.url ?? '/models/yolov8n-pose.onnx';
+    }
+    const detect =
+      this.manifest.find((model) => model.id === this.modelId() && model.task === 'detect') ??
+      this.manifest.find((model) => model.task === 'detect');
+    return detect?.url ?? '/models/yolov8n.onnx';
   }
 
   /** Which task the next inference runs; alternates only in “Both”. */
@@ -334,13 +383,25 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     if (this.overlay() === 'face') {
       await ensureFaceModels();
       this.backend.set('face-api');
+      this.loadProgress.set(null);
       return;
     }
 
-    const models: WorkerModel[] = this.tasksForOverlay().map((task) => ({
-      task,
-      modelUrl: this.modelUrlForTask(task),
-    }));
+    for (const wasmUrl of VISION_CONFIG.wasmUrls) {
+      try {
+        await loadModelBytes(wasmUrl, () => undefined);
+      } catch {
+        /* ORT fetches wasm itself; a cache miss is not fatal */
+      }
+    }
+
+    const models: WorkerModel[] = [];
+    for (const task of this.tasksForOverlay()) {
+      const modelUrl = this.modelUrlForTask(task);
+      const bytes = await loadModelBytes(modelUrl, (ratio, cached) => this.onLoadProgress(ratio, cached));
+      models.push({ task, modelUrl, bytes });
+    }
+    const tune = this.currentTune();
     if (this.mode() === 'worker') {
       const worker = new Worker(new URL('./yolo.worker', import.meta.url), { type: 'module' });
       this.worker = worker;
@@ -364,20 +425,28 @@ export class VisionPage implements AfterViewInit, OnDestroy {
           }
         };
         worker.onerror = (e) => reject(e.error ?? new Error('Worker error'));
-        const init: WorkerInMessage = { type: 'init', models, preferWebGpu: true };
-        worker.postMessage(init);
+        const init: WorkerInMessage = { type: 'init', models, preferWebGpu: true, tune };
+        const transfer = models.flatMap((model) => (model.bytes ? [model.bytes] : []));
+        worker.postMessage(init, transfer);
       });
+      this.loadProgress.set(null);
       return;
     }
 
     for (const model of models) {
       const session = new YoloSession();
-      const result = await session.init(model.modelUrl, true, model.task);
+      const source = model.bytes ?? model.modelUrl;
+      if (!source) {
+        throw new Error(`No weights for ${model.task}`);
+      }
+      const result = await session.init(source, true, model.task);
+      session.setTune(tune);
       this.mainSessions.set(model.task, session);
       this.backend.set(result.backend);
       this.gpuFallback.set(result.gpuFallback);
     }
     this.sabPath.set(false);
+    this.loadProgress.set(null);
   }
 
   private ensureSab(width: number, height: number): SharedArrayBuffer | null {
@@ -446,6 +515,18 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     if (!preferReducedMotion()) {
       this.drawFpsSparkline();
     }
+    const low = value < VISION_CONFIG.fpsLow;
+    const high = value > VISION_CONFIG.fpsHigh;
+    this.lowStreak = low ? this.lowStreak + 1 : 0;
+    this.highStreak = high ? this.highStreak + 1 : 0;
+    const streakReady = this.lowStreak >= VISION_CONFIG.fpsStreak || this.highStreak >= VISION_CONFIG.fpsStreak;
+    const next = nextInputSize(this.inputSize(), value, streakReady);
+    if (next !== this.inputSize()) {
+      this.inputSize.set(next);
+      this.lowStreak = 0;
+      this.highStreak = 0;
+      this.postTune();
+    }
   }
 
   private drawFpsSparkline(): void {
@@ -488,6 +569,14 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   }
 
   private async maybeInfer(canvas: HTMLCanvasElement): Promise<void> {
+    if (this.overlay() !== 'face') {
+      const stride = inferStride(this.inputSize());
+      const skip = this.frameTick % stride !== 0;
+      this.frameTick += 1;
+      if (skip) {
+        return;
+      }
+    }
     if (this.busy()) {
       this.dropped.update((n) => n + 1);
       return;
@@ -598,8 +687,123 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     }
     this.detections.set(overlay === 'pose' ? this.poses.length : this.boxes.length);
     this.inferMs.set(Math.round(ms));
+    this.inferSamples.push(ms);
+    if (this.inferSamples.length > 40) {
+      this.inferSamples.shift();
+    }
+    this.inferP50.set(Math.round(percentile(this.inferSamples, 50)));
+    this.inferP95.set(Math.round(percentile(this.inferSamples, 95)));
     this.backend.set(backend);
     this.busy.set(false);
+  }
+
+  onScoreChange(raw: string | number): void {
+    this.scoreThreshold.set(clampScore(raw));
+    this.postTune();
+  }
+
+  onIouChange(raw: string | number): void {
+    const value = Number(raw);
+    const step = VISION_CONFIG.iouStep;
+    const snapped = Math.round(value / step) * step;
+    const clamped = Math.min(VISION_CONFIG.iouMax, Math.max(VISION_CONFIG.iouMin, snapped));
+    this.iouThreshold.set(Number(clamped.toFixed(2)));
+    this.postTune();
+  }
+
+  onModelChange(id: string): void {
+    this.modelId.set(id);
+    if (this.running()) {
+      void this.restartEngine();
+    }
+  }
+
+  onVideoFile(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    void this.start(url);
+  }
+
+  snapshot(): void {
+    const canvas = this.canvasRef.nativeElement;
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'vision-snapshot.png';
+      link.click();
+      URL.revokeObjectURL(url);
+    }, 'image/png');
+  }
+
+  private async loadModelChoices(): Promise<void> {
+    try {
+      const manifest = await loadManifest();
+      this.manifest = manifest.models;
+      this.detectModels.set(manifest.models.filter((model) => model.task === 'detect'));
+    } catch {
+      this.manifest = [];
+      this.detectModels.set([]);
+    }
+  }
+
+  private onLoadProgress(ratio: number, cached: boolean): void {
+    this.loadProgress.set(ratio);
+    this.loadCached.set(cached);
+    this.status.set(
+      cached
+        ? this.locale.t('vision.loadCached')
+        : this.locale.t('vision.loading', { pct: String(Math.round(ratio * 100)) }),
+    );
+  }
+
+  private currentTune(): InferTune {
+    return {
+      scoreThreshold: this.scoreThreshold(),
+      iouThreshold: this.iouThreshold(),
+      inputSize: this.inputSize(),
+      keypointThreshold: VISION_CONFIG.keypointThreshold,
+    };
+  }
+
+  private postTune(): void {
+    const tune = this.currentTune();
+    this.worker?.postMessage({ type: 'tune', tune } satisfies WorkerInMessage);
+    for (const session of this.mainSessions.values()) {
+      session.setTune(tune);
+    }
+  }
+
+  private async restartEngine(): Promise<void> {
+    if (!this.running()) {
+      return;
+    }
+    this.busy.set(true);
+    try {
+      await this.releaseEngine();
+      await this.prepareEngine();
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      this.error.set(this.locale.t('vision.modelLoadFailed', { detail }));
+      await this.stop();
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  private revokeVideo(): void {
+    if (this.videoObjectUrl) {
+      URL.revokeObjectURL(this.videoObjectUrl);
+      this.videoObjectUrl = null;
+    }
   }
 
   private drawOverlay(ctx: CanvasRenderingContext2D): void {

@@ -139,6 +139,8 @@ export const CHAT_ICONS = [
 export const VISION_ICONS = [
   LucideCamera,
   LucideCameraOff,
+  LucideDownload,
+  LucideImage,
   LucideScanFace,
   LucideUserPlus,
   LucideTrash,

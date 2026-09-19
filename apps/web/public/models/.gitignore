@@ -1,0 +1,4 @@
+# Keep directory structure; binaries downloaded at build/dev time
+*
+!.gitkeep
+!manifest.json

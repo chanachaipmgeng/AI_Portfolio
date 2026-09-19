@@ -45,4 +45,4 @@ Guidance for coding agents working in this monorepo.
 
 ## Docs index
 
-Start at [docs/README.md](docs/README.md). Sprint backlog: [docs/improvement-plan.md](docs/improvement-plan.md) (Sprint 0–3 done; 4–5 queued; Sprint 6 voice persona planned). Interview trade-offs: [docs/blueprint-alignment.md](docs/blueprint-alignment.md). Schema patches: [docs/runbook.md](docs/runbook.md#schema-changes-no-alembic).
+Start at [docs/README.md](docs/README.md). Sprint backlog: [docs/improvement-plan.md](docs/improvement-plan.md) (Sprint 0–4 done; 5 queued; Sprint 6 voice persona planned). Interview trade-offs: [docs/blueprint-alignment.md](docs/blueprint-alignment.md). Schema patches: [docs/runbook.md](docs/runbook.md#schema-changes-no-alembic).

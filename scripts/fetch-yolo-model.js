@@ -10,11 +10,17 @@ fs.mkdirSync(outDir, { recursive: true });
 
 const models = [
   {
+    id: 'yolov8n',
+    task: 'detect',
     file: 'yolov8n.onnx',
+    label: 'YOLOv8n',
     url: 'https://huggingface.co/Kalray/yolov8/resolve/main/yolov8n.onnx',
   },
   {
+    id: 'yolov8n-pose',
+    task: 'pose',
     file: 'yolov8n-pose.onnx',
+    label: 'YOLOv8n pose',
     url: 'https://huggingface.co/Xenova/yolov8-pose-onnx/resolve/main/yolov8n-pose.onnx',
   },
 ];
@@ -57,6 +63,18 @@ function get(target, file, redirects = 0) {
     await get(model.url, outFile);
     console.log('Saved', outFile, fs.statSync(outFile).size, 'bytes');
   }
+  const manifest = {
+    models: models.map((model) => ({
+      id: model.id,
+      task: model.task,
+      url: `/models/${model.file}`,
+      bytes: fs.statSync(path.join(outDir, model.file)).size,
+      label: model.label,
+    })),
+  };
+  const manifestPath = path.join(outDir, 'manifest.json');
+  fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  console.log('Wrote', manifestPath);
 })().catch((err) => {
   console.error(err);
   process.exit(1);

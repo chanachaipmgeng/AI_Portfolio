@@ -112,15 +112,16 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 
 Public shell: hamburger under ~720px opens an overlay drawer (backdrop, `inert` on main/footer, focus-trap, Escape). At ≤719px a bottom tab bar (Work · Profile · Chat · Graph) replaces the Ask FAB and reserves bottom padding; the desktop Ask launcher opens the Ask dock (drawer, shared thread with `/chat`), stays hidden on `/chat`, `/graph`, and `/admin/**` and hides while the footer is in view. Ctrl/Cmd+K (and a desktop search button) opens a command palette for pages, case studies, theme/locale/contrast, and “Ask AI”. Theme cycles System → Light → Dark (`nav.themeSystem` / `themeLight` / `themeDark`; `aria-label` `nav.themeGroup`). Toasts sit above the tab bar. Home hero has an Ask field that navigates to `/chat?q=`, a kinetic headline, and a diagram link to `/graph`; the post-hero hub is a 5-tile bento (`home.hubAria` unchanged). Case studies show a sticky “On this page” rail (chip bar on small screens), reading progress, Copy link, Ask AI, and previous/next cards. `/work` has Grid/List (persisted) and view transitions on filter/sort. Architecture SVGs use `.diagram-frame` (`object-fit: contain`, inverted on dark theme, unchanged in high contrast). Evidence and hero gallery images share a lightbox (Escape / close). Shared `.page-shell` keeps gutters aligned with the header (`72rem`). Graph, profile, chat markers, and performance notes are in the sections above.
 
-## Edge vision playground
+## Edge vision
 
 | Piece | Path |
 |---|---|
 | Page | `features/vision/vision.page.*` (`cameraErrorKey` maps `getUserMedia` DOMExceptions → `vision.cam*`) |
-| Config | `features/vision/vision.config.ts` — input size, score / IoU / keypoint / face thresholds, face cadence, dispose timeout |
-| Worker | `features/vision/yolo.worker.ts` (`init` with a model list, `infer` / `inferSab` per task, `dispose` → `disposed`) |
-| Session | `features/vision/yolo-session.ts` (WebGPU → WASM with a `gpuFallback` reason; `dispose()` releases ORT; `numThreads` gated on isolation) |
-| Pre/post | `features/vision/yolo-core.ts` (letterbox, `nms`, detect + pose COCO-17 parsers — Karma specs in `yolo-core.spec.ts`) |
+| Config | `features/vision/vision.config.ts` — input ladder, score / IoU ranges, face cadence, model cache name, dispose timeout |
+| Worker | `features/vision/yolo.worker.ts` (`init` with model bytes + `tune`, `tune` without reload, `infer` / `inferSab` per task, `dispose` → `disposed`) |
+| Session | `features/vision/yolo-session.ts` (URL or `ArrayBuffer` weights; `setTune`; WebGPU → WASM with a `gpuFallback` reason; `dispose()` releases ORT) |
+| Pre/post | `features/vision/yolo-core.ts` (letterbox, ladder + stride, resample back to fixed 640, `nms`, detect + pose parsers) |
+| Models | `model-cache.ts` + `/models/manifest.json` (Cache Storage `ai-portfolio-vision-models`; binaries stay gitignored) |
 | Face | `features/vision/face-session.ts` + `face-gallery.ts` (face-api.js + IndexedDB) |
 
 UI FPS sparkline (~60 samples) sits beside numeric meters to show Proxy Worker vs main-thread smoothness; under `prefers-reduced-motion` the numeric FPS still updates but the trend line is not redrawn. Meters also show the **GPU** line (WebGPU, or why it fell back to WASM), COOP/COEP isolation, and SAB path on/off. On narrow viewports meters sit in a **Details** disclosure; desktop keeps the full metrics column.
@@ -129,12 +130,14 @@ Behavior:
 
 - Camera frames stay in the browser
 - Overlay modes: bounding boxes, skeleton/keypoints (`yolov8n-pose`), **both** (two sessions — detect and pose alternate per inference, each refreshing its own layer), or **Face** (local enroll/match)
+- A privacy line is visible before Start. Details score / overlap sliders and `?score=` retune the next frame without reloading the session. A model picker reads `/models/manifest.json`. First Start streams weights with a progress bar; the same browser’s next Start reads Cache Storage and skips the download.
+- Shipped ONNX inputs are fixed at 640. The 640 / 480 / 384 ladder letterboxes at the rung, nearest-resamples back to 640, and widens `inferStride` (1 / 2 / 3) when UI FPS stays low. p50 / p95 infer sit in Details. Snapshot saves the canvas PNG; a video file skips `getUserMedia`.
 - Adaptive frame drop while inference is busy; Face runs on the main thread capped at `faceMinIntervalMs`
 - Concurrency switch: **Web Worker** vs **main thread** (intentional jank demo; ignored in Face mode)
 - When `crossOriginIsolated`, worker mode prefers a **SharedArrayBuffer** RGBA ring (ImageBitmap fallback)
 - Stop and engine swap ask the worker to `dispose` ORT sessions (bounded wait) before `terminate`; main-thread sessions are released too — repeated Start/Stop does not grow the WASM heap
 - Errors are typed copy, not raw exceptions: `vision.camDenied` / `camNotFound` / `camBusy` / `camInsecure` / `camGeneric`, `modelLoadFailed`, `inferFailed`
-- Assets: `/models/yolov8n.onnx`, `/models/yolov8n-pose.onnx`, `/models/face-api/*`, `/ort/*.wasm`
+- Assets: `/models/manifest.json`, `/models/yolov8n.onnx`, `/models/yolov8n-pose.onnx`, `/models/face-api/*`, `/ort/*.wasm`
 
 Requires COOP/COEP (Compose site). Local `ng serve` alone is not cross-origin isolated. Nginx must serve `/ort/*.mjs` as `application/javascript` (ORT loads it with a dynamic `import()`); `scripts/verify_hardening.py` checks this.
 
@@ -143,7 +146,7 @@ Requires COOP/COEP (Compose site). Local `ng serve` alone is not cross-origin is
 ```bash
 cd apps/web
 npm run sync-ort           # copy ORT WASM into public/ort
-npm run fetch-model        # download yolov8n.onnx into public/models
+npm run fetch-model        # download yolov8n + pose ONNX and rewrite public/models/manifest.json
 npm run fetch-face-models  # copy face-api weights into public/models/face-api
 ```
 

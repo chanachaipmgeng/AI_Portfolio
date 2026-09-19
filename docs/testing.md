@@ -32,7 +32,7 @@ Pass criteria: `verify_all.py` exits **0**.
 | Where | Command | Covers |
 |---|---|---|
 | `apps/api/tests` | `cd apps/api && python -m pytest` | WRRF fusion + canonical ids, rerank order, semantic-cache entry scoring, suggestion parsing, prompt registry, rate-limit copy, face cosine |
-| `apps/web/src/**/*.spec.ts` (Karma + Jasmine, ChromeHeadless) | `cd apps/web && npx ng test --watch=false --browsers=ChromeHeadless` | `yolo-core` letterbox / IoU / NMS / detect + pose parsers, `cameraErrorKey` |
+| `apps/web/src/**/*.spec.ts` (Karma + Jasmine, ChromeHeadless) | `cd apps/web && npx ng test --watch=false --browsers=ChromeHeadless` | `yolo-core` letterbox / ladder / stride / NMS / parsers, `clampScore`, `cameraErrorKey` |
 
 Karma stays the web runner (no Vitest migration — see “Explicitly out of v1”).
 

@@ -68,6 +68,76 @@ export function letterboxImageData(
   };
 }
 
+/** Step the preprocess rung after a streak of low or high UI FPS. */
+export function nextInputSize(current: number, fps: number, streakReady: boolean): number {
+  const ladder = VISION_CONFIG.inputLadder as readonly number[];
+  let idx = ladder.indexOf(current);
+  if (idx < 0) {
+    idx = 0;
+  }
+  if (!streakReady) {
+    return ladder[idx]!;
+  }
+  if (fps < VISION_CONFIG.fpsLow && idx < ladder.length - 1) {
+    return ladder[idx + 1]!;
+  }
+  if (fps > VISION_CONFIG.fpsHigh && idx > 0) {
+    return ladder[idx - 1]!;
+  }
+  return ladder[idx]!;
+}
+
+/** Infer every Nth frame. Smaller rungs yield the main thread (1 / 2 / 3). */
+export function inferStride(inputSize: number): number {
+  const ladder = VISION_CONFIG.inputLadder as readonly number[];
+  const idx = ladder.indexOf(inputSize);
+  return (idx < 0 ? 0 : idx) + 1;
+}
+
+export function resampleChw(tensor: Float32Array, from: number, to: number): Float32Array {
+  if (from === to) {
+    return tensor;
+  }
+  const out = new Float32Array(3 * to * to);
+  for (let c = 0; c < 3; c += 1) {
+    const srcBase = c * from * from;
+    const dstBase = c * to * to;
+    for (let y = 0; y < to; y += 1) {
+      const sy = Math.min(from - 1, Math.floor((y * from) / to));
+      for (let x = 0; x < to; x += 1) {
+        const sx = Math.min(from - 1, Math.floor((x * from) / to));
+        out[dstBase + y * to + x] = tensor[srcBase + sy * from + sx]!;
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * Letterbox at `requestedSize`, then nearest-resample to the fixed ONNX input.
+ * Meta is rewritten into model space so box coordinates stay in the source frame.
+ */
+export function tensorForModel(
+  source: ImageData,
+  requestedSize: number,
+  modelSize: number = VISION_CONFIG.modelInputSize,
+): { tensor: Float32Array; meta: LetterboxMeta } {
+  const { tensor, meta } = letterboxImageData(source, requestedSize);
+  if (requestedSize === modelSize) {
+    return { tensor, meta };
+  }
+  const factor = modelSize / requestedSize;
+  return {
+    tensor: resampleChw(tensor, requestedSize, modelSize),
+    meta: {
+      scale: meta.scale * factor,
+      padX: meta.padX * factor,
+      padY: meta.padY * factor,
+      inputSize: modelSize,
+    },
+  };
+}
+
 export function parseYoloOutput(
   output: Float32Array,
   dims: readonly number[],

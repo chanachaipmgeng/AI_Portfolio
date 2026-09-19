@@ -47,7 +47,7 @@ OpenAPI narrative was aligned in Sprint 0: SSE types include `suggestions` and `
 | P0 | Face inference is main-thread only | Documented + capped in Sprint 2 (`faceMinIntervalMs`); worker port stays out of scope |
 | P0 | Camera errors collapse to one string | Closed in Sprint 2 — `cameraErrorKey` → `vision.cam*` |
 | P0 | WebGPU miss is silent | Closed in Sprint 2 — `GpuFallback` on the Details GPU row |
-| P1 | Thresholds are literals (0.35 / 0.45 / 0.55) | Closed in Sprint 2 — `vision.config.ts` (sliders come in Sprint 4) |
+| P1 | Thresholds are literals (0.35 / 0.45 / 0.55) | Closed — `vision.config.ts` plus Details sliders (Sprint 4) |
 | P1 | No model picker or manifest | hard-coded `yolov8n` URLs |
 | P2 | Drop-when-busy only; no FPS ladder | `maybeInfer` |
 | P2 | No Cache Storage for models (Nginx cache only) | `infra/nginx/nginx.conf` |
@@ -141,17 +141,21 @@ Admin face login stays descriptor-only cosine vs `users.face_embedding`. No live
 
 ## Sprint 4 — Vision flexibility and performance
 
+**Status:** Done (2026-09-19).
+
 **Goal:** thresholds and models are selectable; repeat visits do not re-download weights.
+
+Shipped ONNX graphs take a fixed 640×640 input. The ladder still letterboxes at 640 / 480 / 384, then nearest-resamples back to 640 and scales the letterbox meta so boxes stay in the source frame. The FPS lever is `inferStride` (every frame / every 2nd / every 3rd) when the rung steps down after three UI-FPS samples below 12 (or back up above 24).
 
 | Item | Target |
 |---|---|
-| Details sliders and `?score=` on top of `vision.config.ts` (config landed in Sprint 2) | vision page |
-| `/models/manifest.json` (n, n-pose, byte sizes) + picker | fetch scripts + page |
-| Cache Storage for `.onnx` / `.wasm` with a progress line | vision page |
-| Input size ladder 640 / 480 / 384 when UI FPS drops | `yolo-core.ts` letterbox |
-| Snapshot PNG; optional video-file input | vision page |
-| One-line privacy note before the first `getUserMedia` | i18n |
-| p50/p95 infer in Details | meters |
+| Details sliders and `?score=` on top of `vision.config.ts` | Done — score 0.05–0.9 and IoU 0.1–0.9; `tune` message, no session reload |
+| `/models/manifest.json` (n, n-pose, byte sizes) + picker | Done — `scripts/fetch-yolo-model.js` rewrites the manifest; detect entries in the page |
+| Cache Storage for `.onnx` / `.wasm` with a progress line | Done — `ai-portfolio-vision-models`; a hit reports progress 1 immediately |
+| Input size ladder 640 / 480 / 384 when UI FPS drops | Done — resample + stride (model matmul stays 640) |
+| Snapshot PNG; optional video-file input | Done — canvas download; file input skips `getUserMedia` |
+| One-line privacy note before the first `getUserMedia` | Done — `vision.privacy` (EN/TH) |
+| p50/p95 infer in Details | Done — last 40 samples |
 
 **Exit:** first Start shows progress; second Start in the same browser skips the download; changing the score slider changes boxes without a reload.
 

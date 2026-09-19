@@ -1,15 +1,17 @@
 /// <reference lib="webworker" />
 
-import { GpuFallback, YoloSession, YoloTask } from './yolo-session';
+import { GpuFallback, InferTune, YoloSession, YoloTask } from './yolo-session';
 import type { Detection, OrtBackend, PoseDetection } from './yolo-core';
 
 export interface WorkerModel {
   task: YoloTask;
-  modelUrl: string;
+  modelUrl?: string;
+  bytes?: ArrayBuffer;
 }
 
 export type WorkerInMessage =
-  | { type: 'init'; models: WorkerModel[]; preferWebGpu: boolean }
+  | { type: 'init'; models: WorkerModel[]; preferWebGpu: boolean; tune: InferTune }
+  | { type: 'tune'; tune: InferTune }
   | { type: 'infer'; requestId: number; task: YoloTask; bitmap: ImageBitmap }
   | {
       type: 'inferSab';
@@ -92,7 +94,12 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
       let gpuFallback: GpuFallback = 'not-requested';
       for (const model of msg.models) {
         const session = new YoloSession();
-        const result = await session.init(model.modelUrl, msg.preferWebGpu, model.task);
+        const source = model.bytes ?? model.modelUrl;
+        if (!source) {
+          throw new Error(`No weights for ${model.task}`);
+        }
+        const result = await session.init(source, msg.preferWebGpu, model.task);
+        session.setTune(msg.tune);
         sessions.set(model.task, session);
         backend = result.backend;
         gpuFallback = result.gpuFallback;
@@ -104,6 +111,13 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
         sab: typeof SharedArrayBuffer !== 'undefined',
       };
       self.postMessage(out);
+      return;
+    }
+
+    if (msg.type === 'tune') {
+      for (const session of sessions.values()) {
+        session.setTune(msg.tune);
+      }
       return;
     }
 

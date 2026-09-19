@@ -66,6 +66,55 @@ button {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 25%, transparent);
 }
 
+.file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1.1rem;
+  background: transparent;
+  color: var(--brand);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 25%, transparent);
+  font-weight: 600;
+  cursor: pointer;
+
+  &:has(input:disabled) {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+}
+
+.load-progress {
+  display: block;
+  width: min(100%, 28rem);
+  margin-top: 0.75rem;
+  accent-color: var(--accent);
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 0.75rem;
+  margin-top: 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  span {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-muted);
+  }
+
+  input[type='range'] {
+    grid-column: 1 / -1;
+    width: 100%;
+    accent-color: var(--accent);
+  }
+}
+
+.privacy {
+  margin-top: 1rem;
+  margin-bottom: 0;
+}
+
 .status {
   color: var(--ink-muted);
   margin: 0.75rem 0 0;
