@@ -1,0 +1,91 @@
+{
+  "when": "2026-09-19T14:22:49.680Z",
+  "pass": 21,
+  "fail": 0,
+  "findings": [
+    {
+      "id": "mobile/tabbar-fab",
+      "status": "pass"
+    },
+    {
+      "id": "mobile/hamburger",
+      "status": "pass"
+    },
+    {
+      "id": "mobile/work",
+      "status": "pass"
+    },
+    {
+      "id": "mobile/profile",
+      "status": "pass"
+    },
+    {
+      "id": "mobile/chat",
+      "status": "pass"
+    },
+    {
+      "id": "mobile/graph",
+      "status": "pass"
+    },
+    {
+      "id": "mobile/vision",
+      "status": "pass"
+    },
+    {
+      "id": "mobile/case",
+      "status": "pass"
+    },
+    {
+      "id": "mobile/graph-sheet",
+      "status": "pass"
+    },
+    {
+      "id": "th/home-hubLede",
+      "status": "pass"
+    },
+    {
+      "id": "th/chat",
+      "status": "pass"
+    },
+    {
+      "id": "en/home-hubLede",
+      "status": "pass"
+    },
+    {
+      "id": "dark/home-theme",
+      "status": "pass"
+    },
+    {
+      "id": "admin/hub-feedbackHint",
+      "status": "pass"
+    },
+    {
+      "id": "admin/projects",
+      "status": "pass"
+    },
+    {
+      "id": "admin/skills",
+      "status": "pass"
+    },
+    {
+      "id": "admin/media",
+      "status": "pass"
+    },
+    {
+      "id": "admin/profile",
+      "status": "pass"
+    },
+    {
+      "id": "admin/projects-new",
+      "status": "pass"
+    },
+    {
+      "id": "admin/project-edit",
+      "status": "pass"
+    },
+    {
+      "id": "flow/case-ask-dock",
+      "status": "pass"
+    }
+  ]
+}

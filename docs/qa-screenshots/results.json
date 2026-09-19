@@ -1,0 +1,247 @@
+{
+  "base": "http://localhost:18080",
+  "when": "2026-09-19T13:22:43.500Z",
+  "pass": 37,
+  "fail": 2,
+  "partial": 1,
+  "findings": [
+    {
+      "id": "desktop/home",
+      "status": "fail",
+      "notes": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'More' }) to be visible\n"
+    },
+    {
+      "id": "desktop/shell-palette",
+      "status": "pass",
+      "notes": "",
+      "file": "flows\\palette.png"
+    },
+    {
+      "id": "desktop/shell-ask-dock",
+      "status": "pass",
+      "notes": "",
+      "file": "flows\\ask-dock.png"
+    },
+    {
+      "id": "desktop/work",
+      "status": "pass",
+      "notes": "",
+      "file": "desktop\\02b-work-filtered.png"
+    },
+    {
+      "id": "desktop/case-enterprise-hr-dashboard",
+      "status": "pass",
+      "notes": "",
+      "file": "desktop\\case-enterprise-hr-dashboard.png"
+    },
+    {
+      "id": "desktop/case-ai-vision-detection-pipelines",
+      "status": "pass",
+      "notes": "",
+      "file": "desktop\\case-ai-vision-detection-pipelines.png"
+    },
+    {
+      "id": "desktop/case-graph-rag-portfolio-platform",
+      "status": "pass",
+      "notes": "",
+      "file": "desktop\\case-graph-rag-portfolio-platform.png"
+    },
+    {
+      "id": "desktop/case-dgf-enterprise-ynex",
+      "status": "pass",
+      "notes": "",
+      "file": "desktop\\case-dgf-enterprise-ynex.png"
+    },
+    {
+      "id": "desktop/case-planetarium-eticket-booking",
+      "status": "pass",
+      "notes": "",
+      "file": "desktop\\case-planetarium-eticket-booking.png"
+    },
+    {
+      "id": "desktop/case-testing-cicd-automation",
+      "status": "pass",
+      "notes": "",
+      "file": "desktop\\case-testing-cicd-automation.png"
+    },
+    {
+      "id": "desktop/case-myskill-x-hrd",
+      "status": "pass",
+      "notes": "",
+      "file": "desktop\\case-myskill-x-hrd.png"
+    },
+    {
+      "id": "desktop/case-zeeme-plus-mobile-ess",
+      "status": "pass",
+      "notes": "",
+      "file": "desktop\\case-zeeme-plus-mobile-ess.png"
+    },
+    {
+      "id": "desktop/profile",
+      "status": "pass",
+      "notes": "",
+      "file": "desktop\\03-profile.png"
+    },
+    {
+      "id": "desktop/graph",
+      "status": "pass",
+      "notes": "",
+      "file": "desktop\\04-graph.png"
+    },
+    {
+      "id": "desktop/chat",
+      "status": "pass",
+      "notes": "",
+      "file": "desktop\\05-chat.png"
+    },
+    {
+      "id": "desktop/vision",
+      "status": "partial",
+      "notes": "UI OK — camera not exercised",
+      "file": "desktop\\06-vision.png"
+    },
+    {
+      "id": "desktop/resume",
+      "status": "pass",
+      "notes": "",
+      "file": "desktop\\07-resume.png"
+    },
+    {
+      "id": "dark/home",
+      "status": "pass",
+      "notes": "",
+      "file": "dark\\home.png"
+    },
+    {
+      "id": "dark/work",
+      "status": "pass",
+      "notes": "",
+      "file": "dark\\work.png"
+    },
+    {
+      "id": "dark/case",
+      "status": "pass",
+      "notes": "",
+      "file": "dark\\case.png"
+    },
+    {
+      "id": "dark/chat",
+      "status": "pass",
+      "notes": "",
+      "file": "dark\\chat.png"
+    },
+    {
+      "id": "dark/graph",
+      "status": "pass",
+      "notes": "",
+      "file": "dark\\graph.png"
+    },
+    {
+      "id": "th/home",
+      "status": "fail",
+      "notes": "locator.waitFor: Error: strict mode violation: getByRole('link', { name: 'แชท', exact: true }) resolved to 2 elements:\n    1) <a href=\"/chat\" routerlink=\"/chat\" _ngcontent-ng-c1561954559=\"\" routerlinkactive=\"is-active\">แชท</a> aka getByRole('navigation', { name: 'เมนูหลัก' }).getByRole('link', { name: 'แชท' })\n    2) <a href=\"/chat\" appspotlight=\"\" routerlink=\"/chat\" _ngcontent-ng-c116576572=\"\" class=\"hub-tile spotlight-host\">…</a> aka getByText('แชทระบบ Face Scan และ Vision')\n\nCall log:\n  - waiting for getByRole('link', { name: 'แชท', exact: true }) to be visible\n"
+    },
+    {
+      "id": "th/chat",
+      "status": "pass",
+      "notes": "",
+      "file": "th\\chat.png"
+    },
+    {
+      "id": "mobile/home-tabbar",
+      "status": "pass",
+      "notes": "",
+      "file": "mobile\\01-home.png"
+    },
+    {
+      "id": "mobile/work",
+      "status": "pass",
+      "notes": "",
+      "file": "mobile\\work.png"
+    },
+    {
+      "id": "mobile/profile",
+      "status": "pass",
+      "notes": "",
+      "file": "mobile\\profile.png"
+    },
+    {
+      "id": "mobile/chat",
+      "status": "pass",
+      "notes": "",
+      "file": "mobile\\chat.png"
+    },
+    {
+      "id": "mobile/graph",
+      "status": "pass",
+      "notes": "",
+      "file": "mobile\\graph.png"
+    },
+    {
+      "id": "mobile/vision",
+      "status": "pass",
+      "notes": "",
+      "file": "mobile\\vision.png"
+    },
+    {
+      "id": "mobile/case",
+      "status": "pass",
+      "notes": "",
+      "file": "mobile\\case.png"
+    },
+    {
+      "id": "mobile/graph-sheet",
+      "status": "pass",
+      "notes": "",
+      "file": "mobile\\graph-sheet.png"
+    },
+    {
+      "id": "admin/login",
+      "status": "pass",
+      "notes": "",
+      "file": "admin\\login.png"
+    },
+    {
+      "id": "admin/hub",
+      "status": "pass",
+      "notes": "",
+      "file": "admin\\hub.png"
+    },
+    {
+      "id": "admin/projects",
+      "status": "pass",
+      "notes": "",
+      "file": "admin\\projects.png"
+    },
+    {
+      "id": "admin/projects-new",
+      "status": "pass",
+      "notes": "",
+      "file": "admin\\projects-new.png"
+    },
+    {
+      "id": "admin/skills",
+      "status": "pass",
+      "notes": "",
+      "file": "admin\\skills.png"
+    },
+    {
+      "id": "admin/media",
+      "status": "pass",
+      "notes": "",
+      "file": "admin\\media.png"
+    },
+    {
+      "id": "admin/profile",
+      "status": "pass",
+      "notes": "",
+      "file": "admin\\profile.png"
+    },
+    {
+      "id": "admin/project-edit",
+      "status": "pass",
+      "notes": "",
+      "file": "admin\\project-edit.png"
+    }
+  ]
+}

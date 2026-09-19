@@ -1,5 +1,31 @@
 # QA punch list
 
+## Visual QA all screens (2026-09-19)
+
+Live pass on `http://localhost:18080` — Desktop 1440 + Mobile 390 + Dark + TH + Admin. Screenshots under `docs/qa-screenshots/`. Finish suite: **21/21 pass**.
+
+| Surface | Result | Notes |
+|---|---|---|
+| `/` Home EN/TH | Pass | Hub lede fixed (no “demos”); TH nav แชท / ผลงาน |
+| `/work` + 8 case studies | Pass | Filters, Six-Beat, lightbox Escape |
+| `/profile` `/graph` `/chat` `/vision` `/resume.html` | Pass | Graph Jump→case; Ask FAB hidden on graph/chat; vision COOP isolated |
+| Shell | Pass | Palette, Ask dock, case-study “Reading:” context chip |
+| Mobile ≤390 | Pass | Tab bar; FAB hidden; hamburger drawer |
+| Dark theme | Pass | Home / work / case / chat / graph |
+| Admin CMS | Pass | Login + hub + projects/new/edit + skills + media + profile; no public chrome |
+
+### Fixes shipped in this pass
+
+- `home.hubLede` EN/TH: drop “interactive demos” / “เดโม” → work · profile · chat · graph · vision
+- `admin.feedbackHint` EN: “Downs soft-penalize…” → “Thumbs-down soft-penalizes…”
+- Web image rebuilt so baked i18n is live
+
+### Intentional / not exercised
+
+- Vision camera inference + mic STT (agent has no camera/mic)
+- Silero VAD / barge-in (Sprint 6 C — not started)
+- Whole-clip TTS latency (~14 s) — sentence chunking already mitigates
+
 ## Grounding + Gemini resilience (2026-09-06 evening)
 
 | Change | Result |
