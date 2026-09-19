@@ -290,8 +290,8 @@ h1 {
   &[data-tone='ai'] {
     background: linear-gradient(
       145deg,
-      color-mix(in srgb, #3dba9f 28%, var(--panel)),
-      color-mix(in srgb, #1f6b5c 12%, var(--panel))
+      color-mix(in srgb, var(--accent) 28%, var(--panel)),
+      color-mix(in srgb, var(--accent) 12%, var(--panel))
     );
   }
 

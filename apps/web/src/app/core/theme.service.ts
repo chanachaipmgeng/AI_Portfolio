@@ -70,7 +70,7 @@ export class ThemeService {
     root.style.colorScheme = next;
     const meta = this.document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', next === 'dark' ? '#0c1218' : '#f7f4ef');
+      meta.setAttribute('content', next === 'dark' ? '#030a24' : '#f3f7ff');
     }
   }
 }

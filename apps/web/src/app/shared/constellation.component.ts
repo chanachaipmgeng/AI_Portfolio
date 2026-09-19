@@ -171,8 +171,8 @@ export class ConstellationComponent implements AfterViewInit, OnDestroy {
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, this.width, this.height);
 
-    const accent = getComputedStyle(this.document.documentElement).getPropertyValue('--accent').trim() || '#1f6b5c';
-    const brand = getComputedStyle(this.document.documentElement).getPropertyValue('--brand').trim() || '#15202b';
+    const accent = getComputedStyle(this.document.documentElement).getPropertyValue('--accent').trim() || '#1a3cff';
+    const brand = getComputedStyle(this.document.documentElement).getPropertyValue('--brand').trim() || '#0b1a4a';
 
     for (const n of this.nodes) {
       n.x += n.vx;

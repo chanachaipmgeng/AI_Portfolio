@@ -553,7 +553,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
       return;
     }
     const max = Math.max(60, ...samples);
-    ctx.strokeStyle = '#1f6b5c';
+    ctx.strokeStyle = this.overlayStroke();
     ctx.lineWidth = 1.5 * dpr;
     ctx.beginPath();
     samples.forEach((v, i) => {
@@ -820,19 +820,27 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     }
   }
 
+  private overlayStroke(): string {
+    return getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#1a3cff';
+  }
+
+  private overlayText(): string {
+    return getComputedStyle(document.documentElement).getPropertyValue('--on-brand').trim() || '#f3f7ff';
+  }
+
   private drawFaces(ctx: CanvasRenderingContext2D): void {
     for (const face of this.faces) {
       const { x, y, width, height } = face.box;
-      ctx.strokeStyle = '#1f6b5c';
+      ctx.strokeStyle = this.overlayStroke();
       ctx.lineWidth = 2;
       ctx.strokeRect(x, y, width, height);
       const pct = (face.score * 100).toFixed(0);
       const label = `${face.label} ${pct}%`;
       ctx.font = '600 12px Sora, sans-serif';
       const tw = ctx.measureText(label).width + 8;
-      ctx.fillStyle = 'rgba(21, 32, 43, 0.85)';
+      ctx.fillStyle = 'rgba(11, 26, 74, 0.85)';
       ctx.fillRect(x, Math.max(0, y - 18), tw, 18);
-      ctx.fillStyle = '#f7f4ef';
+      ctx.fillStyle = this.overlayText();
       ctx.fillText(label, x + 4, Math.max(12, y - 5));
     }
   }
@@ -843,15 +851,15 @@ export class VisionPage implements AfterViewInit, OnDestroy {
       const y = box.y1;
       const w = box.x2 - box.x1;
       const h = box.y2 - box.y1;
-      ctx.strokeStyle = '#1f6b5c';
+      ctx.strokeStyle = this.overlayStroke();
       ctx.lineWidth = 2;
       ctx.strokeRect(x, y, w, h);
       const label = `${box.label} ${(box.score * 100).toFixed(0)}%`;
       ctx.font = '600 12px Sora, sans-serif';
       const tw = ctx.measureText(label).width + 8;
-      ctx.fillStyle = 'rgba(21, 32, 43, 0.85)';
+      ctx.fillStyle = 'rgba(11, 26, 74, 0.85)';
       ctx.fillRect(x, Math.max(0, y - 18), tw, 18);
-      ctx.fillStyle = '#f7f4ef';
+      ctx.fillStyle = this.overlayText();
       ctx.fillText(label, x + 4, Math.max(12, y - 5));
     }
   }
@@ -875,7 +883,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
         if (!k.score) {
           continue;
         }
-        ctx.fillStyle = '#1f6b5c';
+        ctx.fillStyle = this.overlayStroke();
         ctx.beginPath();
         ctx.arc(k.x, k.y, 3, 0, Math.PI * 2);
         ctx.fill();

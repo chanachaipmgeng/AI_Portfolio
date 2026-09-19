@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="520" viewBox="0 0 520 520">
+  <g fill="none" stroke="#fff" stroke-width="1" stroke-linecap="square">
+    <path d="M0 80 H160 V160 H280 V80 H520"/>
+    <path d="M80 0 V120 H200 V240 H80 V520"/>
+    <path d="M360 0 V200 H440 V320 H520"/>
+    <path d="M0 360 H120 V440 H240 V520"/>
+    <path d="M280 320 H400 V440 H520"/>
+    <path d="M200 400 H320 V520"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="160" cy="80" r="2.4"/>
+    <circle cx="280" cy="160" r="2.4"/>
+    <circle cx="80" cy="120" r="2.4"/>
+    <circle cx="200" cy="240" r="2.4"/>
+    <circle cx="360" cy="200" r="2.4"/>
+    <circle cx="440" cy="320" r="2.4"/>
+    <circle cx="120" cy="360" r="2.4"/>
+    <circle cx="240" cy="440" r="2.4"/>
+    <circle cx="400" cy="320" r="2.4"/>
+    <circle cx="320" cy="400" r="2.4"/>
+    <circle cx="40" cy="40" r="1.4"/>
+    <circle cx="480" cy="40" r="1.4"/>
+    <circle cx="40" cy="480" r="1.4"/>
+    <circle cx="480" cy="480" r="1.4"/>
+  </g>
+</svg>

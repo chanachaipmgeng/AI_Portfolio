@@ -37,6 +37,7 @@ uniform float uFlow;
 uniform float uLevel;
 uniform float uBulge;
 uniform vec3 uColor;
+uniform vec3 uColorIce;
 uniform highp sampler3D uNoise;
 out vec4 frag;
 
@@ -98,25 +99,24 @@ float sparks(vec2 uv, float t, float flow, float lvl) {
   return s;
 }
 
-/** Segmented holographic arcs around the nucleus; they widen with the voice and counter-rotate. */
+/** HUD rings: two thin solids, one dashed arc, one tick ring. Widen with the voice. */
 float rings(vec2 uv, float t, float flow, float lvl) {
   float ang = atan(uv.y, uv.x);
   float rad = length(uv);
   float s = 0.0;
-  for (int k = 0; k < 3; k++) {
+  for (int k = 0; k < 2; k++) {
     float fk = float(k);
-    float dir = mod(fk, 2.0) * 2.0 - 1.0;
-    float u = (ang + dir * (t * (0.22 + fk * 0.1) + flow * 0.06)) / 6.2831853 + 0.5;
-    float seg = 7.0 + fk * 4.0;
-    float id = floor(u * seg);
-    float fr = fract(u * seg);
-    vec3 h = hash3(vec3(id, fk * 3.0 + 11.0, floor(t * 0.45 + fk * 0.7)));
-    float on = step(0.4, h.x);
-    float gap = smoothstep(0.02, 0.1, fr) * smoothstep(0.02, 0.1, 1.0 - fr);
-    float r0 = 0.115 + fk * 0.05 + lvl * (0.04 + fk * 0.025) + (h.y - 0.5) * 0.012;
-    float w = 1.0 - smoothstep(0.0, 0.006 + h.z * 0.004, abs(rad - r0));
-    s += on * gap * w * (0.5 + h.z * 0.6) * (1.0 - fk * 0.22);
+    float dir = fk * 2.0 - 1.0;
+    float spin = sin(ang + dir * (t * 0.18 + flow * 0.04));
+    float r0 = 0.13 + fk * 0.075 + lvl * (0.03 + fk * 0.02) + spin * 0.004;
+    s += (1.0 - smoothstep(0.0, 0.0045, abs(rad - r0))) * (0.6 - fk * 0.18);
   }
+  float uDash = (ang + t * 0.25 + flow * 0.05) / 6.2831853 + 0.5;
+  float fr = fract(uDash * 14.0);
+  float gap = step(0.16, fr) * step(fr, 0.84);
+  s += gap * (1.0 - smoothstep(0.0, 0.005, abs(rad - (0.24 + lvl * 0.055)))) * 0.85;
+  float tick = step(0.72, fract((ang - t * 0.12) / 6.2831853 * 60.0));
+  s += tick * (1.0 - smoothstep(0.0, 0.006, abs(rad - (0.32 + lvl * 0.05)))) * 0.75;
   return s;
 }
 
@@ -156,7 +156,6 @@ void main() {
     float dither = hash3(vec3(gl_FragCoord.xy, 7.0)).x;
     float tt = t0 + dt * dither;
     float warpAmp = 0.30 + lvl * 0.14;
-    vec3 white = vec3(0.92, 0.98, 1.0);
     for (int i = 0; i < STEPS; i++) {
       vec3 p = ro + rd * tt;
       p.xz *= mA;
@@ -181,7 +180,9 @@ void main() {
       float d = (fil * 30.0 + glow * 0.9) * weight;
       d += inside * (0.04 + lvl * 0.05) * (0.4 + n.z);
       float toward = smoothstep(0.42, 0.0, r);
-      col += mix(uColor, white, toward * 0.5 * fil) * d * dt * (0.7 + 0.6 * dither);
+      float dots = step(0.986, hash3(floor(q * 34.0)).x) * shell * (0.55 + lvl * 0.9);
+      col += mix(uColor, uColorIce, 0.55 + toward * 0.35 * fil) * d * dt * (0.7 + 0.6 * dither);
+      col += uColorIce * dots * dt * 2.4;
     }
   }
 
@@ -195,14 +196,14 @@ void main() {
   float rim = exp(-abs(rc - 0.085) * 95.0);
   float halo = exp(-rr * rr * (22.0 - bulge * 6.0));
   col += vec3(0.96, 0.99, 1.0) * core * (1.5 + lvl * 0.8);
-  col += mix(uColor, vec3(1.0), 0.55) * mid * (0.55 + lvl * 0.5);
-  col += mix(uColor, vec3(1.0), 0.3) * rim * (0.35 + lvl * 0.45);
+  col += mix(uColor, uColorIce, 0.65) * mid * (0.55 + lvl * 0.5);
+  col += mix(uColor, uColorIce, 0.4) * rim * (0.35 + lvl * 0.45);
   col += uColor * halo * (0.4 + lvl * 0.45);
 
-  col += mix(uColor, vec3(1.0), 0.35) * rings(uv, t, flow, lvl) * (0.7 + lvl * 0.9);
+  col += uColorIce * rings(uv, t, flow, lvl) * (0.7 + lvl * 0.9);
 
   float sp = sparks(uv, t, flow, lvl);
-  col += mix(uColor, vec3(1.0), 0.45) * sp * (1.8 + lvl * 2.0);
+  col += mix(uColorIce, vec3(1.0), 0.25) * sp * (1.8 + lvl * 2.0);
   col += uColor * dust(uv, t) * 0.3 * (1.0 - smoothstep(0.3, 0.5, rr));
 
   // Hue-preserving tonemap: cyan stays cyan, only the hottest pixels bleach to white.
@@ -217,11 +218,12 @@ void main() {
 `;
 
 const COLORS: Record<AuraState, [number, number, number]> = {
-  idle: [0.32, 0.82, 1.0],
-  listening: [0.45, 0.88, 1.0],
-  thinking: [0.38, 0.74, 1.0],
-  speaking: [0.34, 0.84, 1.0],
+  idle: [0.2, 0.38, 0.95],
+  listening: [0.26, 0.46, 1.0],
+  thinking: [0.22, 0.4, 0.92],
+  speaking: [0.3, 0.5, 1.0],
 };
+const ICE: [number, number, number] = [0.66, 0.85, 1.0];
 
 /** Raymarch cost scales with pixels; the glow is soft enough to upscale from these caps. */
 const MAX_RENDER_PX = { stage: 640, panel: 360, compact: 160 };
@@ -242,6 +244,7 @@ interface Uniforms {
   level: WebGLUniformLocation | null;
   bulge: WebGLUniformLocation | null;
   color: WebGLUniformLocation | null;
+  ice: WebGLUniformLocation | null;
 }
 
 @Component({
@@ -414,6 +417,7 @@ export class AuraOrbComponent implements AfterViewInit, OnDestroy {
       level: gl.getUniformLocation(program, 'uLevel'),
       bulge: gl.getUniformLocation(program, 'uBulge'),
       color: gl.getUniformLocation(program, 'uColor'),
+      ice: gl.getUniformLocation(program, 'uColorIce'),
     };
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
@@ -455,6 +459,7 @@ export class AuraOrbComponent implements AfterViewInit, OnDestroy {
     gl.uniform1f(u.level, this.smoothLevel);
     gl.uniform1f(u.bulge, this.bulge);
     gl.uniform3f(u.color, color[0], color[1], color[2]);
+    gl.uniform3f(u.ice, ICE[0], ICE[1], ICE[2]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     this.frame = requestAnimationFrame((t) => this.drawGl(t));
   }
@@ -533,6 +538,16 @@ export class AuraOrbComponent implements AfterViewInit, OnDestroy {
       }
       ctx.stroke();
     }
+
+    ctx.setLineDash([Math.max(4, r * 0.08), Math.max(5, r * 0.1)]);
+    ctx.strokeStyle = `rgba(168, 216, 255, ${0.4 + level * 0.35})`;
+    ctx.lineWidth = Math.max(1, r * 0.012);
+    for (const scale of [1.15, 1.55]) {
+      ctx.beginPath();
+      ctx.arc(0, 0, r * scale, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
 
     const coreR = r * (0.72 + level * 0.35);
     const core = ctx.createRadialGradient(0, 0, 0, 0, 0, coreR);

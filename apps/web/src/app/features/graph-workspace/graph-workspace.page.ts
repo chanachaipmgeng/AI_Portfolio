@@ -50,17 +50,17 @@ interface GraphEdgeState {
 const NODE_KINDS: NodeKind[] = ['Person', 'Skill', 'Project', 'Technology'];
 
 const TYPE_COLORS: Record<string, string> = {
-  Person: '#15202b',
-  Skill: '#1f6b5c',
-  Project: '#b35c2a',
-  Technology: '#3a6ea5',
+  Person: '#0b1a4a',
+  Skill: '#1a3cff',
+  Project: '#5b8cff',
+  Technology: '#a8d8ff',
 };
 
 const COMMUNITY_COLORS = [
-  '#1f6b5c',
-  '#15202b',
-  '#b35c2a',
-  '#3a6ea5',
+  '#1a3cff',
+  '#0b1a4a',
+  '#5b8cff',
+  '#a8d8ff',
   '#8a6d1d',
   '#5c6b4a',
   '#6b3f4f',
@@ -593,9 +593,10 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
       return;
     }
     const dark = this.theme.theme() === 'dark';
-    const labelColor = dark ? '#e8eef4' : '#15202b';
-    const edgeColor = dark ? 'rgba(154, 171, 188, 0.45)' : 'rgba(58, 74, 90, 0.4)';
-    const edgeActive = dark ? 'rgba(94, 186, 160, 0.9)' : 'rgba(31, 107, 92, 0.75)';
+    const brand = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim();
+    const labelColor = brand || (dark ? '#eaf2ff' : '#0b1a4a');
+    const edgeColor = dark ? 'rgba(157, 179, 230, 0.45)' : 'rgba(62, 79, 122, 0.4)';
+    const edgeActive = dark ? 'rgba(168, 216, 255, 0.9)' : 'rgba(26, 60, 255, 0.75)';
     const dimNode = dark ? 'rgba(120, 136, 152, 0.28)' : 'rgba(180, 188, 198, 0.4)';
     const focus = this.focusNodeId;
     const neighbors = this.neighborIds;
