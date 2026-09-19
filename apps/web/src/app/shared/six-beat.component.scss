@@ -1,11 +1,11 @@
 .six-beat {
   max-width: none;
   margin: 0;
-  padding: 0 0 3rem;
+  padding: 0 0 var(--space-2xl);
 }
 
 .six-beat__hero {
-  margin-bottom: 2.5rem;
+  margin-bottom: var(--section-y);
   animation: rise 0.7s ease-out both;
 
   h1 {
@@ -13,7 +13,7 @@
     font-size: clamp(2.1rem, 5vw, 3.2rem);
     line-height: 1.05;
     letter-spacing: -0.03em;
-    margin: 0.35rem 0 1.5rem;
+    margin: var(--space-xs) 0 var(--space-lg);
   }
 }
 
@@ -31,13 +31,13 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 1rem;
+  gap: var(--stack-gap);
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
 }
 
 .result {
   border-top: 2px solid var(--accent);
-  padding-top: 0.75rem;
+  padding-top: calc(var(--space-sm) + 0.1rem);
   animation: rise 0.7s ease-out both;
 }
 
@@ -57,21 +57,21 @@
 }
 
 .beat {
-  padding: 1.5rem 0;
+  padding: var(--space-lg) 0;
   border-top: 1px solid color-mix(in srgb, var(--brand) 12%, transparent);
   animation: rise 0.7s ease-out both;
 
   h2 {
     font-family: theme('fontFamily.display');
     font-size: 1.35rem;
-    margin: 0 0 0.75rem;
+    margin: 0 0 calc(var(--space-sm) + 0.1rem);
 
     &.sda-grow::after {
       content: '';
       display: block;
       width: 2.75rem;
       height: 2px;
-      margin-top: 0.35rem;
+      margin-top: var(--space-xs);
       background: var(--accent);
       transform-origin: left center;
     }

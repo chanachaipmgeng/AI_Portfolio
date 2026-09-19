@@ -5,6 +5,7 @@
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "test:report": "node scripts/capture-test-report.mjs",
+    "test:guide": "node scripts/capture-ui-guide.mjs",
     "test:tour": "node scripts/browser-tour-qa.mjs",
     "install:browsers": "playwright install chromium"
   },

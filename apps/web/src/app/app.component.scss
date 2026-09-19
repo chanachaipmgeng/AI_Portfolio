@@ -17,12 +17,31 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  backdrop-filter: blur(10px);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  /* Blur on a pseudo — not the header itself — so mobile .nav { position:fixed }
+     uses the viewport as containing block (filter/backdrop-filter would trap it). */
+  background: transparent;
   border-bottom: 1px solid color-mix(in srgb, var(--brand) 10%, transparent);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  /* Keep drawer + toggle above the dim backdrop (sibling of header). */
+  &--nav-open {
+    z-index: 50;
+  }
 }
 
 .site-header__inner {
+  position: relative;
+  z-index: 1;
   max-width: var(--page-max);
   margin: 0 auto;
   padding: 0.9rem var(--page-gutter);
@@ -63,6 +82,8 @@
   color: var(--brand);
   cursor: pointer;
   line-height: 0;
+  position: relative;
+  z-index: 3;
 }
 
 .nav {
@@ -206,7 +227,8 @@
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 41;
+    /* Below .site-header--nav-open (50) so the drawer panel is not covered. */
+    z-index: 45;
     border: 0;
     padding: 0;
     background: color-mix(in srgb, var(--brand) 46%, transparent);
@@ -218,7 +240,7 @@
     top: 0;
     right: 0;
     bottom: 0;
-    z-index: 42;
+    z-index: 2;
     display: flex;
     width: min(20rem, 85vw);
     flex-direction: column;
@@ -292,7 +314,7 @@
   }
 
   main:not(.main--admin) {
-    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--tabbar-clearance) + env(safe-area-inset-bottom, 0px));
   }
 
   .tab-bar {

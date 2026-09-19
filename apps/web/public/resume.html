@@ -39,6 +39,36 @@
         margin: 0 auto;
         padding: 2.5rem 1.25rem 4rem;
       }
+      .header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 1.25rem 1.5rem;
+        margin-bottom: 0.25rem;
+      }
+      .header__text {
+        flex: 1 1 16rem;
+        min-width: 0;
+      }
+      .avatar {
+        flex: none;
+        width: 7.5rem;
+        height: 7.5rem;
+        overflow: hidden;
+        border-radius: 1.1rem;
+        border: 1px solid color-mix(in srgb, var(--brand) 12%, transparent);
+        background: color-mix(in srgb, var(--accent) 12%, #fff);
+        box-shadow: 0 10px 28px color-mix(in srgb, var(--brand) 10%, transparent);
+      }
+      .avatar img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .avatar[hidden] {
+        display: none;
+      }
       h1 {
         font-family: Fraunces, Georgia, serif;
         font-size: clamp(2rem, 5vw, 2.75rem);
@@ -54,6 +84,16 @@
         color: var(--ink-muted);
         font-size: 0.9rem;
         margin: 0 0 1.25rem;
+      }
+      @media (max-width: 520px) {
+        .header {
+          flex-direction: column-reverse;
+          align-items: flex-start;
+        }
+        .avatar {
+          width: 6.25rem;
+          height: 6.25rem;
+        }
       }
       .actions {
         display: flex;
@@ -115,17 +155,35 @@
         .status {
           display: none;
         }
+        .avatar {
+          box-shadow: none;
+          border-color: #ccc;
+        }
       }
     </style>
   </head>
   <body>
     <main>
       <p id="load-status" class="status" aria-live="polite">Loading resume…</p>
-      <h1 id="name">Chanachai Otepim</h1>
-      <p id="role" class="role">
-        R&amp;D Lead Developer | Full-Stack (Angular, FastAPI, Spring Boot) | AI Integration
-      </p>
-      <p id="meta" class="meta">Nonthaburi, Thailand · myHR Corporation Limited</p>
+      <header class="header">
+        <div class="header__text">
+          <h1 id="name">Chanachai Otepim</h1>
+          <p id="role" class="role">
+            R&amp;D Lead Developer | Full-Stack (Angular, FastAPI, Spring Boot) | AI Integration
+          </p>
+          <p id="meta" class="meta">Nonthaburi, Thailand · myHR Corporation Limited</p>
+        </div>
+        <div id="avatar" class="avatar">
+          <img
+            id="avatar-img"
+            src="/assets/avatar-chanachai.jpg"
+            alt="Chanachai Otepim portrait"
+            width="120"
+            height="120"
+            decoding="async"
+          />
+        </div>
+      </header>
       <div class="actions">
         <a href="/">← Portfolio</a>
         <a id="email-action" href="mailto:chanachai.pmg.eng@gmail.com">Email</a>
@@ -194,6 +252,7 @@
           linkedIn: 'https://www.linkedin.com/in/chanachai-otepim-715890373',
           github: 'https://github.com/chanachaipmgeng',
           company: 'myHR Corporation Limited',
+          avatarUrl: '/assets/avatar-chanachai.jpg',
           about: [
             'Programmer with eight years of experience leading and developing product teams — delivering scalable systems for large enterprises and improving application performance.',
             'Currently Front-End Developer Manager (R&D) at myHR Thailand; full-stack focus on Angular, Python FastAPI, and Java Spring Boot with CI/CD (Jenkins), Docker, and GitHub.',
@@ -351,6 +410,32 @@
           }
         }
 
+        function setAvatar(profile) {
+          var avatarWrap = el('avatar');
+          var avatarImg = el('avatar-img');
+          if (!avatarWrap || !avatarImg) return;
+          var url = (profile.avatarUrl || PROFILE_FALLBACK.avatarUrl || '').trim();
+          if (!url) {
+            avatarWrap.hidden = true;
+            avatarImg.removeAttribute('src');
+            avatarImg.alt = '';
+            return;
+          }
+          avatarImg.src = url;
+          avatarImg.alt = (profile.name || PROFILE_FALLBACK.name) + ' portrait';
+          avatarWrap.hidden = false;
+          avatarImg.onerror = function () {
+            if (url !== PROFILE_FALLBACK.avatarUrl) {
+              avatarImg.onerror = function () {
+                avatarWrap.hidden = true;
+              };
+              avatarImg.src = PROFILE_FALLBACK.avatarUrl;
+              return;
+            }
+            avatarWrap.hidden = true;
+          };
+        }
+
         function renderProfile(profile) {
           el('name').textContent = profile.name || PROFILE_FALLBACK.name;
           el('role').textContent = profile.headline || profile.jobTitle || PROFILE_FALLBACK.headline;
@@ -359,6 +444,8 @@
           if (profile.location) metaParts.push(profile.location);
           if (profile.company) metaParts.push(profile.company);
           el('meta').textContent = metaParts.join(' · ') || PROFILE_FALLBACK.location;
+
+          setAvatar(profile);
 
           var email = profile.email || PROFILE_FALLBACK.email;
           var linkedIn = profile.linkedIn || PROFILE_FALLBACK.linkedIn;

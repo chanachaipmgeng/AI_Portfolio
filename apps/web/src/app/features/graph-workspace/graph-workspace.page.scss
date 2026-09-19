@@ -1,16 +1,16 @@
 .graph {
   --graph-rail: 17.5rem;
-  padding-bottom: 2.5rem;
+  padding-bottom: var(--space-md);
 }
 
 .graph__masthead {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 1.25rem 2rem;
+  gap: var(--space-md) var(--space-xl);
   flex-wrap: wrap;
-  margin-bottom: 1.15rem;
-  padding-bottom: 1rem;
+  margin-bottom: var(--stack-gap);
+  padding-bottom: var(--stack-gap);
   border-bottom: 1px solid var(--line);
 }
 
@@ -41,7 +41,7 @@
 
 .graph__stats {
   display: flex;
-  gap: 1.35rem;
+  gap: calc(var(--space-md) + 0.35rem);
   margin: 0;
 
   dt {

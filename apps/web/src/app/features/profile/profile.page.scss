@@ -6,8 +6,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 1.75rem;
-  padding-bottom: 1.75rem;
+  gap: var(--space-lg);
+  padding-bottom: var(--space-lg);
   border-bottom: 1px solid var(--line);
 }
 
@@ -112,8 +112,8 @@ h1 {
 .profile__stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 2.25rem;
-  margin: 1.75rem 0 0;
+  gap: calc(var(--space-xl) - 0.25rem);
+  margin: var(--space-lg) 0 0;
 
   dt {
     font-size: 0.72rem;
@@ -131,17 +131,17 @@ h1 {
 }
 
 .section {
-  margin-top: 2.5rem;
+  margin-top: var(--section-y);
 
   h2 {
-    margin: 0 0 0.5rem;
+    margin: 0 0 var(--space-xs);
     font-family: "Fraunces", Georgia, serif;
     font-size: clamp(1.25rem, 2.6vw, 1.6rem);
   }
 }
 
 .section-lede {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--stack-gap);
   color: var(--ink-muted);
   font-size: 0.9rem;
 }
@@ -155,14 +155,14 @@ h1 {
 
 .skills-layout {
   display: grid;
-  gap: 1.5rem;
+  gap: var(--card-gap);
 }
 
 .skills-layout--with-radar {
   @media (min-width: 960px) {
     grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr);
     align-items: start;
-    gap: 2rem;
+    gap: var(--space-xl);
   }
 }
 
@@ -273,10 +273,10 @@ h1 {
 .timeline {
   list-style: none;
   margin: 0;
-  padding: 0 0 0 2.4rem;
+  padding: 0 0 0 calc(var(--space-xl) - 0.1rem);
   border-left: 2px solid var(--line);
   display: grid;
-  gap: 1.5rem;
+  gap: var(--card-gap);
 
   > li {
     position: relative;

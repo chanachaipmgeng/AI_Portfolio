@@ -1,0 +1,436 @@
+{
+  "base": "http://localhost:18080",
+  "when": "2026-09-19T15:13:16.751Z",
+  "entries": [
+    {
+      "id": "01-home",
+      "section": "Desktop · Public",
+      "title": "Home",
+      "url": "/",
+      "blurb": "Hero, hub bento, competencies, featured work, contact",
+      "status": "pass",
+      "notes": "",
+      "file": "01-home.png"
+    },
+    {
+      "id": "02-work-grid",
+      "section": "Desktop · Public",
+      "title": "Work index (Grid)",
+      "url": "/work",
+      "blurb": "Filter rail + project cards with body padding",
+      "status": "pass",
+      "notes": "",
+      "file": "02-work-grid.png"
+    },
+    {
+      "id": "02b-work-list",
+      "section": "Desktop · Public",
+      "title": "Work index (List)",
+      "url": "/work",
+      "blurb": "List layout — card body inset from cover image",
+      "status": "pass",
+      "notes": "",
+      "file": "02b-work-list.png"
+    },
+    {
+      "id": "case-enterprise-hr-dashboard",
+      "section": "Desktop · Case studies",
+      "title": "Case — myHRPLUS / HR Dashboard",
+      "url": "/work/enterprise-hr-dashboard",
+      "blurb": "Gallery hero + Six-Beat + TOC",
+      "status": "pass",
+      "notes": "",
+      "file": "case-enterprise-hr-dashboard.png"
+    },
+    {
+      "id": "case-ai-vision-detection-pipelines",
+      "section": "Desktop · Case studies",
+      "title": "Case — IVAP",
+      "url": "/work/ai-vision-detection-pipelines",
+      "blurb": "Gallery hero + Six-Beat + TOC",
+      "status": "pass",
+      "notes": "",
+      "file": "case-ai-vision-detection-pipelines.png"
+    },
+    {
+      "id": "case-graph-rag-portfolio-platform",
+      "section": "Desktop · Case studies",
+      "title": "Case — GraphRAG Portfolio",
+      "url": "/work/graph-rag-portfolio-platform",
+      "blurb": "Gallery hero + Six-Beat + TOC",
+      "status": "pass",
+      "notes": "",
+      "file": "case-graph-rag-portfolio-platform.png"
+    },
+    {
+      "id": "case-dgf-enterprise-ynex",
+      "section": "Desktop · Case studies",
+      "title": "Case — DGF / YNEX",
+      "url": "/work/dgf-enterprise-ynex",
+      "blurb": "Gallery hero + Six-Beat + TOC",
+      "status": "pass",
+      "notes": "",
+      "file": "case-dgf-enterprise-ynex.png"
+    },
+    {
+      "id": "case-planetarium-eticket-booking",
+      "section": "Desktop · Case studies",
+      "title": "Case — eTicket Planetarium",
+      "url": "/work/planetarium-eticket-booking",
+      "blurb": "Gallery hero + Six-Beat + TOC",
+      "status": "pass",
+      "notes": "",
+      "file": "case-planetarium-eticket-booking.png"
+    },
+    {
+      "id": "case-testing-cicd-automation",
+      "section": "Desktop · Case studies",
+      "title": "Case — CI/CD Automation",
+      "url": "/work/testing-cicd-automation",
+      "blurb": "Gallery hero + Six-Beat + TOC",
+      "status": "pass",
+      "notes": "",
+      "file": "case-testing-cicd-automation.png"
+    },
+    {
+      "id": "case-myskill-x-hrd",
+      "section": "Desktop · Case studies",
+      "title": "Case — mySkill-X HRD",
+      "url": "/work/myskill-x-hrd",
+      "blurb": "Gallery hero + Six-Beat + TOC",
+      "status": "pass",
+      "notes": "",
+      "file": "case-myskill-x-hrd.png"
+    },
+    {
+      "id": "case-zeeme-plus-mobile-ess",
+      "section": "Desktop · Case studies",
+      "title": "Case — ZeemePlus Mobile ESS",
+      "url": "/work/zeeme-plus-mobile-ess",
+      "blurb": "Gallery hero + Six-Beat + TOC",
+      "status": "pass",
+      "notes": "",
+      "file": "case-zeeme-plus-mobile-ess.png"
+    },
+    {
+      "id": "03-profile",
+      "section": "Desktop · Public",
+      "title": "Profile",
+      "url": "/profile",
+      "blurb": "Hero, skill radar, experience timeline",
+      "status": "pass",
+      "notes": "",
+      "file": "03-profile.png"
+    },
+    {
+      "id": "04-graph",
+      "section": "Desktop · Public",
+      "title": "Knowledge graph",
+      "url": "/graph",
+      "blurb": "ECharts 2D workspace — Lengthen edges / Labels",
+      "status": "pass",
+      "notes": "",
+      "file": "04-graph.png"
+    },
+    {
+      "id": "05-chat",
+      "section": "Desktop · Public",
+      "title": "Chat",
+      "url": "/chat",
+      "blurb": "GraphRAG composer + voice chrome",
+      "status": "pass",
+      "notes": "",
+      "file": "05-chat.png"
+    },
+    {
+      "id": "06-vision",
+      "section": "Desktop · Public",
+      "title": "Vision",
+      "url": "/vision",
+      "blurb": "On-device YOLO UI + meters (camera not started)",
+      "status": "pass",
+      "notes": "",
+      "file": "06-vision.png"
+    },
+    {
+      "id": "07-resume",
+      "section": "Desktop · Public",
+      "title": "Resume (print HTML)",
+      "url": "/resume.html",
+      "blurb": "Static print resume hydrated from API",
+      "status": "pass",
+      "notes": "",
+      "file": "07-resume.png"
+    },
+    {
+      "id": "flow-palette",
+      "section": "Desktop · Shell flows",
+      "title": "Command palette (Ctrl+K)",
+      "url": "/",
+      "blurb": "Pages, case studies, theme / locale actions",
+      "status": "pass",
+      "notes": "",
+      "file": "flow-palette.png"
+    },
+    {
+      "id": "flow-ask-dock",
+      "section": "Desktop · Shell flows",
+      "title": "Ask dock",
+      "url": "/work",
+      "blurb": "FAB opens shared chat drawer",
+      "status": "pass",
+      "notes": "",
+      "file": "flow-ask-dock.png"
+    },
+    {
+      "id": "flow-ask-dock-case",
+      "section": "Desktop · Shell flows",
+      "title": "Ask dock — case context",
+      "url": "/work/graph-rag-portfolio-platform",
+      "blurb": "Reading: {title} chip on case study",
+      "status": "pass",
+      "notes": "",
+      "file": "flow-ask-dock-case.png"
+    },
+    {
+      "id": "dark-home",
+      "section": "Desktop · Dark theme",
+      "title": "Home (Dark)",
+      "url": "/",
+      "blurb": "data-theme=dark",
+      "status": "pass",
+      "notes": "",
+      "file": "dark-home.png"
+    },
+    {
+      "id": "dark-work",
+      "section": "Desktop · Dark theme",
+      "title": "Work (Dark)",
+      "url": "/work",
+      "blurb": "data-theme=dark",
+      "status": "pass",
+      "notes": "",
+      "file": "dark-work.png"
+    },
+    {
+      "id": "dark-case",
+      "section": "Desktop · Dark theme",
+      "title": "Case study (Dark)",
+      "url": "/work/graph-rag-portfolio-platform",
+      "blurb": "data-theme=dark",
+      "status": "pass",
+      "notes": "",
+      "file": "dark-case.png"
+    },
+    {
+      "id": "dark-chat",
+      "section": "Desktop · Dark theme",
+      "title": "Chat (Dark)",
+      "url": "/chat",
+      "blurb": "data-theme=dark",
+      "status": "pass",
+      "notes": "",
+      "file": "dark-chat.png"
+    },
+    {
+      "id": "dark-graph",
+      "section": "Desktop · Dark theme",
+      "title": "Graph (Dark)",
+      "url": "/graph",
+      "blurb": "data-theme=dark",
+      "status": "pass",
+      "notes": "",
+      "file": "dark-graph.png"
+    },
+    {
+      "id": "th-home",
+      "section": "Desktop · Thai locale",
+      "title": "Home (TH)",
+      "url": "/",
+      "blurb": "html[lang=th], nav แชท / ผลงาน",
+      "status": "pass",
+      "notes": "",
+      "file": "th-home.png"
+    },
+    {
+      "id": "th-chat",
+      "section": "Desktop · Thai locale",
+      "title": "Chat (TH)",
+      "url": "/chat",
+      "blurb": "Thai chrome + suggested chips",
+      "status": "pass",
+      "notes": "",
+      "file": "th-chat.png"
+    },
+    {
+      "id": "th-work",
+      "section": "Desktop · Thai locale",
+      "title": "Work (TH)",
+      "url": "/work",
+      "blurb": "List/grid with Thai chrome",
+      "status": "pass",
+      "notes": "",
+      "file": "th-work.png"
+    },
+    {
+      "id": "m-home",
+      "section": "Mobile · 390px",
+      "title": "Home + tab bar",
+      "url": "/",
+      "blurb": "Bottom tabs; Ask FAB hidden",
+      "status": "pass",
+      "notes": "",
+      "file": "m-home.png"
+    },
+    {
+      "id": "m-home-drawer",
+      "section": "Mobile · 390px",
+      "title": "Home — hamburger drawer",
+      "url": "/",
+      "blurb": "Overlay nav drawer",
+      "status": "pass",
+      "notes": "",
+      "file": "m-home-drawer.png"
+    },
+    {
+      "id": "m-work",
+      "section": "Mobile · 390px",
+      "title": "Work",
+      "url": "/work",
+      "blurb": "≤719px tab bar + page content",
+      "status": "pass",
+      "notes": "",
+      "file": "m-work.png"
+    },
+    {
+      "id": "m-profile",
+      "section": "Mobile · 390px",
+      "title": "Profile",
+      "url": "/profile",
+      "blurb": "≤719px tab bar + page content",
+      "status": "pass",
+      "notes": "",
+      "file": "m-profile.png"
+    },
+    {
+      "id": "m-chat",
+      "section": "Mobile · 390px",
+      "title": "Chat",
+      "url": "/chat",
+      "blurb": "≤719px tab bar + page content",
+      "status": "pass",
+      "notes": "",
+      "file": "m-chat.png"
+    },
+    {
+      "id": "m-graph",
+      "section": "Mobile · 390px",
+      "title": "Graph",
+      "url": "/graph",
+      "blurb": "≤719px tab bar + page content",
+      "status": "pass",
+      "notes": "",
+      "file": "m-graph.png"
+    },
+    {
+      "id": "m-vision",
+      "section": "Mobile · 390px",
+      "title": "Vision",
+      "url": "/vision",
+      "blurb": "≤719px tab bar + page content",
+      "status": "pass",
+      "notes": "",
+      "file": "m-vision.png"
+    },
+    {
+      "id": "m-case",
+      "section": "Mobile · 390px",
+      "title": "Case study",
+      "url": "/work/enterprise-hr-dashboard",
+      "blurb": "≤719px tab bar + page content",
+      "status": "pass",
+      "notes": "",
+      "file": "m-case.png"
+    },
+    {
+      "id": "admin-login",
+      "section": "Admin CMS",
+      "title": "Login",
+      "url": "/admin/login",
+      "blurb": "No public header/footer",
+      "status": "pass",
+      "notes": "",
+      "file": "admin-login.png"
+    },
+    {
+      "id": "admin-hub",
+      "section": "Admin CMS",
+      "title": "CMS Hub",
+      "url": "/admin",
+      "blurb": "Counts, feedback policy, face enroll",
+      "status": "pass",
+      "notes": "",
+      "file": "admin-hub.png"
+    },
+    {
+      "id": "admin-projects",
+      "section": "Admin CMS",
+      "title": "Projects",
+      "url": "/admin/projects",
+      "blurb": "CMS sidebar only",
+      "status": "pass",
+      "notes": "",
+      "file": "admin-projects.png"
+    },
+    {
+      "id": "admin-projects-new",
+      "section": "Admin CMS",
+      "title": "New project",
+      "url": "/admin/projects/new",
+      "blurb": "CMS sidebar only",
+      "status": "pass",
+      "notes": "",
+      "file": "admin-projects-new.png"
+    },
+    {
+      "id": "admin-skills",
+      "section": "Admin CMS",
+      "title": "Skills",
+      "url": "/admin/skills",
+      "blurb": "CMS sidebar only",
+      "status": "pass",
+      "notes": "",
+      "file": "admin-skills.png"
+    },
+    {
+      "id": "admin-media",
+      "section": "Admin CMS",
+      "title": "Media library",
+      "url": "/admin/media",
+      "blurb": "CMS sidebar only",
+      "status": "pass",
+      "notes": "",
+      "file": "admin-media.png"
+    },
+    {
+      "id": "admin-profile",
+      "section": "Admin CMS",
+      "title": "Public profile",
+      "url": "/admin/profile",
+      "blurb": "CMS sidebar only",
+      "status": "pass",
+      "notes": "",
+      "file": "admin-profile.png"
+    },
+    {
+      "id": "admin-project-edit",
+      "section": "Admin CMS",
+      "title": "Project edit",
+      "url": "/admin/projects/:id",
+      "blurb": "Six-Beat form + Save & sync",
+      "status": "pass",
+      "notes": "",
+      "file": "admin-project-edit.png"
+    }
+  ]
+}

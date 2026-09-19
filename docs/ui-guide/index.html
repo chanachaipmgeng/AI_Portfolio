@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Portfolio — คู่มือหน้าจอ (UI Guide)</title>
+  <style>
+    :root {
+      --ink: #15202b;
+      --muted: #3a4a5a;
+      --paper: #f7f4ef;
+      --accent: #1f6b5c;
+      --pass: #1f6b5c;
+      --fail: #9b2c2c;
+      --line: color-mix(in srgb, #15202b 12%, transparent);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 400px at 0% 0%, #dfe8e4 0%, transparent 55%),
+        linear-gradient(180deg, #eef3f7 0%, var(--paper) 40%, #e8efe9 100%);
+      line-height: 1.55;
+    }
+    main { max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      margin: 0 0 0.35rem;
+    }
+    h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.45rem;
+      margin: 2.5rem 0 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid var(--accent);
+    }
+    h3 { margin: 0; font-size: 1.1rem; }
+    .lede { color: var(--muted); max-width: 42rem; }
+    .summary {
+      display: flex; flex-wrap: wrap; gap: 0.65rem; margin: 1.25rem 0 1.5rem;
+    }
+    .pill {
+      border: 1px solid var(--line);
+      padding: 0.4rem 0.8rem; border-radius: 999px; background: #fff8;
+      font-weight: 600; font-size: 0.88rem;
+    }
+    .pill.pass { color: var(--pass); }
+    .pill.fail { color: var(--fail); }
+    nav.toc {
+      display: flex; flex-wrap: wrap; gap: 0.5rem 1rem;
+      margin-bottom: 1.5rem; padding: 0.85rem 1rem;
+      background: #fffc; border: 1px solid var(--line); border-radius: 10px;
+    }
+    nav.toc a { color: var(--accent); font-size: 0.9rem; font-weight: 600; }
+    .card {
+      background: #fffc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1.1rem 1.2rem 1.25rem;
+      margin-bottom: 1.35rem;
+    }
+    .card header { display: flex; align-items: baseline; gap: 0.7rem; flex-wrap: wrap; }
+    .badge {
+      text-transform: uppercase; font-size: 0.68rem; letter-spacing: 0.06em;
+      font-weight: 700; padding: 0.18rem 0.45rem; border-radius: 4px; color: #fff;
+    }
+    .badge.pass { background: var(--pass); }
+    .badge.fail { background: var(--fail); }
+    .meta { margin: 0.3rem 0 0.5rem; font-size: 0.88rem; }
+    .meta a { color: var(--accent); }
+    .blurb { margin: 0 0 0.75rem; color: var(--muted); font-size: 0.92rem; }
+    .notes { color: var(--fail); font-size: 0.88rem; }
+    .muted { color: var(--muted); }
+    .shot {
+      max-height: min(70vh, 52rem);
+      overflow: auto;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    .shot img {
+      width: 100%; height: auto;
+      border-radius: 0; border: 0; display: block;
+    }
+    footer { margin-top: 2.5rem; color: var(--muted); font-size: 0.85rem; }
+    code { font-size: 0.85em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>AI Portfolio — คู่มือหน้าจอ</h1>
+    <p class="lede">
+      รวมแคปหน้าจอทุกเส้นทางหลัก (Desktop / Mobile / Dark / TH / Admin) สำหรับตรวจ layout และเนื้อหา
+      หลังปรับจังหวะช่องไฟ public pages
+    </p>
+    <div class="summary">
+      <span class="pill">Base: http://localhost:18080</span>
+      <span class="pill">เมื่อ: 2026-09-19T15:13:16.751Z</span>
+      <span class="pill pass">Pass 43</span>
+      <span class="pill fail">Fail 0</span>
+      <span class="pill">Total 43</span>
+    </div>
+    <nav class="toc" aria-label="สารบัญ"><a href="#sec-desktop-·-public">Desktop · Public</a><a href="#sec-desktop-·-case-studies">Desktop · Case studies</a><a href="#sec-desktop-·-shell-flows">Desktop · Shell flows</a><a href="#sec-desktop-·-dark-theme">Desktop · Dark theme</a><a href="#sec-desktop-·-thai-locale">Desktop · Thai locale</a><a href="#sec-mobile-·-390px">Mobile · 390px</a><a href="#sec-admin-cms">Admin CMS</a></nav>
+    <section class="section" id="sec-desktop-·-public">
+  <h2>Desktop · Public</h2>
+  <article class="card" id="01-home">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Home</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/" target="_blank" rel="noopener">/</a></p>
+  <p class="blurb">Hero, hub bento, competencies, featured work, contact</p>
+  
+  <div class="shot"><a href="screenshots/01-home.png" target="_blank" rel="noopener"><img src="screenshots/01-home.png" alt="Home" loading="lazy" /></a></div>
+</article>
+<article class="card" id="02-work-grid">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Work index (Grid)</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work" target="_blank" rel="noopener">/work</a></p>
+  <p class="blurb">Filter rail + project cards with body padding</p>
+  
+  <div class="shot"><a href="screenshots/02-work-grid.png" target="_blank" rel="noopener"><img src="screenshots/02-work-grid.png" alt="Work index (Grid)" loading="lazy" /></a></div>
+</article>
+<article class="card" id="02b-work-list">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Work index (List)</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work" target="_blank" rel="noopener">/work</a></p>
+  <p class="blurb">List layout — card body inset from cover image</p>
+  
+  <div class="shot"><a href="screenshots/02b-work-list.png" target="_blank" rel="noopener"><img src="screenshots/02b-work-list.png" alt="Work index (List)" loading="lazy" /></a></div>
+</article>
+<article class="card" id="03-profile">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Profile</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/profile" target="_blank" rel="noopener">/profile</a></p>
+  <p class="blurb">Hero, skill radar, experience timeline</p>
+  
+  <div class="shot"><a href="screenshots/03-profile.png" target="_blank" rel="noopener"><img src="screenshots/03-profile.png" alt="Profile" loading="lazy" /></a></div>
+</article>
+<article class="card" id="04-graph">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Knowledge graph</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/graph" target="_blank" rel="noopener">/graph</a></p>
+  <p class="blurb">ECharts 2D workspace — Lengthen edges / Labels</p>
+  
+  <div class="shot"><a href="screenshots/04-graph.png" target="_blank" rel="noopener"><img src="screenshots/04-graph.png" alt="Knowledge graph" loading="lazy" /></a></div>
+</article>
+<article class="card" id="05-chat">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Chat</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/chat" target="_blank" rel="noopener">/chat</a></p>
+  <p class="blurb">GraphRAG composer + voice chrome</p>
+  
+  <div class="shot"><a href="screenshots/05-chat.png" target="_blank" rel="noopener"><img src="screenshots/05-chat.png" alt="Chat" loading="lazy" /></a></div>
+</article>
+<article class="card" id="06-vision">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Vision</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/vision" target="_blank" rel="noopener">/vision</a></p>
+  <p class="blurb">On-device YOLO UI + meters (camera not started)</p>
+  
+  <div class="shot"><a href="screenshots/06-vision.png" target="_blank" rel="noopener"><img src="screenshots/06-vision.png" alt="Vision" loading="lazy" /></a></div>
+</article>
+<article class="card" id="07-resume">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Resume (print HTML)</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/resume.html" target="_blank" rel="noopener">/resume.html</a></p>
+  <p class="blurb">Static print resume hydrated from API</p>
+  
+  <div class="shot"><a href="screenshots/07-resume.png" target="_blank" rel="noopener"><img src="screenshots/07-resume.png" alt="Resume (print HTML)" loading="lazy" /></a></div>
+</article>
+</section>
+<section class="section" id="sec-desktop-·-case-studies">
+  <h2>Desktop · Case studies</h2>
+  <article class="card" id="case-enterprise-hr-dashboard">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Case — myHRPLUS / HR Dashboard</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/enterprise-hr-dashboard" target="_blank" rel="noopener">/work/enterprise-hr-dashboard</a></p>
+  <p class="blurb">Gallery hero + Six-Beat + TOC</p>
+  
+  <div class="shot"><a href="screenshots/case-enterprise-hr-dashboard.png" target="_blank" rel="noopener"><img src="screenshots/case-enterprise-hr-dashboard.png" alt="Case — myHRPLUS / HR Dashboard" loading="lazy" /></a></div>
+</article>
+<article class="card" id="case-ai-vision-detection-pipelines">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Case — IVAP</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/ai-vision-detection-pipelines" target="_blank" rel="noopener">/work/ai-vision-detection-pipelines</a></p>
+  <p class="blurb">Gallery hero + Six-Beat + TOC</p>
+  
+  <div class="shot"><a href="screenshots/case-ai-vision-detection-pipelines.png" target="_blank" rel="noopener"><img src="screenshots/case-ai-vision-detection-pipelines.png" alt="Case — IVAP" loading="lazy" /></a></div>
+</article>
+<article class="card" id="case-graph-rag-portfolio-platform">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Case — GraphRAG Portfolio</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/graph-rag-portfolio-platform" target="_blank" rel="noopener">/work/graph-rag-portfolio-platform</a></p>
+  <p class="blurb">Gallery hero + Six-Beat + TOC</p>
+  
+  <div class="shot"><a href="screenshots/case-graph-rag-portfolio-platform.png" target="_blank" rel="noopener"><img src="screenshots/case-graph-rag-portfolio-platform.png" alt="Case — GraphRAG Portfolio" loading="lazy" /></a></div>
+</article>
+<article class="card" id="case-dgf-enterprise-ynex">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Case — DGF / YNEX</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/dgf-enterprise-ynex" target="_blank" rel="noopener">/work/dgf-enterprise-ynex</a></p>
+  <p class="blurb">Gallery hero + Six-Beat + TOC</p>
+  
+  <div class="shot"><a href="screenshots/case-dgf-enterprise-ynex.png" target="_blank" rel="noopener"><img src="screenshots/case-dgf-enterprise-ynex.png" alt="Case — DGF / YNEX" loading="lazy" /></a></div>
+</article>
+<article class="card" id="case-planetarium-eticket-booking">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Case — eTicket Planetarium</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/planetarium-eticket-booking" target="_blank" rel="noopener">/work/planetarium-eticket-booking</a></p>
+  <p class="blurb">Gallery hero + Six-Beat + TOC</p>
+  
+  <div class="shot"><a href="screenshots/case-planetarium-eticket-booking.png" target="_blank" rel="noopener"><img src="screenshots/case-planetarium-eticket-booking.png" alt="Case — eTicket Planetarium" loading="lazy" /></a></div>
+</article>
+<article class="card" id="case-testing-cicd-automation">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Case — CI/CD Automation</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/testing-cicd-automation" target="_blank" rel="noopener">/work/testing-cicd-automation</a></p>
+  <p class="blurb">Gallery hero + Six-Beat + TOC</p>
+  
+  <div class="shot"><a href="screenshots/case-testing-cicd-automation.png" target="_blank" rel="noopener"><img src="screenshots/case-testing-cicd-automation.png" alt="Case — CI/CD Automation" loading="lazy" /></a></div>
+</article>
+<article class="card" id="case-myskill-x-hrd">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Case — mySkill-X HRD</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/myskill-x-hrd" target="_blank" rel="noopener">/work/myskill-x-hrd</a></p>
+  <p class="blurb">Gallery hero + Six-Beat + TOC</p>
+  
+  <div class="shot"><a href="screenshots/case-myskill-x-hrd.png" target="_blank" rel="noopener"><img src="screenshots/case-myskill-x-hrd.png" alt="Case — mySkill-X HRD" loading="lazy" /></a></div>
+</article>
+<article class="card" id="case-zeeme-plus-mobile-ess">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Case — ZeemePlus Mobile ESS</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/zeeme-plus-mobile-ess" target="_blank" rel="noopener">/work/zeeme-plus-mobile-ess</a></p>
+  <p class="blurb">Gallery hero + Six-Beat + TOC</p>
+  
+  <div class="shot"><a href="screenshots/case-zeeme-plus-mobile-ess.png" target="_blank" rel="noopener"><img src="screenshots/case-zeeme-plus-mobile-ess.png" alt="Case — ZeemePlus Mobile ESS" loading="lazy" /></a></div>
+</article>
+</section>
+<section class="section" id="sec-desktop-·-shell-flows">
+  <h2>Desktop · Shell flows</h2>
+  <article class="card" id="flow-palette">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Command palette (Ctrl+K)</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/" target="_blank" rel="noopener">/</a></p>
+  <p class="blurb">Pages, case studies, theme / locale actions</p>
+  
+  <div class="shot"><a href="screenshots/flow-palette.png" target="_blank" rel="noopener"><img src="screenshots/flow-palette.png" alt="Command palette (Ctrl+K)" loading="lazy" /></a></div>
+</article>
+<article class="card" id="flow-ask-dock">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Ask dock</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work" target="_blank" rel="noopener">/work</a></p>
+  <p class="blurb">FAB opens shared chat drawer</p>
+  
+  <div class="shot"><a href="screenshots/flow-ask-dock.png" target="_blank" rel="noopener"><img src="screenshots/flow-ask-dock.png" alt="Ask dock" loading="lazy" /></a></div>
+</article>
+<article class="card" id="flow-ask-dock-case">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Ask dock — case context</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/graph-rag-portfolio-platform" target="_blank" rel="noopener">/work/graph-rag-portfolio-platform</a></p>
+  <p class="blurb">Reading: {title} chip on case study</p>
+  
+  <div class="shot"><a href="screenshots/flow-ask-dock-case.png" target="_blank" rel="noopener"><img src="screenshots/flow-ask-dock-case.png" alt="Ask dock — case context" loading="lazy" /></a></div>
+</article>
+</section>
+<section class="section" id="sec-desktop-·-dark-theme">
+  <h2>Desktop · Dark theme</h2>
+  <article class="card" id="dark-home">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Home (Dark)</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/" target="_blank" rel="noopener">/</a></p>
+  <p class="blurb">data-theme=dark</p>
+  
+  <div class="shot"><a href="screenshots/dark-home.png" target="_blank" rel="noopener"><img src="screenshots/dark-home.png" alt="Home (Dark)" loading="lazy" /></a></div>
+</article>
+<article class="card" id="dark-work">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Work (Dark)</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work" target="_blank" rel="noopener">/work</a></p>
+  <p class="blurb">data-theme=dark</p>
+  
+  <div class="shot"><a href="screenshots/dark-work.png" target="_blank" rel="noopener"><img src="screenshots/dark-work.png" alt="Work (Dark)" loading="lazy" /></a></div>
+</article>
+<article class="card" id="dark-case">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Case study (Dark)</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/graph-rag-portfolio-platform" target="_blank" rel="noopener">/work/graph-rag-portfolio-platform</a></p>
+  <p class="blurb">data-theme=dark</p>
+  
+  <div class="shot"><a href="screenshots/dark-case.png" target="_blank" rel="noopener"><img src="screenshots/dark-case.png" alt="Case study (Dark)" loading="lazy" /></a></div>
+</article>
+<article class="card" id="dark-chat">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Chat (Dark)</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/chat" target="_blank" rel="noopener">/chat</a></p>
+  <p class="blurb">data-theme=dark</p>
+  
+  <div class="shot"><a href="screenshots/dark-chat.png" target="_blank" rel="noopener"><img src="screenshots/dark-chat.png" alt="Chat (Dark)" loading="lazy" /></a></div>
+</article>
+<article class="card" id="dark-graph">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Graph (Dark)</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/graph" target="_blank" rel="noopener">/graph</a></p>
+  <p class="blurb">data-theme=dark</p>
+  
+  <div class="shot"><a href="screenshots/dark-graph.png" target="_blank" rel="noopener"><img src="screenshots/dark-graph.png" alt="Graph (Dark)" loading="lazy" /></a></div>
+</article>
+</section>
+<section class="section" id="sec-desktop-·-thai-locale">
+  <h2>Desktop · Thai locale</h2>
+  <article class="card" id="th-home">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Home (TH)</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/" target="_blank" rel="noopener">/</a></p>
+  <p class="blurb">html[lang=th], nav แชท / ผลงาน</p>
+  
+  <div class="shot"><a href="screenshots/th-home.png" target="_blank" rel="noopener"><img src="screenshots/th-home.png" alt="Home (TH)" loading="lazy" /></a></div>
+</article>
+<article class="card" id="th-chat">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Chat (TH)</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/chat" target="_blank" rel="noopener">/chat</a></p>
+  <p class="blurb">Thai chrome + suggested chips</p>
+  
+  <div class="shot"><a href="screenshots/th-chat.png" target="_blank" rel="noopener"><img src="screenshots/th-chat.png" alt="Chat (TH)" loading="lazy" /></a></div>
+</article>
+<article class="card" id="th-work">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Work (TH)</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work" target="_blank" rel="noopener">/work</a></p>
+  <p class="blurb">List/grid with Thai chrome</p>
+  
+  <div class="shot"><a href="screenshots/th-work.png" target="_blank" rel="noopener"><img src="screenshots/th-work.png" alt="Work (TH)" loading="lazy" /></a></div>
+</article>
+</section>
+<section class="section" id="sec-mobile-·-390px">
+  <h2>Mobile · 390px</h2>
+  <article class="card" id="m-home">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Home + tab bar</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/" target="_blank" rel="noopener">/</a></p>
+  <p class="blurb">Bottom tabs; Ask FAB hidden</p>
+  
+  <div class="shot"><a href="screenshots/m-home.png" target="_blank" rel="noopener"><img src="screenshots/m-home.png" alt="Home + tab bar" loading="lazy" /></a></div>
+</article>
+<article class="card" id="m-home-drawer">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Home — hamburger drawer</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/" target="_blank" rel="noopener">/</a></p>
+  <p class="blurb">Overlay nav drawer</p>
+  
+  <div class="shot"><a href="screenshots/m-home-drawer.png" target="_blank" rel="noopener"><img src="screenshots/m-home-drawer.png" alt="Home — hamburger drawer" loading="lazy" /></a></div>
+</article>
+<article class="card" id="m-work">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Work</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work" target="_blank" rel="noopener">/work</a></p>
+  <p class="blurb">≤719px tab bar + page content</p>
+  
+  <div class="shot"><a href="screenshots/m-work.png" target="_blank" rel="noopener"><img src="screenshots/m-work.png" alt="Work" loading="lazy" /></a></div>
+</article>
+<article class="card" id="m-profile">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Profile</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/profile" target="_blank" rel="noopener">/profile</a></p>
+  <p class="blurb">≤719px tab bar + page content</p>
+  
+  <div class="shot"><a href="screenshots/m-profile.png" target="_blank" rel="noopener"><img src="screenshots/m-profile.png" alt="Profile" loading="lazy" /></a></div>
+</article>
+<article class="card" id="m-chat">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Chat</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/chat" target="_blank" rel="noopener">/chat</a></p>
+  <p class="blurb">≤719px tab bar + page content</p>
+  
+  <div class="shot"><a href="screenshots/m-chat.png" target="_blank" rel="noopener"><img src="screenshots/m-chat.png" alt="Chat" loading="lazy" /></a></div>
+</article>
+<article class="card" id="m-graph">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Graph</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/graph" target="_blank" rel="noopener">/graph</a></p>
+  <p class="blurb">≤719px tab bar + page content</p>
+  
+  <div class="shot"><a href="screenshots/m-graph.png" target="_blank" rel="noopener"><img src="screenshots/m-graph.png" alt="Graph" loading="lazy" /></a></div>
+</article>
+<article class="card" id="m-vision">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Vision</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/vision" target="_blank" rel="noopener">/vision</a></p>
+  <p class="blurb">≤719px tab bar + page content</p>
+  
+  <div class="shot"><a href="screenshots/m-vision.png" target="_blank" rel="noopener"><img src="screenshots/m-vision.png" alt="Vision" loading="lazy" /></a></div>
+</article>
+<article class="card" id="m-case">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Case study</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/enterprise-hr-dashboard" target="_blank" rel="noopener">/work/enterprise-hr-dashboard</a></p>
+  <p class="blurb">≤719px tab bar + page content</p>
+  
+  <div class="shot"><a href="screenshots/m-case.png" target="_blank" rel="noopener"><img src="screenshots/m-case.png" alt="Case study" loading="lazy" /></a></div>
+</article>
+</section>
+<section class="section" id="sec-admin-cms">
+  <h2>Admin CMS</h2>
+  <article class="card" id="admin-login">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Login</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/admin/login" target="_blank" rel="noopener">/admin/login</a></p>
+  <p class="blurb">No public header/footer</p>
+  
+  <div class="shot"><a href="screenshots/admin-login.png" target="_blank" rel="noopener"><img src="screenshots/admin-login.png" alt="Login" loading="lazy" /></a></div>
+</article>
+<article class="card" id="admin-hub">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>CMS Hub</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/admin" target="_blank" rel="noopener">/admin</a></p>
+  <p class="blurb">Counts, feedback policy, face enroll</p>
+  
+  <div class="shot"><a href="screenshots/admin-hub.png" target="_blank" rel="noopener"><img src="screenshots/admin-hub.png" alt="CMS Hub" loading="lazy" /></a></div>
+</article>
+<article class="card" id="admin-projects">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Projects</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/admin/projects" target="_blank" rel="noopener">/admin/projects</a></p>
+  <p class="blurb">CMS sidebar only</p>
+  
+  <div class="shot"><a href="screenshots/admin-projects.png" target="_blank" rel="noopener"><img src="screenshots/admin-projects.png" alt="Projects" loading="lazy" /></a></div>
+</article>
+<article class="card" id="admin-projects-new">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>New project</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/admin/projects/new" target="_blank" rel="noopener">/admin/projects/new</a></p>
+  <p class="blurb">CMS sidebar only</p>
+  
+  <div class="shot"><a href="screenshots/admin-projects-new.png" target="_blank" rel="noopener"><img src="screenshots/admin-projects-new.png" alt="New project" loading="lazy" /></a></div>
+</article>
+<article class="card" id="admin-skills">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Skills</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/admin/skills" target="_blank" rel="noopener">/admin/skills</a></p>
+  <p class="blurb">CMS sidebar only</p>
+  
+  <div class="shot"><a href="screenshots/admin-skills.png" target="_blank" rel="noopener"><img src="screenshots/admin-skills.png" alt="Skills" loading="lazy" /></a></div>
+</article>
+<article class="card" id="admin-media">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Media library</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/admin/media" target="_blank" rel="noopener">/admin/media</a></p>
+  <p class="blurb">CMS sidebar only</p>
+  
+  <div class="shot"><a href="screenshots/admin-media.png" target="_blank" rel="noopener"><img src="screenshots/admin-media.png" alt="Media library" loading="lazy" /></a></div>
+</article>
+<article class="card" id="admin-profile">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Public profile</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/admin/profile" target="_blank" rel="noopener">/admin/profile</a></p>
+  <p class="blurb">CMS sidebar only</p>
+  
+  <div class="shot"><a href="screenshots/admin-profile.png" target="_blank" rel="noopener"><img src="screenshots/admin-profile.png" alt="Public profile" loading="lazy" /></a></div>
+</article>
+<article class="card" id="admin-project-edit">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Project edit</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/admin/projects/:id" target="_blank" rel="noopener">/admin/projects/:id</a></p>
+  <p class="blurb">Six-Beat form + Save &amp; sync</p>
+  
+  <div class="shot"><a href="screenshots/admin-project-edit.png" target="_blank" rel="noopener"><img src="screenshots/admin-project-edit.png" alt="Project edit" loading="lazy" /></a></div>
+</article>
+</section>
+    <footer>
+      สร้างด้วย <code>e2e/scripts/capture-ui-guide.mjs</code> ·
+      เปิดไฟล์นี้ในเบราว์เซอร์ หรือผ่าน Compose ที่ <code>/docs</code> ถ้าถูก serve
+    </footer>
+  </main>
+</body>
+</html>

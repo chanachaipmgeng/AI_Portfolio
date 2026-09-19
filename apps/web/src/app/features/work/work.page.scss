@@ -3,7 +3,7 @@
 }
 
 .work-index__header {
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-lg);
 }
 
 .eyebrow {
@@ -16,7 +16,7 @@
 }
 
 h1 {
-  margin: 0.35rem 0 0.5rem;
+  margin: var(--space-xs) 0 var(--space-xs);
   font-family: theme('fontFamily.display');
   font-size: clamp(1.8rem, 4vw, 2.6rem);
   letter-spacing: -0.03em;
@@ -31,12 +31,12 @@ h1 {
 
 .work-layout {
   display: grid;
-  gap: 1.5rem;
+  gap: var(--card-gap);
   align-items: start;
 
   @media (min-width: 960px) {
     grid-template-columns: minmax(15rem, 17.5rem) minmax(0, 1fr);
-    gap: 2rem;
+    gap: var(--space-xl);
   }
 }
 
@@ -82,8 +82,8 @@ h1 {
 
 .filters {
   display: none;
-  gap: 1rem;
-  padding: 1rem;
+  gap: var(--stack-gap);
+  padding: var(--stack-gap);
   border: 1px solid var(--line);
   border-radius: 16px;
   background: color-mix(in srgb, var(--panel) 80%, transparent);
@@ -206,8 +206,8 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem;
-  margin-bottom: 1rem;
+  gap: var(--space-xs);
+  margin-bottom: var(--stack-gap);
 }
 
 .project-grid {
@@ -215,7 +215,7 @@ h1 {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 1.5rem;
+  gap: var(--card-gap);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
 }
 
@@ -343,8 +343,12 @@ h1 {
 .project-card__body {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
-  padding: 0.85rem 0 1.1rem;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+}
+
+.project-grid--list .project-card__body {
+  padding: var(--space-md) var(--space-lg) var(--space-lg) var(--space-xl);
 }
 
 .project-card__meta {

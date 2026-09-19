@@ -12,7 +12,7 @@
 }
 
 h1 {
-  margin: 0.35rem 0 0.5rem;
+  margin: var(--space-xs) 0 var(--space-xs);
   font-family: "Fraunces", Georgia, serif;
   font-size: clamp(1.9rem, 4vw, 2.7rem);
   letter-spacing: -0.03em;
@@ -26,16 +26,16 @@ h1 {
 }
 
 .controls {
-  margin-top: 1.25rem;
+  margin-top: var(--space-md);
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: calc(var(--space-sm) + 0.1rem);
   align-items: end;
 }
 
 .mode {
   display: grid;
-  gap: 0.35rem;
+  gap: var(--space-xs);
   font-size: 0.85rem;
   font-weight: 600;
 
@@ -86,15 +86,15 @@ button {
 .load-progress {
   display: block;
   width: min(100%, 28rem);
-  margin-top: 0.75rem;
+  margin-top: calc(var(--space-sm) + 0.1rem);
   accent-color: var(--accent);
 }
 
 .slider {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 0.15rem 0.75rem;
-  margin-top: 0.85rem;
+  gap: 0.15rem calc(var(--space-sm) + 0.1rem);
+  margin-top: calc(var(--space-sm) + 0.2rem);
   font-size: 0.85rem;
   font-weight: 600;
 
@@ -111,24 +111,24 @@ button {
 }
 
 .privacy {
-  margin-top: 1rem;
+  margin-top: var(--stack-gap);
   margin-bottom: 0;
 }
 
 .status {
   color: var(--ink-muted);
-  margin: 0.75rem 0 0;
+  margin: calc(var(--space-sm) + 0.1rem) 0 0;
 }
 
 .error {
   color: var(--danger);
-  margin: 0.75rem 0 0;
+  margin: calc(var(--space-sm) + 0.1rem) 0 0;
 }
 
 .stage {
-  margin-top: 1.25rem;
+  margin-top: var(--space-md);
   display: grid;
-  gap: 1rem;
+  gap: var(--stack-gap);
 
   @media (min-width: 960px) {
     grid-template-columns: minmax(0, 1fr) 14rem;
