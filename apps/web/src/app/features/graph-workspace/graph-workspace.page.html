@@ -154,12 +154,39 @@
         </div>
       </div>
 
+      <div class="graph__stage-canvas">
       <div
         #canvasHost
         class="graph__canvas"
         role="img"
         [attr.aria-label]="'graph.canvasAria' | translate:locale.locale()"
       ></div>
+      @if (pulse(); as point) {
+        <span class="graph__pulse" [style.left.px]="point.x" [style.top.px]="point.y" aria-hidden="true"></span>
+      }
+      @if (minimap().dots.length) {
+        <svg
+          class="graph__minimap"
+          viewBox="0 0 100 100"
+          role="img"
+          [attr.aria-label]="'graph.minimapAria' | translate:locale.locale()"
+          (click)="onMinimapClick($event)"
+        >
+          @for (dot of minimap().dots; track $index) {
+            <circle [attr.cx]="dot.cx" [attr.cy]="dot.cy" r="1.8" [attr.fill]="dot.color" />
+          }
+          <rect
+            [attr.x]="minimap().view.x"
+            [attr.y]="minimap().view.y"
+            [attr.width]="minimap().view.w"
+            [attr.height]="minimap().view.h"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.2"
+          />
+        </svg>
+      }
+      </div>
 
       <p class="graph__gesture">{{ 'graph.gesture' | translate:locale.locale() }}</p>
     </div>
@@ -185,7 +212,7 @@
         <p class="graph__hint">{{ 'graph.hint' | translate:locale.locale() }}</p>
       </div>
 
-      <div class="graph__card" [class.graph__card--accent]="!!selected()">
+      <div class="graph__card" [class.graph__card--accent]="!!selected()" [class.graph__card--sheet]="!!selected()">
         <h2>{{ 'graph.selection' | translate:locale.locale() }}</h2>
         @if (selected(); as node) {
           <div class="graph__selection">
@@ -199,12 +226,35 @@
                 {{ 'graph.degree' | translate:locale.locale():{ value: formatDegree(node.degree) } }}
               </p>
             }
+            @if (neighbors().length) {
+              <p class="graph__neighbors-label">{{ 'graph.neighbors' | translate:locale.locale() }}</p>
+              <ul class="graph__neighbors">
+                @for (neighbor of neighbors(); track neighbor.id) {
+                  <li>
+                    <button type="button" (click)="focusNeighbor(neighbor.id)">{{ neighbor.label }}</button>
+                  </li>
+                }
+                @if (neighborExtra()) {
+                  <li class="graph__neighbors-more">+{{ neighborExtra() }}</li>
+                }
+              </ul>
+            }
+            <a
+              class="graph__cta"
+              routerLink="/chat"
+              [queryParams]="{ q: locale.t('graph.askAboutQ', { label: node.label, type: node.type }) }"
+            >
+              {{ 'graph.askAi' | translate:locale.locale() }}
+            </a>
             @if (node.slug) {
               <a class="graph__cta" [routerLink]="['/work', node.slug]">
                 {{ 'graph.openCaseStudy' | translate:locale.locale() }}
                 <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
               </a>
             }
+            <button type="button" class="graph__sheet-close" (click)="clearSelectionPublic()">
+              {{ 'graph.closeSheet' | translate:locale.locale() }}
+            </button>
             <button type="button" class="graph__clear-sel" (click)="clearSelectionPublic()">
               {{ 'graph.clearSelection' | translate:locale.locale() }}
             </button>
@@ -215,6 +265,7 @@
       </div>
 
       @if (projectNodes().length) {
+        @defer (on viewport) {
         <div class="graph__card graph__card--projects">
           <h2>{{ 'graph.projects' | translate:locale.locale() }}</h2>
           <ul class="graph__projects">
@@ -233,6 +284,11 @@
             }
           </ul>
         </div>
+        } @placeholder {
+          <div class="graph__card graph__card--projects">
+            <h2>{{ 'graph.projects' | translate:locale.locale() }}</h2>
+          </div>
+        }
       }
     </aside>
   </div>

@@ -16,6 +16,7 @@ function coerceDelay(value: unknown): number {
 /**
  * IntersectionObserver reveal — adds `.reveal` then `.is-revealed` once in view.
  * Use `[appRevealDelay]="120"` (ms) for stagger.
+ * Fail-open: already-visible nodes and a 1.2s timeout still reveal (print/crawlers).
  */
 @Directive({
   selector: '[appReveal]',
@@ -25,6 +26,7 @@ export class RevealDirective implements OnInit, OnDestroy {
   readonly appRevealDelay = input(0, { transform: coerceDelay });
 
   private observer: IntersectionObserver | null = null;
+  private fallbackTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private readonly el: ElementRef<HTMLElement>) {}
 
@@ -36,27 +38,50 @@ export class RevealDirective implements OnInit, OnDestroy {
       node.style.setProperty('--reveal-delay', `${delay}ms`);
     }
 
-    if (preferReducedMotion()) {
+    if (preferReducedMotion() || this.alreadyVisible(node)) {
       node.classList.add('is-revealed');
       return;
     }
+
+    const reveal = (): void => {
+      node.classList.add('is-revealed');
+      this.clearFallback();
+      this.observer?.unobserve(node);
+    };
 
     this.observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            node.classList.add('is-revealed');
-            this.observer?.unobserve(node);
+            reveal();
           }
         }
       },
       { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
     );
     this.observer.observe(node);
+    this.fallbackTimer = setTimeout(reveal, 1200);
   }
 
   ngOnDestroy(): void {
     this.observer?.disconnect();
     this.observer = null;
+    this.clearFallback();
+  }
+
+  private alreadyVisible(node: HTMLElement): boolean {
+    const rect = node.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) {
+      return false;
+    }
+    const viewHeight = window.innerHeight || document.documentElement.clientHeight;
+    return rect.top < viewHeight * 0.92 && rect.bottom > 0;
+  }
+
+  private clearFallback(): void {
+    if (this.fallbackTimer) {
+      clearTimeout(this.fallbackTimer);
+      this.fallbackTimer = null;
+    }
   }
 }

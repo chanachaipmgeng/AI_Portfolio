@@ -189,16 +189,71 @@
       } @else if (!projects().length) {
         <p class="status" role="status">{{ 'work.empty' | translate:locale.locale() }}</p>
       } @else {
-        <ul class="project-grid">
-          @for (project of projects(); track project.id; let i = $index) {
-            <li class="project-card" appReveal [appRevealDelay]="i * 50" appSpotlight>
-              <app-project-gallery
-                [images]="project.gallery"
-                [fallbackUrl]="coverFor(project)"
-                [previousLabel]="'work.galleryPrev' | translate:locale.locale()"
-                [nextLabel]="'work.galleryNext' | translate:locale.locale()"
-                [dotsLabel]="'work.galleryDots' | translate:locale.locale()"
-              />
+        <div class="results-bar">
+          <p class="results-bar__count" role="status">
+            {{ 'work.resultCount' | translate:locale.locale():{ count: total(), total: facets().total } }}
+          </p>
+          <div class="results-bar__tools">
+            <div class="results-bar__sort" role="group" [attr.aria-label]="'work.layoutAria' | translate:locale.locale()">
+              <button type="button" [attr.aria-pressed]="layout() === 'grid'" (click)="setLayout('grid')">
+                {{ 'work.layoutGrid' | translate:locale.locale() }}
+              </button>
+              <button type="button" [attr.aria-pressed]="layout() === 'list'" (click)="setLayout('list')">
+                {{ 'work.layoutList' | translate:locale.locale() }}
+              </button>
+            </div>
+            <div class="results-bar__sort" role="group" [attr.aria-label]="'work.sortAria' | translate:locale.locale()">
+            <button
+              type="button"
+              [attr.aria-pressed]="sort() === 'recent'"
+              (click)="setSort('recent')"
+            >
+              {{ 'work.sortRecent' | translate:locale.locale() }}
+            </button>
+            <button
+              type="button"
+              [attr.aria-pressed]="sort() === 'impact'"
+              (click)="setSort('impact')"
+            >
+              {{ 'work.sortImpact' | translate:locale.locale() }}
+            </button>
+          </div>
+          </div>
+        </div>
+        <ul class="project-grid" [class.project-grid--list]="layout() === 'list'">
+          @for (project of visibleProjects(); track project.id; let i = $index) {
+            <li
+              class="project-card"
+              appReveal
+              [appRevealDelay]="i * 50"
+              appSpotlight
+              [style.view-transition-name]="'card-' + project.slug"
+            >
+              @if (hasMedia(project)) {
+                @defer (on viewport) {
+                  <app-project-gallery
+                    [images]="project.gallery"
+                    [fallbackUrl]="coverFor(project)"
+                    [previousLabel]="'work.galleryPrev' | translate:locale.locale()"
+                    [nextLabel]="'work.galleryNext' | translate:locale.locale()"
+                    [dotsLabel]="'work.galleryDots' | translate:locale.locale()"
+                  />
+                } @placeholder {
+                  <div class="cover-placeholder" aria-hidden="true"></div>
+                }
+              } @else {
+                <div
+                  class="cover-placeholder"
+                  [attr.data-tone]="coverTone(project.category)"
+                  aria-hidden="true"
+                >
+                  <svg lucideFolderKanban [size]="22"></svg>
+                  <span class="cover-placeholder__mark">{{ initials(project.title) }}</span>
+                  @if (project.category) {
+                    <span class="cover-placeholder__cat">{{ project.category }}</span>
+                  }
+                </div>
+              }
 
               <div class="project-card__body">
                 <p class="project-card__meta">

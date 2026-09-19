@@ -4,7 +4,18 @@
 
     <p id="hero-brand" class="brand-signal animate-rise">AI Portfolio</p>
 
-    <h1 class="animate-rise-delay">{{ displayProfile().headline }}</h1>
+    <h1 class="kinetic-headline">
+      @for (part of headlineParts(); track $index) {
+        <span class="kinetic animate-rise" [style.animation-delay]="$index * 90 + 'ms'">{{ part }}</span>
+      }
+    </h1>
+
+    @if (displayProfile().availability) {
+      <p class="availability">
+        <span class="availability__dot" aria-hidden="true"></span>
+        {{ displayProfile().availability }}
+      </p>
+    }
 
     <p class="lede animate-rise-late">
 
@@ -29,39 +40,89 @@
       <a class="cta cta--ghost" routerLink="/chat" appMagnetic>{{ 'home.askMyAi' | translate:locale.locale() }}</a>
       <a class="cta cta--ghost" routerLink="/profile" appMagnetic>{{ 'home.viewProfile' | translate:locale.locale() }}</a>
     </div>
+    <form class="hero-ask" (submit)="askFromHero($event)">
+      <label class="sr-only" for="hero-ask">{{ 'home.askPlaceholder' | translate:locale.locale() }}</label>
+      <input
+        id="hero-ask"
+        type="search"
+        autocomplete="off"
+        [value]="heroQuestion()"
+        [placeholder]="heroPlaceholder()"
+        (input)="heroQuestion.set($any($event.target).value)"
+      />
+      <button type="submit" class="icon-inline">
+        <svg lucideSend [size]="15" aria-hidden="true"></svg>
+        {{ 'home.askSubmit' | translate:locale.locale() }}
+      </button>
+    </form>
   </div>
 
-  <div class="hero__visual animate-drift" aria-hidden="true">
-    <app-constellation />
+  <a
+    class="hero__visual hero-diagram animate-drift"
+    routerLink="/graph"
+    appSpotlight
+    [attr.aria-label]="'home.openGraphDiagram' | translate:locale.locale()"
+  >
+    @defer (on idle) {
+      <app-constellation />
+    }
     <img
-      [src]="heroDiagram"
+      class="diagram-frame"
+      [ngSrc]="heroDiagram"
+      priority
       alt=""
       width="960"
       height="640"
-      fetchpriority="high"
       decoding="async"
       (error)="onDiagramError($event)"
     />
-  </div>
+    <span class="hero-diagram__caption">{{ 'home.openGraphDiagram' | translate:locale.locale() }}</span>
+  </a>
 </section>
 
 <nav class="home-hub" [attr.aria-label]="'home.hubAria' | translate:locale.locale()" appReveal>
   <p class="home-hub__lede">{{ 'home.hubLede' | translate:locale.locale() }}</p>
   <ul class="home-hub__list">
     <li>
-      <a routerLink="/work">{{ 'nav.work' | translate:locale.locale() }}</a>
+      <a class="hub-tile" routerLink="/work" appSpotlight>
+        <span class="hub-tile__icon" aria-hidden="true"><svg lucideFolderKanban [size]="18"></svg></span>
+        <span class="hub-tile__title">{{ 'nav.work' | translate:locale.locale() }}</span>
+        <span class="hub-tile__meta" aria-hidden="true">{{
+          'home.hubWorkCount' | translate:locale.locale():{ count: projectTotal() || projects().length }
+        }}</span>
+      </a>
     </li>
     <li>
-      <a routerLink="/profile">{{ 'nav.profile' | translate:locale.locale() }}</a>
+      <a class="hub-tile" routerLink="/profile" appSpotlight>
+        @if (displayProfile().avatarUrl) {
+          <img class="hub-tile__avatar" [ngSrc]="displayProfile().avatarUrl!" alt="" width="36" height="36" />
+        } @else {
+          <span class="hub-tile__icon" aria-hidden="true">{{ monogram() }}</span>
+        }
+        <span class="hub-tile__title">{{ 'nav.profile' | translate:locale.locale() }}</span>
+        <span class="hub-tile__meta" aria-hidden="true">{{ 'home.hubProfile' | translate:locale.locale() }}</span>
+      </a>
     </li>
     <li>
-      <a routerLink="/chat">{{ 'nav.chat' | translate:locale.locale() }}</a>
+      <a class="hub-tile" routerLink="/chat" appSpotlight>
+        <span class="hub-tile__icon" aria-hidden="true"><svg lucideSparkles [size]="18"></svg></span>
+        <span class="hub-tile__title">{{ 'nav.chat' | translate:locale.locale() }}</span>
+        <span class="hub-tile__meta" aria-hidden="true">{{ hubPrompt() }}</span>
+      </a>
     </li>
     <li>
-      <a routerLink="/graph">{{ 'nav.graph' | translate:locale.locale() }}</a>
+      <a class="hub-tile" routerLink="/graph" appSpotlight>
+        <span class="hub-tile__icon" aria-hidden="true"><svg lucideWaypoints [size]="18"></svg></span>
+        <span class="hub-tile__title">{{ 'nav.graph' | translate:locale.locale() }}</span>
+        <span class="hub-tile__meta" aria-hidden="true">{{ 'home.hubGraph' | translate:locale.locale() }}</span>
+      </a>
     </li>
     <li>
-      <a routerLink="/vision">{{ 'nav.vision' | translate:locale.locale() }}</a>
+      <a class="hub-tile" routerLink="/vision" appSpotlight>
+        <span class="hub-tile__icon" aria-hidden="true"><svg lucideCamera [size]="18"></svg></span>
+        <span class="hub-tile__title">{{ 'nav.vision' | translate:locale.locale() }}</span>
+        <span class="hub-tile__meta" aria-hidden="true">{{ 'home.hubVision' | translate:locale.locale() }}</span>
+      </a>
     </li>
   </ul>
 </nav>
@@ -219,12 +280,11 @@
             <div class="feature__media">
 
               <img
-                class="feature__diagram"
-                [src]="diagramFor(project)"
+                class="feature__diagram diagram-frame"
+                [ngSrc]="diagramFor(project)"
                 alt=""
                 width="960"
                 height="640"
-                loading="lazy"
                 decoding="async"
                 (error)="onDiagramError($event)"
               />

@@ -1,4 +1,5 @@
 import { ApplicationConfig, provideExperimentalZonelessChangeDetection } from '@angular/core';
+import { IMAGE_LOADER, ImageLoaderConfig } from '@angular/common';
 import {
   provideRouter,
   withComponentInputBinding,
@@ -14,6 +15,7 @@ import { preferReducedMotion } from './shared/motion';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideExperimentalZonelessChangeDetection(),
+    { provide: IMAGE_LOADER, useValue: (config: ImageLoaderConfig) => config.src },
     provideRouter(
       routes,
       withComponentInputBinding(),

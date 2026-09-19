@@ -1,20 +1,32 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { LucideCopy, LucideSparkles } from '@lucide/angular';
 import { switchMap } from 'rxjs';
 
 import { LocaleService } from '../../core/locale.service';
 import { ProjectsApi } from '../../core/projects.api';
 import { SeoService } from '../../core/seo.service';
 import { TranslatePipe } from '../../core/translate.pipe';
-import { ProjectDetail } from '../../data/project.models';
+import { GalleryImage, ProjectDetail, ProjectSummary } from '../../data/project.models';
+import { LightboxComponent } from '../../shared/lightbox.component';
 import { ProjectGalleryComponent } from '../../shared/project-gallery.component';
 import { RevealDirective } from '../../shared/reveal.directive';
 import { SixBeatComponent } from '../../shared/six-beat.component';
+import { ToastService } from '../../shared/toast.service';
 
 @Component({
   selector: 'app-case-study-page',
   standalone: true,
-  imports: [SixBeatComponent, ProjectGalleryComponent, RevealDirective, RouterLink, TranslatePipe],
+  imports: [
+    SixBeatComponent,
+    ProjectGalleryComponent,
+    RevealDirective,
+    RouterLink,
+    TranslatePipe,
+    LightboxComponent,
+    LucideCopy,
+    LucideSparkles,
+  ],
   templateUrl: './case-study.page.html',
   styleUrl: './case-study.page.scss',
 })
@@ -22,13 +34,40 @@ export class CaseStudyPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly projectsApi = inject(ProjectsApi);
   private readonly seo = inject(SeoService);
+  private readonly toast = inject(ToastService);
   readonly locale = inject(LocaleService);
+
+  private static catalog: ProjectSummary[] | null = null;
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly project = signal<ProjectDetail | null>(null);
+  readonly activeBeat = signal('beat-problem');
+  readonly prevProject = signal<ProjectSummary | null>(null);
+  readonly nextProject = signal<ProjectSummary | null>(null);
+  readonly heroShot = signal<GalleryImage | null>(null);
+
+  readonly beats = [
+    { id: 'beat-problem', key: 'sixBeat.problem' },
+    { id: 'beat-role', key: 'sixBeat.role' },
+    { id: 'beat-results', key: 'sixBeat.results' },
+    { id: 'beat-method', key: 'sixBeat.method' },
+    { id: 'beat-evidence', key: 'sixBeat.evidence' },
+    { id: 'beat-lessons', key: 'sixBeat.lessons' },
+  ] as const;
 
   ngOnInit(): void {
+    if (CaseStudyPage.catalog) {
+      this.syncNeighbors();
+    } else {
+      this.projectsApi.list(100).subscribe({
+        next: (response) => {
+          CaseStudyPage.catalog = response.items;
+          this.syncNeighbors();
+        },
+      });
+    }
+
     this.route.paramMap
       .pipe(switchMap((params) => this.projectsApi.bySlug(params.get('slug') ?? '')))
       .subscribe({
@@ -37,6 +76,8 @@ export class CaseStudyPage implements OnInit {
           this.seo.setCaseStudy(project);
           this.loading.set(false);
           this.error.set(null);
+          this.activeBeat.set('beat-problem');
+          this.syncNeighbors();
         },
         error: () => {
           this.project.set(null);
@@ -44,5 +85,33 @@ export class CaseStudyPage implements OnInit {
           this.loading.set(false);
         },
       });
+  }
+
+  onBeat(id: string): void {
+    this.activeBeat.set(id);
+  }
+
+  openHero(image: GalleryImage): void {
+    this.heroShot.set(image);
+  }
+
+  async copyLink(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(globalThis.location.href);
+      this.toast.show(this.locale.t('caseStudy.linkCopied'), { tone: 'success' });
+    } catch {
+      this.toast.show(this.locale.t('caseStudy.copyLink'));
+    }
+  }
+
+  private syncNeighbors(): void {
+    const items = CaseStudyPage.catalog;
+    const slug = this.project()?.slug;
+    if (!items || !slug) {
+      return;
+    }
+    const index = items.findIndex((item) => item.slug === slug);
+    this.prevProject.set(index > 0 ? items[index - 1] : null);
+    this.nextProject.set(index >= 0 && index < items.length - 1 ? items[index + 1] : null);
   }
 }

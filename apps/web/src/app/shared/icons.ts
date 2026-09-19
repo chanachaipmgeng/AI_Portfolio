@@ -16,6 +16,7 @@ import {
   LucideCheck,
   LucideCircleX,
   LucideContrast,
+  LucideCopy,
   LucideDownload,
   LucideExternalLink,
   LucideFileText,
@@ -34,6 +35,7 @@ import {
   LucideMenu,
   LucideMic,
   LucideMicOff,
+  LucideMonitor,
   LucideMoon,
   LucideNetwork,
   LucidePencil,
@@ -66,11 +68,16 @@ import {
 export const SHELL_ICONS = [
   LucideSun,
   LucideMoon,
+  LucideMonitor,
   LucideMenu,
   LucideX,
   LucideSparkles,
   LucideArrowUpRight,
   LucideContrast,
+  LucideSearch,
+  LucideFolderKanban,
+  LucideUser,
+  LucideWaypoints,
 ] as const;
 
 export const WORK_ICONS = [
@@ -108,18 +115,25 @@ export const HOME_ICONS = [
   LucideWaypoints,
   LucideCamera,
   LucideArrowUpRight,
+  LucideFolderKanban,
+  LucideSparkles,
+  LucideUser,
+  LucideSend,
 ] as const;
 
 export const CHAT_ICONS = [
+  LucideCopy,
   LucideMic,
   LucideMicOff,
   LucideSend,
+  LucideSparkles,
   LucideSquare,
   LucideThumbsUp,
   LucideThumbsDown,
   LucideVolume2,
   LucideFileText,
   LucideZap,
+  LucideDownload,
 ] as const;
 
 export const VISION_ICONS = [

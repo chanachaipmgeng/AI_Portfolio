@@ -219,6 +219,106 @@ h1 {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
 }
 
+.project-grid--list {
+  grid-template-columns: 1fr;
+
+  .project-card {
+    @media (min-width: 720px) {
+      display: grid;
+      grid-template-columns: 14rem minmax(0, 1fr);
+      align-items: stretch;
+    }
+  }
+}
+
+.results-bar__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.results-bar__count {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+.results-bar__sort {
+  display: inline-flex;
+  border: 1px solid color-mix(in srgb, var(--brand) 16%, transparent);
+
+  button {
+    margin: 0;
+    padding: 0.35rem 0.7rem;
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      background: var(--accent-soft);
+      color: var(--brand);
+    }
+  }
+}
+
+.cover-placeholder {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.35rem;
+  aspect-ratio: 3 / 2;
+  color: var(--brand);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--accent) 22%, var(--panel)),
+    color-mix(in srgb, var(--brand) 8%, var(--panel))
+  );
+
+  &[data-tone='ai'] {
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, #3dba9f 28%, var(--panel)),
+      color-mix(in srgb, #1f6b5c 12%, var(--panel))
+    );
+  }
+
+  &[data-tone='pay'] {
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, #c4a35a 26%, var(--panel)),
+      color-mix(in srgb, var(--brand) 8%, var(--panel))
+    );
+  }
+}
+
+.cover-placeholder__mark {
+  font-family: theme('fontFamily.display');
+  font-size: 1.8rem;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.cover-placeholder__cat {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
 .project-card {
   display: flex;
   flex-direction: column;

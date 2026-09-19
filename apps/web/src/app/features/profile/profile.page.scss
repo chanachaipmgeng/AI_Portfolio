@@ -234,27 +234,52 @@ h1 {
   opacity: 0.55;
 }
 
+.profile-subnav {
+  position: sticky;
+  top: 4.25rem;
+  z-index: 5;
+  display: flex;
+  gap: 0.35rem;
+  margin: 0 0 1.25rem;
+  padding: 0.4rem 0;
+  overflow-x: auto;
+  background: color-mix(in srgb, var(--bg, var(--panel)) 92%, transparent);
+
+  a {
+    flex: 0 0 auto;
+    padding: 0.28rem 0.6rem;
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--ink-muted);
+    font-size: 0.78rem;
+    font-weight: 650;
+
+    &.is-active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+  }
+}
+
+.profile h2 {
+  scroll-margin-top: 6.5rem;
+}
+
+.profile .section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 28rem;
+}
+
 .timeline {
   list-style: none;
   margin: 0;
-  padding: 0 0 0 1.15rem;
+  padding: 0 0 0 2.4rem;
   border-left: 2px solid var(--line);
   display: grid;
   gap: 1.5rem;
 
   > li {
     position: relative;
-
-    &::before {
-      content: '';
-      position: absolute;
-      left: -1.5rem;
-      top: 0.45rem;
-      width: 0.55rem;
-      height: 0.55rem;
-      border-radius: 999px;
-      background: var(--accent);
-    }
   }
 
   h3 {
@@ -271,6 +296,28 @@ h1 {
     color: var(--ink-muted);
     font-size: 0.9rem;
     line-height: 1.55;
+  }
+}
+
+.timeline__badge {
+  position: absolute;
+  left: -3.15rem;
+  top: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.62rem;
+  font-weight: 750;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 }
 

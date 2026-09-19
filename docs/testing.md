@@ -48,7 +48,7 @@ GitHub Actions (`.github/workflows/ci.yml`) on `push` / `pull_request` to `maste
 1. **Angular production build** (`apps/web`)
 2. **API compile + import** (`apps/api`)
 3. **Compose smoke** ? `docker compose up --build` then `python scripts/verify_all.py`
-4. **Playwright e2e** ? `e2e/` Chromium: smoke routes, chat Ask, admin hub/login, **admin-media** upload, vision COOP/COEP
+4. **Playwright e2e** ? `e2e/` Chromium: smoke routes, chat Ask, `/chat?q=` auto-ask, case-study TOC, mobile tab bar, Ctrl+K palette, profile sub-nav, theme cycle, chat export, graph Jump to project, admin hub/login, **admin-media** upload, vision COOP/COEP
 
 Local equivalent:
 
@@ -72,7 +72,7 @@ cd e2e && npm ci && npx playwright install chromium && \
 
 ## Manual checklist (cross-cutting)
 
-- [ ] `/` hero brand + featured CTA; Lighthouse CWV spot-check (initial gzip JS+CSS under 150 KB; see frontend.md)
+- [ ] `/` hero Ask navigates to `/chat?q=`; case study shows On this page + Copy link; `/work` Grid/List; ≤390px tab bar (no Ask FAB); Ctrl+K palette; profile sub-nav; theme cycle; chat Export; graph Jump to project
 - [ ] `/` EN|TH toggle sets `html[lang]` and flips nav chrome; featured hover plays muted `previewVideoUrl` when present; high-contrast toggle sets `html[data-contrast=high]`
 - [ ] `/work/graph-rag-portfolio-platform` six beats visible; View-source has JSON-LD
 - [ ] `/graph` interactive ECharts 2D; **By type** / **Lengthen edges** / Labels controls; click Project node opens `/work/{slug}`; empty state if no nodes

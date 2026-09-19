@@ -1,9 +1,20 @@
-import { Component, HostListener, computed, inject, input, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 
 import { LocaleService } from '../core/locale.service';
 import { TranslatePipe } from '../core/translate.pipe';
 import { QuantifiedResult } from '../data/project.models';
 import { CountUpDirective } from './count-up.directive';
+import { LightboxComponent } from './lightbox.component';
 import { RevealDirective } from './reveal.directive';
 
 type EvidenceItem = {
@@ -17,12 +28,15 @@ type EvidenceItem = {
 @Component({
   selector: 'app-six-beat',
   standalone: true,
-  imports: [TranslatePipe, RevealDirective, CountUpDirective],
+  imports: [TranslatePipe, RevealDirective, CountUpDirective, LightboxComponent],
   templateUrl: './six-beat.component.html',
   styleUrl: './six-beat.component.scss',
 })
-export class SixBeatComponent {
+export class SixBeatComponent implements AfterViewInit, OnDestroy {
   readonly locale = inject(LocaleService);
+  private readonly host = inject(ElementRef<HTMLElement>);
+  /** Heading id of the beat currently in view (`beat-problem`, …). */
+  readonly activeBeat = output<string>();
   readonly title = input.required<string>();
   readonly problemContext = input.required<string>();
   readonly roleScope = input.required<string>();
@@ -33,6 +47,37 @@ export class SixBeatComponent {
 
   readonly primaryResults = computed(() => this.quantifiedResults().slice(0, 3));
   readonly lightbox = signal<EvidenceItem | null>(null);
+  private beatObserver: IntersectionObserver | null = null;
+
+  ngAfterViewInit(): void {
+    const root = this.host.nativeElement as HTMLElement;
+    const beats = root.querySelectorAll('.beat');
+    if (!beats.length || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+    this.beatObserver = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        const id = visible?.target.getAttribute('aria-labelledby');
+        if (id) {
+          this.activeBeat.emit(id);
+        }
+      },
+      { rootMargin: '-18% 0px -55% 0px', threshold: [0.15, 0.4, 0.7] },
+    );
+    beats.forEach((beat) => {
+      if (beat instanceof HTMLElement) {
+        this.beatObserver?.observe(beat);
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.beatObserver?.disconnect();
+    this.beatObserver = null;
+  }
 
   openLightbox(item: EvidenceItem): void {
     if (item.kind !== 'image' && item.kind !== 'diagram') {
@@ -43,12 +88,5 @@ export class SixBeatComponent {
 
   closeLightbox(): void {
     this.lightbox.set(null);
-  }
-
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    if (this.lightbox()) {
-      this.closeLightbox();
-    }
   }
 }

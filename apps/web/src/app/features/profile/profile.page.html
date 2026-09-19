@@ -1,12 +1,18 @@
-<section class="profile page-shell page-shell--profile page-enter" aria-labelledby="profile-title">
+<section
+  class="profile page-shell page-shell--profile page-enter"
+  aria-labelledby="profile-title"
+  appScrollSpy
+  (activeId)="activeSection.set($event)"
+>
   <header class="profile__hero" appReveal>
     <div class="avatar">
       @if (avatarUrl()) {
         <img
-          [src]="avatarUrl()"
+          [ngSrc]="avatarUrl()"
           [alt]="displayProfile().name"
           width="176"
           height="176"
+          priority
           decoding="async"
         />
       } @else {
@@ -67,6 +73,12 @@
     </div>
   </header>
 
+  <nav class="profile-subnav" [attr.aria-label]="'profile.subnavAria' | translate:locale.locale()">
+    @for (section of sections(); track section.id) {
+      <a [href]="'#' + section.id" [class.is-active]="activeSection() === section.id">{{ section.label }}</a>
+    }
+  </nav>
+
   @if (error()) {
     <p class="status status--error" role="alert">{{ error() }}</p>
   }
@@ -126,10 +138,14 @@
           <div class="skills-layout__radar">
             <p class="skills-layout__radar-title">{{ 'profile.radarHeading' | translate:locale.locale() }}</p>
             <p class="skills-layout__radar-lede">{{ 'profile.radarLede' | translate:locale.locale() }}</p>
-            <app-skill-radar
-              [axes]="radarAxes()"
-              [ariaLabel]="'profile.radarAria' | translate:locale.locale()"
-            />
+            @defer (on viewport) {
+              <app-skill-radar
+                [axes]="radarAxes()"
+                [ariaLabel]="'profile.radarAria' | translate:locale.locale()"
+              />
+            } @placeholder {
+              <div class="radar-skeleton" aria-hidden="true"></div>
+            }
           </div>
         }
         <div class="skill-matrix">
@@ -157,9 +173,16 @@
       <svg lucideBriefcase [size]="18" aria-hidden="true"></svg>
       {{ 'profile.experienceHeading' | translate:locale.locale() }}
     </h2>
-    <ol class="timeline">
+    <ol class="timeline sda-grow">
       @for (job of displayProfile().experience; track job.title + job.period) {
         <li appReveal>
+          <span class="timeline__badge" aria-hidden="true">
+            @if (job.logoUrl) {
+              <img [src]="job.logoUrl" alt="" width="28" height="28" />
+            } @else {
+              {{ orgMark(job.org) }}
+            }
+          </span>
           <h3>{{ job.title }}</h3>
           <p class="timeline__meta">{{ job.org }} · {{ job.period }} · {{ job.location }}</p>
           <ul>

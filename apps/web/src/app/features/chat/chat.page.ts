@@ -1,11 +1,24 @@
-import { Component, OnDestroy, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnDestroy,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { take } from 'rxjs';
 
 import { LocaleService } from '../../core/locale.service';
 import { MarkdownPipe } from '../../core/markdown.pipe';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { CHAT_ICONS } from '../../shared/icons';
+import { preferReducedMotion } from '../../shared/motion';
+import { ToastService } from '../../shared/toast.service';
 
 interface ChatSource {
   id: string;
@@ -50,6 +63,32 @@ type SpeechRecognitionEventLike = {
   results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
 };
 
+/** Drop truncated JSON fragments such as `["What was` before they become chips. */
+export function sanitizeSuggestions(items: unknown): string[] {
+  if (!Array.isArray(items)) {
+    return [];
+  }
+  const out: string[] = [];
+  for (const raw of items) {
+    if (typeof raw !== 'string') {
+      continue;
+    }
+    const text = raw.trim();
+    if (!text || /[[\]{}`]/.test(text) || (text.match(/"/g) ?? []).length % 2 === 1) {
+      continue;
+    }
+    const cleaned = text.replace(/^[\s"'`,]+|[\s"'`,]+$/g, '').trim();
+    if (cleaned.length < 8 || out.includes(cleaned)) {
+      continue;
+    }
+    out.push(cleaned);
+    if (out.length === 3) {
+      break;
+    }
+  }
+  return out;
+}
+
 function createSpeechRecognition(): SpeechRecognitionLike | null {
   const w = window as Window & {
     SpeechRecognition?: new () => SpeechRecognitionLike;
@@ -68,6 +107,9 @@ function createSpeechRecognition(): SpeechRecognitionLike | null {
 })
 export class ChatPage implements OnDestroy {
   readonly locale = inject(LocaleService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
 
   readonly question = signal(this.locale.t('chat.defaultQuestion'));
   readonly messages = signal<ChatMessage[]>([]);
@@ -81,7 +123,11 @@ export class ChatPage implements OnDestroy {
   readonly micState = signal<MicState>('idle');
   readonly sttEngine = signal<SttEngine>('none');
   readonly speakingId = signal<string | null>(null);
+  readonly copiedId = signal<string | null>(null);
+  readonly showJump = signal(false);
   readonly ttsSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
+
+  private readonly transcript = viewChild<ElementRef<HTMLElement>>('transcript');
 
   readonly micAriaLabel = computed(() => {
     const state = this.micState();
@@ -109,6 +155,9 @@ export class ChatPage implements OnDestroy {
   private recognition: SpeechRecognitionLike | null = null;
   private mediaRecorder: MediaRecorder | null = null;
   private mediaStream: MediaStream | null = null;
+  private audioContext: AudioContext | null = null;
+  private waveFrame = 0;
+  readonly waveBars = signal<number[]>(Array.from({ length: 24 }, () => 0.2));
   private recordChunks: BlobPart[] = [];
   private baseQuestionBeforeListen = '';
   private sttMaxBytes = 4 * 1024 * 1024;
@@ -116,9 +165,31 @@ export class ChatPage implements OnDestroy {
   private suppressVoiceAutoAsk = false;
   private streamAbort: AbortController | null = null;
   private activeAssistantId: string | null = null;
+  private stickToBottom = true;
+  private programmaticScroll = false;
+  private copyTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     void this.resolveSttEngine();
+    this.route.queryParamMap.pipe(take(1)).subscribe((params) => {
+      const q = params.get('q')?.trim();
+      if (!q) {
+        return;
+      }
+      this.question.set(q);
+      void this.router.navigate([], {
+        queryParams: { q: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+      void this.ask();
+    });
+    effect(() => {
+      this.messages();
+      this.streaming();
+      this.streamStage();
+      untracked(() => queueMicrotask(() => this.scrollTranscript()));
+    });
     effect(() => {
       const loc = this.locale.locale();
       this.stopSpeaking();
@@ -137,6 +208,47 @@ export class ChatPage implements OnDestroy {
     this.stopStreaming();
     this.stopListening(true);
     this.stopSpeaking();
+    if (this.copyTimer) {
+      clearTimeout(this.copyTimer);
+    }
+  }
+
+  onTranscriptScroll(): void {
+    if (this.programmaticScroll) {
+      return;
+    }
+    const el = this.transcript()?.nativeElement;
+    if (!el) {
+      return;
+    }
+    const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
+    this.stickToBottom = distance < 80;
+    this.showJump.set(!this.stickToBottom && this.messages().length > 0);
+  }
+
+  jumpToLatest(): void {
+    this.stickToBottom = true;
+    this.scrollTranscript(true);
+  }
+
+  async copyAnswer(message: ChatMessage): Promise<void> {
+    if (!message.text.trim()) {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(message.text);
+      this.copiedId.set(message.id);
+      if (this.copyTimer) {
+        clearTimeout(this.copyTimer);
+      }
+      this.copyTimer = setTimeout(() => {
+        if (this.copiedId() === message.id) {
+          this.copiedId.set(null);
+        }
+      }, 1600);
+    } catch {
+      this.copiedId.set(null);
+    }
   }
 
   toggleVoice(): void {
@@ -301,7 +413,10 @@ export class ChatPage implements OnDestroy {
               this.patchMessage(assistantId, { cached, sources, done: true });
             }
           } else if (payload.type === 'suggestions' && payload.items?.length) {
-            this.patchMessage(assistantId, { suggestions: payload.items.slice(0, 3) });
+            const suggestions = sanitizeSuggestions(payload.items);
+            if (suggestions.length) {
+              this.patchMessage(assistantId, { suggestions });
+            }
           } else if (payload.type === 'error') {
             sawError = true;
             this.streamStage.set(null);
@@ -428,6 +543,58 @@ export class ChatPage implements OnDestroy {
     return text.includes(label) || text.includes(`(${source.kind.toLowerCase()}: ${label})`);
   }
 
+  onCiteHover(event: Event): void {
+    const mark = (event.target as HTMLElement | null)?.closest?.('.cite') as HTMLElement | null;
+    const id = mark?.dataset['source'];
+    if (id) {
+      this.previewSourceId.set(id);
+    }
+  }
+
+  onCiteLeave(event: Event): void {
+    const mark = (event.target as HTMLElement | null)?.closest?.('.cite');
+    if (mark) {
+      this.previewSourceId.set(null);
+    }
+  }
+
+  onCiteClick(event: Event): void {
+    const mark = (event.target as HTMLElement | null)?.closest?.('.cite') as HTMLElement | null;
+    const id = mark?.dataset['source'];
+    if (!id) {
+      return;
+    }
+    document.getElementById(`cite-chip-${id}`)?.focus();
+  }
+
+  exportMarkdown(): void {
+    const lines = [`# Chat — ${new Date().toISOString().slice(0, 10)}`, ''];
+    for (const message of this.messages()) {
+      if (message.role === 'user') {
+        lines.push(`**Q:** ${message.text.trim()}`, '');
+        continue;
+      }
+      lines.push(`**A:** ${message.text.trim()}`, '');
+      const sources = message.sources ?? [];
+      if (sources.length) {
+        lines.push('Sources:');
+        sources.forEach((source, index) => {
+          const href = source.slug ? ` (/work/${source.slug})` : '';
+          lines.push(`- [${index + 1}] ${source.kind}: ${source.label}${href}`);
+        });
+        lines.push('');
+      }
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `ai-portfolio-chat-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}.md`;
+    link.click();
+    URL.revokeObjectURL(url);
+    this.toast.show(this.locale.t('chat.exported'), { tone: 'success' });
+  }
+
   private buildHistoryPayload(): { role: 'user' | 'assistant'; text: string }[] {
     const done = this.messages().filter(
       (m) => (m.role === 'user' && m.text.trim()) || (m.role === 'assistant' && m.done && m.text.trim()),
@@ -496,6 +663,7 @@ export class ChatPage implements OnDestroy {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
       this.mediaStream = stream;
+      this.startWave(stream);
       this.recordChunks = [];
       const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
         ? 'audio/webm;codecs=opus'
@@ -643,6 +811,7 @@ export class ChatPage implements OnDestroy {
     try {
       recognition.start();
       this.micState.set('listening');
+      this.startCssWave();
       this.error.set(null);
     } catch {
       this.micState.set('unsupported');
@@ -651,6 +820,7 @@ export class ChatPage implements OnDestroy {
   }
 
   private stopListening(abort: boolean): void {
+    this.stopWave();
     if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
       try {
         if (abort) {
@@ -699,12 +869,64 @@ export class ChatPage implements OnDestroy {
   }
 
   private stopMediaTracks(): void {
+    this.stopWave();
     if (this.mediaStream) {
       for (const track of this.mediaStream.getTracks()) {
         track.stop();
       }
       this.mediaStream = null;
     }
+  }
+
+  private startWave(stream: MediaStream): void {
+    this.stopWave();
+    if (preferReducedMotion() || typeof AudioContext === 'undefined') {
+      this.waveBars.set(Array.from({ length: 24 }, () => 0.35));
+      return;
+    }
+    try {
+      const context = new AudioContext();
+      const source = context.createMediaStreamSource(stream);
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 64;
+      source.connect(analyser);
+      this.audioContext = context;
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      const tick = (): void => {
+        analyser.getByteFrequencyData(data);
+        const step = Math.max(1, Math.floor(data.length / 24));
+        this.waveBars.set(Array.from({ length: 24 }, (_, index) => (data[index * step] ?? 0) / 255));
+        this.waveFrame = requestAnimationFrame(tick);
+      };
+      this.waveFrame = requestAnimationFrame(tick);
+    } catch {
+      this.startCssWave();
+    }
+  }
+
+  private startCssWave(): void {
+    this.stopWave();
+    if (preferReducedMotion()) {
+      this.waveBars.set(Array.from({ length: 24 }, () => 0.35));
+      return;
+    }
+    const tick = (time: number): void => {
+      this.waveBars.set(
+        Array.from({ length: 24 }, (_, index) => 0.2 + 0.55 * Math.abs(Math.sin(time / 180 + index / 3))),
+      );
+      this.waveFrame = requestAnimationFrame(tick);
+    };
+    this.waveFrame = requestAnimationFrame(tick);
+  }
+
+  private stopWave(): void {
+    if (this.waveFrame) {
+      cancelAnimationFrame(this.waveFrame);
+      this.waveFrame = 0;
+    }
+    void this.audioContext?.close().catch(() => undefined);
+    this.audioContext = null;
+    this.waveBars.set(Array.from({ length: 24 }, () => 0.2));
   }
 
   private async friendlyHttpError(response: Response): Promise<string> {
@@ -724,6 +946,20 @@ export class ChatPage implements OnDestroy {
         return items.filter((m) => m.id !== id);
       }
       return items;
+    });
+  }
+
+  private scrollTranscript(force = false): void {
+    const el = this.transcript()?.nativeElement;
+    if (!el || (!force && !this.stickToBottom)) {
+      return;
+    }
+    this.programmaticScroll = true;
+    el.scrollTop = el.scrollHeight;
+    this.stickToBottom = true;
+    this.showJump.set(false);
+    requestAnimationFrame(() => {
+      this.programmaticScroll = false;
     });
   }
 

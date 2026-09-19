@@ -60,7 +60,7 @@ IA adapted from the Front-End R&D Lead UI blueprint — **without** dark cyan/In
 4. Featured work Z-pattern (CMS projects marked `featured`) + **See all work** link to `/work`
 5. Profile teaser (years, projects, location) → `/profile`
 6. Ask AI panel → GraphRAG `/chat`
-7. Fixed Ask AI launcher (bottom-right) on public pages; hidden on `/chat` and `/admin`
+7. Fixed Ask AI launcher (bottom-right) on public pages; hidden on `/chat`, `/graph`, and `/admin`. On viewports ≤719px it collapses to an icon after 200px of scroll, and it hides while the site footer is in view.
 
 Visual language stays Fraunces + Sora; dark/light via theme tokens (`--surface`, `--ink`, `--danger`, …). SVG assets under `/assets` use a short cache + `?v=` rev bump so encode fixes are not stuck behind `immutable`.
 
@@ -92,16 +92,19 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 ## Chat UI
 
 - `POST /api/v1/chat/stream` via `fetch` + `ReadableStream` (not `EventSource`); body includes `locale` plus optional multi-turn `history` (last 6 turns)
-- Angular Signals for transcript / streaming / errors; early SSE `status` shows “Checking cache…” / “Searching the graph…” before tokens
-- Assistant bubbles render a **safe markdown subset** (bold/lists/code/links); Stop aborts the in-flight stream (`AbortController`)
-- Citation chips: hover or keyboard focus shows a preview tooltip (`snippet` + kind/channel/score); chips that match labels cited in the answer are highlighted; Project sources with `slug` link to `/work/{slug}`
-- Suggested prompt chips (locale-aware) and post-answer **follow-up** chips (SSE `suggestions`) fill the composer **and** auto-Ask
+- Angular Signals for transcript / streaming / errors; the transcript scrolls inside the viewport and the composer stays pinned. Auto-scroll follows new tokens unless the reader has scrolled up (a “Jump to latest” control returns). Early SSE `status` shows “Checking cache…” / “Searching the graph…” with typing dots before tokens
+- User and assistant bubbles are visually distinct; assistant turns include Copy. Assistant bubbles render a **safe markdown subset** (bold/lists/code/links); Stop aborts the in-flight stream (`AbortController`)
+- Citation chips: hover or keyboard focus shows a preview tooltip (`snippet` + kind/channel/score); chips that match labels cited in the answer are highlighted; Project sources with `slug` link to `/work/{slug}`. Inline `(Project: …)` / `(Skill: …)` mentions become superscript `[n]` markers that highlight and focus the matching chip (client-side only)
+- Export downloads the transcript as Markdown. While the mic is listening, a waveform (Web Audio) or static bars (reduced motion / Web Speech) shows in the composer
+- Theme preference is System / Light / Dark (`ThemeService.cycle`); the shell button shows the current state
+- Suggested prompt chips (locale-aware) and post-answer **follow-up** chips (SSE `suggestions`, sanitized so truncated JSON is dropped) fill the composer **and** auto-Ask
 - Voice button: prefers Gemini (or Whisper) via `MediaRecorder` → `POST /api/v1/chat/transcribe` when configured; otherwise `SpeechRecognition` / `webkitSpeechRecognition`; successful transcript **auto-Ask**s GraphRAG; lang/`locale` follows UI; Permissions-Policy allows `microphone=(self)`
+- `/chat?q=` prefills the composer and auto-asks once, then the query param is removed (`replaceUrl`)
 - Speak / Stop: browser `speechSynthesis` after an assistant turn completes (client-only TTS; lang follows UI locale)
 - Thumbs feedback → admin can **Apply feedback policy** to soft-reweight retrieval (not training)
 - Surfaces rate-limit errors (429) in the assistant bubble (does not yank it), cache-hit badge, and readable SSE failures
 
-Public shell: hamburger nav under ~720px; Ask AI FAB cleared from content with bottom padding on small screens. Six-Beat evidence images open a lightbox (Escape / close). Shared `.page-shell` keeps gutters aligned with the header (`72rem`).
+Public shell: hamburger under ~720px opens an overlay drawer (backdrop, `inert` on main/footer, focus-trap, Escape). At ≤719px a bottom tab bar (Work · Profile · Chat · Graph) replaces the Ask FAB and reserves bottom padding; the desktop Ask FAB stays hidden on `/chat`, `/graph`, and `/admin/**` and hides while the footer is in view. Ctrl/Cmd+K (and a desktop search button) opens a command palette for pages, case studies, theme/locale/contrast, and “Ask AI”. Theme cycles System → Light → Dark. Toasts sit above the tab bar. Home hero has an Ask field that navigates to `/chat?q=`, a kinetic headline, and a diagram link to `/graph`; the post-hero hub is a 5-tile bento (`home.hubAria` unchanged). Case studies show a sticky “On this page” rail (chip bar on small screens), reading progress, Copy link, Ask AI, and previous/next cards. `/work` has Grid/List (persisted) and view transitions on filter/sort. Architecture SVGs use `.diagram-frame` (`object-fit: contain`, inverted on dark theme, unchanged in high contrast). `/work` shows a result count and Recent / Impact sort; cards without a cover use a category placeholder. Evidence and hero gallery images share a lightbox (Escape / close). Shared `.page-shell` keeps gutters aligned with the header (`72rem`). Profile has a sticky section sub-nav (scroll-spy). Graph canvas has a mini-map, a selected-node pulse, neighbor chips, and Ask AI (`/chat?q=`). Heavy widgets use `@defer`; same-origin images use `NgOptimizedImage`. Scroll-driven `.sda-rise` / `.sda-grow` run only when `animation-timeline: view()` is supported and motion is not reduced.
 
 ## Edge vision playground
 

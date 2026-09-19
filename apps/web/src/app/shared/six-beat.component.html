@@ -4,7 +4,7 @@
     <h1 itemprop="name">{{ title() }}</h1>
     <ul class="results" [attr.aria-label]="'sixBeat.resultsAria' | translate:locale.locale()">
       @for (result of primaryResults(); track result.label) {
-        <li class="result" itemprop="aggregateRating">
+        <li class="result sda-rise" itemprop="aggregateRating">
           <data class="result__value" [value]="result.value" appCountUp>{{ result.value }}</data>
           @if (result.unit) {
             <span class="result__unit">{{ result.unit }}</span>
@@ -16,17 +16,17 @@
   </header>
 
   <section class="beat" aria-labelledby="beat-problem" appReveal [appRevealDelay]="40">
-    <h2 id="beat-problem">{{ 'sixBeat.problem' | translate:locale.locale() }}</h2>
+    <h2 id="beat-problem" class="sda-grow">{{ 'sixBeat.problem' | translate:locale.locale() }}</h2>
     <p itemprop="abstract" class="p-summary">{{ problemContext() }}</p>
   </section>
 
   <section class="beat" aria-labelledby="beat-role" appReveal [appRevealDelay]="80">
-    <h2 id="beat-role">{{ 'sixBeat.role' | translate:locale.locale() }}</h2>
+    <h2 id="beat-role" class="sda-grow">{{ 'sixBeat.role' | translate:locale.locale() }}</h2>
     <p class="p-role">{{ roleScope() }}</p>
   </section>
 
   <section class="beat" aria-labelledby="beat-results" appReveal [appRevealDelay]="120">
-    <h2 id="beat-results">{{ 'sixBeat.results' | translate:locale.locale() }}</h2>
+    <h2 id="beat-results" class="sda-grow">{{ 'sixBeat.results' | translate:locale.locale() }}</h2>
     <dl class="result-dl">
       @for (result of quantifiedResults(); track result.label) {
         <div>
@@ -43,12 +43,12 @@
   </section>
 
   <section class="beat" aria-labelledby="beat-method" appReveal [appRevealDelay]="160">
-    <h2 id="beat-method">{{ 'sixBeat.method' | translate:locale.locale() }}</h2>
+    <h2 id="beat-method" class="sda-grow">{{ 'sixBeat.method' | translate:locale.locale() }}</h2>
     <p class="p-methodology">{{ methodology() }}</p>
   </section>
 
   <section class="beat" aria-labelledby="beat-evidence" appReveal [appRevealDelay]="200">
-    <h2 id="beat-evidence">{{ 'sixBeat.evidence' | translate:locale.locale() }}</h2>
+    <h2 id="beat-evidence" class="sda-grow">{{ 'sixBeat.evidence' | translate:locale.locale() }}</h2>
     <ul class="evidence">
       @for (item of evidence(); track item.title) {
         <li>
@@ -82,32 +82,18 @@
   </section>
 
   <section class="beat" aria-labelledby="beat-lessons" appReveal [appRevealDelay]="240">
-    <h2 id="beat-lessons">{{ 'sixBeat.lessons' | translate:locale.locale() }}</h2>
+    <h2 id="beat-lessons" class="sda-grow">{{ 'sixBeat.lessons' | translate:locale.locale() }}</h2>
     <p>{{ lessonsLearned() }}</p>
   </section>
 </article>
 
 @if (lightbox(); as shot) {
-  <div
-    class="lightbox"
-    role="dialog"
-    aria-modal="true"
-    [attr.aria-label]="'sixBeat.lightboxAria' | translate:locale.locale()"
-    (click)="closeLightbox()"
-  >
-    <button
-      type="button"
-      class="lightbox__close"
-      (click)="closeLightbox(); $event.stopPropagation()"
-    >
-      {{ 'sixBeat.closeLightbox' | translate:locale.locale() }}
-    </button>
-    <figure class="lightbox__figure" (click)="$event.stopPropagation()">
-      <img
-        [src]="shot.url || '/assets/architecture-overview.svg'"
-        [alt]="shot.altText || shot.title"
-      />
-      <figcaption>{{ shot.caption || shot.title }}</figcaption>
-    </figure>
-  </div>
+  <app-lightbox
+    [url]="shot.url || '/assets/architecture-overview.svg'"
+    [alt]="shot.altText || shot.title"
+    [caption]="shot.caption || shot.title"
+    [label]="'sixBeat.lightboxAria' | translate:locale.locale()"
+    [closeLabel]="'sixBeat.closeLightbox' | translate:locale.locale()"
+    (closed)="closeLightbox()"
+  />
 }

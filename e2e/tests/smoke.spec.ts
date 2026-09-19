@@ -13,6 +13,7 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.getByRole('heading', { level: 1, name: /R&D Lead Developer/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Executive summary & core competencies/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Featured work/i })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('link', { name: /Ask AI about my experience/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /See all work/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /About me/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /View full profile/i })).toBeVisible();
@@ -25,7 +26,6 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.getByRole('link', { name: /chanachai\.pmg\.eng@gmail\.com/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /Resume \(print/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /^LinkedIn$/i }).first()).toBeVisible();
-    await expect(page.getByRole('link', { name: /Ask AI about my experience/i })).toBeVisible();
   });
 
   test('work index lists all projects and filters by type', async ({ page }) => {
@@ -64,6 +64,7 @@ test.describe('AI Portfolio smoke', () => {
       timeout: 15_000,
     });
     await expect(page.getByText(/Coverage by discipline/i)).toBeVisible();
+    await page.getByText(/Coverage by discipline/i).scrollIntoViewIfNeeded();
     await expect(page.getByRole('img', { name: /Radar chart of skill coverage/i })).toBeVisible();
     await expect(page.getByText(/Dhurakij Pundit University/i).first()).toBeVisible();
     await expect(page.getByRole('link', { name: /View my work/i })).toBeVisible();
@@ -76,8 +77,9 @@ test.describe('AI Portfolio smoke', () => {
     await expect(th).toBeVisible();
     await th.click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'th');
-    await expect(page.getByRole('navigation', { name: /เมนูหลัก/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'แชท', exact: true })).toBeVisible();
+    const primary = page.getByRole('navigation', { name: /เมนูหลัก/i });
+    await expect(primary).toBeVisible();
+    await expect(primary.getByRole('link', { name: 'แชท', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'EN', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
@@ -130,6 +132,7 @@ test.describe('AI Portfolio smoke', () => {
     });
     await expect(page.getByText('Nodes', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: /Lengthen edges/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Jump to project/i })).toBeVisible();
     await expect(page.getByRole('button', { name: /By type|Labels/i }).first()).toBeVisible();
   });
 
@@ -195,5 +198,50 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.getByRole('heading', { name: /Selected impact/i })).toBeVisible();
     await expect(page.locator('#impact li').first()).toBeVisible();
     await expect(page.getByRole('link', { name: /chanachai\.pmg\.eng@gmail\.com/i })).toBeVisible();
+  });
+
+  test('case study shows on-this-page and copy link', async ({ page }) => {
+    await page.goto('/work/graph-rag-portfolio-platform');
+    await expect(page.getByRole('navigation', { name: /On this page/i }).first()).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByRole('button', { name: /Copy link/i })).toBeVisible();
+  });
+
+  test('chat query param auto-asks', async ({ page }) => {
+    await page.goto('/chat?q=' + encodeURIComponent('What is the portfolio stack?'));
+    await expect(page.getByRole('heading', { name: /Chat with my experience/i })).toBeVisible();
+    await expect(page.getByText('What is the portfolio stack?').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page).not.toHaveURL(/[?&]q=/);
+  });
+
+  test('mobile tab bar replaces the ask button', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await expect(page.getByRole('navigation', { name: /Primary pages/i })).toBeVisible();
+    await expect(page.locator('.ask-ai-launch')).toBeHidden();
+  });
+
+  test('command palette opens with ctrl+k', async ({ page }) => {
+    await page.goto('/');
+    await page.keyboard.press('Control+k');
+    await expect(page.getByRole('dialog', { name: /Open command palette/i })).toBeVisible();
+    await expect(page.getByRole('combobox')).toBeVisible();
+  });
+
+  test('profile sub-nav lists sections', async ({ page }) => {
+    await page.goto('/profile');
+    await expect(page.getByRole('navigation', { name: /Profile sections/i })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: /Profile sections/i }).getByRole('link', { name: /About/i })).toBeVisible();
+  });
+
+  test('theme button cycles resolved theme', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('ai-portfolio-theme', 'light');
+    });
+    await page.goto('/');
+    const theme = page.getByRole('button', { name: /Color theme|ธีมสี/i });
+    await theme.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   });
 });

@@ -1,4 +1,5 @@
-<div class="case-study page-shell page-shell--narrow page-enter">
+<div class="case-study page-shell page-enter">
+  <div class="case-progress" aria-hidden="true"></div>
   <nav class="crumb" [attr.aria-label]="'caseStudy.crumb' | translate:locale.locale()">
     <a routerLink="/work">{{ 'caseStudy.work' | translate:locale.locale() }}</a>
     <span aria-hidden="true">/</span>
@@ -21,9 +22,11 @@
         <app-project-gallery
           [images]="current.gallery"
           [fallbackUrl]="current.coverImageUrl"
+          [clickable]="true"
           [previousLabel]="'work.galleryPrev' | translate:locale.locale()"
           [nextLabel]="'work.galleryNext' | translate:locale.locale()"
           [dotsLabel]="'work.galleryDots' | translate:locale.locale()"
+          (openImage)="openHero($event)"
         />
         <p class="case-hero__meta">
           @if (current.category) {
@@ -43,16 +46,87 @@
             }
           </ul>
         }
+        <div class="case-actions">
+          <button type="button" class="icon-inline" (click)="copyLink()">
+            <svg lucideCopy [size]="15" aria-hidden="true"></svg>
+            {{ 'caseStudy.copyLink' | translate:locale.locale() }}
+          </button>
+          <a
+            class="icon-inline"
+            routerLink="/chat"
+            [queryParams]="{ q: locale.t('caseStudy.askAboutQ', { title: current.title }) }"
+          >
+            <svg lucideSparkles [size]="15" aria-hidden="true"></svg>
+            {{ 'caseStudy.askAi' | translate:locale.locale() }}
+          </a>
+        </div>
       </header>
-      <app-six-beat
-        [title]="current.title"
-        [problemContext]="current.problemContext"
-        [roleScope]="current.roleScope"
-        [quantifiedResults]="current.quantifiedResults"
-        [methodology]="current.methodology"
-        [evidence]="current.evidence"
-        [lessonsLearned]="current.lessonsLearned"
-      />
+
+      <nav class="case-toc case-toc--mobile" [attr.aria-label]="'caseStudy.onThisPage' | translate:locale.locale()">
+        @for (beat of beats; track beat.id) {
+          <a [href]="'#' + beat.id" [class.is-active]="activeBeat() === beat.id">{{
+            beat.key | translate:locale.locale()
+          }}</a>
+        }
+      </nav>
+
+      <div class="case-layout">
+        <div>
+          <app-six-beat
+            [title]="current.title"
+            [problemContext]="current.problemContext"
+            [roleScope]="current.roleScope"
+            [quantifiedResults]="current.quantifiedResults"
+            [methodology]="current.methodology"
+            [evidence]="current.evidence"
+            [lessonsLearned]="current.lessonsLearned"
+            (activeBeat)="onBeat($event)"
+          />
+
+          @if (prevProject() || nextProject()) {
+            <nav class="case-nav" [attr.aria-label]="'caseStudy.moreWork' | translate:locale.locale()">
+              @if (prevProject(); as prev) {
+                <a class="case-nav__card" [routerLink]="['/work', prev.slug]">
+                  <span>{{ 'caseStudy.prev' | translate:locale.locale() }}</span>
+                  <strong>{{ prev.title }}</strong>
+                  @if (prev.category) {
+                    <em>{{ prev.category }}</em>
+                  }
+                </a>
+              }
+              @if (nextProject(); as next) {
+                <a class="case-nav__card case-nav__card--next" [routerLink]="['/work', next.slug]">
+                  <span>{{ 'caseStudy.next' | translate:locale.locale() }}</span>
+                  <strong>{{ next.title }}</strong>
+                  @if (next.category) {
+                    <em>{{ next.category }}</em>
+                  }
+                </a>
+              }
+            </nav>
+          }
+        </div>
+
+        <nav class="case-toc" [attr.aria-label]="'caseStudy.onThisPage' | translate:locale.locale()">
+          <p>{{ 'caseStudy.onThisPage' | translate:locale.locale() }}</p>
+          @for (beat of beats; track beat.id) {
+            <a [href]="'#' + beat.id" [class.is-active]="activeBeat() === beat.id">{{
+              beat.key | translate:locale.locale()
+            }}</a>
+          }
+        </nav>
+      </div>
     }
+  }
+
+  @if (heroShot(); as shot) {
+    <app-lightbox
+      [url]="shot.url"
+      [alt]="shot.altText || ''"
+      [caption]="shot.caption"
+      [label]="'sixBeat.lightboxAria' | translate:locale.locale()"
+      [closeLabel]="'sixBeat.closeLightbox' | translate:locale.locale()"
+      (closed)="heroShot.set(null)"
+    />
   }
 </div>

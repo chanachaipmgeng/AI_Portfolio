@@ -1,4 +1,5 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
+import { Component, computed, input, output, signal } from '@angular/core';
 
 import { GalleryImage } from '../data/project.models';
 import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
@@ -8,18 +9,21 @@ import { mediaUrl } from './media-url';
 @Component({
   selector: 'app-project-gallery',
   standalone: true,
-  imports: [LucideChevronLeft, LucideChevronRight],
+  imports: [NgOptimizedImage, LucideChevronLeft, LucideChevronRight],
   template: `
     @if (slides().length && !broken()) {
       <figure class="gallery">
         <img
           class="gallery__image"
-          [src]="displayUrl()"
+          [class.diagram-frame]="isDiagram()"
+          [class.gallery__image--zoom]="clickable()"
+          [ngSrc]="displayUrl()"
+          sizes="(min-width: 960px) 33vw, 100vw"
           [alt]="current().altText || ''"
           width="960"
           height="640"
-          loading="lazy"
           decoding="async"
+          (click)="onImageClick()"
           (error)="broken.set(true)"
         />
 
@@ -95,6 +99,15 @@ import { mediaUrl } from './media-url';
         object-fit: cover;
       }
 
+      .gallery__image.diagram-frame {
+        object-fit: contain;
+        background: var(--panel, #fff);
+      }
+
+      .gallery__image--zoom {
+        cursor: zoom-in;
+      }
+
       .gallery__nav {
         position: absolute;
         top: 50%;
@@ -163,6 +176,9 @@ export class ProjectGalleryComponent {
   readonly previousLabel = input('Previous image');
   readonly nextLabel = input('Next image');
   readonly dotsLabel = input('Project images');
+  /** When true, clicking the current image emits `openImage`. */
+  readonly clickable = input(false);
+  readonly openImage = output<GalleryImage>();
 
   readonly index = signal(0);
   readonly broken = signal(false);
@@ -183,6 +199,8 @@ export class ProjectGalleryComponent {
 
   readonly displayUrl = computed(() => mediaUrl(this.current().url));
 
+  readonly isDiagram = computed(() => /\.svg(?:$|\?)/i.test(this.displayUrl()));
+
   select(i: number): void {
     this.broken.set(false);
     this.index.set(i);
@@ -195,5 +213,11 @@ export class ProjectGalleryComponent {
     }
     this.broken.set(false);
     this.index.set((this.index() + step + count) % count);
+  }
+
+  onImageClick(): void {
+    if (this.clickable()) {
+      this.openImage.emit(this.current());
+    }
   }
 }

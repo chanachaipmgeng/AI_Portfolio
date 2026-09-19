@@ -31,7 +31,7 @@ Guidance for coding agents working in this monorepo.
 - Default chat model: `GEMINI_MODEL=gemini-flash-latest` (retired `gemini-1.5-flash` returns 404 on current AI Studio keys). Embeddings: `gemini-embedding-001` (768-d) when `GOOGLE_API_KEY` is set.
 - Public IA: home = featured work; `/work` = full filterable index (sticky filter rail); `/profile` = person page; case study = gallery/meta + Six-Beat. Avoid demo/playground wording in UI chrome.
 - `/graph` = ECharts 2D knowledge graph (server layout + Lengthen edges); Project `slug` click opens `/work/{slug}`. No browser → Neo4j Bolt; no sigma.js / echarts-gl unless requested.
-- Shell: primary **Work · Profile · Chat · Graph**; More holds Vision · Contact; Admin footer-only. Home hub strip after hero. Hide public chrome on `/admin/**`. Layout tokens: `--page-max` / `.page-shell` (see `docs/frontend.md`).
+- Shell: primary **Work · Profile · Chat · Graph**; More holds Vision · Contact; Admin footer-only. ≤719px: bottom tab bar Work · Profile · Chat · Graph replaces the Ask FAB; hamburger opens an overlay drawer with focus-trap. Desktop Ask FAB hidden on `/chat` and `/graph`. Ctrl/Cmd+K command palette. Theme preference is System / Light / Dark. Home hub is a bento after the hero. Hide public chrome on `/admin/**`. Layout tokens: `--page-max` / `.page-shell` (see `docs/frontend.md`).
 
 ## Local demo
 

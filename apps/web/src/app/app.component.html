@@ -26,6 +26,7 @@
         class="nav"
         [class.nav--open]="navOpen()"
         [attr.aria-label]="'nav.primary' | translate:locale.locale()"
+        (keydown)="onDrawerKey($event)"
       >
         <a
           routerLink="/work"
@@ -56,6 +57,15 @@
         </details>
 
         <div class="nav-controls">
+          <button
+            type="button"
+            class="palette-launch icon-btn"
+            [attr.aria-label]="'palette.open' | translate:locale.locale()"
+            (click)="openPalette()"
+          >
+            <svg lucideSearch [size]="15" aria-hidden="true"></svg>
+            <span class="palette-launch__hint">{{ 'palette.hint' | translate:locale.locale() }}</span>
+          </button>
           <div class="lang-toggle" role="group" [attr.aria-label]="'nav.langGroup' | translate:locale.locale()">
             <button
               type="button"
@@ -77,27 +87,29 @@
           <button
             type="button"
             class="theme-toggle icon-btn"
-            [attr.aria-pressed]="theme.theme() === 'dark'"
             [attr.aria-label]="'nav.themeGroup' | translate:locale.locale()"
-            (click)="toggleTheme()"
+            (click)="cycleTheme()"
           >
-            @if (theme.theme() === 'dark') {
-              <svg lucideSun [size]="15" aria-hidden="true"></svg>
-              <span>{{ 'nav.themeLight' | translate:locale.locale() }}</span>
-            } @else {
+            @if (theme.preference() === 'system') {
+              <svg lucideMonitor [size]="15" aria-hidden="true"></svg>
+              <span>{{ 'nav.themeSystem' | translate:locale.locale() }}</span>
+            } @else if (theme.theme() === 'dark') {
               <svg lucideMoon [size]="15" aria-hidden="true"></svg>
               <span>{{ 'nav.themeDark' | translate:locale.locale() }}</span>
+            } @else {
+              <svg lucideSun [size]="15" aria-hidden="true"></svg>
+              <span>{{ 'nav.themeLight' | translate:locale.locale() }}</span>
             }
           </button>
           <button
             type="button"
             class="contrast-toggle icon-btn"
-            [attr.aria-pressed]="highContrast()"
+            [attr.aria-pressed]="contrast.highContrast()"
             (click)="toggleContrast()"
           >
             <svg lucideContrast [size]="15" aria-hidden="true"></svg>
             <span>{{
-              highContrast()
+              contrast.highContrast()
                 ? ('nav.contrastHigh' | translate:locale.locale())
                 : ('nav.contrast' | translate:locale.locale())
             }}</span>
@@ -107,13 +119,26 @@
     </div>
     <div class="scroll-progress" aria-hidden="true"></div>
   </header>
+  @if (navOpen()) {
+    <button
+      type="button"
+      class="nav-backdrop"
+      [attr.aria-label]="'nav.closeMenu' | translate:locale.locale()"
+      (click)="closeNav(true)"
+    ></button>
+  }
 }
 
-<main id="main" [class.main--admin]="!showPublicChrome()">
+<main
+  id="main"
+  [class.main--admin]="!showPublicChrome()"
+  [class.main--fab]="!!showAskAi() && !fabNearFooter()"
+  [attr.inert]="navOpen() ? '' : null"
+>
   <router-outlet />
 </main>
 
-@if (showAskAi()) {
+@if (showAskAi() && !fabNearFooter()) {
   <a class="ask-ai-launch icon-inline" routerLink="/chat">
     <svg lucideSparkles [size]="16" aria-hidden="true"></svg>
     <span class="ask-ai-launch__label">{{ 'shell.askAiFab' | translate:locale.locale() }}</span>
@@ -121,7 +146,7 @@
 }
 
 @if (showPublicChrome()) {
-  <footer class="site-footer" id="contact">
+  <footer class="site-footer" id="contact" [attr.inert]="navOpen() ? '' : null">
     <div class="site-footer__grid">
       <p>{{ 'shell.footerBlurb' | translate:locale.locale() }}</p>
       <ul class="site-footer__links">
@@ -160,4 +185,29 @@
       </ul>
     </div>
   </footer>
+  <nav
+    class="tab-bar"
+    [class.tab-bar--hidden]="navOpen()"
+    [attr.aria-label]="'nav.tabBar' | translate:locale.locale()"
+  >
+    <a routerLink="/work" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">
+      <svg lucideFolderKanban [size]="18" aria-hidden="true"></svg>
+      <span>{{ 'nav.work' | translate:locale.locale() }}</span>
+    </a>
+    <a routerLink="/profile" routerLinkActive="is-active">
+      <svg lucideUser [size]="18" aria-hidden="true"></svg>
+      <span>{{ 'nav.profile' | translate:locale.locale() }}</span>
+    </a>
+    <a routerLink="/chat" routerLinkActive="is-active">
+      <svg lucideSparkles [size]="18" aria-hidden="true"></svg>
+      <span>{{ 'nav.chat' | translate:locale.locale() }}</span>
+    </a>
+    <a routerLink="/graph" routerLinkActive="is-active">
+      <svg lucideWaypoints [size]="18" aria-hidden="true"></svg>
+      <span>{{ 'nav.graph' | translate:locale.locale() }}</span>
+    </a>
+  </nav>
+  <app-command-palette />
 }
+
+<app-toast-host />

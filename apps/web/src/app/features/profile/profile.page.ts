@@ -1,3 +1,4 @@
+import { NgOptimizedImage } from '@angular/common';
 import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -13,6 +14,7 @@ import { CountUpDirective } from '../../shared/count-up.directive';
 import { PROFILE_ICONS } from '../../shared/icons';
 import { MagneticDirective } from '../../shared/magnetic.directive';
 import { RevealDirective } from '../../shared/reveal.directive';
+import { ScrollSpyDirective } from '../../shared/scroll-spy.directive';
 import { SkillRadarAxis, SkillRadarComponent } from '../../shared/skill-radar.component';
 
 interface SkillGroup {
@@ -38,12 +40,14 @@ const RADAR_MAX_AXES = 6;
   selector: 'app-profile-page',
   standalone: true,
   imports: [
+    NgOptimizedImage,
     RouterLink,
     TranslatePipe,
     RevealDirective,
     CountUpDirective,
     MagneticDirective,
     SkillRadarComponent,
+    ScrollSpyDirective,
     ...PROFILE_ICONS,
   ],
   templateUrl: './profile.page.html',
@@ -92,6 +96,29 @@ export class ProfilePage implements OnInit {
     }
     return [...groups.entries()].map(([category, skills]) => ({ category, skills }));
   });
+
+  readonly activeSection = signal('about-heading');
+
+  readonly sections = computed(() => {
+    this.locale.locale();
+    const items = [
+      { id: 'about-heading', key: 'profile.aboutHeading', show: true },
+      { id: 'skills-heading', key: 'profile.skillsHeading', show: this.skillGroups().length > 0 },
+      { id: 'experience-heading', key: 'profile.experienceHeading', show: true },
+      { id: 'education-heading', key: 'profile.educationHeading', show: true },
+      {
+        id: 'certs-heading',
+        key: 'profile.certificationsHeading',
+        show: this.displayProfile().certifications.length > 0,
+      },
+    ];
+    return items.filter((item) => item.show).map((item) => ({ id: item.id, label: this.locale.t(item.key) }));
+  });
+
+  orgMark(org: string): string {
+    const parts = org.split(/\s+/).filter(Boolean);
+    return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase() || org.slice(0, 2).toUpperCase();
+  }
 
   /** Relative project coverage per skill category for the SVG radar. */
   readonly radarAxes = computed<SkillRadarAxis[]>(() => {

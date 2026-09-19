@@ -179,6 +179,8 @@ Not new numbered phases — polish on top of the Phase 1–8 stack (`c18d297` an
 | External case-study intake | Done | `docs/case-study-intake.md` + `enrich-case-study` skill; eTicket / IVAP / DGF / mySkill-X / ZeemePlus + self `graph-rag-portfolio-platform` |
 | UX + GraphRAG polish | Done | Skeletons, mobile nav, markdown chat, lightbox; multi-turn `history`, SSE `suggestions`, Stop stream, `RETRIEVAL_QUERY` reuse, admin role check, STT rate split, cache invalidate on sync + profile save, vector-index dim health |
 | Layout polish | Done | Page-shell tokens, `/work` filter rail, nav IA trim, hide public chrome on `/admin`, case gallery hero, theme `--danger` / vision Details |
+| UX Wave 2 | Done | Chat-first home hero + bento hub; case-study TOC, progress, prev/next, shared lightbox; `/work` grid/list + view transitions; mobile drawer + bottom tab bar (replaces Ask FAB ≤719px); Ctrl/Cmd+K palette; toast host; `/chat?q=` auto-ask |
+| UX Wave 3 | Done | Scroll-driven rise/grow; chat citation markers, voice waveform, Markdown export; theme System/Light/Dark; graph mini-map, pulse, neighbor sheet + Ask AI; profile sub-nav, timeline badges, radar tooltip; `@defer` + `NgOptimizedImage` |
 
 **Still intentional skips:** full fine-tune MLOps cluster, `rxResource`, GitLab CI, pgvector migration, Genkit, Kafka/Debezium, S3/WYSIWYG, bilingual CMS schema.
 

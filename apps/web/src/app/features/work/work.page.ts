@@ -12,6 +12,7 @@ import { mediaUrl } from '../../shared/media-url';
 import { ProjectGalleryComponent } from '../../shared/project-gallery.component';
 import { RevealDirective } from '../../shared/reveal.directive';
 import { SpotlightDirective } from '../../shared/spotlight.directive';
+import { withViewTransition } from '../../shared/view-transition';
 
 interface SkillGroup {
   category: string;
@@ -21,6 +22,22 @@ interface SkillGroup {
 }
 
 const SKILLS_PREVIEW = 4;
+const LAYOUT_KEY = 'ai-portfolio-work-layout';
+
+function readLayout(): 'grid' | 'list' {
+  try {
+    return localStorage.getItem(LAYOUT_KEY) === 'list' ? 'list' : 'grid';
+  } catch {
+    return 'grid';
+  }
+}
+
+function impactScore(project: ProjectSummary): number {
+  const metrics = project.quantifiedResults?.length ?? 0;
+  const featured = project.featured ? 2 : 0;
+  const rank = project.featuredRank != null ? Math.max(0, 20 - project.featuredRank) : 0;
+  return metrics * 3 + featured + rank;
+}
 
 @Component({
   selector: 'app-work-page',
@@ -61,6 +78,16 @@ export class WorkPage implements OnInit {
   readonly selectedSkills = signal<string[]>([]);
   readonly filtersOpen = signal(false);
   readonly skillsExpanded = signal(false);
+  readonly sort = signal<'recent' | 'impact'>('recent');
+  readonly layout = signal<'grid' | 'list'>(readLayout());
+
+  readonly visibleProjects = computed(() => {
+    const items = this.projects();
+    if (this.sort() !== 'impact') {
+      return items;
+    }
+    return [...items].sort((a, b) => impactScore(b) - impactScore(a) || a.title.localeCompare(b.title));
+  });
 
   readonly hasFilters = computed(
     () =>
@@ -127,9 +154,11 @@ export class WorkPage implements OnInit {
       )
       .subscribe({
         next: (response) => {
-          this.projects.set(response.items);
-          this.total.set(response.total);
-          this.loading.set(false);
+          withViewTransition(() => {
+            this.projects.set(response.items);
+            this.total.set(response.total);
+            this.loading.set(false);
+          });
         },
         error: () => {
           this.error.set(this.locale.t('work.loadError'));
@@ -206,8 +235,48 @@ export class WorkPage implements OnInit {
     this.refresh();
   }
 
+  setSort(next: 'recent' | 'impact'): void {
+    if (next === this.sort()) {
+      return;
+    }
+    withViewTransition(() => this.sort.set(next));
+  }
+
+  setLayout(next: 'grid' | 'list'): void {
+    if (next === this.layout()) {
+      return;
+    }
+    this.layout.set(next);
+    try {
+      localStorage.setItem(LAYOUT_KEY, next);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  hasMedia(project: ProjectSummary): boolean {
+    return !!(project.coverImageUrl || project.gallery?.some((item) => !!item?.url));
+  }
+
+  coverTone(category: string | null | undefined): string {
+    const key = (category || '').toLowerCase();
+    if (key.includes('ai') || key.includes('vision') || key.includes('knowledge') || key.includes('graph')) {
+      return 'ai';
+    }
+    if (key.includes('book') || key.includes('pay') || key.includes('commerce')) {
+      return 'pay';
+    }
+    return 'enterprise';
+  }
+
+  initials(title: string): string {
+    const parts = title.split(/\s+/).filter((part) => /[A-Za-z0-9]/.test(part[0] ?? ''));
+    const letters = (parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '');
+    return letters.toUpperCase() || title.slice(0, 2).toUpperCase();
+  }
+
   coverFor(project: ProjectSummary): string {
-    return mediaUrl(project.coverImageUrl || '/assets/architecture-overview.svg');
+    return mediaUrl(project.coverImageUrl || '');
   }
 
   private refresh(): void {

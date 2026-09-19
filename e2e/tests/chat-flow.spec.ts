@@ -35,6 +35,7 @@ test.describe('Chat GraphRAG flow', () => {
       }
       const helpful = page.getByRole('button', { name: 'Helpful' }).first();
       await expect(helpful).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByRole('button', { name: /^Export$/i })).toBeVisible();
       await helpful.click();
       await expect(page.getByText(/Thanks — feeds retrieval reweight|Thanks — stored for review/i).first()).toBeVisible();
     } else {

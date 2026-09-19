@@ -8,7 +8,7 @@ alwaysApply: true
 - Monorepo: `apps/web` (Angular 19 zoneless), `apps/api` (FastAPI), `contracts/openapi.yaml`, `docs/`, Compose + Nginx.
 - Demo URL: `http://localhost:18080`. Media volume `media_data`; Nginx `client_max_body_size 22m`.
 - Public routes: `/` (featured), `/work` (filterable index), `/work/:slug` (Six-Beat + gallery hero), `/profile`, `/graph`, `/chat`, `/vision`, `/admin`.
-- Public nav IA: Work · Profile · Chat · Graph primary; More = Vision · Contact; Admin in footer only. `/admin/**` hides public header/footer/Ask FAB. Home post-hero hub links the same destinations.
+- Public nav IA: Work · Profile · Chat · Graph primary; More = Vision · Contact; Admin in footer only. `/admin/**` hides public header/footer/Ask FAB. On viewports ≤719px a bottom tab bar (Work · Profile · Chat · Graph) replaces the Ask FAB; the hamburger opens an overlay drawer (focus-trap, Escape, scroll lock). Desktop Ask FAB stays hidden on `/chat` and `/graph` and hides while the footer is in view. Ctrl/Cmd+K opens a command palette. Home post-hero hub is a bento of the same destinations.
 - Shared layout: `.page-shell` + `--page-max` / `--page-gutter` / `--danger` in `styles.scss` (see `docs/frontend.md`).
 - Do **not** introduce Kafka, Genkit-as-RAG-core, pgvector migration, GitLab CI, S3, or fine-tune training unless the user explicitly asks.
 - Keep OpenAPI + `docs/api.md` / `docs/frontend.md` in sync with shipped public APIs and UI chrome. After API/schema edits run `python scripts/verify_contract.py` (and `verify_schema.py` when Postgres columns change).

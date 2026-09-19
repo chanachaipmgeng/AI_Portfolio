@@ -149,6 +149,16 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
     degree: number | null;
     slug: string | null;
   } | null>(null);
+  readonly neighbors = signal<{ id: string; label: string }[]>([]);
+  readonly neighborExtra = signal(0);
+  readonly minimap = signal<{
+    dots: { cx: number; cy: number; color: string }[];
+    view: { x: number; y: number; w: number; h: number };
+  }>({ dots: [], view: { x: 0, y: 0, w: 100, h: 100 } });
+  readonly pulse = signal<{ x: number; y: number } | null>(null);
+  private bounds = { minX: 0, minY: 0, spanX: 1, spanY: 1 };
+  private overlayFrame = 0;
+  private overlayDirty = false;
   /** Short force burst to lengthen edges / settle layout. */
   readonly physicsOn = signal(false);
   readonly colorMode = signal<ColorMode>('type');
@@ -363,6 +373,7 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
       }
       this.clearSelection();
     });
+    this.chart.on('graphRoam', () => this.scheduleOverlay());
 
     this.renderOption({ force: false });
     requestAnimationFrame(() => {
@@ -462,6 +473,11 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
     }
     this.focusNodeId = id;
     this.neighborIds = this.collectNeighbors(id);
+    const linked = [...this.neighborIds]
+      .map((neighborId) => this.nodes.find((node) => node.id === neighborId))
+      .filter((node): node is GraphNodeState => !!node);
+    this.neighbors.set(linked.slice(0, 8).map((node) => ({ id: node.id, label: node.label })));
+    this.neighborExtra.set(Math.max(0, linked.length - 8));
     this.selected.set({
       id: node.id,
       label: node.label,
@@ -485,6 +501,8 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
   private clearSelection(): void {
     this.focusNodeId = null;
     this.neighborIds = new Set();
+    this.neighbors.set([]);
+    this.neighborExtra.set(0);
     this.selected.set(null);
     if (this.chart) {
       try {
@@ -711,6 +729,96 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
       console.error('[graph] setOption failed', err);
       throw err;
     }
+    this.scheduleOverlay();
+  }
+
+  focusNeighbor(id: string): void {
+    this.focusNode(id);
+  }
+
+  onMinimapClick(event: MouseEvent): void {
+    if (!this.chart) {
+      return;
+    }
+    const svg = event.currentTarget as SVGSVGElement;
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width || !rect.height) {
+      return;
+    }
+    const nx = (event.clientX - rect.left) / rect.width;
+    const ny = (event.clientY - rect.top) / rect.height;
+    const x = this.bounds.minX + nx * this.bounds.spanX;
+    const y = this.bounds.minY + ny * this.bounds.spanY;
+    this.chart.setOption({ series: [{ center: [x, y] }] });
+    this.scheduleOverlay();
+  }
+
+  private scheduleOverlay(): void {
+    if (this.overlayFrame) {
+      this.overlayDirty = true;
+      return;
+    }
+    this.overlayFrame = requestAnimationFrame(() => {
+      this.overlayFrame = 0;
+      this.syncOverlay();
+      if (this.overlayDirty) {
+        this.overlayDirty = false;
+        this.scheduleOverlay();
+      }
+    });
+  }
+
+  private syncOverlay(): void {
+    if (!this.chart || !this.nodes.length) {
+      this.minimap.set({ dots: [], view: { x: 0, y: 0, w: 100, h: 100 } });
+      this.pulse.set(null);
+      return;
+    }
+    const xs = this.nodes.map((node) => node.x);
+    const ys = this.nodes.map((node) => node.y);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    const spanX = maxX - minX || 1;
+    const spanY = maxY - minY || 1;
+    this.bounds = { minX, minY, spanX, spanY };
+    const dots = this.nodes.map((node) => ({
+      cx: ((node.x - minX) / spanX) * 100,
+      cy: ((node.y - minY) / spanY) * 100,
+      color: this.nodeColor(node),
+    }));
+    let view = { x: 0, y: 0, w: 100, h: 100 };
+    try {
+      const host = this.canvasHost.nativeElement;
+      const origin = this.chart.convertFromPixel({ seriesIndex: 0 }, [0, 0]) as number[] | null;
+      const far = this.chart.convertFromPixel({ seriesIndex: 0 }, [host.clientWidth, host.clientHeight]) as
+        | number[]
+        | null;
+      if (origin && far && origin.length >= 2 && far.length >= 2) {
+        view = {
+          x: ((Math.min(origin[0], far[0]) - minX) / spanX) * 100,
+          y: ((Math.min(origin[1], far[1]) - minY) / spanY) * 100,
+          w: (Math.abs(far[0] - origin[0]) / spanX) * 100,
+          h: (Math.abs(far[1] - origin[1]) / spanY) * 100,
+        };
+      }
+    } catch {
+      /* graph coordinate system may not be ready */
+    }
+    this.minimap.set({ dots, view });
+    const current = this.selected();
+    const node = current ? this.nodes.find((item) => item.id === current.id) : null;
+    if (!node) {
+      this.pulse.set(null);
+      return;
+    }
+    try {
+      const pixel = this.chart.convertToPixel({ seriesIndex: 0 }, [node.x, node.y]) as number[] | null;
+      this.pulse.set(pixel && pixel.length >= 2 ? { x: pixel[0], y: pixel[1] } : null);
+    } catch {
+      this.pulse.set(null);
+    }
   }
 
   private teardown(): void {
@@ -727,6 +835,7 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
     if (this.chart) {
       try {
         this.chart.off('click');
+        this.chart.off('graphRoam');
         this.chart.dispose();
       } catch {
         /* already torn down */

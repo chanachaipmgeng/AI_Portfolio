@@ -5,6 +5,8 @@ export interface ProfileExperience {
   period: string;
   location: string;
   bullets: string[];
+  /** Optional employer mark. Lives in the profile JSON payload — no schema change. */
+  logoUrl?: string;
 }
 
 export interface ProfileEducation {

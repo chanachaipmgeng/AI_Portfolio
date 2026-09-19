@@ -1,0 +1,79 @@
+.palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  border: 0;
+  background: color-mix(in srgb, var(--brand) 42%, transparent);
+}
+
+.palette {
+  position: fixed;
+  z-index: 71;
+  top: 12vh;
+  left: 50%;
+  width: min(36rem, calc(100vw - 1.5rem));
+  transform: translateX(-50%);
+  background: var(--panel);
+  color: var(--brand);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
+  display: grid;
+}
+
+.palette input {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.palette ul {
+  list-style: none;
+  margin: 0;
+  padding: 0.35rem;
+  max-height: min(50vh, 24rem);
+  overflow: auto;
+}
+
+.palette__group {
+  padding: 0.45rem 0.55rem 0.2rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.palette button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.55rem 0.6rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  em {
+    color: var(--ink-muted);
+    font-style: normal;
+    font-size: 0.75rem;
+  }
+
+  &.is-active,
+  &:hover {
+    background: var(--accent-soft);
+  }
+}
+
+.palette__empty {
+  padding: 0.8rem;
+  color: var(--ink-muted);
+}

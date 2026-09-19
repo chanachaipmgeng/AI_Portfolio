@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+
+import { LocaleService } from '../core/locale.service';
 
 export interface SkillRadarAxis {
   label: string;
@@ -27,9 +29,10 @@ interface RadarPoint {
           @for (ring of rings; track ring) {
             <polygon class="radar__ring" [attr.points]="ringPoints(ring)" />
           }
-          @for (spoke of spokeLines(); track spoke.label) {
+          @for (spoke of spokeLines(); track spoke.label; let i = $index) {
             <line
               class="radar__spoke"
+              [class.radar__spoke--hot]="hovered() === i"
               [attr.x1]="cx"
               [attr.y1]="cy"
               [attr.x2]="spoke.x"
@@ -38,8 +41,20 @@ interface RadarPoint {
           }
           <polygon class="radar__area" [attr.points]="areaPoints()" />
           <polygon class="radar__outline" [attr.points]="areaPoints()" />
-          @for (vertex of vertices(); track vertex.label) {
-            <circle class="radar__dot" [attr.cx]="vertex.x" [attr.cy]="vertex.y" r="2.5" />
+          @for (vertex of vertices(); track vertex.label; let i = $index) {
+            <circle
+              class="radar__dot"
+              [attr.cx]="vertex.x"
+              [attr.cy]="vertex.y"
+              r="4"
+              tabindex="0"
+              (mouseenter)="hovered.set(i)"
+              (mouseleave)="hovered.set(null)"
+              (focus)="hovered.set(i)"
+              (blur)="hovered.set(null)"
+            >
+              <title>{{ vertex.label }}</title>
+            </circle>
           }
           @for (label of labelPositions(); track label.text) {
             <text
@@ -53,6 +68,11 @@ interface RadarPoint {
             </text>
           }
         </svg>
+        @if (tip(); as tip) {
+          <div class="radar__tip" [style.left.%]="tip.left" [style.top.%]="tip.top">
+            {{ locale.t('profile.radarTip', { label: tip.label, value: tip.value }) }}
+          </div>
+        }
         <figcaption class="radar__caption visually-hidden">
           <ul>
             @for (axis of axes(); track axis.label) {
@@ -65,6 +85,7 @@ interface RadarPoint {
   `,
   styles: `
     .radar {
+      position: relative;
       margin: 0;
       max-width: 18rem;
     }
@@ -80,6 +101,24 @@ interface RadarPoint {
       fill: none;
       stroke: color-mix(in srgb, var(--line) 85%, transparent);
       stroke-width: 1;
+    }
+
+    .radar__spoke--hot {
+      stroke: var(--accent);
+      stroke-width: 1.6;
+    }
+
+    .radar__tip {
+      position: absolute;
+      z-index: 2;
+      transform: translate(-50%, -130%);
+      padding: 0.2rem 0.45rem;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      font-size: 0.72rem;
+      white-space: nowrap;
+      pointer-events: none;
     }
 
     .radar__spoke {
@@ -149,6 +188,25 @@ interface RadarPoint {
 export class SkillRadarComponent {
   readonly axes = input.required<SkillRadarAxis[]>();
   readonly ariaLabel = input('Skill strength by discipline');
+  readonly locale = inject(LocaleService);
+  readonly hovered = signal<number | null>(null);
+  readonly tip = computed(() => {
+    const index = this.hovered();
+    if (index == null) {
+      return null;
+    }
+    const vertex = this.vertices()[index];
+    const axis = this.axes()[index];
+    if (!vertex || !axis) {
+      return null;
+    }
+    return {
+      label: axis.label,
+      value: Math.round(axis.value * 100),
+      left: (vertex.x / 240) * 100,
+      top: (vertex.y / 240) * 100,
+    };
+  });
 
   readonly cx = 120;
   readonly cy = 120;

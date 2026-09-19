@@ -1,0 +1,47 @@
+@if (open()) {
+  <div class="palette-backdrop" (click)="close()"></div>
+  <div
+    class="palette"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'palette.open' | translate:locale.locale()"
+    (keydown)="onDialogKey($event)"
+  >
+    <input
+      #queryInput
+      role="combobox"
+      aria-autocomplete="list"
+      aria-controls="palette-list"
+      [attr.aria-expanded]="flat().length > 0"
+      [attr.aria-activedescendant]="activeId()"
+      [value]="query()"
+      [placeholder]="'palette.placeholder' | translate:locale.locale()"
+      (input)="onQuery($any($event.target).value)"
+    />
+    <ul id="palette-list" role="listbox">
+      @for (section of sections(); track section.id) {
+        <li class="palette__group" role="presentation">{{ section.label }}</li>
+        @for (item of section.items; track item.id) {
+          <li role="presentation">
+            <button
+              type="button"
+              role="option"
+              [id]="item.id"
+              [attr.aria-selected]="isActive(item.id)"
+              [class.is-active]="isActive(item.id)"
+              (click)="item.run()"
+              (mouseenter)="highlight(item.id)"
+            >
+              <span>{{ item.label }}</span>
+              @if (item.hint) {
+                <em>{{ item.hint }}</em>
+              }
+            </button>
+          </li>
+        }
+      } @empty {
+        <li class="palette__empty" role="presentation">{{ 'palette.noResults' | translate:locale.locale() }}</li>
+      }
+    </ul>
+  </div>
+}

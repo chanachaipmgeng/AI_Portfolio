@@ -290,26 +290,66 @@ async def suggest_followups(
     return _fallback_suggestions(hits, lang)
 
 
+def _clean_suggestion(item: object) -> str | None:
+    raw = str(item).strip()
+    if any(ch in raw for ch in "[]{}`"):
+        return None
+    if raw.count('"') % 2 == 1:
+        return None
+    text = re.sub(r"^[\-\*\d\.\)\s]+", "", raw).strip()
+    text = text.strip("\"'` ,")
+    if len(text) < 8:
+        return None
+    return text
+
+
+def _take_suggestions(items: list[object]) -> list[str]:
+    out: list[str] = []
+    for item in items:
+        cleaned = _clean_suggestion(item)
+        if cleaned and cleaned not in out:
+            out.append(cleaned)
+        if len(out) == 3:
+            break
+    return out
+
+
 def _parse_suggestions(raw: str) -> list[str]:
     text = (raw or "").strip()
     if not text:
         return []
-    try:
-        data = json.loads(text)
+    text = re.sub(r"```(?:json)?", "", text, flags=re.IGNORECASE).replace("```", "").strip()
+
+    def from_json(blob: str) -> list[str]:
+        try:
+            data = json.loads(blob)
+        except json.JSONDecodeError:
+            return []
         if isinstance(data, list):
-            return [str(item).strip() for item in data if str(item).strip()][:3]
-    except json.JSONDecodeError:
-        pass
+            return _take_suggestions(data)
+        return []
+
+    parsed = from_json(text)
+    if parsed:
+        return parsed
+
     match = re.search(r"\[[\s\S]*\]", text)
     if match:
-        try:
-            data = json.loads(match.group(0))
-            if isinstance(data, list):
-                return [str(item).strip() for item in data if str(item).strip()][:3]
-        except json.JSONDecodeError:
-            pass
-    lines = [re.sub(r"^[\-\*\d\.\)\s]+", "", line).strip() for line in text.splitlines()]
-    return [line for line in lines if line][:3]
+        parsed = from_json(match.group(0))
+        if parsed:
+            return parsed
+        quoted = re.findall(r'"([^"\n]{8,})"', match.group(0))
+        parsed = _take_suggestions(quoted)
+        if parsed:
+            return parsed
+
+    quoted = re.findall(r'"([^"\n]{8,})"', text)
+    parsed = _take_suggestions(quoted)
+    if parsed:
+        return parsed
+
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return _take_suggestions(lines)
 
 
 async def stream_answer(

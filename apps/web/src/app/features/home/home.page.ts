@@ -1,5 +1,6 @@
-import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { NgOptimizedImage } from '@angular/common';
+import { Component, OnDestroy, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
 import { LocaleService } from '../../core/locale.service';
@@ -16,6 +17,7 @@ import { MagneticDirective } from '../../shared/magnetic.directive';
 import { RevealDirective } from '../../shared/reveal.directive';
 import { SpotlightDirective } from '../../shared/spotlight.directive';
 import { mediaUrl } from '../../shared/media-url';
+import { preferReducedMotion } from '../../shared/motion';
 
 export interface Competency {
   titleKey: string;
@@ -40,6 +42,7 @@ export interface LiveDemo {
   selector: 'app-home-page',
   standalone: true,
   imports: [
+    NgOptimizedImage,
     RouterLink,
     TranslatePipe,
     ConstellationComponent,
@@ -52,16 +55,21 @@ export interface LiveDemo {
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss',
 })
-export class HomePage implements OnInit {
+export class HomePage implements OnInit, OnDestroy {
   private readonly projectsApi = inject(ProjectsApi);
   private readonly profileApi = inject(ProfileApi);
   private readonly seo = inject(SeoService);
+  private readonly router = inject(Router);
   readonly locale = inject(LocaleService);
 
   readonly profile = signal<Profile>(PROFILE_FALLBACK);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly projects = signal<ProjectSummary[]>([]);
+  readonly projectTotal = signal(0);
+  readonly heroQuestion = signal('');
+  readonly promptIndex = signal(0);
+  private promptTimer: ReturnType<typeof setInterval> | null = null;
 
   /** Locale-aware public chrome fields (headline/about/location). */
   readonly displayProfile = computed(() =>
@@ -69,6 +77,33 @@ export class HomePage implements OnInit {
   );
 
   readonly topEducation = computed(() => this.displayProfile().education[0]?.school ?? '');
+
+  readonly headlineParts = computed(() =>
+    this.displayProfile()
+      .headline.split(/\s*\|\s*/)
+      .map((part) => part.trim())
+      .filter(Boolean),
+  );
+
+  readonly heroPlaceholder = computed(() => {
+    this.locale.locale();
+    const prompts = this.locale.list('chat.suggestedPrompts');
+    return prompts[this.promptIndex() % Math.max(prompts.length, 1)] || this.locale.t('home.askPlaceholder');
+  });
+
+  readonly hubPrompt = computed(() => {
+    this.locale.locale();
+    const prompts = this.locale.list('chat.suggestedPrompts');
+    if (!prompts.length) {
+      return this.locale.t('home.hubChat');
+    }
+    return prompts[(this.promptIndex() + 1) % prompts.length];
+  });
+
+  readonly monogram = computed(() => {
+    const parts = this.displayProfile().name.split(/\s+/).filter(Boolean);
+    return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase() || 'AI';
+  });
 
   readonly competencies: Competency[] = [
     {
@@ -163,13 +198,27 @@ export class HomePage implements OnInit {
     }
   }
 
+  askFromHero(event: Event): void {
+    event.preventDefault();
+    const q = this.heroQuestion().trim() || this.heroPlaceholder();
+    void this.router.navigate(['/chat'], { queryParams: { q } });
+  }
+
   ngOnInit(): void {
+    if (!preferReducedMotion()) {
+      this.promptTimer = setInterval(() => {
+        const count = this.locale.list('chat.suggestedPrompts').length || 1;
+        this.promptIndex.update((index) => (index + 1) % count);
+      }, 4000);
+    }
     forkJoin({
       projects: this.projectsApi.list(5, 0, true),
+      catalog: this.projectsApi.list(1),
       profile: this.profileApi.get(),
     }).subscribe({
-      next: ({ projects, profile }) => {
+      next: ({ projects, catalog, profile }) => {
         this.projects.set(projects.items);
+        this.projectTotal.set(catalog.total);
         this.profile.set(profile);
         this.seo.setHome(projects.items, localizeProfile(profile, this.locale.locale()));
         this.loading.set(false);
@@ -180,6 +229,12 @@ export class HomePage implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  ngOnDestroy(): void {
+    if (this.promptTimer) {
+      clearInterval(this.promptTimer);
+    }
   }
 
   private bindPreviewVideos(): void {

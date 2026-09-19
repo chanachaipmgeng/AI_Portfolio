@@ -65,6 +65,16 @@
     font-family: theme('fontFamily.display');
     font-size: 1.35rem;
     margin: 0 0 0.75rem;
+
+    &.sda-grow::after {
+      content: '';
+      display: block;
+      width: 2.75rem;
+      height: 2px;
+      margin-top: 0.35rem;
+      background: var(--accent);
+      transform-origin: left center;
+    }
   }
 
   p {

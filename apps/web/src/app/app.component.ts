@@ -1,41 +1,54 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { DOCUMENT } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 
 import { AppLocale, LocaleService } from './core/locale.service';
+import { ContrastService } from './core/contrast.service';
 import { ThemeService } from './core/theme.service';
 import { TranslatePipe } from './core/translate.pipe';
+import { CommandPaletteComponent } from './shared/command-palette.component';
+import { focusableWithin, trapTab } from './shared/focus-trap';
 import { SHELL_ICONS } from './shared/icons';
-
-const CONTRAST_KEY = 'ai-portfolio-contrast';
+import { ToastHostComponent } from './shared/toast-host.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, ...SHELL_ICONS],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    TranslatePipe,
+    CommandPaletteComponent,
+    ToastHostComponent,
+    ...SHELL_ICONS,
+  ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
 export class AppComponent implements OnInit {
   readonly brand = 'AI Portfolio';
-  readonly highContrast = signal(false);
   readonly navOpen = signal(false);
+  readonly fabNearFooter = signal(false);
   readonly locale = inject(LocaleService);
   readonly theme = inject(ThemeService);
+  readonly contrast = inject(ContrastService);
+  readonly palette = viewChild(CommandPaletteComponent);
 
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
+  private footerObserver: IntersectionObserver | null = null;
 
   readonly showAskAi = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-      map(() => this.askAiVisible(this.router.url)),
-      startWith(this.askAiVisible(this.router.url)),
+      map(() => this.askAiVisible(this.currentPath())),
+      startWith(this.askAiVisible(this.currentPath())),
     ),
-    { initialValue: true },
+    { initialValue: false },
   );
 
   /** Hide public header/footer on the entire /admin surface (login + CMS). */
@@ -54,17 +67,16 @@ export class AppComponent implements OnInit {
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => this.closeNav());
+      .subscribe(() => {
+        this.closeNav();
+        queueMicrotask(() => this.observeFooter());
+      });
   }
 
   ngOnInit(): void {
     this.theme.init();
-    try {
-      const stored = localStorage.getItem(CONTRAST_KEY) === 'high';
-      this.applyContrast(stored);
-    } catch {
-      this.applyContrast(false);
-    }
+    this.contrast.init();
+    this.watchFab();
   }
 
   setLocale(next: AppLocale): void {
@@ -72,18 +84,41 @@ export class AppComponent implements OnInit {
   }
 
   toggleNav(): void {
-    this.navOpen.update((open) => !open);
+    const next = !this.navOpen();
+    this.navOpen.set(next);
+    this.syncDrawer(next, !next);
   }
 
-  closeNav(): void {
+  closeNav(restore = false): void {
+    if (!this.navOpen()) {
+      return;
+    }
     this.navOpen.set(false);
+    this.syncDrawer(false, restore);
+  }
+
+  onDrawerKey(event: KeyboardEvent): void {
+    if (!this.navOpen() || !this.isMobile()) {
+      return;
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.closeNav(true);
+      return;
+    }
+    const nav = event.currentTarget as HTMLElement;
+    trapTab(event, nav);
+  }
+
+  openPalette(): void {
+    this.palette()?.toggle();
   }
 
   onExploreToggle(event: Event): void {
     const details = event.target as HTMLDetailsElement | null;
-    if (details?.open) {
-      // Keep mobile drawer usable when explore opens.
+    if (details?.open && this.isMobile()) {
       this.navOpen.set(true);
+      this.syncDrawer(true, false);
     }
   }
 
@@ -91,28 +126,72 @@ export class AppComponent implements OnInit {
     this.theme.toggle();
   }
 
+  cycleTheme(): void {
+    this.theme.cycle();
+  }
+
   toggleContrast(): void {
-    this.applyContrast(!this.highContrast());
+    this.contrast.toggle();
   }
 
-  private applyContrast(on: boolean): void {
-    this.highContrast.set(on);
-    const root = this.document.documentElement;
-    if (on) {
-      root.dataset['contrast'] = 'high';
+  private askAiVisible(path: string): boolean {
+    return !path.startsWith('/chat') && !path.startsWith('/admin') && !path.startsWith('/graph');
+  }
+
+  /** Browser path wins on first paint, before the router URL catches up. */
+  private currentPath(): string {
+    const routed = (this.router.url || '/').split('?')[0]?.split('#')[0] || '/';
+    const located = this.document.location?.pathname || '/';
+    if ((routed === '/' || routed === '') && located !== '/') {
+      return located;
+    }
+    return routed || located;
+  }
+
+  private watchFab(): void {
+    this.footerObserver = new IntersectionObserver(
+      (entries) => {
+        this.fabNearFooter.set(entries.some((entry) => entry.isIntersecting));
+      },
+      { rootMargin: '0px 0px 40px 0px', threshold: 0 },
+    );
+    this.destroyRef.onDestroy(() => this.footerObserver?.disconnect());
+    queueMicrotask(() => this.observeFooter());
+  }
+
+  private isMobile(): boolean {
+    return typeof matchMedia === 'function' && matchMedia('(max-width: 719px)').matches;
+  }
+
+  private syncDrawer(open: boolean, restoreFocus: boolean): void {
+    const lock = open && this.isMobile();
+    this.document.body.style.overflow = lock ? 'hidden' : '';
+    if (lock) {
+      queueMicrotask(() => {
+        const nav = this.document.getElementById('primary-nav');
+        if (nav) {
+          focusableWithin(nav)[0]?.focus();
+        }
+      });
+      return;
+    }
+    if (restoreFocus) {
+      queueMicrotask(() => this.document.querySelector<HTMLElement>('.nav-toggle')?.focus());
+    }
+  }
+
+  private observeFooter(): void {
+    const observer = this.footerObserver;
+    if (!observer) {
+      return;
+    }
+    observer.disconnect();
+    const footer = this.document.querySelector('.site-footer');
+    if (footer) {
+      observer.observe(footer);
     } else {
-      delete root.dataset['contrast'];
+      this.fabNearFooter.set(false);
     }
-    try {
-      localStorage.setItem(CONTRAST_KEY, on ? 'high' : 'default');
-    } catch {
-      /* ignore */
-    }
-  }
-
-  private askAiVisible(url: string): boolean {
-    const path = url.split('?')[0] ?? url;
-    return !path.startsWith('/chat') && !path.startsWith('/admin');
   }
 
   private publicChromeVisible(url: string): boolean {
