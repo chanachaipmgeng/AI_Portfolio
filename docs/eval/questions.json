@@ -1,0 +1,18 @@
+[
+  {
+    "id": "skills-to-projects",
+    "locale": "en",
+    "question": "How does GraphRAG connect skills to projects in this portfolio?"
+  },
+  {
+    "id": "architecture-th",
+    "locale": "th",
+    "question": "สรุปสถาปัตยกรรมของพอร์ตนี้",
+    "expectThai": true
+  },
+  {
+    "id": "case-role",
+    "locale": "en",
+    "question": "What was the role on the portfolio platform case study?"
+  }
+]

@@ -59,6 +59,8 @@ def main() -> int:
     assert code1 == 200, f"CALL1 {code1} {body1[:300]}"
     assert has_event(body1, "status"), "missing early status"
     assert has_event(body1, "meta"), "missing meta"
+    meta = next(item for item in events(body1) if item.get("type") == "meta")
+    assert meta.get("promptVersion"), meta
     assert has_event(body1, "token") or has_event(body1, "done"), "missing token/done"
     assert has_event(body1, "done"), "missing done"
     assert has_event(body1, "suggestions"), "missing suggestions"

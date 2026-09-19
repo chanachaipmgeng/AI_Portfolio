@@ -10,7 +10,7 @@ from uuid import UUID
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -23,7 +23,8 @@ from app.core.settings import get_settings
 from app.persistence.postgres.database import get_db
 from app.persistence.postgres.models import ChatFeedback, User
 from app.services.embeddings.service import embed_text
-from app.services.rag.generator import stream_answer, suggestions_from_sources
+from app.services.rag.generator import rewrite_question, stream_answer, suggestions_from_sources
+from app.services.rag.prompts import PROMPT_VERSION
 from app.services.rag.hybrid import hybrid_retrieve
 from app.services.stt.gemini import gemini_stt_available, transcribe_gemini
 from app.services.stt.whisper import whisper_available, transcribe_whisper
@@ -225,6 +226,7 @@ async def chat_transcribe(
 async def submit_chat_feedback(
     body: ChatFeedbackRequest,
     request: Request,
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ) -> ChatFeedbackAck:
     row = ChatFeedback(
@@ -238,6 +240,11 @@ async def submit_chat_feedback(
     )
     db.add(row)
     await db.commit()
+    if body.rating == "down":
+        from app.services.rag.feedback_policy import try_acquire_apply_slot, debounced_apply
+
+        if await try_acquire_apply_slot():
+            background_tasks.add_task(debounced_apply)
     return ChatFeedbackAck(ok=True, id=str(row.id))
 
 
@@ -309,16 +316,20 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
 
     async def event_generator() -> AsyncIterator[str]:
         try:
+            retrieve_question = question
+            if not use_cache:
+                # Multi-turn history skips semantic cache. Rewrite is retrieval-only.
+                yield _sse({"type": "status", "stage": "retrieving"})
+                retrieve_question = await rewrite_question(question, history, body.locale)
+
             # Embed once per Ask; reuse for cache cosine + dense retrieve + store.
-            query_vec = await embed_text(question, task_type="RETRIEVAL_QUERY")
+            query_vec = await embed_text(retrieve_question, task_type="RETRIEVAL_QUERY")
             if use_cache:
                 yield _sse({"type": "status", "stage": "looking_cache"})
                 cached = await lookup_semantic_cache(
                     question, body.locale, query_vec=query_vec
                 )
             else:
-                # Multi-turn history skips semantic cache (answers are turn-specific).
-                yield _sse({"type": "status", "stage": "retrieving"})
                 cached = None
 
             if cached:
@@ -330,6 +341,7 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
                         "cached": True,
                         "score": cached.get("score"),
                         "sources": sources,
+                        "promptVersion": PROMPT_VERSION,
                     }
                 )
                 chunk = 28
@@ -347,7 +359,7 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
 
             if use_cache:
                 yield _sse({"type": "status", "stage": "retrieving"})
-            hits = await hybrid_retrieve(question, locale=body.locale, query_vec=query_vec)
+            hits = await hybrid_retrieve(retrieve_question, locale=body.locale, query_vec=query_vec)
             final_answer = ""
             final_sources: list = []
             async for event in stream_answer(question, hits, body.locale, history=history):

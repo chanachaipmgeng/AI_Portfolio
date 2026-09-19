@@ -21,7 +21,7 @@ All responses include **`X-Request-ID`** (generated if the client does not send 
 | `POST` | `/chat/stream` | GraphRAG answer as SSE (`locale`, optional `history`) |
 | `GET` | `/chat/stt` | Server STT availability (`gemini` \| `whisper` \| `none`) |
 | `POST` | `/chat/transcribe` | Multipart voice → text (Gemini preferred, Whisper fallback) |
-| `POST` | `/chat/feedback` | Thumbs (`up`/`down`); downs feed retrieval reweight after apply |
+| `POST` | `/chat/feedback` | Thumbs (`up`/`down`); a down schedules a debounced penalty refresh (Admin Apply stays immediate) |
 
 ### Work index (`GET /projects`, `GET /projects/facets`)
 
@@ -50,7 +50,7 @@ Request body:
 { "question": "How do you sync PostgreSQL to Neo4j?", "locale": "en", "history": [] }
 ```
 
-Optional `locale`: `en` (default) or `th` — steers Gemini `systemInstruction` + grounded fallback, and biases WRRF toward dense retrieval when `th`. Optional `history` (up to 6 prior `{role,text}` turns) enables multi-turn context; **semantic cache is skipped** when history is non-empty. Speak TTS uses matching BCP-47 tags. Voice prefers **Gemini STT** (`GOOGLE_API_KEY`) via `POST /chat/transcribe`, else **OpenAI Whisper** (`OPENAI_API_KEY`), else browser Web Speech. After a successful transcript the UI auto-asks GraphRAG (does not skip retrieval).
+Optional `locale`: `en` (default) or `th` — steers Gemini `systemInstruction` (versioned in `services/rag/prompts.py`, echoed as SSE `meta.promptVersion`) + grounded fallback, and biases WRRF toward dense retrieval when `th`. Optional `history` (up to 6 prior `{role,text}` turns) enables multi-turn context; **semantic cache is skipped** when history is non-empty, and the latest question is rewritten into a standalone retrieval query (Gemini, 1.5s timeout, otherwise the raw question). The answer still uses the original question plus history. `RAG_RERANK=1` listwise-reranks the top 8 fused hits (2s timeout, else WRRF order); default is off. Speak TTS uses matching BCP-47 tags. Voice prefers **Gemini STT** (`GOOGLE_API_KEY`) via `POST /chat/transcribe`, else **OpenAI Whisper** (`OPENAI_API_KEY`), else browser Web Speech. After a successful transcript the UI auto-asks GraphRAG (does not skip retrieval).
 
 Early SSE `status` events: `looking_cache` only when semantic cache is eligible (no `history`); otherwise the stream starts at `retrieving`. Query embedding uses `RETRIEVAL_QUERY` once and is reused for semantic cache + dense retrieve + cache store; dense/sparse/graph channels run in parallel. Successful project sync **and** Admin profile save invalidate the Redis semantic cache.
 
@@ -73,7 +73,7 @@ Event payload shapes (`data: {...}`):
 | `type` | Fields | Meaning |
 |---|---|---|
 | `status` | `stage` (`looking_cache` \| `retrieving`) | Early progress before first token |
-| `meta` | `cached`, `sources` (`id`, `label`, `kind`, `score`, `channel`, `snippet`, optional `slug` for Project) | Stream start / cache hit |
+| `meta` | `cached`, `promptVersion`, `sources` (`id`, `label`, `kind`, `score`, `channel`, `snippet`, optional `slug` for Project) | Stream start / cache hit |
 | `token` | `text` | Incremental answer chunk |
 | `done` | `answer`, `cached`, `sources` (same shape as meta) | Final answer |
 | `suggestions` | `items` (string[]) | Follow-up chips after `done`, including cache hits (fallback chips, no extra model call) |
@@ -135,7 +135,7 @@ Then: `Authorization: Bearer <access_token>`.
 | `DELETE` | `/admin/media/{mediaId}` | Delete file + row (409 if referenced) |
 | `GET`/`PUT` | `/admin/profile` | Public profile CMS payload |
 | `GET` | `/admin/chat-feedback` | Recent chat thumbs |
-| `POST` | `/admin/chat-feedback/apply` | Aggregate downs → Redis `feedback:penalties` (soft-reweight WRRF) |
+| `POST` | `/admin/chat-feedback/apply` | Immediate aggregate of downs → Redis `feedback:penalties` (soft-reweight WRRF). A public thumb-down also schedules the same refresh after a 4s debounce. |
 | `GET` | `/admin/chat-feedback/penalties` | Top penalized citation source ids |
 | `POST` | `/admin/sync/{projectId}/retry` | Re-enqueue sync (`202`) |
 | `GET` | `/admin/projects/{projectId}/sync-logs` | Sync audit rows |

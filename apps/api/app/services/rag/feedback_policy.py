@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections import Counter
 from datetime import UTC, datetime, timedelta
@@ -17,6 +18,9 @@ logger = logging.getLogger(__name__)
 
 PENALTY_KEY = "feedback:penalties"
 PENALTY_TTL_SECONDS = 60 * 60 * 24 * 45  # 45 days
+APPLY_PENDING_KEY = "feedback:apply:pending"
+APPLY_DEBOUNCE_SECONDS = 4
+APPLY_PENDING_TTL_SECONDS = 45
 LOOKBACK_DAYS = 30
 # Each down vote multiplies score by this factor (capped).
 DOWN_FACTOR = 0.82
@@ -84,6 +88,34 @@ async def apply_feedback_penalties(db: AsyncSession) -> dict[str, Any]:
         "penalizedSources": len(counts),
         "top": [{"id": sid, "downs": n} for sid, n in top],
     }
+
+
+async def try_acquire_apply_slot() -> bool:
+    """True when this thumb-down should start the debounced apply. Others coalesce."""
+    try:
+        redis = get_redis()
+        acquired = await redis.set(APPLY_PENDING_KEY, "1", nx=True, ex=APPLY_PENDING_TTL_SECONDS)
+    except Exception:  # noqa: BLE001
+        logger.exception("failed to acquire feedback apply slot")
+        return False
+    return bool(acquired)
+
+
+async def debounced_apply() -> None:
+    """Wait so a burst of downs is one Redis write. Admin Apply stays immediate."""
+    from app.persistence.postgres.database import SessionLocal
+
+    await asyncio.sleep(APPLY_DEBOUNCE_SECONDS)
+    try:
+        async with SessionLocal() as db:
+            await apply_feedback_penalties(db)
+    except Exception:  # noqa: BLE001
+        logger.exception("debounced feedback apply failed")
+    finally:
+        try:
+            await get_redis().delete(APPLY_PENDING_KEY)
+        except Exception:  # noqa: BLE001
+            logger.exception("failed to release feedback apply slot")
 
 
 async def load_penalty_factors() -> dict[str, float]:

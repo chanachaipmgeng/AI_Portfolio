@@ -15,7 +15,7 @@ Current system docs for **AI_Portfolio** (Phases 1–8 + polish, including UX Wa
 | [qa-punch-list.md](./qa-punch-list.md) | QA | Latest Compose rebuild findings / open adjustments |
 | [test-report/index.html](./test-report/index.html) | QA | Browser screenshot tour (regenerate: `e2e` → `npm run test:report`) |
 | [roadmap.md](./roadmap.md) | Planning | Phase history (1–8) + polish waves |
-| [improvement-plan.md](./improvement-plan.md) | Planning | Sprints 0–2 done (docs, chat correctness, vision correctness); 3–5 queued; Sprint 6 voice persona planned |
+| [improvement-plan.md](./improvement-plan.md) | Planning | Sprints 0–3 done; 4–5 queued; Sprint 6 voice persona planned |
 | [blueprint-alignment.md](./blueprint-alignment.md) | Reviewers | Vision-doc vs shipped stack (keep / skip / polish) |
 | [../AGENTS.md](../AGENTS.md) | Agents | Repo map + conventions for Cursor |
 | [../contracts/openapi.yaml](../contracts/openapi.yaml) | Contract | OpenAPI 3.1 source of truth |

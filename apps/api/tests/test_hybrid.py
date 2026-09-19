@@ -44,3 +44,11 @@ def test_skill_and_person_ids_are_unchanged() -> None:
 def test_locale_weight_lists() -> None:
     assert WRRF_WEIGHTS_TH == [0.70, 0.10, 0.20]
     assert WRRF_WEIGHTS_EN == [0.45, 0.25, 0.30]
+
+
+def test_apply_rerank_order_keeps_unlisted_hits() -> None:
+    from app.services.rag.hybrid import apply_rerank_order
+
+    hits = [_hit("a", "A"), _hit("b", "B"), _hit("c", "C")]
+    ordered = apply_rerank_order(hits, ["c", "missing", "a"])
+    assert [hit.id for hit in ordered] == ["c", "a", "b"]

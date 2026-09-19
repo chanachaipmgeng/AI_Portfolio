@@ -20,6 +20,7 @@ Individual scripts:
 | `scripts/verify_graph.py` | Graph workspace contract |
 | `scripts/verify_vector_index.py` | Neo4j `project_embedding` / `skill_embedding` present, expected dim (768 if Google key else 64), state ONLINE/POPULATING |
 | `scripts/verify_chat.py` | SSE stream + cache + 429 |
+| `scripts/eval_chat.py` | Golden set in `docs/eval/questions.json` (retrieval, citation, Thai script). Not in `verify_all` — it spends the chat rate bucket |
 | `scripts/verify_admin_sync.py` | Admin login + sync status |
 | `scripts/verify_hardening.py` | Headers, cache, chat/auth limits |
 | `scripts/verify_redis_limit.py` | Redis limiter via edge URL |
@@ -30,7 +31,7 @@ Pass criteria: `verify_all.py` exits **0**.
 
 | Where | Command | Covers |
 |---|---|---|
-| `apps/api/tests` | `cd apps/api && python -m pytest` | WRRF fusion + canonical ids, semantic-cache entry scoring, suggestion parsing, rate-limit copy, face cosine |
+| `apps/api/tests` | `cd apps/api && python -m pytest` | WRRF fusion + canonical ids, rerank order, semantic-cache entry scoring, suggestion parsing, prompt registry, rate-limit copy, face cosine |
 | `apps/web/src/**/*.spec.ts` (Karma + Jasmine, ChromeHeadless) | `cd apps/web && npx ng test --watch=false --browsers=ChromeHeadless` | `yolo-core` letterbox / IoU / NMS / detect + pose parsers, `cameraErrorKey` |
 
 Karma stays the web runner (no Vitest migration — see “Explicitly out of v1”).

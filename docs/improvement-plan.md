@@ -1,6 +1,6 @@
 # Improvement plan — chat API and edge vision
 
-Sprint plan after UX Waves 1–3. **Sprint 0, Sprint 1, the Chat UX wave (Ask dock + voice), and Sprint 2 are done.** Sprints 3–5 are queued; Sprint 6 (voice persona) is planned for after them.
+Sprint plan after UX Waves 1–3. **Sprint 0, Sprint 1, the Chat UX wave (Ask dock + voice), Sprint 2, and Sprint 3 are done.** Sprints 4–5 are queued; Sprint 6 (voice persona) is planned for after them.
 
 Order alternates chat and vision: correctness first, then flexibility, then performance and observability. Sprint 6 is a visual/voice layer that only starts once the chat pipeline is measured (Sprint 5).
 
@@ -27,10 +27,10 @@ Do not add these unless the user asks: pgvector, Kafka/Debezium, model fine-tuni
 | P0 | Cache hit returns before `suggestions` | Closed in Sprint 1 — fallback chips after `done` |
 | P0 | 429 copy hard-codes “max 5” | Closed in Sprint 1 — `chat_rate_limit_detail` |
 | P0 | No unit tests for hybrid, cache, generator, rate limit | Closed in Sprint 1 — `apps/api/tests/` |
-| P1 | Prompts live inline; no version in SSE `meta` | `apps/api/app/services/rag/generator.py` |
-| P1 | No query rewrite when `history` is set; no rerank | retrieval ends at WRRF in `hybrid.py` |
-| P1 | Thumbs do not refresh penalties until Admin Apply | `feedback_policy.py` + admin apply route |
-| P1 | No golden-set eval | no `scripts/eval_chat.py` |
+| P1 | Prompts live inline; no version in SSE `meta` | Closed in Sprint 3 — `prompts.py` `PROMPT_VERSION=v1` on `meta` |
+| P1 | No query rewrite when `history` is set; no rerank | Closed in Sprint 3 — rewrite 1.5s (else raw); `RAG_RERANK=1` listwise top 8, 2s |
+| P1 | Thumbs do not refresh penalties until Admin Apply | Closed in Sprint 3 — debounced apply (4s); Admin Apply stays immediate |
+| P1 | No golden-set eval | Closed in Sprint 3 — `docs/eval/questions.json` + `scripts/eval_chat.py` |
 | P2 | Cache stampede and O(n) cosine scan | `core/semantic_cache.py` |
 | P2 | Sparse channel is `CONTAINS` over labels | `hybrid.py` sparse retrieve |
 | P2 | New `httpx` client per Gemini/embed call | `generator.py`, embeddings service |
@@ -121,17 +121,23 @@ Admin face login stays descriptor-only cosine vs `users.face_embedding`. No live
 
 ## Sprint 3 — Chat quality and flexibility
 
+**Status:** Done.
+
 **Goal:** prompts are versioned; optional rewrite and rerank; feedback can refresh itself; a golden set exists.
 
 | Item | Target |
 |---|---|
-| Prompt registry + `PROMPT_VERSION` on SSE `meta` | new `services/rag/prompts.py`; OpenAPI + `docs/api.md` |
-| Query rewrite when `history` is non-empty (Gemini, 1.5s timeout, else raw question) | `chat.py` / generator |
-| Listwise rerank of top 8, off unless `RAG_RERANK=1`, 2s timeout | `hybrid.py` |
-| Debounced `BackgroundTasks` apply after a thumb-down; keep Admin Apply | `chat.py` feedback |
-| Golden set | `docs/eval/questions.json` + `scripts/eval_chat.py` (retrieval hit, citation label present, Thai script when `locale=th`) |
+| Prompt registry + `PROMPT_VERSION` on SSE `meta` | Done — `services/rag/prompts.py` (`v1`); OpenAPI + `docs/api.md` |
+| Query rewrite when `history` is non-empty (Gemini, 1.5s timeout, else raw question) | Done — `rewrite_question`; retrieval only, answer still sees the original turn |
+| Listwise rerank of top 8, off unless `RAG_RERANK=1`, 2s timeout | Done — `rerank_hits` / `apply_rerank_order` |
+| Debounced `BackgroundTasks` apply after a thumb-down; keep Admin Apply | Done — `try_acquire_apply_slot` + `debounced_apply` (4s); admin route unchanged |
+| Golden set | Done — `docs/eval/questions.json` + `scripts/eval_chat.py` |
 
-**Exit:** eval baseline numbers written back into this file; `meta.promptVersion` in OpenAPI.
+**Eval baseline** (Compose `localhost:18080`, 2026-09-19, `RAG_RERANK` off): retrieval **3/3**, citation **3/3**, Thai script **1/1**.
+
+**Exit:** baseline written above; `meta.promptVersion` in OpenAPI.
+
+**Verify:** `docker compose exec -T api python -m pytest`; `python scripts/verify_chat.py`; `python scripts/eval_chat.py` (not in `verify_all`).
 
 ## Sprint 4 — Vision flexibility and performance
 

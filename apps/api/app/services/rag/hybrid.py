@@ -10,6 +10,7 @@ from app.persistence.neo4j.indexes import PROJECT_VECTOR_INDEX, SKILL_VECTOR_IND
 from app.services.embeddings.service import cosine_similarity, embed_text
 from app.services.rag.feedback_policy import canonical_source_id
 from app.services.rag.grounding_text import project_text_from_neo4j_props
+from app.services.rag.prompts import RERANK_TIMEOUT_S, RERANK_TOP_K, parse_rerank_ids, rerank_user_prompt
 
 WRRF_WEIGHTS_EN = [0.45, 0.25, 0.30]
 WRRF_WEIGHTS_TH = [0.70, 0.10, 0.20]
@@ -436,9 +437,60 @@ async def hybrid_retrieve(
         adjusted.sort(key=lambda h: h.score, reverse=True)
         fused = adjusted
 
+    head = fused[:RERANK_TOP_K]
+    tail = fused[RERANK_TOP_K:]
+    fused = await rerank_hits(question, head) + tail
+
     # Keep Person bio in context so career questions stay grounded.
     if person is not None:
         others = [h for h in fused if h.kind != "Person" and h.id != person.id]
         fused = [person, *others]
 
     return fused[:limit]
+
+
+def apply_rerank_order(hits: list[RetrievalHit], ordered_ids: list[str]) -> list[RetrievalHit]:
+    """Listwise order. Unknown ids are ignored; anything the model skipped stays in WRRF order."""
+    by_id = {hit.id: hit for hit in hits}
+    seen: set[str] = set()
+    ordered: list[RetrievalHit] = []
+    for sid in ordered_ids:
+        hit = by_id.get(sid)
+        if hit is None or sid in seen:
+            continue
+        ordered.append(hit)
+        seen.add(sid)
+    for hit in hits:
+        if hit.id not in seen:
+            ordered.append(hit)
+    return ordered
+
+
+async def rerank_hits(question: str, hits: list[RetrievalHit]) -> list[RetrievalHit]:
+    """Gemini listwise rerank. No-op unless RAG_RERANK=1; WRRF order on timeout."""
+    from app.core.settings import get_settings
+    from app.services.gemini_models import gemini_complete
+
+    if len(hits) < 2:
+        return hits
+    settings = get_settings()
+    if not settings.rag_rerank or not settings.google_api_key:
+        return hits
+    prompt = rerank_user_prompt(
+        question,
+        [(hit.id, f"{hit.kind}: {hit.label}", hit.text) for hit in hits[:RERANK_TOP_K]],
+    )
+    try:
+        raw = await asyncio.wait_for(
+            gemini_complete(prompt, max_output_tokens=200, temperature=0.0),
+            timeout=RERANK_TIMEOUT_S,
+        )
+    except TimeoutError:
+        logger.info("rerank timed out; keeping WRRF order")
+        return hits
+    ordered_ids = parse_rerank_ids(raw)
+    if not ordered_ids:
+        logger.info("rerank returned no ids; keeping WRRF order")
+        return hits
+    logger.info("rerank applied ids=%s", len(ordered_ids))
+    return apply_rerank_order(hits, ordered_ids)

@@ -22,3 +22,50 @@ def gemini_model_cascade(primary: str | None = None) -> list[str]:
         if name and name not in ordered:
             ordered.append(name)
     return ordered
+
+
+async def gemini_complete(
+    prompt: str,
+    *,
+    max_output_tokens: int = 256,
+    temperature: float = 0.0,
+) -> str | None:
+    """One non-streaming Gemini call. None when unkeyed or every model fails."""
+    import httpx
+
+    settings = get_settings()
+    if not settings.google_api_key:
+        return None
+    body = {
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": temperature, "maxOutputTokens": max_output_tokens},
+    }
+    async with httpx.AsyncClient(timeout=8.0) as client:
+        for candidate in gemini_model_cascade(settings.gemini_model):
+            url = (
+                f"https://generativelanguage.googleapis.com/v1beta/models/{candidate}"
+                f":generateContent"
+            )
+            try:
+                response = await client.post(
+                    url,
+                    json=body,
+                    headers={"x-goog-api-key": settings.google_api_key},
+                )
+            except httpx.HTTPError:
+                continue
+            if response.status_code >= 400:
+                continue
+            try:
+                data = response.json()
+            except ValueError:
+                continue
+            text = ""
+            for cand in data.get("candidates", []):
+                for part in cand.get("content", {}).get("parts", []):
+                    if part.get("text"):
+                        text += part["text"]
+            cleaned = text.strip()
+            if cleaned:
+                return cleaned
+    return None

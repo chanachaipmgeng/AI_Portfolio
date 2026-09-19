@@ -169,7 +169,12 @@ paths:
         (Redis fixed window + Nginx). Semantic cache hit (cosine >= 0.92 and matching
         `locale`) may short-circuit generation. The stream may emit early `status` events
         (`looking_cache`, `retrieving`) before `meta` / `token` / `done`, then optional
-        `suggestions`. Failures emit `error` with a generic `detail` and `requestId`.
+        `suggestions`. `meta` includes `promptVersion` (prompt registry). When `history` is
+        non-empty, cache is skipped and the question is rewritten for retrieval only
+        (Gemini, 1.5s timeout, else the raw question). Listwise rerank of the top 8 hits
+        runs only when `RAG_RERANK=1` (2s timeout, else WRRF order). A thumb-down schedules
+        a debounced penalty refresh; Admin Apply stays immediate. Failures emit `error`
+        with a generic `detail` and `requestId`.
       parameters: []
       requestBody:
         required: true
@@ -195,7 +200,7 @@ paths:
                 type: string
                 description: |
                   SSE events: `status` (`looking_cache` | `retrieving`),
-                  `meta` (`sources`; Project sources may include `slug`; `cached`),
+                  `meta` (`sources`; Project sources may include `slug`; `cached`; `promptVersion`),
                   `token` (`text`), `done` (`answer`, `cached`, `sources`),
                   `suggestions` (`items`, after `done`, including cache hits),
                   and `error` (`detail` generic only, optional `requestId`).

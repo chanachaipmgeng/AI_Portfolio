@@ -11,7 +11,7 @@ alwaysApply: false
 - Data shape changes → `docs/data-model.md`; schema patch workflow → `docs/runbook.md` § Schema changes; ADRs → `docs/architecture.md` (incl. ADR-004 admin shell).
 - Layout/chrome-only waves: update `docs/frontend.md` + testing checklist; no OpenAPI change required. Keep `.cursor/rules/angular-web.mdc` / `AGENTS.md` aligned.
 - Chat SSE types must stay aligned: `status` / `meta` / `token` / `done` / `suggestions` / `error` — plus STT enums (`gemini`|`whisper`|`none`) and separate chat vs STT rate limits in api.md / security.md. STT default is **10/min/IP** (fixed window), not the chat bucket. Cache hits still emit `suggestions`.
-- `docs/improvement-plan.md` is the sprint backlog (0–2 done, 3–5 queued, 6 voice persona planned). When a sprint ships or is dropped, update that file’s status in the same change set. Sprint 6 stays planned until the user asks to start it.
+- `docs/improvement-plan.md` is the sprint backlog (0–3 done, 4–5 queued, 6 voice persona planned). When a sprint ships or is dropped, update that file’s status in the same change set. Sprint 6 stays planned until the user asks to start it.
 - Roadmap / blueprint-alignment / architecture ADRs: mark waves Done; do not reopen intentional skips without user ask.
 - Test claims in `docs/testing.md` must match real Playwright/scripts (`verify_all` includes `verify_schema` + `verify_contract`; smoke covers nav IA, the Ask dock, and admin without public chrome; `verify_chat.py` asserts status/meta/token/done/suggestions + 429; `verify_hardening.py` asserts `/ort/*.mjs` is JavaScript). Web unit tests are Karma (`ng test --browsers=ChromeHeadless`), not Vitest.
 - Nginx caching notes (hashed vs non-hashed SVG) live in `docs/runbook.md` § Caching & SSE.

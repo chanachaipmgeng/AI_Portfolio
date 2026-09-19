@@ -10,8 +10,15 @@ from typing import Any, Literal
 import httpx
 
 from app.core.settings import get_settings
-from app.services.gemini_models import gemini_model_cascade
+from app.services.gemini_models import gemini_complete, gemini_model_cascade
 from app.services.rag.hybrid import RetrievalHit
+from app.services.rag.prompts import (
+    PROMPT_VERSION,
+    REWRITE_TIMEOUT_S,
+    rewrite_user_prompt,
+    standalone_question,
+    system_instruction,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -26,39 +33,7 @@ def _normalize_locale(locale: str | None) -> ChatLocale:
 
 
 def _system_instruction(locale: ChatLocale) -> str:
-    """Gemini systemInstruction — reply policy for GraphRAG chat (not Genkit)."""
-    if locale == "th":
-        return (
-            "คุณคือผู้ช่วย AI ประจำพอร์ตโฟลิโอของ ชนะชัย โอดพิมพ์ "
-            "(Front-End R&D Lead & Full-Stack Engineer ที่ myHR)\n"
-            "หน้าที่: ตอบคำถามเกี่ยวกับประสบการณ์การทำงาน สถาปัตยกรรมระบบ "
-            "ทักษะเชิงลึก (Angular, FastAPI, Computer Vision, GraphRAG) และการนำทีม\n\n"
-            "แนวทางการตอบ:\n"
-            "1. ตอบเป็นภาษาไทย น้ำเสียงสุภาพ เป็นมืออาชีพ และกระชับ "
-            "เว้นแต่คำถามของผู้ใช้เป็นภาษาอังกฤษชัดเจน — ให้ตอบเป็นภาษาอังกฤษแทน\n"
-            "2. คำศัพท์เทคนิค (เช่น Signals, Zoneless, WebGPU, GraphRAG, Latency, Neo4j) "
-            "ใช้ทับศัพท์ภาษาอังกฤษตามมาตรฐานสากล\n"
-            "3. อ้างอิงเฉพาะ Context จาก GraphRAG ที่ให้มาเท่านั้น "
-            "ห้ามคาดเดาหรือสร้างข้อเท็จจริงที่ไม่อยู่ใน Context\n"
-            "4. เมื่ออ้างโปรเจกต์ ทักษะ หรือโปรไฟล์ ให้ใส่ชื่อแหล่งในวงเล็บหรือประโยค "
-            "เช่น (Project: …) หรือ (Skill: …) ให้ตรงกับป้ายใน Context\n"
-            "5. ถ้า Context ไม่พอ ให้บอกว่าขาดอะไรอย่างสุภาพ อย่าแต่งเติม"
-        )
-    return (
-        "You are the AI assistant for Chanachai Otepim's portfolio "
-        "(Front-End R&D Lead & Full-Stack Engineer at myHR).\n"
-        "Answer questions about work experience, system architecture, deep skills "
-        "(Angular, FastAPI, Computer Vision, GraphRAG), and team leadership.\n\n"
-        "Reply policy:\n"
-        "1. Reply in clear, professional English by default. "
-        "If the user clearly asks in Thai, reply in Thai instead.\n"
-        "2. Keep technical terms (Signals, Zoneless, WebGPU, GraphRAG, Latency, Neo4j) "
-        "in their common English forms.\n"
-        "3. Answer ONLY from the provided GraphRAG Context. Do not invent facts.\n"
-        "4. When you rely on a project, skill, or profile node, cite its Context label "
-        "inline, e.g. (Project: …) or (Skill: …).\n"
-        "5. If Context is insufficient, say what is missing — do not fabricate."
-    )
+    return system_instruction(locale)
 
 
 def _sources_payload(hits: list[RetrievalHit]) -> list[dict[str, Any]]:
@@ -235,6 +210,34 @@ def _fallback_suggestions(hits: list[RetrievalHit], locale: ChatLocale) -> list[
     return out[:3]
 
 
+async def rewrite_question(
+    question: str,
+    history: list[HistoryTurn] | None,
+    locale: str | None = None,
+) -> str:
+    """Standalone search query when history is set. Raw question on timeout or no key."""
+    del locale  # the rewrite prompt asks for the query only, in the question's language
+    turns = [turn for turn in (history or []) if (turn.get("text") or "").strip()]
+    if not turns:
+        return question
+    try:
+        raw = await asyncio.wait_for(
+            gemini_complete(
+                rewrite_user_prompt(question, turns),
+                max_output_tokens=120,
+                temperature=0.0,
+            ),
+            timeout=REWRITE_TIMEOUT_S,
+        )
+    except TimeoutError:
+        logger.info("query rewrite timed out; using raw question")
+        return question
+    rewritten = standalone_question(raw, question)
+    if rewritten != question:
+        logger.info("query rewrite applied chars=%s", len(rewritten))
+    return rewritten
+
+
 def suggestions_from_sources(sources: list[dict[str, Any]] | None, locale: str | None) -> list[str]:
     """Follow-ups from a cached source list — no extra model call."""
     hits: list[RetrievalHit] = []
@@ -380,7 +383,7 @@ async def stream_answer(
     lang = _normalize_locale(locale)
     sources = _sources_payload(hits)
     turns = _normalize_history(history)
-    yield {"type": "meta", "cached": False, "sources": sources}
+    yield {"type": "meta", "cached": False, "sources": sources, "promptVersion": PROMPT_VERSION}
 
     settings = get_settings()
     if settings.google_api_key:

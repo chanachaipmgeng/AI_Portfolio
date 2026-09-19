@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     face_login_rate_limit_per_minute: int = 10
     face_match_threshold: float = 0.55
     semantic_cache_similarity_threshold: float = 0.92
+    # Listwise rerank of the top fused hits. Off unless RAG_RERANK=1.
+    rag_rerank: bool = False
 
     google_api_key: str = ""
     gemini_model: str = "gemini-flash-latest"
