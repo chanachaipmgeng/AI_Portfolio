@@ -2,6 +2,17 @@ import { Directive, ElementRef, OnDestroy, OnInit, input } from '@angular/core';
 
 import { preferReducedMotion } from './motion';
 
+export type RevealVariant = 'up' | 'scale' | 'slide-left' | 'slide-right' | 'blur' | 'clip';
+
+const VARIANT_CLASS: Record<RevealVariant, string> = {
+  up: '',
+  scale: 'reveal--scale',
+  'slide-left': 'reveal--slide-left',
+  'slide-right': 'reveal--slide-right',
+  blur: 'reveal--blur',
+  clip: 'reveal--clip',
+};
+
 function coerceDelay(value: unknown): number {
   if (typeof value === 'number' && Number.isFinite(value)) {
     return value;
@@ -16,6 +27,7 @@ function coerceDelay(value: unknown): number {
 /**
  * IntersectionObserver reveal — adds `.reveal` then `.is-revealed` once in view.
  * Use `[appRevealDelay]="120"` (ms) for stagger.
+ * Use `[appRevealVariant]="'scale'"` for motion variety (default fade-up).
  * Fail-open: already-visible nodes and a 1.2s timeout still reveal (print/crawlers).
  */
 @Directive({
@@ -24,6 +36,7 @@ function coerceDelay(value: unknown): number {
 })
 export class RevealDirective implements OnInit, OnDestroy {
   readonly appRevealDelay = input(0, { transform: coerceDelay });
+  readonly appRevealVariant = input<RevealVariant>('up');
 
   private observer: IntersectionObserver | null = null;
   private fallbackTimer: ReturnType<typeof setTimeout> | null = null;
@@ -33,6 +46,10 @@ export class RevealDirective implements OnInit, OnDestroy {
   ngOnInit(): void {
     const node = this.el.nativeElement;
     node.classList.add('reveal');
+    const variantClass = VARIANT_CLASS[this.appRevealVariant()] ?? '';
+    if (variantClass) {
+      node.classList.add(variantClass);
+    }
     const delay = this.appRevealDelay();
     if (delay > 0) {
       node.style.setProperty('--reveal-delay', `${delay}ms`);

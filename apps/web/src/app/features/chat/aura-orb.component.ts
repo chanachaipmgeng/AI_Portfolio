@@ -66,9 +66,9 @@ const COLORS: Record<AuraState, [number, number, number]> = {
       height: 11rem;
       pointer-events: none;
     }
-    :host.compact { height: 4.75rem; }
+    :host.compact { height: 3.75rem; }
     canvas { width: min(100%, 16rem); height: 100%; display: block; }
-    :host.compact canvas { width: 4.75rem; }
+    :host.compact canvas { width: 3.75rem; }
     :host.static canvas { opacity: 0.85; }
   `,
 })

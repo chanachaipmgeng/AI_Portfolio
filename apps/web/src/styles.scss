@@ -131,6 +131,12 @@ a {
   color: inherit;
 }
 
+h1,
+h2,
+.brand-signal {
+  text-wrap: balance;
+}
+
 /* Lucide icons — size from font; decorative by default */
 svg[class*='lucide'],
 svg[lucideSun],
@@ -241,19 +247,69 @@ svg[lucideMoon],
   transform: translateY(16px);
   transition:
     opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    clip-path 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
 .reveal.is-revealed {
   opacity: 1;
   transform: translateY(0);
+  filter: none;
+  clip-path: none;
+}
+
+.reveal--scale {
+  transform: translateY(10px) scale(0.94);
+}
+
+.reveal--scale.is-revealed {
+  transform: translateY(0) scale(1);
+}
+
+.reveal--slide-left {
+  transform: translateX(-1.25rem);
+}
+
+.reveal--slide-left.is-revealed {
+  transform: translateX(0);
+}
+
+.reveal--slide-right {
+  transform: translateX(1.25rem);
+}
+
+.reveal--slide-right.is-revealed {
+  transform: translateX(0);
+}
+
+.reveal--blur {
+  filter: blur(8px);
+  transform: translateY(10px);
+}
+
+.reveal--blur.is-revealed {
+  filter: blur(0);
+  transform: translateY(0);
+}
+
+.reveal--clip {
+  clip-path: inset(0 100% 0 0);
+  transform: none;
+  opacity: 1;
+}
+
+.reveal--clip.is-revealed {
+  clip-path: inset(0 0 0 0);
 }
 
 @media print {
   .reveal {
     opacity: 1 !important;
     transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
   }
 }
 
@@ -484,6 +540,8 @@ html[data-theme='dark']:not([data-contrast='high']) .diagram-frame {
   .reveal {
     opacity: 1;
     transform: none;
+    filter: none;
+    clip-path: none;
   }
 
   .spotlight-host::after,

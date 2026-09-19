@@ -119,6 +119,14 @@ export const HOME_ICONS = [
   LucideSparkles,
   LucideUser,
   LucideSend,
+  LucideMail,
+  LucideFileText,
+  LucideAward,
+  LucideLayers,
+  LucideZap,
+  LucideExternalLink,
+  LucideBuilding2,
+  LucideGraduationCap,
 ] as const;
 
 export const CHAT_ICONS = [

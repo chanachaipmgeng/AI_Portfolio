@@ -427,11 +427,22 @@ h2 {
   gap: 0.32rem;
 
   li {
-    padding: 0.14rem 0.5rem;
-    border: 1px solid var(--line);
+    padding: 0.2rem 0.6rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
     border-radius: 999px;
     font-size: 0.72rem;
     color: var(--ink-muted);
+    background: var(--accent-soft);
+    transition:
+      background 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease;
+
+    &:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-brand);
+    }
   }
 }
 

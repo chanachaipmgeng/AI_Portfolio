@@ -80,10 +80,10 @@
   </a>
 </section>
 
-<nav class="home-hub" [attr.aria-label]="'home.hubAria' | translate:locale.locale()" appReveal>
+<nav class="home-hub" [attr.aria-label]="'home.hubAria' | translate:locale.locale()">
   <p class="home-hub__lede">{{ 'home.hubLede' | translate:locale.locale() }}</p>
   <ul class="home-hub__list">
-    <li>
+    <li appReveal [appRevealDelay]="0" appRevealVariant="scale">
       <a class="hub-tile" routerLink="/work" appSpotlight>
         <span class="hub-tile__icon" aria-hidden="true"><svg lucideFolderKanban [size]="18"></svg></span>
         <span class="hub-tile__title">{{ 'nav.work' | translate:locale.locale() }}</span>
@@ -92,7 +92,7 @@
         }}</span>
       </a>
     </li>
-    <li>
+    <li appReveal [appRevealDelay]="60" appRevealVariant="scale">
       <a class="hub-tile" routerLink="/profile" appSpotlight>
         @if (displayProfile().avatarUrl) {
           <img class="hub-tile__avatar" [ngSrc]="displayProfile().avatarUrl!" alt="" width="36" height="36" />
@@ -103,21 +103,21 @@
         <span class="hub-tile__meta" aria-hidden="true">{{ 'home.hubProfile' | translate:locale.locale() }}</span>
       </a>
     </li>
-    <li>
+    <li appReveal [appRevealDelay]="120" appRevealVariant="scale">
       <a class="hub-tile" routerLink="/chat" appSpotlight>
         <span class="hub-tile__icon" aria-hidden="true"><svg lucideSparkles [size]="18"></svg></span>
         <span class="hub-tile__title">{{ 'nav.chat' | translate:locale.locale() }}</span>
         <span class="hub-tile__meta" aria-hidden="true">{{ hubPrompt() }}</span>
       </a>
     </li>
-    <li>
+    <li appReveal [appRevealDelay]="180" appRevealVariant="scale">
       <a class="hub-tile" routerLink="/graph" appSpotlight>
         <span class="hub-tile__icon" aria-hidden="true"><svg lucideWaypoints [size]="18"></svg></span>
         <span class="hub-tile__title">{{ 'nav.graph' | translate:locale.locale() }}</span>
         <span class="hub-tile__meta" aria-hidden="true">{{ 'home.hubGraph' | translate:locale.locale() }}</span>
       </a>
     </li>
-    <li>
+    <li appReveal [appRevealDelay]="240" appRevealVariant="scale">
       <a class="hub-tile" routerLink="/vision" appSpotlight>
         <span class="hub-tile__icon" aria-hidden="true"><svg lucideCamera [size]="18"></svg></span>
         <span class="hub-tile__title">{{ 'nav.vision' | translate:locale.locale() }}</span>
@@ -271,7 +271,13 @@
 
       @for (project of projects(); track project.id; let i = $index) {
 
-        <article class="feature" [class.feature--flip]="i % 2 === 1" appReveal [appRevealDelay]="40">
+        <article
+          class="feature"
+          [class.feature--flip]="i % 2 === 1"
+          appReveal
+          [appRevealDelay]="40"
+          [appRevealVariant]="i % 2 === 1 ? 'slide-left' : 'slide-right'"
+        >
 
           <div class="feature__visual" aria-hidden="true" appSpotlight>
 
@@ -308,6 +314,8 @@
                   preload="metadata"
 
                 ></video>
+
+                <span class="feature__preview-badge" aria-hidden="true">Preview</span>
 
               }
 
@@ -461,9 +469,45 @@
 
   <ul class="leadership-points">
 
-    @for (key of leadershipKeys; track key) {
+    @for (key of leadershipKeys; track key; let i = $index) {
 
-      <li>{{ key | translate:locale.locale() }}</li>
+      <li class="leadership-card">
+
+        <span class="leadership-card__icon" aria-hidden="true">
+
+          @switch (leadershipIcons[i]) {
+
+            @case ('award') {
+
+              <svg lucideAward [size]="16"></svg>
+
+            }
+
+            @case ('user') {
+
+              <svg lucideUser [size]="16"></svg>
+
+            }
+
+            @case ('layers') {
+
+              <svg lucideLayers [size]="16"></svg>
+
+            }
+
+            @default {
+
+              <svg lucideZap [size]="16"></svg>
+
+            }
+
+          }
+
+        </span>
+
+        <span>{{ key | translate:locale.locale() }}</span>
+
+      </li>
 
     }
 
@@ -483,41 +527,65 @@
 
   </p>
 
-  <dl class="profile-teaser__stats">
+  <div class="profile-teaser__card">
+
+    @if (displayProfile().avatarUrl) {
+
+      <img
+        class="profile-teaser__avatar"
+        [ngSrc]="displayProfile().avatarUrl!"
+        alt=""
+        width="88"
+        height="88"
+      />
+
+    } @else {
+
+      <div class="profile-teaser__avatar profile-teaser__avatar--mono" aria-hidden="true">{{ monogram() }}</div>
+
+    }
 
     <div>
 
-      <dt>{{ 'home.profileCurrentRole' | translate:locale.locale() }}</dt>
+      <dl class="profile-teaser__stats">
 
-      <dd>{{ displayProfile().jobTitle }}</dd>
+        <div>
+
+          <dt>{{ 'home.profileCurrentRole' | translate:locale.locale() }}</dt>
+
+          <dd>{{ displayProfile().jobTitle }}</dd>
+
+        </div>
+
+        <div>
+
+          <dt>{{ 'home.profileCompany' | translate:locale.locale() }}</dt>
+
+          <dd>{{ displayProfile().company }}</dd>
+
+        </div>
+
+        <div>
+
+          <dt>{{ 'home.profileEducation' | translate:locale.locale() }}</dt>
+
+          <dd>{{ topEducation() }}</dd>
+
+        </div>
+
+      </dl>
+
+      <a class="text-link icon-inline" routerLink="/profile">
+
+        {{ 'home.openProfile' | translate:locale.locale() }}
+
+        <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
+
+      </a>
 
     </div>
 
-    <div>
-
-      <dt>{{ 'home.profileCompany' | translate:locale.locale() }}</dt>
-
-      <dd>{{ displayProfile().company }}</dd>
-
-    </div>
-
-    <div>
-
-      <dt>{{ 'home.profileEducation' | translate:locale.locale() }}</dt>
-
-      <dd>{{ topEducation() }}</dd>
-
-    </div>
-
-  </dl>
-
-  <a class="text-link icon-inline" routerLink="/profile">
-
-    {{ 'home.openProfile' | translate:locale.locale() }}
-
-    <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
-
-  </a>
+  </div>
 
 </section>
 
@@ -527,7 +595,13 @@
 
   <div class="ask-ai__panel">
 
-    <h2 id="ask-ai-heading">{{ 'home.askAiHeading' | translate:locale.locale() }}</h2>
+    <h2 id="ask-ai-heading">
+
+      <svg class="ask-ai__sparkle" lucideSparkles [size]="22" aria-hidden="true"></svg>
+
+      {{ 'home.askAiHeading' | translate:locale.locale() }}
+
+    </h2>
 
     <p>{{ 'home.askAiBody' | translate:locale.locale() }}</p>
 
@@ -549,19 +623,13 @@
 
     <li>
 
-      <a [href]="'mailto:' + displayProfile().email">{{ displayProfile().email }}</a>
+      <a [href]="'mailto:' + displayProfile().email">
 
-    </li>
+        <span class="contact-links__icon" aria-hidden="true"><svg lucideMail [size]="18"></svg></span>
 
-    <li><a href="/resume.html">{{ 'home.resumePrint' | translate:locale.locale() }}</a></li>
+        <span class="contact-links__label">{{ 'common.email' | translate:locale.locale() }}</span>
 
-    <li>
-
-      <a class="icon-inline" [href]="displayProfile().linkedIn" rel="noopener noreferrer" target="_blank">
-
-        {{ 'common.linkedin' | translate:locale.locale() }}
-
-        <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
+        <span class="contact-links__value">{{ displayProfile().email }}</span>
 
       </a>
 
@@ -569,11 +637,13 @@
 
     <li>
 
-      <a class="icon-inline" [href]="displayProfile().github" rel="noopener noreferrer" target="_blank">
+      <a href="/resume.html">
 
-        {{ 'home.githubPortfolio' | translate:locale.locale() }}
+        <span class="contact-links__icon" aria-hidden="true"><svg lucideFileText [size]="18"></svg></span>
 
-        <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
+        <span class="contact-links__label">{{ 'common.resume' | translate:locale.locale() }}</span>
+
+        <span class="contact-links__value">{{ 'home.resumePrint' | translate:locale.locale() }}</span>
 
       </a>
 
@@ -581,7 +651,39 @@
 
     <li>
 
-      <a routerLink="/chat">{{ 'home.askGraphRag' | translate:locale.locale() }}</a>
+      <a [href]="displayProfile().linkedIn" rel="noopener noreferrer" target="_blank">
+
+        <span class="contact-links__icon" aria-hidden="true"><svg lucideExternalLink [size]="18"></svg></span>
+
+        <span class="contact-links__value">{{ 'common.linkedin' | translate:locale.locale() }}</span>
+
+      </a>
+
+    </li>
+
+    <li>
+
+      <a [href]="displayProfile().github" rel="noopener noreferrer" target="_blank">
+
+        <span class="contact-links__icon" aria-hidden="true"><svg lucideExternalLink [size]="18"></svg></span>
+
+        <span class="contact-links__value">{{ 'home.githubPortfolio' | translate:locale.locale() }}</span>
+
+      </a>
+
+    </li>
+
+    <li>
+
+      <a routerLink="/chat">
+
+        <span class="contact-links__icon" aria-hidden="true"><svg lucideSparkles [size]="18"></svg></span>
+
+        <span class="contact-links__label">{{ 'common.askAi' | translate:locale.locale() }}</span>
+
+        <span class="contact-links__value">{{ 'home.askGraphRag' | translate:locale.locale() }}</span>
+
+      </a>
 
     </li>
 

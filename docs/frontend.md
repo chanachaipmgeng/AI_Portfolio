@@ -29,8 +29,9 @@ Lazy-loaded feature chunks keep the initial bundle small (~486 KB raw / **~100 K
 ### Icons + signature motion
 
 - Icons: **`@lucide/angular`** (standalone / signal / zoneless). Import per-icon components from `shared/icons.ts` surface sets (`SHELL_ICONS`, `HOME_ICONS`, `CHAT_ICONS`, …). Template: `<svg lucideMic [size]="16" aria-hidden="true"></svg>` beside visible labels — never replace accessible names that Playwright asserts.
-- Motion primitives in `shared/`: `appReveal` (IntersectionObserver once), `appCountUp`, `appSpotlight`, `appMagnetic`, plus `app-constellation` canvas behind the home hero. All respect `prefers-reduced-motion` and high-contrast (`data-contrast="high"` disables constellation / spotlight / scroll-progress).
-- Global CSS in `styles.scss`: `.reveal` / `.is-revealed`, spotlight overlay, sticky-header scroll-progress (`@supports (animation-timeline: scroll())`), mic listening pulse. Scroll-driven `.sda-rise` / `.sda-grow` run only inside `@supports (animation-timeline: view())` and `prefers-reduced-motion: no-preference` (transform only — they do not fight `.reveal` opacity).
+- Motion primitives in `shared/`: `appReveal` (IntersectionObserver once; optional `[appRevealVariant]` = `up` | `scale` | `slide-left` | `slide-right` | `blur` | `clip` + `[appRevealDelay]` stagger), `appCountUp`, `appSpotlight`, `appMagnetic`, plus denser interactive `app-constellation` behind the home hero. All respect `prefers-reduced-motion` and high-contrast (`data-contrast="high"` disables constellation / spotlight / scroll-progress / brand gradient).
+- Global CSS in `styles.scss`: `.reveal` variants, spotlight overlay, sticky-header scroll-progress (`@supports (animation-timeline: scroll())`), mic listening pulse. Scroll-driven `.sda-rise` / `.sda-grow` and home hero parallax run only inside `@supports (animation-timeline: view())` and `prefers-reduced-motion: no-preference`. Header glass uses `backdrop-filter` on `.site-header::before` only (not the header itself) so the mobile nav drawer stays viewport-fixed.
+- Home polish: gradient brand signal, glass hub tiles, featured card lift + media clip-reveal, leadership icon cards, elevated profile teaser, Ask AI banner, contact icon cards; chat bubble enter / suggestion stagger / citation pulse.
 
 ### Public nav IA
 

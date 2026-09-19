@@ -160,6 +160,7 @@ export class HomePage implements OnInit, OnDestroy {
   ];
 
   readonly leadershipKeys = ['home.lead1', 'home.lead2', 'home.lead3', 'home.lead4'] as const;
+  readonly leadershipIcons = ['award', 'user', 'layers', 'zap'] as const;
 
   readonly heroDiagram = mediaUrl('/assets/architecture-overview.svg');
 

@@ -129,13 +129,13 @@ export class ConstellationComponent implements AfterViewInit, OnDestroy {
   }
 
   private seed(): void {
-    const count = this.width < 480 ? 14 : 22;
+    const count = this.width < 480 ? 28 : this.width < 900 ? 38 : 48;
     this.nodes = Array.from({ length: count }, () => ({
       x: Math.random(),
       y: Math.random(),
-      vx: (Math.random() - 0.5) * 0.00035,
-      vy: (Math.random() - 0.5) * 0.00035,
-      r: 1.2 + Math.random() * 1.8,
+      vx: (Math.random() - 0.5) * 0.00032,
+      vy: (Math.random() - 0.5) * 0.00032,
+      r: 1.1 + Math.random() * 2.1,
     }));
   }
 
@@ -187,14 +187,21 @@ export class ConstellationComponent implements AfterViewInit, OnDestroy {
         const dx = this.pointer.x - n.x;
         const dy = this.pointer.y - n.y;
         const dist = Math.hypot(dx, dy) || 1;
-        if (dist < 0.28) {
-          n.vx += (dx / dist) * 0.00004;
-          n.vy += (dy / dist) * 0.00004;
+        if (dist < 0.12) {
+          // Close: repel
+          n.vx -= (dx / dist) * 0.00009;
+          n.vy -= (dy / dist) * 0.00009;
+        } else if (dist < 0.32) {
+          // Mid: soft attract
+          n.vx += (dx / dist) * 0.000035;
+          n.vy += (dy / dist) * 0.000035;
         }
       }
+      n.vx *= 0.995;
+      n.vy *= 0.995;
     }
 
-    const linkDist = 0.22;
+    const linkDist = 0.2;
     for (let i = 0; i < this.nodes.length; i++) {
       for (let j = i + 1; j < this.nodes.length; j++) {
         const a = this.nodes[i]!;
@@ -205,9 +212,9 @@ export class ConstellationComponent implements AfterViewInit, OnDestroy {
         if (d > linkDist) {
           continue;
         }
-        const alpha = (1 - d / linkDist) * 0.35;
+        const alpha = (1 - d / linkDist) * 0.48;
         ctx.strokeStyle = withAlpha(accent, alpha);
-        ctx.lineWidth = 1;
+        ctx.lineWidth = 1 + (1 - d / linkDist) * 0.8;
         ctx.beginPath();
         ctx.moveTo(a.x * this.width, a.y * this.height);
         ctx.lineTo(b.x * this.width, b.y * this.height);
@@ -216,13 +223,23 @@ export class ConstellationComponent implements AfterViewInit, OnDestroy {
     }
 
     for (const n of this.nodes) {
-      ctx.fillStyle = withAlpha(brand, 0.45);
+      const px = n.x * this.width;
+      const py = n.y * this.height;
+      const glow = ctx.createRadialGradient(px, py, 0, px, py, n.r * 5);
+      glow.addColorStop(0, withAlpha(accent, 0.28));
+      glow.addColorStop(1, withAlpha(accent, 0));
+      ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(n.x * this.width, n.y * this.height, n.r, 0, Math.PI * 2);
+      ctx.arc(px, py, n.r * 5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = withAlpha(accent, 0.75);
+
+      ctx.fillStyle = withAlpha(brand, 0.5);
       ctx.beginPath();
-      ctx.arc(n.x * this.width, n.y * this.height, n.r * 0.45, 0, Math.PI * 2);
+      ctx.arc(px, py, n.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = withAlpha(accent, 0.85);
+      ctx.beginPath();
+      ctx.arc(px, py, n.r * 0.45, 0, Math.PI * 2);
       ctx.fill();
     }
   }
