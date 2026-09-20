@@ -249,13 +249,16 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.getByRole('navigation', { name: /Profile sections/i }).getByRole('link', { name: /About/i })).toBeVisible();
   });
 
-  test('theme button cycles resolved theme', async ({ page }) => {
+  test('appearance panel sets dark theme', async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem('ai-portfolio-theme', 'light');
+      localStorage.setItem('ai-portfolio-style', 'modern');
     });
     await page.goto('/');
-    const theme = page.getByRole('button', { name: /Color theme|ธีมสี/i });
-    await theme.click();
+    await page.getByRole('button', { name: /Appearance settings|ตั้งค่าหน้าตา|Look|หน้าตา/i }).click();
+    const panel = page.getByRole('dialog', { name: /Appearance|หน้าตา/i });
+    await expect(panel).toBeVisible();
+    await panel.getByRole('radio', { name: /^Dark$|^มืด$/i }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   });
 });
