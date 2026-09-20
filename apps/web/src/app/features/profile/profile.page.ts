@@ -22,15 +22,24 @@ interface SkillGroup {
   skills: SkillFacet[];
 }
 
+/** Display buckets for the competency matrix (maps DB categories → columns). */
+const MATRIX_BUCKETS: { key: string; sources: string[] }[] = [
+  { key: 'Frontend', sources: ['Frontend'] },
+  { key: 'Backend', sources: ['Backend'] },
+  { key: 'AI/Data', sources: ['AI', 'Data'] },
+  { key: 'DevOps', sources: ['DevOps', 'QA'] },
+  { key: 'Security', sources: ['Security'] },
+  { key: 'Leadership', sources: ['Leadership'] },
+];
+
 /** Preferred axis order so the radar stays stable across refreshes. */
 const RADAR_CATEGORY_ORDER = [
   'Frontend',
   'Backend',
-  'Data',
-  'AI',
+  'AI/Data',
   'DevOps',
-  'QA',
   'Security',
+  'Leadership',
   'Integrations',
 ] as const;
 
@@ -84,17 +93,42 @@ export class ProfilePage implements OnInit {
   );
 
   readonly skillGroups = computed<SkillGroup[]>(() => {
-    const groups = new Map<string, SkillFacet[]>();
+    const bySource = new Map<string, SkillFacet[]>();
     for (const skill of this.skills()) {
       const category = skill.category || 'Other';
-      const bucket = groups.get(category);
+      const bucket = bySource.get(category);
       if (bucket) {
         bucket.push(skill);
       } else {
-        groups.set(category, [skill]);
+        bySource.set(category, [skill]);
       }
     }
-    return [...groups.entries()].map(([category, skills]) => ({ category, skills }));
+
+    const groups: SkillGroup[] = [];
+    const consumed = new Set<string>();
+    for (const bucket of MATRIX_BUCKETS) {
+      const merged: SkillFacet[] = [];
+      for (const source of bucket.sources) {
+        const skills = bySource.get(source);
+        if (skills?.length) {
+          merged.push(...skills);
+          consumed.add(source);
+        }
+      }
+      if (merged.length) {
+        merged.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+        groups.push({ category: bucket.key, skills: merged });
+      }
+    }
+    // Leftover categories (e.g. Integrations) keep their own column.
+    for (const [category, skills] of bySource) {
+      if (consumed.has(category) || !skills.length) {
+        continue;
+      }
+      skills.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+      groups.push({ category, skills });
+    }
+    return groups;
   });
 
   readonly activeSection = signal('about-heading');

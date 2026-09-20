@@ -148,11 +148,11 @@
             }
           </div>
         }
-        <div class="skill-matrix">
+        <div class="skill-matrix" role="table" [attr.aria-label]="'profile.skillsHeading' | translate:locale.locale()">
           @for (group of skillGroups(); track group.category) {
-            <div class="skill-matrix__group">
-              <h3>{{ group.category }}</h3>
-              <ul class="tags">
+            <div class="skill-matrix__group" role="row">
+              <h3 role="rowheader">{{ group.category }}</h3>
+              <ul class="tags" role="cell">
                 @for (skill of group.skills; track skill.slug) {
                   <li>
                     <a [routerLink]="['/work']" [queryParams]="{ skill: skill.slug }">

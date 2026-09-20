@@ -18,16 +18,7 @@
     <p class="status status--error" role="alert">{{ error() }}</p>
   } @else {
     @if (project(); as current) {
-      <header class="case-hero" appReveal>
-        <app-project-gallery
-          [images]="current.gallery"
-          [fallbackUrl]="current.coverImageUrl"
-          [clickable]="true"
-          [previousLabel]="'work.galleryPrev' | translate:locale.locale()"
-          [nextLabel]="'work.galleryNext' | translate:locale.locale()"
-          [dotsLabel]="'work.galleryDots' | translate:locale.locale()"
-          (openImage)="openHero($event)"
-        />
+      <header class="case-hero" appReveal itemscope itemtype="https://schema.org/CreativeWork">
         <p class="case-hero__meta">
           @if (current.category) {
             <span class="badge">{{ current.category }}</span>
@@ -39,12 +30,38 @@
             <span>{{ current.client }}</span>
           }
         </p>
+        <h1 class="case-hero__title" itemprop="name">{{ current.title }}</h1>
         @if (current.businessImpact) {
           <p class="case-hero__impact icon-inline">
             <svg lucideTrendingUp [size]="15" aria-hidden="true"></svg>
-            <span><strong>{{ 'work.businessImpact' | translate:locale.locale() }}:</strong> {{ current.businessImpact }}</span>
+            <span>{{ current.businessImpact }}</span>
           </p>
         }
+        @if (current.quantifiedResults.length) {
+          <ul
+            class="case-metrics"
+            [attr.aria-label]="'sixBeat.resultsAria' | translate:locale.locale()"
+          >
+            @for (result of current.quantifiedResults.slice(0, 3); track result.label) {
+              <li class="case-metrics__card">
+                <data class="case-metrics__value" [value]="result.value" appCountUp>{{ result.value }}</data>
+                @if (result.unit) {
+                  <span class="case-metrics__unit">{{ result.unit }}</span>
+                }
+                <span class="case-metrics__label">{{ result.label }}</span>
+              </li>
+            }
+          </ul>
+        }
+        <app-project-gallery
+          [images]="current.gallery"
+          [fallbackUrl]="current.coverImageUrl"
+          [clickable]="true"
+          [previousLabel]="'work.galleryPrev' | translate:locale.locale()"
+          [nextLabel]="'work.galleryNext' | translate:locale.locale()"
+          [dotsLabel]="'work.galleryDots' | translate:locale.locale()"
+          (openImage)="openHero($event)"
+        />
         @if (current.skillNames.length) {
           <ul class="case-hero__skills" [attr.aria-label]="'common.tech' | translate:locale.locale()">
             @for (skill of current.skillNames.slice(0, 10); track skill) {
@@ -79,7 +96,6 @@
       <div class="case-layout">
         <div>
           <app-six-beat
-            [title]="current.title"
             [problemContext]="current.problemContext"
             [roleScope]="current.roleScope"
             [quantifiedResults]="current.quantifiedResults"

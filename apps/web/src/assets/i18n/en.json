@@ -154,7 +154,7 @@
     "statSkills": "Skills & tools",
     "aboutHeading": "About",
     "skillsHeading": "Skills & tools",
-    "skillsLede": "Grouped by discipline. Select one to see the projects where it was applied.",
+    "skillsLede": "Competency matrix by discipline (project coverage count). Select a skill to open matching case studies.",
     "radarHeading": "Coverage by discipline",
     "radarLede": "Relative project coverage from published case studies — not a self-rating.",
     "radarAria": "Radar chart of skill coverage by discipline",
@@ -302,6 +302,7 @@
     "viewList": "List",
     "density": "Density filter",
     "densityAll": "All",
+    "densityCore": "Core",
     "densityTop20": "Top 20",
     "densityTop10": "Top 10"
   },

@@ -14,7 +14,9 @@ description: Maintain the AI_Portfolio /graph ECharts 2D knowledge graph UI and 
 
 ## UX contracts
 
-- HUD: search, type filters, By type / By community, Labels, Spread / Lengthen edges, zoom, Fit, Reset.
+- HUD: search, type filters, **Graph ↔ List**, density **Core · All · Top 20 · Top 10**, By type / By community, Labels, Spread / Lengthen edges, zoom, Fit, Reset.
+- **Mobile (&lt;720px):** default `viewMode = 'graph'` + `densityLevel = 'core'` (Person + all Projects + high-degree Skills; Technology type chip **off** until enabled). Desktop keeps `density = all` with Technology on.
+- **Core density:** keeps Person/Project; Skills ≈ top ~45% by degree (min 8); if Technology is visible, only top ~6 by degree.
 - Inspector rail: key, selection (neighbors ≤8 + “+N”, Ask AI → `/chat?q=`), jump-to-project list.
 - **Mini-map** (`.graph__minimap`, hidden &lt;720px): dots from server `x`/`y`, viewport rect via `convertFromPixel`. Update on `graphRoam` and after render/zoom/fit. `scheduleOverlay` uses rAF plus a dirty flag so a second call in the same frame is not dropped. Click centers via `setOption({ series: [{ center }] })`.
 - **Pulse** (`.graph__pulse`): `convertToPixel` on the same path; static ring under reduced motion.
@@ -26,13 +28,14 @@ description: Maintain the AI_Portfolio /graph ECharts 2D knowledge graph UI and 
 - Click **Project** node (or rail project) with `slug` → `Router.navigate(['/work', slug])`. Other types only update inspector.
 - `prefers-reduced-motion`: skip auto force burst / layout animation.
 - Separate errors: `graph.loadError` (API) vs `graph.chartError` (chart bootstrap).
+- i18n: keep `graph.densityCore` in both `en.json` / `th.json`.
 
 ## When editing
 
 1. Keep OpenAPI `GraphNode.slug` + `docs/api.md` / `docs/frontend.md` / ADR-010 in sync.
 2. Update `graph.*` in **both** `en.json` and `th.json` (skill `add-i18n-string`).
 3. After web changes: `docker compose up -d --build web` (not bare restart).
-4. Manual check: `/graph` loads, labels readable, Lengthen edges settles, Project click opens case study.
+4. Manual check: `/graph` loads, labels readable, Lengthen edges settles, Project click opens case study; on a narrow viewport Core density + Graph/List still work.
 
 ## Do not
 

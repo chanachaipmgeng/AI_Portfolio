@@ -16,18 +16,23 @@ description: Add or update EN/TH UI strings for AI_Portfolio public pages. Use w
 5. Chat-facing copy used from TS: `this.locale.t('chat....')` so errors follow locale.
 6. Do **not** translate Admin CMS *project body* text or API-seeded Six-Beat fields (English SoT). Admin **chrome** (nav, buttons, status) **does** use i18n.
 7. Prefer professional portfolio tone — avoid demo / playground / simulated / interview-ready phrasing in public chrome.
+8. Thai tech wording preferences (keep consistent across keys):
+   - case study → **กรณีศึกษา** (not เคสสตั๊ด)
+   - vision pipeline → **Vision Pipeline** / ระบบประมวลผล Vision (not ท่อวิชัน)
+   - on-device → **ประมวลผลบนเบราว์เซอร์** (not บนอุปกรณ์ / มนอุปกรณ์)
+   - quality gate → **เกณฑ์วัดคุณภาพ** (not เกตคุณภาพ)
 
 ## Sections to keep in sync
 
 | Area | Key prefix examples |
 |---|---|
 | Shell | `nav.work`, `nav.profile`, `nav.chat`, `nav.graph`, `nav.more`, `nav.admin`, `shell.*` |
-| Home | `home.*` (featured + hub + profile teaser) |
+| Home | `home.*` (featured + hub + profile teaser; no liveDemo Graph/Vision cards) |
 | Work index | `work.*` (filtersToggle, showMoreSkills, activeFilters, gallery a11y, empty state) |
-| Profile | `profile.*` |
+| Profile | `profile.*` (competency matrix lede) |
 | SEO | `seo.workTitle`, `seo.profileTitle`, … |
 | Chat / Voice | `chat.micHint`, `chat.lookingCache`, `chat.stopStream`, … |
-| Admin / vision / graph runtime | `admin.viewSite`, `admin.loadFailed`, `vision.details`, `vision.*`, `graph.*` |
+| Admin / vision / graph runtime | `admin.viewSite`, `admin.loadFailed`, `vision.details`, `vision.*`, `graph.*` (incl. `graph.densityCore`) |
 
 ## Speech / Voice
 

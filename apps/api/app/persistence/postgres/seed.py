@@ -530,6 +530,10 @@ async def _ensure_skills(session: AsyncSession, specs: list[tuple[str, str, str]
             skill = Skill(name=name, slug=slug, category=category)
             session.add(skill)
             await session.flush()
+        else:
+            if skill.name != name or skill.category != category:
+                skill.name = name
+                skill.category = category
         by_slug[slug] = skill
     return by_slug
 
@@ -708,40 +712,50 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         [
             ("Angular", "angular", "Frontend"),
             ("TypeScript", "typescript", "Frontend"),
+            ("Angular Signals", "angular-signals", "Frontend"),
+            ("Zoneless", "zoneless", "Frontend"),
+            ("NgRx", "ngrx", "Frontend"),
+            ("Nx Monorepo", "nx", "Frontend"),
+            ("Esbuild", "esbuild", "Frontend"),
             ("Syncfusion", "syncfusion", "Frontend"),
+            ("ECharts", "echarts", "Frontend"),
+            ("Angular Material", "angular-material", "Frontend"),
+            ("RxJS", "rxjs", "Frontend"),
+            ("Tailwind CSS", "tailwind", "Frontend"),
+            ("ngx-translate", "ngx-translate", "Frontend"),
+            ("Ionic", "ionic", "Frontend"),
             ("FastAPI", "fastapi", "Backend"),
             ("Spring Boot", "spring-boot", "Backend"),
+            ("Java Enterprise", "java-enterprise", "Backend"),
+            ("JBoss", "jboss", "Backend"),
             ("PostgreSQL", "postgresql", "Data"),
             ("SQL Server", "sql-server", "Data"),
+            ("Oracle DB", "oracle-db", "Data"),
             ("Neo4j", "neo4j", "Data"),
+            ("Redis", "redis", "Data"),
+            ("Vector Embeddings (pgvector)", "pgvector", "Data"),
             ("GraphRAG", "graphrag", "AI"),
             ("YOLOv8", "yolov8", "AI"),
             ("InsightFace", "insightface", "AI"),
             ("Gemini", "gemini", "AI"),
-            ("Docker", "docker", "DevOps"),
-            ("Playwright", "playwright", "QA"),
-            ("Azure AD", "azure-ad", "Security"),
-            ("Payment Gateway", "payment-gateway", "Integrations"),
-            ("Redis", "redis", "Data"),
-            ("pgvector", "pgvector", "Data"),
             ("NVIDIA Triton", "triton", "AI"),
             ("face-api.js", "face-api-js", "AI"),
-            ("ECharts", "echarts", "Frontend"),
-            ("Angular Material", "angular-material", "Frontend"),
-            ("RxJS", "rxjs", "Frontend"),
-            ("Bitbucket Pipelines", "bitbucket", "DevOps"),
-            # mySkill-X (synto) HRD stack
-            ("Tailwind CSS", "tailwind", "Frontend"),
-            ("ngx-translate", "ngx-translate", "Frontend"),
-            ("Nx", "nx", "DevOps"),
+            ("Docker", "docker", "DevOps"),
             ("GitLab CI", "gitlab-ci", "DevOps"),
+            ("Bitbucket Pipelines", "bitbucket", "DevOps"),
             ("Sentry", "sentry", "DevOps"),
+            ("Playwright", "playwright", "QA"),
             ("Vitest", "vitest", "QA"),
             ("Storybook", "storybook", "QA"),
+            ("Azure AD SSO/OIDC", "azure-ad", "Security"),
+            ("RLS", "rls", "Security"),
+            ("JWT Token Exchange", "jwt-token-exchange", "Security"),
             ("JWT RBAC", "jwt-rbac", "Security"),
-            # ZeemePlus mobile ESS
-            ("Ionic", "ionic", "Frontend"),
+            ("Payment Gateway", "payment-gateway", "Integrations"),
             ("WebSocket", "websocket", "Integrations"),
+            ("Solution Architecture", "solution-architecture", "Leadership"),
+            ("Technical Mentorship", "technical-mentorship", "Leadership"),
+            ("Edge AI Hardware Evaluation", "edge-ai-hw", "Leadership"),
         ],
     )
 
@@ -779,10 +793,23 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "stays internal — the architecture narrative and diagrams carry the story."
         ),
         business_impact=(
-            "Handles HR workflows for 500+ concurrent enterprise users across multiple organizations, "
-            "reducing manual HR processing time by ~40% through automated dashboards and self-service modules."
+            "Core HR platform for large enterprises — Angular architecture scaled for tens of "
+            "thousands of employees, with SSO/RBAC-grade security and high-density operational dashboards."
         ),
-        skill_slugs=["angular", "typescript", "syncfusion", "azure-ad", "docker"],
+        skill_slugs=[
+            "angular",
+            "typescript",
+            "syncfusion",
+            "spring-boot",
+            "java-enterprise",
+            "jboss",
+            "oracle-db",
+            "azure-ad",
+            "rls",
+            "docker",
+            "solution-architecture",
+            "technical-mentorship",
+        ],
         skills=skills,
         cover_image_url="/assets/architecture-hr.svg",
         preview_video_url="/assets/previews/feature-loop.webm",
@@ -861,12 +888,15 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "recognition run entirely in the browser — no tenant media or GPU workers involved."
         ),
         business_impact=(
-            "Processes real-time multi-camera video feeds with 95%+ detection accuracy, "
-            "replacing manual security monitoring and cutting incident response time from minutes to seconds."
+            "Enterprise CCTV analytics platform that turns camera feeds into real-time alerts, "
+            "reducing the monitoring burden on security teams while keeping multi-camera coverage accurate."
         ),
         skill_slugs=[
             "angular",
             "typescript",
+            "angular-signals",
+            "zoneless",
+            "ngrx",
             "fastapi",
             "postgresql",
             "pgvector",
@@ -877,6 +907,8 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "triton",
             "echarts",
             "docker",
+            "edge-ai-hw",
+            "solution-architecture",
         ],
         skills=skills,
         cover_image_url="/assets/architecture-vision.svg",
@@ -981,12 +1013,15 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "a 768-d index. Agent rules/skills keep OpenAPI, verify scripts, and intake maps aligned."
         ),
         business_impact=(
-            "Powers an interactive AI portfolio that lets recruiters explore 45+ skills and 8+ projects "
-            "through natural language chat, reducing evaluation time and showcasing work at any depth."
+            "Personal knowledge architecture combining a graph database and AI embeddings "
+            "for high-precision skill and project retrieval through natural-language Ask."
         ),
         skill_slugs=[
             "angular",
             "typescript",
+            "angular-signals",
+            "zoneless",
+            "esbuild",
             "fastapi",
             "postgresql",
             "neo4j",
@@ -996,6 +1031,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "echarts",
             "docker",
             "playwright",
+            "solution-architecture",
         ],
         skills=skills,
         cover_image_url="/assets/architecture-overview.svg",
@@ -1075,10 +1111,18 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "standard Git workflows, and the same gates run on the public repository behind this site."
         ),
         business_impact=(
-            "Cut production-breaking releases by 80% through automated quality gates, "
-            "saving 10+ hours per sprint in manual regression testing across the engineering team."
+            "Team testing and CI/CD standards that catch regression bugs before production, "
+            "cutting breaking releases and reclaiming sprint time spent on manual checks."
         ),
-        skill_slugs=["playwright", "docker", "angular", "fastapi"],
+        skill_slugs=[
+            "playwright",
+            "docker",
+            "angular",
+            "fastapi",
+            "gitlab-ci",
+            "technical-mentorship",
+            "solution-architecture",
+        ],
         skills=skills,
         cover_image_url="/assets/architecture-cicd.svg",
         preview_video_url="/assets/previews/feature-loop.webm",
@@ -1157,8 +1201,8 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "multi-API backend - without exposing customer data, SAP credentials, or proprietary templates."
         ),
         business_impact=(
-            "Unifies 7 business modules under one Angular SPA, cutting onboarding time for new "
-            "business units by 60% and consolidating operations across departments into a single platform."
+            "Unifies workflows across seven departments (sales–install–service) on one system "
+            "that works with SAP data without duplicate entry across business units."
         ),
         skill_slugs=[
             "angular",
@@ -1167,6 +1211,9 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "rxjs",
             "echarts",
             "bitbucket",
+            "jwt-rbac",
+            "jwt-token-exchange",
+            "solution-architecture",
         ],
         skills=skills,
         cover_image_url="/assets/architecture-dgf.svg",
@@ -1244,8 +1291,8 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "environment-separated API/Web deploys — without exposing production secrets or customer data."
         ),
         business_impact=(
-            "Eliminates paper ticketing, enabling 1,000+ daily transactions with QR payment "
-            "and real-time seat management — reducing walk-in queue wait time by 70%."
+            "Seat-lifecycle ticketing designed to prevent double-selling 100%, "
+            "with QR payment integration and real-time inventory under cancel and timeout paths."
         ),
         skill_slugs=[
             "angular",
@@ -1333,8 +1380,8 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "exposing customer HR data."
         ),
         business_impact=(
-            "Streamlines employee skill development tracking across the organization with "
-            "automated competency mapping — 205 documented UI states covering the full HRD lifecycle."
+            "Unifies six core HRD lifecycle modules in one platform, eliminating scattered "
+            "competency and development data across the organization."
         ),
         skill_slugs=[
             "angular",
@@ -1344,6 +1391,9 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "tailwind",
             "ngx-translate",
             "nx",
+            "angular-signals",
+            "zoneless",
+            "esbuild",
             "gitlab-ci",
             "docker",
             "playwright",
@@ -1431,8 +1481,8 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "Syncfusion keys or per-company allowlists into public artifacts."
         ),
         business_impact=(
-            "Delivers mobile HR self-service to 10,000+ employees with biometric face-timestamp "
-            "attendance — replacing paper sign-in and saving ~15 admin hours per week per tenant."
+            "Mobile self-service gateway connecting face-timestamp attendance and 77+ HR "
+            "functions in one app, with multi-company switching across the corporate group."
         ),
         skill_slugs=[
             "angular",
@@ -1444,6 +1494,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "syncfusion",
             "azure-ad",
             "jwt-rbac",
+            "jwt-token-exchange",
             "websocket",
             "gitlab-ci",
         ],

@@ -29,15 +29,6 @@ export interface Competency {
   icon: 'layoutDashboard' | 'gitBranch' | 'scanEye' | 'network';
 }
 
-export interface LiveDemo {
-  titleKey: string;
-  blurbKey: string;
-  tags: string[];
-  link: string;
-  linkLabelKey: string;
-  visualHintKey: string;
-}
-
 @Component({
   selector: 'app-home-page',
   standalone: true,
@@ -137,25 +128,6 @@ export class HomePage implements OnInit, OnDestroy {
       link: '/work/testing-cicd-automation',
       linkLabelKey: 'home.compOpsLink',
       icon: 'network',
-    },
-  ];
-
-  readonly liveDemos: LiveDemo[] = [
-    {
-      titleKey: 'home.demoGraphTitle',
-      blurbKey: 'home.demoGraphBlurb',
-      tags: ['Neo4j', 'Leiden', 'ECharts'],
-      link: '/graph',
-      linkLabelKey: 'home.demoGraphLink',
-      visualHintKey: 'home.demoGraphHint',
-    },
-    {
-      titleKey: 'home.demoVisionTitle',
-      blurbKey: 'home.demoVisionBlurb',
-      tags: ['YOLOv8', 'WebGPU', 'WASM'],
-      link: '/vision',
-      linkLabelKey: 'home.demoVisionLink',
-      visualHintKey: 'home.demoVisionHint',
     },
   ];
 

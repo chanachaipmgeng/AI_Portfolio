@@ -37,8 +37,7 @@
 
     <div class="cta-row animate-rise-late">
       <a class="cta" routerLink="/work" appMagnetic>{{ 'home.viewProjects' | translate:locale.locale() }}</a>
-      <a class="cta cta--ghost" routerLink="/chat" appMagnetic>{{ 'home.askMyAi' | translate:locale.locale() }}</a>
-      <a class="cta cta--ghost" routerLink="/profile" appMagnetic>{{ 'home.viewProfile' | translate:locale.locale() }}</a>
+      <a class="cta" routerLink="/chat" appMagnetic>{{ 'home.askMyAi' | translate:locale.locale() }}</a>
     </div>
     <form class="hero-ask" (submit)="askFromHero($event)">
       <label class="sr-only" for="hero-ask">{{ 'home.askPlaceholder' | translate:locale.locale() }}</label>
@@ -81,7 +80,6 @@
 </section>
 
 <nav class="home-hub" [attr.aria-label]="'home.hubAria' | translate:locale.locale()">
-  <p class="home-hub__lede">{{ 'home.hubLede' | translate:locale.locale() }}</p>
   <ul class="home-hub__list">
     <li appReveal [appRevealDelay]="0" appRevealVariant="scale">
       <a class="hub-tile" routerLink="/work" appSpotlight>
@@ -388,78 +386,6 @@
 
       }
 
-
-
-      @for (demo of liveDemos; track demo.titleKey; let i = $index) {
-
-        <article
-
-          class="feature"
-
-          [class.feature--flip]="(projects().length + i) % 2 === 1"
-
-          appReveal
-
-          [appRevealDelay]="60"
-
-        >
-
-          <div class="feature__visual feature__visual--demo" aria-hidden="true" appSpotlight>
-
-            <p class="feature__kicker">{{ 'home.liveDemo' | translate:locale.locale() }}</p>
-
-            <p class="feature__visual-title icon-inline">
-
-              @if (demo.link === '/graph') {
-
-                <svg lucideWaypoints [size]="22" aria-hidden="true"></svg>
-
-              } @else {
-
-                <svg lucideCamera [size]="22" aria-hidden="true"></svg>
-
-              }
-
-              {{ demo.visualHintKey | translate:locale.locale() }}
-
-            </p>
-
-          </div>
-
-          <div class="feature__body">
-
-            <h3>
-
-              <a [routerLink]="demo.link">{{ demo.titleKey | translate:locale.locale() }}</a>
-
-            </h3>
-
-            <p>{{ demo.blurbKey | translate:locale.locale() }}</p>
-
-            <ul class="tags" [attr.aria-label]="'common.tech' | translate:locale.locale()">
-
-              @for (tag of demo.tags; track tag) {
-
-                <li>{{ tag }}</li>
-
-              }
-
-            </ul>
-
-            <a class="text-link icon-inline" [routerLink]="demo.link">
-
-              {{ demo.linkLabelKey | translate:locale.locale() }}
-
-              <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
-
-            </a>
-
-          </div>
-
-        </article>
-
-      }
-
     </div>
 
   }
@@ -599,23 +525,16 @@
 
 
 <section id="ask-ai" class="section ask-ai" aria-labelledby="ask-ai-heading" appReveal>
-
-  <div class="ask-ai__panel">
-
-    <h2 id="ask-ai-heading">
-
-      <svg class="ask-ai__sparkle" lucideSparkles [size]="22" aria-hidden="true"></svg>
-
-      {{ 'home.askAiHeading' | translate:locale.locale() }}
-
-    </h2>
-
-    <p>{{ 'home.askAiBody' | translate:locale.locale() }}</p>
-
+  <div class="ask-ai__panel ask-ai__panel--compact">
+    <div class="ask-ai__copy">
+      <h2 id="ask-ai-heading">
+        <svg class="ask-ai__sparkle" lucideSparkles [size]="20" aria-hidden="true"></svg>
+        {{ 'home.askAiHeading' | translate:locale.locale() }}
+      </h2>
+      <p>{{ 'home.askAiBody' | translate:locale.locale() }}</p>
+    </div>
     <a class="cta" routerLink="/chat" appMagnetic>{{ 'home.openChat' | translate:locale.locale() }}</a>
-
   </div>
-
 </section>
 
 

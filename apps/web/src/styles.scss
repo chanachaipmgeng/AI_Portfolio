@@ -48,7 +48,7 @@ html[data-theme='dark'] {
   --accent-soft: rgba(91, 140, 255, 0.18);
   --surface: #030a24;
   --panel: #0a1a4a;
-  --ink-muted: #9db3e6;
+  --ink-muted: #b8c8f0;
   --on-brand: #030a24;
   --line: color-mix(in srgb, #a8d8ff 16%, transparent);
   --shadow-soft: 0 22px 48px rgba(2, 6, 24, 0.5);
@@ -359,14 +359,24 @@ svg[lucideMoon],
   width: 100%;
   height: auto;
   object-fit: contain;
-  background: var(--panel);
+  background: color-mix(in srgb, var(--bg-1) 70%, #f8fafc);
   padding: 0.65rem;
   border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--brand) 8%, transparent);
   box-sizing: border-box;
 }
 
 html[data-theme='dark']:not([data-contrast='high']) .diagram-frame {
   filter: invert(0.92) hue-rotate(180deg);
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgba(2, 6, 24, 0.45);
+}
+
+html[data-contrast='high'] .diagram-frame {
+  background: var(--panel);
+  box-shadow: none;
+  border-radius: 0;
 }
 
 /* Spotlight host */

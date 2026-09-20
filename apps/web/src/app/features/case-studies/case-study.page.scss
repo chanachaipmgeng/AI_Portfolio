@@ -18,6 +18,14 @@
   margin-bottom: var(--space-lg);
 }
 
+.case-hero__title {
+  margin: 0;
+  font-family: theme('fontFamily.display');
+  font-size: clamp(2.1rem, 5vw, 3.2rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
 .case-hero__meta {
   display: flex;
   flex-wrap: wrap;
@@ -36,7 +44,7 @@
   background: color-mix(in srgb, var(--accent) 8%, var(--surface));
   border-left: 3px solid var(--accent);
   border-radius: 0 4px 4px 0;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   line-height: 1.55;
   color: var(--brand);
 
@@ -45,11 +53,50 @@
     margin-top: 0.2rem;
     color: var(--accent);
   }
+}
 
-  strong {
-    color: var(--accent);
-    font-weight: 650;
-  }
+.case-metrics {
+  list-style: none;
+  margin: 0.35rem 0 var(--space-sm);
+  padding: 0;
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+}
+
+.case-metrics__card {
+  padding: 0.85rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--brand) 12%, transparent);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--brand) 8%, transparent);
+}
+
+.case-metrics__value {
+  display: block;
+  font-family: theme('fontFamily.display');
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--brand);
+  line-height: 1.1;
+}
+
+.case-metrics__unit,
+.case-metrics__label {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.case-metrics__unit {
+  margin-top: 0.15rem;
+  font-weight: 600;
+}
+
+.case-metrics__label {
+  margin-top: 0.25rem;
 }
 
 .badge {

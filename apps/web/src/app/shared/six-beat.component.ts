@@ -3,7 +3,6 @@ import {
   Component,
   ElementRef,
   OnDestroy,
-  computed,
   inject,
   input,
   output,
@@ -37,7 +36,6 @@ export class SixBeatComponent implements AfterViewInit, OnDestroy {
   private readonly host = inject(ElementRef<HTMLElement>);
   /** Heading id of the beat currently in view (`beat-problem`, …). */
   readonly activeBeat = output<string>();
-  readonly title = input.required<string>();
   readonly problemContext = input.required<string>();
   readonly roleScope = input.required<string>();
   readonly quantifiedResults = input.required<QuantifiedResult[]>();
@@ -45,7 +43,6 @@ export class SixBeatComponent implements AfterViewInit, OnDestroy {
   readonly lessonsLearned = input.required<string>();
   readonly evidence = input<EvidenceItem[]>([]);
 
-  readonly primaryResults = computed(() => this.quantifiedResults().slice(0, 3));
   readonly lightbox = signal<EvidenceItem | null>(null);
   private beatObserver: IntersectionObserver | null = null;
 

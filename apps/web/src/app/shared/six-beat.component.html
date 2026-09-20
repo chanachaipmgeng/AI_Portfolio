@@ -1,20 +1,4 @@
-<article class="six-beat" itemscope itemtype="https://schema.org/CreativeWork">
-  <header class="six-beat__hero" appReveal>
-    <p class="eyebrow">{{ 'sixBeat.eyebrow' | translate:locale.locale() }}</p>
-    <h1 itemprop="name">{{ title() }}</h1>
-    <ul class="results" [attr.aria-label]="'sixBeat.resultsAria' | translate:locale.locale()">
-      @for (result of primaryResults(); track result.label) {
-        <li class="result sda-rise" itemprop="aggregateRating">
-          <data class="result__value" [value]="result.value" appCountUp>{{ result.value }}</data>
-          @if (result.unit) {
-            <span class="result__unit">{{ result.unit }}</span>
-          }
-          <span class="result__label">{{ result.label }}</span>
-        </li>
-      }
-    </ul>
-  </header>
-
+<article class="six-beat">
   <section class="beat" aria-labelledby="beat-problem" appReveal [appRevealDelay]="40">
     <h2 id="beat-problem" class="sda-grow">{{ 'sixBeat.problem' | translate:locale.locale() }}</h2>
     <p itemprop="abstract" class="p-summary">{{ problemContext() }}</p>

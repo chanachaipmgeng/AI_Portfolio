@@ -28,6 +28,7 @@ export interface AdminProject {
   methodology: string;
   evidence: EvidenceItem[];
   lessonsLearned: string;
+  businessImpact?: string | null;
   publishedAt?: string | null;
   published: boolean;
   neo4jSyncStatus: 'PENDING' | 'SYNCED' | 'FAILED' | string;
@@ -49,6 +50,7 @@ export interface ProjectWrite {
   methodology: string;
   evidence: EvidenceItem[];
   lessonsLearned: string;
+  businessImpact?: string | null;
   skillIds: string[];
   published: boolean;
   coverImageUrl?: string | null;

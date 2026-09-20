@@ -99,6 +99,9 @@
         </div>
 
         <div class="graph__density" role="group" [attr.aria-label]="'graph.density' | translate:locale.locale()">
+          <button type="button" class="graph__btn" [attr.aria-pressed]="densityLevel() === 'core'" (click)="setDensity('core')">
+            {{ 'graph.densityCore' | translate:locale.locale() }}
+          </button>
           <button type="button" class="graph__btn" [attr.aria-pressed]="densityLevel() === 'all'" (click)="setDensity('all')">
             {{ 'graph.densityAll' | translate:locale.locale() }}
           </button>

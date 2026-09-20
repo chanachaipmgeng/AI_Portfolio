@@ -9,6 +9,7 @@ import { ProjectsApi } from '../../core/projects.api';
 import { SeoService } from '../../core/seo.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { GalleryImage, ProjectDetail, ProjectSummary } from '../../data/project.models';
+import { CountUpDirective } from '../../shared/count-up.directive';
 import { LightboxComponent } from '../../shared/lightbox.component';
 import { ProjectGalleryComponent } from '../../shared/project-gallery.component';
 import { RevealDirective } from '../../shared/reveal.directive';
@@ -25,6 +26,7 @@ import { ToastService } from '../../shared/toast.service';
     RouterLink,
     TranslatePipe,
     LightboxComponent,
+    CountUpDirective,
     LucideCopy,
     LucideSparkles,
     LucideTrendingUp,

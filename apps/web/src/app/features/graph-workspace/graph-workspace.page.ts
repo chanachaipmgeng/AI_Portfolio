@@ -164,26 +164,51 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
   readonly colorMode = signal<ColorMode>('type');
   readonly showLabels = signal(true);
   readonly query = signal('');
+  private readonly isMobileViewport =
+    typeof window !== 'undefined' && window.innerWidth < 720;
+
   readonly typeVisible = signal<Record<NodeKind, boolean>>({
     Person: true,
     Skill: true,
     Project: true,
-    Technology: true,
+    Technology: !this.isMobileViewport,
   });
   readonly projectNodes = signal<{ id: string; label: string }[]>([]);
   readonly searchable = signal<{ id: string; label: string; type: string }[]>([]);
   readonly nodeKinds = NODE_KINDS;
 
-  readonly viewMode = signal<'graph' | 'list'>(
-    typeof window !== 'undefined' && window.innerWidth < 720 ? 'list' : 'graph'
+  /** Mobile starts on the graph with a core subset; desktop keeps the full graph. */
+  readonly viewMode = signal<'graph' | 'list'>('graph');
+  readonly densityLevel = signal<'all' | 'top10' | 'top20' | 'core'>(
+    this.isMobileViewport ? 'core' : 'all'
   );
-  readonly densityLevel = signal<'all' | 'top10' | 'top20'>('all');
 
   readonly filteredByDensity = computed(() => {
     const base = this.nodes.filter((n) => this.isTypeVisible(String(n.type)));
     const density = this.densityLevel();
     if (density === 'all') {
       return base;
+    }
+    if (density === 'core') {
+      const skills = base
+        .filter((n) => n.type === 'Skill')
+        .sort((a, b) => (b.degree ?? 0) - (a.degree ?? 0));
+      const skillLimit = Math.max(8, Math.ceil(skills.length * 0.45));
+      const topSkillIds = new Set(skills.slice(0, skillLimit).map((n) => n.id));
+      const tech = base
+        .filter((n) => n.type === 'Technology')
+        .sort((a, b) => (b.degree ?? 0) - (a.degree ?? 0))
+        .slice(0, 6);
+      const topTechIds = new Set(tech.map((n) => n.id));
+      return base.filter((n) => {
+        if (n.type === 'Person' || n.type === 'Project') {
+          return true;
+        }
+        if (n.type === 'Skill') {
+          return topSkillIds.has(n.id);
+        }
+        return topTechIds.has(n.id);
+      });
     }
     const limit = density === 'top10' ? 10 : 20;
     return [...base].sort((a, b) => (b.degree ?? 0) - (a.degree ?? 0)).slice(0, limit);
@@ -857,7 +882,7 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
     }
   }
 
-  setDensity(level: 'all' | 'top10' | 'top20'): void {
+  setDensity(level: 'all' | 'top10' | 'top20' | 'core'): void {
     this.densityLevel.set(level);
     this.renderOption({ keepForce: true });
   }

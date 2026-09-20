@@ -10,19 +10,19 @@ App root: `apps/web/`.
 |---|---|---|
 | `/` | `features/home` | Featured work only (`featured=true`); profile teaser links to `/profile`; covers use `coverImageUrl`; optional `previewVideoUrl` muted hover loop |
 | `/work` | `features/work` | Full work index — sticky filter rail (desktop) / collapsible Filters (mobile); search + category / skill / tool-group chips (skills preview + show more); active filter strip; deep links via `?skill=&category=` |
-| `/work/:slug` | `features/case-studies` | Cover/gallery hero + meta row + Six-Beat + JSON-LD; evidence may be `/media/...` |
-| `/profile` | `features/profile` | Seeded headshot (`/assets/avatar-chanachai.jpg`) or CMS avatar; stats; about; languages; SVG skill radar + skill matrix; experience / education / certs (optional `evidenceUrl` proof links). Sticky section sub-nav (`appScrollSpy` → `.profile-subnav`), timeline monogram badges (`logoUrl` optional), radar tooltip (`radar__tip`) |
-| `/graph` | `features/graph-workspace` | ECharts 2D `graph`; server `x`/`y`; Lengthen-edges force; search / filters / inspector; mini-map, selected-node pulse, neighbor list, Ask AI |
+| `/work/:slug` | `features/case-studies` | Meta + **title** + `businessImpact` one-liner + metric cards (top 3 `quantifiedResults`) then gallery/skills + Six-Beat beats + JSON-LD |
+| `/profile` | `features/profile` | Seeded headshot (`/assets/avatar-chanachai.jpg`) or CMS avatar; stats; about; languages; SVG skill radar + **competency matrix** (Frontend · Backend · AI/Data · DevOps · Security · Leadership); experience / education / certs (optional `evidenceUrl` proof links). Sticky section sub-nav (`appScrollSpy` → `.profile-subnav`), timeline monogram badges (`logoUrl` optional), radar tooltip (`radar__tip`) |
+| `/graph` | `features/graph-workspace` | ECharts 2D `graph`; server `x`/`y`; Lengthen-edges force; search / filters / inspector; Graph↔List toggle; mobile default **Core** density (Person + Projects + top Skills, Technology off); mini-map, selected-node pulse, neighbor list, Ask AI |
 | `/chat` | `features/chat` | SSE GraphRAG client (Voice + Speak TTS + thumbs); `chat-panel.component` is reused by the shell Ask dock |
 | `/vision` | `features/vision` | On-device YOLOv8 detect/pose + face-api Face enroll/match (IndexedDB) |
 | `/admin/login` | `features/admin` | JWT login |
 | `/admin` | `features/admin` | CMS hub — counts + sync status |
 | `/admin/projects` | `features/admin` | Project table + cover thumbs |
-| `/admin/projects/new\|:id` | `features/admin` | Six-Beat form, category / client / period, cover + slideshow gallery upload & reorder, evidence gallery |
+| `/admin/projects/new\|:id` | `features/admin` | Six-Beat form, `businessImpact` one-liner, category / client / period, cover + slideshow gallery upload & reorder, evidence gallery |
 | `/admin/skills` | `features/admin` | Skills full CRUD |
 | `/admin/media` | `features/admin` | Media library (grid, upload, delete) |
 | `/admin/profile` | `features/admin` | Profile / avatar + resume URL / availability / years / languages / experience / education / certs (`evidenceUrl`) |
-| `/resume.html` | `public/resume.html` | Print/PDF resume — hydrates from `GET /profile` (incl. `avatarUrl`) + projects (static competencies) |
+| `/resume.html` | `public/resume.html` | Print/PDF resume — JARVIS blue theme (follows site preference); hydrates from `GET /profile` + projects; ATS print stylesheet |
 
 Lazy-loaded feature chunks keep the initial bundle small (~486 KB raw / **~100 KB estimated gzip** initial JS+CSS — under the Frontend Blueprint &lt;150 KB compressed target). Theme preference is **System / Light / Dark** (`ThemeService.preference` + `cycle()`; resolved `data-theme` is `light` or `dark`; `data-theme-preference` stores the choice; persist `ai-portfolio-theme`) plus high-contrast. Shared layout tokens in `styles.scss`: `--page-max` (72rem), `--page-max-narrow` (48rem), `--page-max-chat` (70rem `/chat`), `--page-max-profile` (64rem), `--page-gutter`, `--danger`, plus spacing rhythm `--space-xs`…`--space-2xl`, `--section-y`, `--stack-gap`, `--card-gap`, `--tabbar-clearance`, and `.page-shell` / `--narrow` / `--chat` / `--profile` (shell padding uses `--space-lg` / `--space-2xl`). Admin uses a sidebar **control-room** shell (GraphRAG motif) with shared rail navigation — **public header/footer/Ask FAB are hidden** on `/admin/**`. Router uses `withComponentInputBinding` + `withViewTransitions` (skipped when `prefers-reduced-motion`).
 
@@ -49,16 +49,16 @@ Public chrome (and Admin CMS chrome + runtime status/errors) is bilingual via `L
 
 ### Print resume (`/resume.html`)
 
-Standalone HTML (not an Angular route) so print CSS stays clean without SPA chrome. Fetches `GET /api/v1/profile` for header (incl. portrait from `avatarUrl`, falling back to `/assets/avatar-chanachai.jpg`)/summary/languages/experience/education/certs/contact and `GET /api/v1/projects` for Selected impact (title, summary, and short `quantifiedResults` blurb). Core competencies remain editorial static copy (not in Profile CMS schema). Seed case studies use interview-safe quantified metrics (upgrade spans, protocol counts, CI gate counts — not soft employer/tech-tag labels).
+Standalone HTML (not an Angular route) so print CSS stays clean without SPA chrome. Uses the same **JARVIS blue** tokens as the public site (light ice / dark royal navy) and resolves theme from `ai-portfolio-theme` or `prefers-color-scheme`. Fetches `GET /api/v1/profile` for header (incl. portrait from `avatarUrl`, falling back to `/assets/avatar-chanachai.jpg`)/summary/languages/experience/education/certs/contact and `GET /api/v1/projects` for Selected impact (title, summary, and short `quantifiedResults` blurb). **Skills** remain editorial static copy (not in Profile CMS schema), aligned with the seeded skill set. Print stylesheet hides the avatar and actions, uses system/serif fonts, white paper, and dark text for ATS-friendly Save-as-PDF output. Seed case studies use interview-safe quantified metrics (upgrade spans, protocol counts, CI gate counts — not soft employer/tech-tag labels).
 
 ## Home landing (R&D narrative)
 
 IA adapted from the Front-End R&D Lead UI blueprint — **without** dark cyan/Inter styling or tech claims outside this stack:
 
-1. Brand-first hero (`AI Portfolio`) + role headline + CTAs to `/work` / `/chat` / `/profile`
+1. Brand-first hero (`AI Portfolio`) + role headline + two primary CTAs (`/work`, `/chat`) — desktop **60/40** (`3fr` / `2fr`); diagram supports, does not lead; mobile keeps copy above the diagram
 2. Quick-link hub to Work · Profile · Chat · Graph · Vision
 3. Architecture competencies grid (2×2 from `≥720px`; links to case study, graph, vision, chat)
-4. Featured work Z-pattern (CMS projects marked `featured`) + **See all work** link to `/work`
+4. Featured work Z-pattern (CMS projects marked `featured` only — Graph/Vision live via the hub, not duplicated here) + **See all work** link to `/work`
 5. Profile teaser (years, projects, location) → `/profile`
 6. Ask AI panel → GraphRAG `/chat`
 7. Fixed Ask AI launcher (bottom-right `<button>`) on public pages opens the **Ask dock** — a non-modal right-hand drawer (`shared/ask-dock.component`, `role="dialog"` `aria-modal="false"`, `@defer (when dockOpen())`, width `min(27rem, 100vw)`) hosting `<app-chat-panel variant="dock">`. Escape closes and focus returns to the launcher; the launcher hides while the dock is open; the dock closes on navigation to `/chat`, `/graph`, or `/admin/**`. On `/work/:slug` the case study registers `ChatSessionService.setPageContext` so the dock header shows “Reading: {title}” and the empty state offers a “Tell me about {title}” chip (`chat.contextPrompt`). The launcher is hidden on `/chat`, `/graph`, and `/admin/**`, and while the site footer is in view. On viewports ≤719px a bottom tab bar (Work · Profile · Chat · Graph) replaces the launcher and the dock is `display: none` (the button stays in the DOM, `display: none`).
@@ -67,13 +67,13 @@ Visual language stays Fraunces + Sora. Palette is JARVIS blue in both modes: Lig
 
 ## Six-Beat case study
 
-Above the beats: optional `app-project-gallery` (gallery or cover) and a single meta row (category · period · client · skills). Reading width uses `--page-max-narrow` / profile-width shells — not a dashboard layout.
+Above the beats: **title** + `businessImpact` one-liner + horizontal metric cards (top 3 quantified results), then optional `app-project-gallery` (gallery or cover), skills, and actions. Six-Beat itself starts at Situation (problem context) — no duplicate H1/metrics strip. Reading width uses `--page-max-narrow` / profile-width shells — not a dashboard layout.
 
 Fields rendered from `GET /api/v1/projects/{slug}`:
 
 1. Problem context  
 2. Role & scope  
-3. Quantified results  
+3. Quantified results (full list in the Results beat)  
 4. Methodology  
 5. Evidence  
 6. Lessons learned  
@@ -85,7 +85,8 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 - Fetches only `GET /api/v1/graph/workspace` (Project nodes may include `slug`)
 - Rendered with **ECharts 2D** (`graph`, UMD via `/vendor/echarts.min.js` — do not import `echarts-gl`): server ForceAtlas2 `x`/`y` normalized to a wide span so edges stay long and labels remain readable; optional force burst (**Lengthen edges** / Spread) with `edgeLength: [140, 280]`
 - Node **size** ← `degreeCentrality`; colors by type (default) or Leiden; labels on by default with overlap hiding
-- UX: HUD on the viewport (search / type chips / view tools), inspector rail for selection + project jump
+- UX: HUD on the viewport (search / type chips / **Graph↔List** / density **Core · All · Top 20 · Top 10**), inspector rail for selection + project jump
+- **Mobile (&lt;720px):** starts in **graph** view with **Core** density (Person + all Projects + high-degree Skills; Technology type chip off until enabled) and Graph/List toggle for the list (table-like) mode
 - **Mini-map** (`.graph__minimap`, hidden &lt;720px): dots from server `x`/`y` colored by `colorMode`, viewport rect from `chart.convertFromPixel`. Updates on `graphRoam` and after `renderOption` / zoom / fit (rAF, with a dirty flag so a later frame is not dropped). Click → `setOption({ series: [{ center }] })`
 - **Selected-node pulse** (`.graph__pulse`): `chart.convertToPixel` on the same update path; 1.6s ring; static ring under `prefers-reduced-motion`
 - **Inspector:** neighbors from `collectNeighbors` as `focusNode` buttons (max 8 + “+N”); **Ask AI** → `/chat?q=` (`graph.askAboutQ`). Below 960px, when a node is selected, the card is a bottom sheet (`.graph__card--sheet`, close = `clearSelectionPublic`)
