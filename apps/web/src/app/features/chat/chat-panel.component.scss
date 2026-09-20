@@ -114,6 +114,14 @@
     text-shadow: 0 0 18px color-mix(in srgb, var(--speak-neon) 40%, transparent);
   }
 
+  &__hint {
+    margin: 0;
+    color: color-mix(in srgb, var(--speak-neon) 48%, white);
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+    opacity: 0.9;
+  }
+
   &__stop {
     margin: 0;
     padding: 0.65rem 1.2rem;

@@ -1,8 +1,8 @@
 # AI_Portfolio
 
-Enterprise-grade AI-powered personal portfolio monorepo — **Phases 1–8 complete**, plus polish (micro-interactions, deferred demos, **EN/TH**, UX + GraphRAG chat).
+Enterprise-grade AI-powered personal portfolio monorepo — **Phases 1–8 complete**, plus polish (EN/TH, UX Waves, GraphRAG chat, Sprint 6 voice persona + MediaPipe Hands).
 
-GraphRAG chat (multi-turn, markdown, follow-ups), interactive knowledge graph, on-device YOLOv8 vision, and a full Admin CMS (projects, skills, media uploads on Docker volume, profile) behind a hardened Nginx edge.
+GraphRAG chat (multi-turn, markdown, follow-ups, Gemini TTS, Silero VAD), interactive knowledge graph, on-device vision (YOLOv8 + face-api + Hands), and a full Admin CMS (projects, skills, media uploads on Docker volume, profile) behind a hardened Nginx edge.
 
 ## Documentation
 
@@ -28,7 +28,7 @@ GraphRAG chat (multi-turn, markdown, follow-ups), interactive knowledge graph, o
 | Frontend | Angular 19 (zoneless / Signals), Tailwind, Fraunces + Sora, ECharts 2D graph, EN/TH `LocaleService` |
 | Backend | FastAPI, BackgroundTasks sync, optional Gemini, local media storage |
 | Data | PostgreSQL (SoT) + Neo4j (derived) + Redis (cache / limits / feedback penalties) + volume `media_data` |
-| Edge ML | YOLOv8 ONNX via onnxruntime-web (WebGPU → WASM; detect + pose) |
+| Edge ML | YOLOv8 ONNX + face-api + MediaPipe Hands via onnxruntime-web / tasks-vision (WebGPU → WASM; detect + pose + face + hands) |
 | Edge | Nginx + Docker Compose (`/media/` + `client_max_body_size 22m`) |
 
 ## Quick start
@@ -47,8 +47,8 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
 | http://localhost:18080/api/v1/health | Health |
 | http://localhost:18080/work/graph-rag-portfolio-platform | Seeded case study |
 | http://localhost:18080/graph | Knowledge graph |
-| http://localhost:18080/chat | GraphRAG (locale, history, markdown, follow-ups, Gemini STT Voice → Ask) |
-| http://localhost:18080/vision | Edge vision |
+| http://localhost:18080/chat | GraphRAG (locale, history, markdown, follow-ups, Voice → Ask → Gemini TTS) |
+| http://localhost:18080/vision | Edge vision (YOLO / face / Hands) |
 | http://localhost:18080/admin/login | CMS login |
 | http://localhost:18080/admin | CMS hub (projects / skills / media / profile) |
 | http://localhost:18080/api/v1/profile | Public profile JSON |

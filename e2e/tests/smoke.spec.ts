@@ -140,6 +140,7 @@ test.describe('AI Portfolio smoke', () => {
     await page.goto('/vision');
     await expect(page.getByRole('heading', { name: /Real-time vision in your browser/i })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Start camera' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Hands' })).toBeVisible();
     await expect(page.getByLabel(/UI FPS sparkline/i)).toBeVisible();
     await expect(page.getByText(/Isolation|Shared memory/i).first()).toBeVisible();
   });

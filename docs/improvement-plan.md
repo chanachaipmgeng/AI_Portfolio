@@ -1,6 +1,6 @@
 # Improvement plan — chat API and edge vision
 
-Sprint plan after UX Waves 1–3. **Sprints 0–5 are done.** Sprint 6 shipped the aura orb and Gemini TTS; Silero VAD and MediaPipe hands are still planned.
+Sprint plan after UX Waves 1–3. **Sprints 0–6 are done** (aura orb, Gemini TTS, Silero VAD + barge-in, MediaPipe Hands on `/vision`). This file is the **closed** sprint track — further backlog (Prometheus, Redis threads, Hands→chat/graph) stays ask-first.
 
 Order alternates chat and vision: correctness first, then flexibility, then performance and observability. Sprint 6 is a visual/voice layer that only starts once the chat pipeline is measured (Sprint 5).
 
@@ -31,10 +31,10 @@ Do not add these unless the user asks: pgvector, Kafka/Debezium, model fine-tuni
 | P1 | No query rewrite when `history` is set; no rerank | Closed in Sprint 3 — rewrite 1.5s (else raw); `RAG_RERANK=1` listwise top 8, 2s |
 | P1 | Thumbs do not refresh penalties until Admin Apply | Closed in Sprint 3 — debounced apply (4s); Admin Apply stays immediate |
 | P1 | No golden-set eval | Closed in Sprint 3 — `docs/eval/questions.json` + `scripts/eval_chat.py` |
-| P2 | Cache stampede and O(n) cosine scan | `core/semantic_cache.py` |
-| P2 | Sparse channel is `CONTAINS` over labels | `hybrid.py` sparse retrieve |
-| P2 | New `httpx` client per Gemini/embed call | `generator.py`, embeddings service |
-| P3 | No stage timings (`embed_ms` / `retrieve_ms` / `generate_ms`) | request middleware logs total duration only |
+| P2 | Cache stampede and O(n) cosine scan | Closed in Sprint 5 — singleflight + `semcache:chat:index` |
+| P2 | Sparse channel is `CONTAINS` over labels | Closed in Sprint 5 — Neo4j full-text `portfolio_text` (+ CONTAINS fallback) |
+| P2 | New `httpx` client per Gemini/embed call | Closed in Sprint 5 — `core/http_client.py` lifespan client |
+| P3 | No stage timings (`embed_ms` / `retrieve_ms` / `generate_ms`) | Closed in Sprint 5 — SSE `embedMs` / `retrieveMs` / `generateMs` + `chat_timings` log |
 
 OpenAPI narrative was aligned in Sprint 0: SSE types include `suggestions` and `error`; STT is a separate 10/min fixed window; feedback apply is documented as Redis soft-reweight (ADR-012).
 
@@ -48,10 +48,10 @@ OpenAPI narrative was aligned in Sprint 0: SSE types include `suggestions` and `
 | P0 | Camera errors collapse to one string | Closed in Sprint 2 — `cameraErrorKey` → `vision.cam*` |
 | P0 | WebGPU miss is silent | Closed in Sprint 2 — `GpuFallback` on the Details GPU row |
 | P1 | Thresholds are literals (0.35 / 0.45 / 0.55) | Closed — `vision.config.ts` plus Details sliders (Sprint 4) |
-| P1 | No model picker or manifest | hard-coded `yolov8n` URLs |
-| P2 | Drop-when-busy only; no FPS ladder | `maybeInfer` |
-| P2 | No Cache Storage for models (Nginx cache only) | `infra/nginx/nginx.conf` |
-| P3 | No snapshot, video-file input, or p50/p95 panel | vision page controls |
+| P1 | No model picker or manifest | Closed in Sprint 4 — `/models/manifest.json` + detect picker |
+| P2 | Drop-when-busy only; no FPS ladder | Closed in Sprint 4 — input ladder 640/480/384 + `inferStride` |
+| P2 | No Cache Storage for models (Nginx cache only) | Closed in Sprint 4 — `ai-portfolio-vision-models` Cache Storage |
+| P3 | No snapshot, video-file input, or p50/p95 panel | Closed in Sprint 4 — canvas snapshot, file input, Details p50/p95 |
 | P3 | No letterbox/NMS unit tests | Closed in Sprint 2 — `yolo-core.spec.ts`, `vision.page.spec.ts` (Karma) |
 
 Admin face login stays descriptor-only cosine vs `users.face_embedding`. No liveness. Do not claim one.
@@ -94,7 +94,7 @@ Admin face login stays descriptor-only cosine vs `users.face_embedding`. No live
 | Shared thread state | `core/chat-session.service.ts` (`messages`, `ask()`, Stop, feedback, Export, `dockOpen`, `pageContext`) |
 | Reusable panel | `features/chat/chat-panel.component` (`variant` page / dock) |
 | Ask dock | `shared/ask-dock.component` — desktop FAB opens a non-modal right drawer; Escape closes; focus returns; hidden ≤719px and on `/chat`, `/graph`, `/admin/**`; case study registers “Tell me about {title}” |
-| Mic UX | icon-only mic, `Ctrl/⌘+M`, `AnalyserNode` silence auto-stop (~1.4 s) + 45 s cap + clock, STT locale follows UI EN/TH, 2 s review countdown before auto-send (persisted toggle), Retry transcription from the kept blob, Transcribe → Search → Answer stepper |
+| Mic UX | icon-only mic, `Ctrl/⌘+M`, Silero VAD silence auto-stop (~1.4 s; RMS fallback) + 45 s cap + clock, barge-in while Speak, STT locale follows UI EN/TH, 2 s review countdown before auto-send (persisted toggle), Retry transcription from the kept blob, Transcribe → Search → Answer stepper |
 | Tests / docs | `smoke.spec.ts` dock test; `docs/frontend.md`; rules `angular-web`, `project-stack`; skill `polish-chat-ux` |
 
 ## Sprint 2 — Vision correctness
@@ -177,7 +177,7 @@ Shipped ONNX graphs take a fixed 640×640 input. The ladder still letterboxes at
 
 ## Sprint 6 — Voice persona (“hologram” orb) for chat
 
-**Status:** Phase A and B done (2026-09-19). Phases C and D are not started.
+**Status:** Done (Phases A–D, 2026-09-20).
 
 **Goal:** a JARVIS-style audio-reactive orb in `chat-panel` that reflects the existing Idle / Listening / Thinking / Speaking states, with real AI speech and low perceived latency — **without** replacing GraphRAG Ask.
 
@@ -187,19 +187,19 @@ Shipped ONNX graphs take a fixed 640×640 input. The ladder still letterboxes at
 - State machine already exists as signals in `chat-panel.component`: `micState`, `voiceStep` (1 transcribe · 2 search · 3 answer), `streaming`, `speakingId`. The orb only subscribes; no backend change in Phase A.
 - Rendering is **WebGL2 raymarch** in `aura-orb.component.ts` (filaments from two noise iso-surfaces, noise baked in a tileable 64³ texture, dotted shell, HUD rings, white-hot core). Voice level goes through an attack/release envelope inside the component (`uLevel` / `uBulge` / `uFlow`), not a CSS scale. Canvas 2D fallback draws strands, dashed rings, core, and sparks. Speak opens a full-viewport stage (`chat-panel` `.speak-stage`, HUD rings, Stop / Escape). Three.js only if explicitly requested, and then only `@defer`red — never in the initial bundle.
 - No GSAP / Anime.js — colour and shape transitions are lerps in the render loop driven by state.
-- Hand gestures (MediaPipe Hands) are **not** part of chat. If wanted, they become a tab in `/vision` (camera, COOP/COEP, worker pattern already there; self-host the wasm because COEP is `credentialless` site-wide).
+- Hand gestures (MediaPipe Hands) are **not** part of chat. Phase D is a Hands overlay on `/vision` only (self-hosted wasm under COEP `credentialless`; pinch / open-palm drive an in-page preview orb — not Speak stage or `/graph`).
 - Decorative: `aria-hidden`, text statuses stay; static orb under `prefers-reduced-motion` and high contrast; pause rAF while the tab is hidden.
 
 | Phase | Item | Status |
 |---|---|---|
 | A | Aura orb: WebGL2 filament volume (`@defer` until Speak), electric blue / ice, audio envelope, speak-stage HUD, Canvas 2D fallback, static under reduced motion / high contrast | Done — `aura-orb.component.ts` |
 | B | Server TTS + talk-while-streaming | Done — Gemini TTS (`gemini-3.1-flash-tts-preview`, voice `Kore`; `gemini-2.5-flash-preview-tts` is out of the default cascade) on the existing `GOOGLE_API_KEY`. Not ElevenLabs. `POST /chat/tts`, Redis `tts:v1:`, `allow_tts_request` (12/min), Nginx `tts_limit`. `speechSynthesis` fallback. |
-| C | Silero VAD on the existing `onnxruntime-web` (self-hosted model under `/models/`, loaded on first mic use) replaces RMS thresholds; barge-in (speech during Speaking stops TTS and the stream) | Not started |
-| D (optional) | MediaPipe Hands tab in `/vision` to rotate/zoom the orb or graph | Not started |
+| C | Silero VAD on the existing `onnxruntime-web` (self-hosted `/models/silero_vad.onnx`, loaded on first mic use) replaces RMS thresholds; barge-in (speech during Speaking stops TTS and the stream); RMS fallback if the model fails to load | Done — `silero-vad.ts` + `chat-panel.component.ts`; fetch via `scripts/fetch-silero-vad.js` / Docker build |
+| D | MediaPipe Hands overlay on `/vision` — HandLandmarker landmarks + pinch/open-palm drive an in-page preview orb (not chat Speak or `/graph`) | Done — `hands-session.ts` / `hands-gestures.ts`; wasm `/mediapipe/`, model `/models/hand_landmarker.task` |
 
 **TTS:** Gemini on the existing `GOOGLE_API_KEY` (`GEMINI_TTS_MODEL=gemini-3.1-flash-tts-preview`, voice `Kore`). ElevenLabs was not added. Thai quality is whatever that voice returns; the browser voice remains the fallback.
 
-**Exit:** orb changes Idle → Listening → Thinking → Speaking. Server WAV for “GraphRAG keeps the answer grounded.” returned in **14.6 s** (`verify_chat`, 2026-09-19, 136890 bytes). That misses the 1.5 s first-word target: this Gemini TTS model returns the whole clip, not a stream. Sentence chunking still starts that clip before later sentences finish. Playwright smoke was not re-run this pass; the orb is a deferred chunk (not in the initial bundle).
+**Exit:** orb changes Idle → Listening → Thinking → Speaking. Server WAV for “GraphRAG keeps the answer grounded.” returned in **14.6 s** (`verify_chat`, 2026-09-19, 136890 bytes). That misses the 1.5 s first-word target: this Gemini TTS model returns the whole clip, not a stream. Sentence chunking still starts that clip before later sentences finish. Phase C: silence auto-stop and barge-in use Silero when available (grace 800 ms + consecutive frames to limit speaker echo). Phase D: Hands pill on `/vision` draws a 21-point skeleton and updates the preview orb from pinch / drag / open-palm. Prometheus `/metrics` and Redis chat threads remain Sprint 5 ask-first (out of scope).
 
 ## Recommended rules (shipped in Sprint 0)
 

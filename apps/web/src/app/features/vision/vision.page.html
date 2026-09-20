@@ -1,82 +1,120 @@
 <section class="vision page-shell page-enter" aria-labelledby="vision-title">
-  <header>
-    <p class="eyebrow">{{ 'vision.eyebrow' | translate:locale.locale() }}</p>
-    <h1 id="vision-title">{{ 'vision.title' | translate:locale.locale() }}</h1>
-    <p class="lede">{{ 'vision.lede' | translate:locale.locale() }}</p>
+  <!-- ──── Masthead ──── -->
+  <header class="vision__masthead">
+    <div class="vision__intro">
+      <p class="vision__eyebrow">{{ 'vision.eyebrow' | translate:locale.locale() }}</p>
+      <h1 id="vision-title">{{ 'vision.title' | translate:locale.locale() }}</h1>
+      <p class="vision__lede">{{ 'vision.lede' | translate:locale.locale() }}</p>
+    </div>
+    <dl class="vision__stats" aria-live="polite">
+      <div>
+        <dt>{{ 'vision.backend' | translate:locale.locale() }}</dt>
+        <dd>{{ backend() }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'vision.detections' | translate:locale.locale() }}</dt>
+        <dd>{{ detections() }}</dd>
+      </div>
+    </dl>
   </header>
 
-  <p class="hint privacy">{{ 'vision.privacy' | translate:locale.locale() }}</p>
+  <!-- ──── HUD Toolbar ──── -->
+  <div class="vision__hud">
+    <div class="vision__pills" role="group" [attr.aria-label]="'vision.overlay' | translate:locale.locale()">
+      <button type="button" class="vision__pill"
+        [attr.aria-pressed]="overlay() === 'detect'"
+        (click)="onOverlayChange('detect')"
+        [disabled]="backend() === 'starting'">
+        {{ 'vision.detect' | translate:locale.locale() }}
+      </button>
+      <button type="button" class="vision__pill"
+        [attr.aria-pressed]="overlay() === 'pose'"
+        (click)="onOverlayChange('pose')"
+        [disabled]="backend() === 'starting'">
+        {{ 'vision.pose' | translate:locale.locale() }}
+      </button>
+      <button type="button" class="vision__pill"
+        [attr.aria-pressed]="overlay() === 'both'"
+        (click)="onOverlayChange('both')"
+        [disabled]="backend() === 'starting'">
+        {{ 'vision.both' | translate:locale.locale() }}
+      </button>
+      <button type="button" class="vision__pill"
+        [attr.aria-pressed]="overlay() === 'face'"
+        (click)="onOverlayChange('face')"
+        [disabled]="backend() === 'starting'">
+        {{ 'vision.face' | translate:locale.locale() }}
+      </button>
+      <button type="button" class="vision__pill"
+        [attr.aria-pressed]="overlay() === 'hands'"
+        (click)="onOverlayChange('hands')"
+        [disabled]="backend() === 'starting'">
+        {{ 'vision.hands' | translate:locale.locale() }}
+      </button>
+    </div>
 
-  <div class="controls">
-    <label class="mode">
-      {{ 'vision.concurrency' | translate:locale.locale() }}
-      <select
-        [ngModel]="mode()"
-        (ngModelChange)="onModeChange($event)"
-        [disabled]="backend() === 'starting'"
-      >
-        <option value="worker">{{ 'vision.worker' | translate:locale.locale() }}</option>
-        <option value="main">{{ 'vision.main' | translate:locale.locale() }}</option>
-      </select>
-    </label>
-    <label class="mode">
-      {{ 'vision.overlay' | translate:locale.locale() }}
-      <select
-        [ngModel]="overlay()"
-        (ngModelChange)="onOverlayChange($event)"
-        [disabled]="backend() === 'starting'"
-      >
-        <option value="detect">{{ 'vision.detect' | translate:locale.locale() }}</option>
-        <option value="pose">{{ 'vision.pose' | translate:locale.locale() }}</option>
-        <option value="both">{{ 'vision.both' | translate:locale.locale() }}</option>
-        <option value="face">{{ 'vision.face' | translate:locale.locale() }}</option>
-      </select>
-    </label>
-    @if (overlay() !== 'face' && detectModels().length) {
-      <label class="mode">
-        {{ 'vision.model' | translate:locale.locale() }}
+    <div class="vision__hud-controls">
+      <label class="vision__select-wrap">
+        {{ 'vision.concurrency' | translate:locale.locale() }}
         <select
-          [ngModel]="modelId()"
-          (ngModelChange)="onModelChange($event)"
-          [disabled]="backend() === 'starting'"
+          [ngModel]="mode()"
+          (ngModelChange)="onModeChange($event)"
+          [disabled]="backend() === 'starting' || isMainThreadOverlay()"
         >
-          @for (model of detectModels(); track model.id) {
-            <option [value]="model.id">{{ model.label }}</option>
-          }
+          <option value="worker">{{ 'vision.worker' | translate:locale.locale() }}</option>
+          <option value="main">{{ 'vision.main' | translate:locale.locale() }}</option>
         </select>
       </label>
-    }
-    @if (!running()) {
-      <button type="button" class="icon-btn" (click)="start()">
-        <svg lucideCamera [size]="16" aria-hidden="true"></svg>
-        {{ 'vision.start' | translate:locale.locale() }}
-      </button>
-    } @else {
-      <button type="button" class="ghost icon-btn" (click)="stop()">
-        <svg lucideCameraOff [size]="16" aria-hidden="true"></svg>
-        {{ 'vision.stop' | translate:locale.locale() }}
-      </button>
-      <button type="button" class="ghost icon-btn" (click)="snapshot()">
-        <svg lucideDownload [size]="16" aria-hidden="true"></svg>
-        {{ 'vision.snapshot' | translate:locale.locale() }}
-      </button>
-    }
-    <label class="file-btn icon-btn">
-      <svg lucideImage [size]="16" aria-hidden="true"></svg>
-      {{ 'vision.videoFile' | translate:locale.locale() }}
-      <input
-        type="file"
-        accept="video/*"
-        class="sr-only"
-        [disabled]="backend() === 'starting'"
-        (change)="onVideoFile($event)"
-      />
-    </label>
+      @if (!isMainThreadOverlay() && detectModels().length) {
+        <label class="vision__select-wrap">
+          {{ 'vision.model' | translate:locale.locale() }}
+          <select
+            [ngModel]="modelId()"
+            (ngModelChange)="onModelChange($event)"
+            [disabled]="backend() === 'starting'"
+          >
+            @for (model of detectModels(); track model.id) {
+              <option [value]="model.id">{{ model.label }}</option>
+            }
+          </select>
+        </label>
+      }
+    </div>
+
+    <div class="vision__actions">
+      @if (!running()) {
+        <button type="button" class="vision__btn vision__btn--accent" (click)="start()">
+          <svg lucideCamera [size]="16" aria-hidden="true"></svg>
+          {{ 'vision.start' | translate:locale.locale() }}
+        </button>
+      } @else {
+        <button type="button" class="vision__btn" (click)="stop()">
+          <svg lucideCameraOff [size]="16" aria-hidden="true"></svg>
+          {{ 'vision.stop' | translate:locale.locale() }}
+        </button>
+        <button type="button" class="vision__btn" (click)="snapshot()">
+          <svg lucideDownload [size]="16" aria-hidden="true"></svg>
+          {{ 'vision.snapshot' | translate:locale.locale() }}
+        </button>
+      }
+      <label class="vision__btn vision__btn--file">
+        <svg lucideImage [size]="16" aria-hidden="true"></svg>
+        {{ 'vision.videoFile' | translate:locale.locale() }}
+        <input
+          type="file"
+          accept="video/*"
+          class="sr-only"
+          [disabled]="backend() === 'starting'"
+          (change)="onVideoFile($event)"
+        />
+      </label>
+    </div>
   </div>
 
+  <!-- ──── Face Panel ──── -->
   @if (overlay() === 'face') {
-    <div class="face-panel" aria-label="Face gallery">
-      <label>
+    <div class="vision__face" aria-label="Face gallery">
+      <label class="vision__face-input">
         {{ 'vision.faceEnrollName' | translate:locale.locale() }}
         <input
           type="text"
@@ -87,29 +125,29 @@
       </label>
       <button
         type="button"
-        class="icon-btn"
+        class="vision__btn vision__btn--accent"
         (click)="enrollCurrentFace()"
         [disabled]="!running() || faceBusy() || !enrollName().trim()"
       >
         <svg lucideUserPlus [size]="15" aria-hidden="true"></svg>
         {{ 'vision.faceEnroll' | translate:locale.locale() }}
       </button>
-      <button type="button" class="ghost icon-btn" (click)="clearGallery()" [disabled]="!gallery().length">
+      <button type="button" class="vision__btn" (click)="clearGallery()" [disabled]="!gallery().length">
         <svg lucideTrash [size]="15" aria-hidden="true"></svg>
         {{ 'vision.faceClear' | translate:locale.locale() }}
       </button>
-      <p class="hint icon-inline">
+      <p class="vision__hint icon-inline">
         <svg lucideScanFace [size]="14" aria-hidden="true"></svg>
         {{ 'vision.faceHint' | translate:locale.locale() }}
       </p>
       @if (gallery().length) {
-        <ul class="face-gallery">
+        <ul class="vision__gallery">
           @for (entry of gallery(); track entry.id) {
             <li>
               <span>{{ entry.name }}</span>
-              <button type="button" class="ghost icon-btn" (click)="removeGalleryEntry(entry.id)">
+              <button type="button" class="vision__gallery-rm" (click)="removeGalleryEntry(entry.id)">
                 <svg lucideTrash [size]="14" aria-hidden="true"></svg>
-                {{ 'vision.faceRemove' | translate:locale.locale() }}
+                <span class="sr-only">{{ 'vision.faceRemove' | translate:locale.locale() }}</span>
               </button>
             </li>
           }
@@ -118,63 +156,93 @@
     </div>
   }
 
+  <!-- ──── Hands Panel ──── -->
+  @if (overlay() === 'hands') {
+    <div class="vision__hands" [attr.aria-label]="'vision.handsPanel' | translate:locale.locale()">
+      <div class="vision__hands-preview" aria-hidden="true">
+        <div
+          class="vision__orb"
+          [style.transform]="
+            'rotateX(' + handTransform().rotX + 'deg) rotateY(' + handTransform().rotY + 'deg) scale(' + handTransform().scale + ')'
+          "
+        ></div>
+      </div>
+      <div class="vision__hands-meta">
+        <p class="vision__hands-status">
+          <span class="vision__hands-label">{{ 'vision.handsGesture' | translate:locale.locale() }}</span>
+          @switch (handGesture()) {
+            @case ('pinch') {
+              {{ 'vision.handsPinch' | translate:locale.locale() }}
+            }
+            @case ('palm') {
+              {{ 'vision.handsPalm' | translate:locale.locale() }}
+            }
+            @case ('drag') {
+              {{ 'vision.handsDrag' | translate:locale.locale() }}
+            }
+            @default {
+              {{ 'vision.handsIdle' | translate:locale.locale() }}
+            }
+          }
+        </p>
+        <button type="button" class="vision__btn" (click)="resetHandPreview()">
+          {{ 'vision.handsReset' | translate:locale.locale() }}
+        </button>
+        <p class="vision__hint">{{ 'vision.handsHint' | translate:locale.locale() }}</p>
+      </div>
+    </div>
+  }
+
+  <!-- ──── Progress / Status ──── -->
   @if (loadProgress() !== null) {
     <progress
-      class="load-progress"
+      class="vision__progress"
       [value]="loadProgress()"
       max="1"
       [attr.aria-label]="'vision.progressAria' | translate:locale.locale()"
     ></progress>
   }
   @if (error()) {
-    <p class="error" role="alert">{{ error() }}</p>
+    <p class="vision__alert vision__alert--error" role="alert">{{ error() }}</p>
   }
-  <p class="status">{{ status() }}</p>
+  <p class="vision__status">{{ status() }}</p>
 
-  <div class="stage">
-    <video #videoEl playsinline muted class="sr-only"></video>
-    <canvas
-      #canvasEl
-      [attr.aria-label]="'vision.canvasAria' | translate:locale.locale()"
-    ></canvas>
-    <aside class="meters" [attr.aria-label]="'vision.meters' | translate:locale.locale()">
-      <details class="meters__details" open>
+  <!-- ──── Stage: Canvas + Metrics ──── -->
+  <div class="vision__stage">
+    <div class="vision__viewport">
+      <video #videoEl playsinline muted class="sr-only"></video>
+      <canvas
+        #canvasEl
+        [attr.aria-label]="'vision.canvasAria' | translate:locale.locale()"
+      ></canvas>
+    </div>
+
+    <aside class="vision__rail" [attr.aria-label]="'vision.meters' | translate:locale.locale()">
+      <details class="vision__panel" open>
         <summary>{{ 'vision.details' | translate:locale.locale() }}</summary>
-        <dl>
-          <div>
-            <dt>{{ 'vision.backend' | translate:locale.locale() }}</dt>
-            <dd>{{ backend() }}</dd>
-          </div>
-          @if (gpuFallback(); as gpu) {
-            <div>
-              <dt>{{ 'vision.gpu' | translate:locale.locale() }}</dt>
-              <dd [class.meters__warn]="gpu !== 'none'">{{
-                gpu === 'none'
-                  ? ('vision.gpuWebgpu' | translate:locale.locale())
-                  : gpu === 'no-navigator-gpu'
-                    ? ('vision.gpuNoApi' | translate:locale.locale())
-                    : gpu === 'session-failed'
-                      ? ('vision.gpuFailed' | translate:locale.locale())
-                      : ('vision.gpuNotRequested' | translate:locale.locale())
-              }}</dd>
-            </div>
-          }
-          <div>
-            <dt>{{ 'vision.uiFps' | translate:locale.locale() }}</dt>
-            <dd>{{ fps() }}</dd>
-          </div>
-          <div class="spark">
-            <dt>{{ 'vision.fpsTrend' | translate:locale.locale() }}</dt>
-            <dd>
-              <canvas
-                #fpsSpark
-                class="sparkline"
-                width="160"
-                height="40"
-                [attr.aria-label]="'vision.sparkAria' | translate:locale.locale()"
-              ></canvas>
-            </dd>
-          </div>
+
+        <!-- Hero FPS -->
+        <dl class="vision__hero-metric">
+          <dt>{{ 'vision.uiFps' | translate:locale.locale() }}</dt>
+          <dd>{{ fps() }}</dd>
+        </dl>
+
+        <!-- Sparkline -->
+        <dl class="vision__spark-row">
+          <dt>{{ 'vision.fpsTrend' | translate:locale.locale() }}</dt>
+          <dd>
+            <canvas
+              #fpsSpark
+              class="vision__sparkline"
+              width="160"
+              height="40"
+              [attr.aria-label]="'vision.sparkAria' | translate:locale.locale()"
+            ></canvas>
+          </dd>
+        </dl>
+
+        <!-- Performance Metrics -->
+        <dl class="vision__meters">
           <div>
             <dt>{{ 'vision.infer' | translate:locale.locale() }}</dt>
             <dd>{{ inferMs() }} ms</dd>
@@ -192,40 +260,58 @@
             <dd>{{ inputSize() }}</dd>
           </div>
           <div>
-            <dt>{{ 'vision.detections' | translate:locale.locale() }}</dt>
-            <dd>{{ detections() }}</dd>
-          </div>
-          <div>
             <dt>{{ 'vision.dropped' | translate:locale.locale() }}</dt>
             <dd>{{ dropped() }}</dd>
           </div>
-          <div>
-            <dt>{{ 'vision.workerBusy' | translate:locale.locale() }}</dt>
-            <dd>{{
-              busy()
-                ? ('vision.yes' | translate:locale.locale())
-                : ('vision.no' | translate:locale.locale())
-            }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'vision.coop' | translate:locale.locale() }}</dt>
-            <dd>{{
-              isolated()
-                ? ('vision.isolated' | translate:locale.locale())
-                : ('vision.notIsolated' | translate:locale.locale())
-            }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'vision.sab' | translate:locale.locale() }}</dt>
-            <dd>{{
-              sabPath()
-                ? ('vision.sabOn' | translate:locale.locale())
-                : ('vision.sabFallback' | translate:locale.locale())
-            }}</dd>
-          </div>
         </dl>
-        @if (overlay() !== 'face') {
-          <label class="slider">
+
+        <!-- System Status -->
+        <div class="vision__sys-card">
+          <dl class="vision__sys">
+            @if (gpuFallback(); as gpu) {
+              <div>
+                <dt>{{ 'vision.gpu' | translate:locale.locale() }}</dt>
+                <dd [class.vision__warn]="gpu !== 'none'">{{
+                  gpu === 'none'
+                    ? ('vision.gpuWebgpu' | translate:locale.locale())
+                    : gpu === 'no-navigator-gpu'
+                      ? ('vision.gpuNoApi' | translate:locale.locale())
+                      : gpu === 'session-failed'
+                        ? ('vision.gpuFailed' | translate:locale.locale())
+                        : ('vision.gpuNotRequested' | translate:locale.locale())
+                }}</dd>
+              </div>
+            }
+            <div>
+              <dt>{{ 'vision.workerBusy' | translate:locale.locale() }}</dt>
+              <dd>{{
+                busy()
+                  ? ('vision.yes' | translate:locale.locale())
+                  : ('vision.no' | translate:locale.locale())
+              }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'vision.coop' | translate:locale.locale() }}</dt>
+              <dd>{{
+                isolated()
+                  ? ('vision.isolated' | translate:locale.locale())
+                  : ('vision.notIsolated' | translate:locale.locale())
+              }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'vision.sab' | translate:locale.locale() }}</dt>
+              <dd>{{
+                sabPath()
+                  ? ('vision.sabOn' | translate:locale.locale())
+                  : ('vision.sabFallback' | translate:locale.locale())
+              }}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Tuning Sliders -->
+        @if (!isMainThreadOverlay()) {
+          <label class="vision__slider">
             {{ 'vision.score' | translate:locale.locale() }}
             <span>{{ scoreThreshold() }}</span>
             <input
@@ -237,7 +323,7 @@
               (ngModelChange)="onScoreChange($event)"
             />
           </label>
-          <label class="slider">
+          <label class="vision__slider">
             {{ 'vision.iou' | translate:locale.locale() }}
             <span>{{ iouThreshold() }}</span>
             <input
@@ -250,7 +336,8 @@
             />
           </label>
         }
-        <p class="hint">{{ 'vision.hint' | translate:locale.locale() }}</p>
+
+        <p class="vision__hint">{{ 'vision.hint' | translate:locale.locale() }}</p>
       </details>
     </aside>
   </div>

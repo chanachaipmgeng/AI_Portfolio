@@ -14,7 +14,7 @@ App root: `apps/web/`.
 | `/profile` | `features/profile` | Seeded headshot (`/assets/avatar-chanachai.jpg`) or CMS avatar; stats; about; languages; SVG skill radar + **competency matrix** (Frontend · Backend · AI/Data · DevOps · Security · Leadership); experience / education / certs (optional `evidenceUrl` proof links). Sticky section sub-nav (`appScrollSpy` → `.profile-subnav`), timeline monogram badges (`logoUrl` optional), radar tooltip (`radar__tip`) |
 | `/graph` | `features/graph-workspace` | ECharts 2D `graph`; server `x`/`y`; Lengthen-edges force; search / filters / inspector; Graph↔List toggle; mobile default **Core** density (Person + Projects + top Skills, Technology off); mini-map, selected-node pulse, neighbor list, Ask AI |
 | `/chat` | `features/chat` | SSE GraphRAG client (Voice + Speak TTS + thumbs); `chat-panel.component` is reused by the shell Ask dock |
-| `/vision` | `features/vision` | On-device YOLOv8 detect/pose + face-api Face enroll/match (IndexedDB) |
+| `/vision` | `features/vision` | On-device YOLOv8 detect/pose + face-api Face enroll/match + MediaPipe Hands |
 | `/admin/login` | `features/admin` | JWT login |
 | `/admin` | `features/admin` | CMS hub — Content stats + Ops (feedback / face) |
 | `/admin/projects` | `features/admin` | Project table + filters (All / Published / Draft / Sync failed) |
@@ -110,7 +110,8 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 - User and assistant bubbles are visually distinct; assistant turns include Copy. Assistant bubbles render a **safe markdown subset** (bold/lists/code/links); Stop aborts the in-flight stream (`AbortController`)
 - Citation chips: hover or keyboard focus shows a preview tooltip (`snippet` + kind/channel/score); chips that match labels cited in the answer are highlighted (`source--cited` / `source--active`); Project sources with `slug` link to `/work/{slug}`. After HTML escape, `renderSafeMarkdown(raw, sources)` turns `\((Project\|Skill\|Person\|Technology\|โปรเจกต์\|ทักษะ): …\)` into `<sup class="cite" data-source="{id}">[n]</sup>` (n = index in `message.sources`). Bubble `(mouseover)` / `(focusin)` set `previewSourceId`; click focuses `#cite-chip-{id}`. Client-side only — the prompt is unchanged
 - **Export** (`chat.exportMarkdown`, shown when `messages().length`) downloads `# Chat — {date}` + `**Q:**` / `**A:**` + sources as `ai-portfolio-chat-{yyyymmdd}.md` and toasts `chat.exported`
-- While the mic is listening, 24 bars (`.voice-wave`) come from `AudioContext` + `AnalyserNode` on the server-STT `mediaStream` (closed in `stopMediaTracks`). Web Speech (no stream) uses CSS pulsing bars. `prefers-reduced-motion` shows static bars. The same `AnalyserNode` drives **silence detection** (time-domain RMS, 100 ms interval, always on): after speech is heard, ~1.4 s of silence ends the recording; a **45 s hard cap** (`MAX_RECORD_SECONDS`) and a `0:07 / 0:45` clock (`.rec-clock`) sit beside the wave
+- While the mic is listening, 24 bars (`.voice-wave`) come from `AudioContext` + `AnalyserNode` on the server-STT `mediaStream` (closed in `stopMediaTracks`). Web Speech (no stream) uses CSS pulsing bars. `prefers-reduced-motion` shows static bars. **Silence detection** prefers Silero VAD (`/models/silero_vad.onnx` via `onnxruntime-web`, loaded on first mic use — `silero-vad.ts`); PCM from a `ScriptProcessorNode` is downsampled to 16 kHz. If the model fails to load, time-domain RMS (100 ms interval) is the fallback. After speech is heard, ~1.4 s of silence ends the recording; a **45 s hard cap** (`MAX_RECORD_SECONDS`) and a `0:07 / 0:45` clock (`.rec-clock`) sit beside the wave
+- **Barge-in:** while Speak is active, a separate mic stream listens (800 ms grace + consecutive high-prob frames) and calls `stopSpeaking()` + `stopStreaming()` — does not auto-Ask
 - The chat UI lives in `features/chat/chat-panel.component` (`variant` `page` | `dock`); the thread itself (`messages`, `question`, `ask()`, Stop, feedback, Export) is in `core/chat-session.service.ts` so `/chat` and the shell Ask dock share one conversation
 - `/chat` uses `.page-shell--chat` (`--page-max-chat` 70rem) so the thread has a wider reading measure than the old narrow shell; citation sources stay under each answer (not a duplicate side rail)
 - Theme preference is System / Light / Dark; the shell **Appearance** panel also sets style (`modern` / `simple` / `luxe`) and an optional accent color palette
@@ -128,27 +129,28 @@ Public shell: hamburger under ~720px opens an overlay drawer (backdrop, `inert` 
 | Piece | Path |
 |---|---|
 | Page | `features/vision/vision.page.*` (`cameraErrorKey` maps `getUserMedia` DOMExceptions → `vision.cam*`) |
-| Config | `features/vision/vision.config.ts` — input ladder, score / IoU ranges, face cadence, model cache name, dispose timeout |
+| Config | `features/vision/vision.config.ts` — input ladder, score / IoU ranges, face / hands cadence, MediaPipe paths, model cache name, dispose timeout |
 | Worker | `features/vision/yolo.worker.ts` (`init` with model bytes + `tune`, `tune` without reload, `infer` / `inferSab` per task, `dispose` → `disposed`) |
 | Session | `features/vision/yolo-session.ts` (URL or `ArrayBuffer` weights; `setTune`; WebGPU → WASM with a `gpuFallback` reason; `dispose()` releases ORT) |
 | Pre/post | `features/vision/yolo-core.ts` (letterbox, ladder + stride, resample back to fixed 640, `nms`, detect + pose parsers) |
 | Models | `model-cache.ts` + `/models/manifest.json` (Cache Storage `ai-portfolio-vision-models`; binaries stay gitignored) |
 | Face | `features/vision/face-session.ts` + `face-gallery.ts` (face-api.js + IndexedDB) |
+| Hands | `features/vision/hands-session.ts` + `hands-gestures.ts` (MediaPipe HandLandmarker; pinch / palm / drag → in-page preview orb) |
 
 UI FPS sparkline (~60 samples) sits beside numeric meters to show Proxy Worker vs main-thread smoothness; under `prefers-reduced-motion` the numeric FPS still updates but the trend line is not redrawn. Meters also show the **GPU** line (WebGPU, or why it fell back to WASM), COOP/COEP isolation, and SAB path on/off. On narrow viewports meters sit in a **Details** disclosure; desktop keeps the full metrics column.
 
 Behavior:
 
 - Camera frames stay in the browser
-- Overlay modes: bounding boxes, skeleton/keypoints (`yolov8n-pose`), **both** (two sessions — detect and pose alternate per inference, each refreshing its own layer), or **Face** (local enroll/match)
+- Overlay modes: bounding boxes, skeleton/keypoints (`yolov8n-pose`), **both** (two sessions — detect and pose alternate per inference, each refreshing its own layer), **Face** (local enroll/match), or **Hands** (21-point landmark skeleton + pinch/open-palm preview orb)
 - A privacy line is visible before Start. Details score / overlap sliders and `?score=` retune the next frame without reloading the session. A model picker reads `/models/manifest.json`. First Start streams weights with a progress bar; the same browser’s next Start reads Cache Storage and skips the download.
 - Shipped ONNX inputs are fixed at 640. The 640 / 480 / 384 ladder letterboxes at the rung, nearest-resamples back to 640, and widens `inferStride` (1 / 2 / 3) when UI FPS stays low. p50 / p95 infer sit in Details. Snapshot saves the canvas PNG; a video file skips `getUserMedia`.
-- Adaptive frame drop while inference is busy; Face runs on the main thread capped at `faceMinIntervalMs`
-- Concurrency switch: **Web Worker** vs **main thread** (intentional jank demo; ignored in Face mode)
+- Adaptive frame drop while inference is busy; Face and Hands run on the main thread capped at `faceMinIntervalMs` / `handsMinIntervalMs`
+- Concurrency switch: **Web Worker** vs **main thread** (intentional jank demo; ignored in Face / Hands mode)
 - When `crossOriginIsolated`, worker mode prefers a **SharedArrayBuffer** RGBA ring (ImageBitmap fallback)
-- Stop and engine swap ask the worker to `dispose` ORT sessions (bounded wait) before `terminate`; main-thread sessions are released too — repeated Start/Stop does not grow the WASM heap
+- Stop and engine swap ask the worker to `dispose` ORT sessions (bounded wait) before `terminate`; main-thread YOLO and Hands sessions are released too — repeated Start/Stop does not grow the WASM heap
 - Errors are typed copy, not raw exceptions: `vision.camDenied` / `camNotFound` / `camBusy` / `camInsecure` / `camGeneric`, `modelLoadFailed`, `inferFailed`
-- Assets: `/models/manifest.json`, `/models/yolov8n.onnx`, `/models/yolov8n-pose.onnx`, `/models/face-api/*`, `/ort/*.wasm`
+- Assets: `/models/manifest.json`, `/models/yolov8n.onnx`, `/models/yolov8n-pose.onnx`, `/models/face-api/*`, `/models/hand_landmarker.task`, `/ort/*.wasm`, `/mediapipe/*`
 
 Requires COOP/COEP (Compose site). Local `ng serve` alone is not cross-origin isolated. Nginx must serve `/ort/*.mjs` as `application/javascript` (ORT loads it with a dynamic `import()`); `scripts/verify_hardening.py` checks this.
 
@@ -157,8 +159,10 @@ Requires COOP/COEP (Compose site). Local `ng serve` alone is not cross-origin is
 ```bash
 cd apps/web
 npm run sync-ort           # copy ORT WASM into public/ort
+npm run sync-mediapipe     # copy MediaPipe Tasks Vision wasm into public/mediapipe
 npm run fetch-model        # download yolov8n + pose ONNX and rewrite public/models/manifest.json
 npm run fetch-face-models  # copy face-api weights into public/models/face-api
+npm run fetch-hand-model   # download hand_landmarker.task into public/models
 ```
 
 

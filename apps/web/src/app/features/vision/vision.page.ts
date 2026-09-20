@@ -28,6 +28,15 @@ import {
   FaceMatch,
   matchDescriptor,
 } from './face-session';
+import {
+  applyHandGesture,
+  defaultHandTransform,
+  HAND_CONNECTIONS,
+  HandGestureKind,
+  HandLandmark,
+  HandPreviewTransform,
+} from './hands-gestures';
+import { HandsSession } from './hands-session';
 import { Detection, OrtBackend, POSE_EDGES, PoseDetection, inferStride, nextInputSize } from './yolo-core';
 import { VisionModelEntry, loadManifest, loadModelBytes } from './model-cache';
 import { GpuFallback, InferTune, YoloSession, YoloTask } from './yolo-session';
@@ -35,7 +44,7 @@ import { clampScore, percentile } from './vision-metrics';
 import type { WorkerInMessage, WorkerModel, WorkerOutMessage } from './yolo.worker';
 
 type ConcurrencyMode = 'worker' | 'main';
-type OverlayMode = 'detect' | 'pose' | 'both' | 'face';
+type OverlayMode = 'detect' | 'pose' | 'both' | 'face' | 'hands';
 
 const HEADER_INTS = 2;
 
@@ -80,8 +89,8 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   readonly overlay = signal<OverlayMode>('pose');
   readonly running = signal(false);
   readonly busy = signal(false);
-  readonly backend = signal<OrtBackend | 'face-api' | 'starting' | 'idle'>('idle');
-  /** WebGPU outcome for the current YOLO engine; `null` for face / idle. */
+  readonly backend = signal<OrtBackend | 'face-api' | 'mediapipe' | 'starting' | 'idle'>('idle');
+  /** WebGPU outcome for the current YOLO engine; `null` for face / hands / idle. */
   readonly gpuFallback = signal<GpuFallback | null>(null);
   readonly fps = signal(0);
   readonly inferMs = signal(0);
@@ -105,12 +114,20 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   readonly enrollName = signal('');
   readonly gallery = signal<FaceGalleryEntry[]>([]);
   readonly faceBusy = signal(false);
+  readonly handGesture = signal<HandGestureKind>('idle');
+  readonly handTransform = signal<HandPreviewTransform>(defaultHandTransform());
 
   private worker: Worker | null = null;
   private readonly mainSessions = new Map<YoloTask, YoloSession>();
+  private handsSession: HandsSession | null = null;
   /** “Both” alternates detect / pose per inference. */
   private nextTask: YoloTask = 'detect';
   private lastFaceAt = 0;
+  private lastHandsAt = 0;
+  private handLandmarks: HandLandmark[] = [];
+  private handWasPinching = false;
+  private handLastPinchDist: number | null = null;
+  private handLastPalm: HandLandmark | null = null;
   private raf = 0;
   private requestId = 0;
   private stream: MediaStream | null = null;
@@ -158,7 +175,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
         video.loop = true;
         await video.play();
       } else {
-        const facing = this.overlay() === 'face' ? 'user' : 'environment';
+        const facing = this.isUserFacingOverlay() ? 'user' : 'environment';
         try {
           this.stream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
@@ -190,7 +207,11 @@ export class VisionPage implements AfterViewInit, OnDestroy {
       this.loop();
       this.status.set(
         this.locale.t('vision.statusRunning', {
-          mode: this.overlay() === 'face' ? 'face' : this.sabPath() ? 'SAB' : this.mode(),
+          mode: this.isMainThreadOverlay()
+            ? this.overlay()
+            : this.sabPath()
+              ? 'SAB'
+              : this.mode(),
         }),
       );
     } catch (err) {
@@ -206,6 +227,10 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     this.boxes = [];
     this.poses = [];
     this.faces = [];
+    this.handLandmarks = [];
+    this.resetHandGestureState();
+    this.handGesture.set('idle');
+    this.handTransform.set(defaultHandTransform());
     this.detections.set(0);
     this.backend.set('idle');
     this.gpuFallback.set(null);
@@ -263,11 +288,37 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     const sessions = Array.from(this.mainSessions.values());
     this.mainSessions.clear();
     await Promise.all(sessions.map((s) => s.dispose()));
+    if (this.handsSession) {
+      await this.handsSession.dispose();
+      this.handsSession = null;
+    }
+  }
+
+  /** Face + Hands stay on the main thread (no YOLO worker). */
+  isMainThreadOverlay(): boolean {
+    const o = this.overlay();
+    return o === 'face' || o === 'hands';
+  }
+
+  private isUserFacingOverlay(): boolean {
+    return this.isMainThreadOverlay();
+  }
+
+  resetHandPreview(): void {
+    this.resetHandGestureState();
+    this.handTransform.set(defaultHandTransform());
+    this.handGesture.set('idle');
+  }
+
+  private resetHandGestureState(): void {
+    this.handWasPinching = false;
+    this.handLastPinchDist = null;
+    this.handLastPalm = null;
   }
 
   async onModeChange(mode: ConcurrencyMode): Promise<void> {
     this.mode.set(mode);
-    if (!this.running() || this.overlay() === 'face') {
+    if (!this.running() || this.isMainThreadOverlay()) {
       return;
     }
     await this.swapEngine();
@@ -377,13 +428,27 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     this.boxes = [];
     this.poses = [];
     this.faces = [];
+    this.handLandmarks = [];
     this.nextTask = 'detect';
     this.lastFaceAt = 0;
+    this.lastHandsAt = 0;
+    this.resetHandGestureState();
 
     if (this.overlay() === 'face') {
       await ensureFaceModels();
       this.backend.set('face-api');
       this.loadProgress.set(null);
+      return;
+    }
+
+    if (this.overlay() === 'hands') {
+      const session = new HandsSession();
+      await session.init();
+      this.handsSession = session;
+      this.backend.set('mediapipe');
+      this.loadProgress.set(null);
+      this.handTransform.set(defaultHandTransform());
+      this.handGesture.set('idle');
       return;
     }
 
@@ -569,7 +634,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   }
 
   private async maybeInfer(canvas: HTMLCanvasElement): Promise<void> {
-    if (this.overlay() !== 'face') {
+    if (!this.isMainThreadOverlay()) {
       const stride = inferStride(this.inputSize());
       const skip = this.frameTick % stride !== 0;
       this.frameTick += 1;
@@ -587,6 +652,11 @@ export class VisionPage implements AfterViewInit, OnDestroy {
         return;
       }
       this.lastFaceAt = performance.now();
+    } else if (this.overlay() === 'hands') {
+      if (performance.now() - this.lastHandsAt < VISION_CONFIG.handsMinIntervalMs) {
+        return;
+      }
+      this.lastHandsAt = performance.now();
     }
 
     this.busy.set(true);
@@ -608,6 +678,42 @@ export class VisionPage implements AfterViewInit, OnDestroy {
         this.detections.set(faces.length);
         this.inferMs.set(Math.round(performance.now() - started));
         this.backend.set('face-api');
+        this.busy.set(false);
+        return;
+      }
+
+      if (this.overlay() === 'hands') {
+        const started = performance.now();
+        const session = this.handsSession;
+        if (!session) {
+          this.busy.set(false);
+          return;
+        }
+        const hands = session.detect(this.videoRef.nativeElement, started);
+        const first = hands[0];
+        if (first?.landmarks.length) {
+          this.handLandmarks = first.landmarks;
+          const result = applyHandGesture({
+            landmarks: first.landmarks,
+            prev: this.handTransform(),
+            wasPinching: this.handWasPinching,
+            lastPinchDist: this.handLastPinchDist,
+            lastPalm: this.handLastPalm,
+          });
+          this.handWasPinching = result.wasPinching;
+          this.handLastPinchDist = result.lastPinchDist;
+          this.handLastPalm = result.lastPalm;
+          this.handTransform.set(result.transform);
+          this.handGesture.set(result.kind);
+          this.detections.set(1);
+        } else {
+          this.handLandmarks = [];
+          this.resetHandGestureState();
+          this.handGesture.set('idle');
+          this.detections.set(0);
+        }
+        this.inferMs.set(Math.round(performance.now() - started));
+        this.backend.set('mediapipe');
         this.busy.set(false);
         return;
       }
@@ -812,6 +918,10 @@ export class VisionPage implements AfterViewInit, OnDestroy {
       this.drawFaces(ctx);
       return;
     }
+    if (mode === 'hands') {
+      this.drawHands(ctx);
+      return;
+    }
     if (mode === 'detect' || mode === 'both') {
       this.drawBoxes(ctx);
     }
@@ -824,16 +934,24 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     return getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#1a3cff';
   }
 
+  private overlayIce(): string {
+    return getComputedStyle(document.documentElement).getPropertyValue('--accent-ice').trim() || '#a8d8ff';
+  }
+
   private overlayText(): string {
     return getComputedStyle(document.documentElement).getPropertyValue('--on-brand').trim() || '#f3f7ff';
   }
 
   private drawFaces(ctx: CanvasRenderingContext2D): void {
+    const stroke = this.overlayStroke();
+    ctx.shadowColor = stroke;
+    ctx.shadowBlur = 6;
     for (const face of this.faces) {
       const { x, y, width, height } = face.box;
-      ctx.strokeStyle = this.overlayStroke();
+      ctx.strokeStyle = stroke;
       ctx.lineWidth = 2;
       ctx.strokeRect(x, y, width, height);
+      ctx.shadowBlur = 0;
       const pct = (face.score * 100).toFixed(0);
       const label = `${face.label} ${pct}%`;
       ctx.font = '600 12px Sora, sans-serif';
@@ -842,18 +960,59 @@ export class VisionPage implements AfterViewInit, OnDestroy {
       ctx.fillRect(x, Math.max(0, y - 18), tw, 18);
       ctx.fillStyle = this.overlayText();
       ctx.fillText(label, x + 4, Math.max(12, y - 5));
+      ctx.shadowBlur = 6;
     }
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+  }
+
+  private drawHands(ctx: CanvasRenderingContext2D): void {
+    const landmarks = this.handLandmarks;
+    if (landmarks.length < 21) {
+      return;
+    }
+    const w = ctx.canvas.width;
+    const h = ctx.canvas.height;
+    const stroke = this.overlayStroke();
+    const ice = this.overlayIce();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = ice;
+    ctx.shadowColor = ice;
+    ctx.shadowBlur = 4;
+    for (const [a, b] of HAND_CONNECTIONS) {
+      const pa = landmarks[a];
+      const pb = landmarks[b];
+      if (!pa || !pb) {
+        continue;
+      }
+      ctx.beginPath();
+      ctx.moveTo(pa.x * w, pa.y * h);
+      ctx.lineTo(pb.x * w, pb.y * h);
+      ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+    for (const p of landmarks) {
+      ctx.fillStyle = stroke;
+      ctx.beginPath();
+      ctx.arc(p.x * w, p.y * h, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.shadowColor = 'transparent';
   }
 
   private drawBoxes(ctx: CanvasRenderingContext2D): void {
+    const stroke = this.overlayStroke();
+    ctx.shadowColor = stroke;
+    ctx.shadowBlur = 6;
     for (const box of this.boxes) {
       const x = box.x1;
       const y = box.y1;
       const w = box.x2 - box.x1;
       const h = box.y2 - box.y1;
-      ctx.strokeStyle = this.overlayStroke();
+      ctx.strokeStyle = stroke;
       ctx.lineWidth = 2;
       ctx.strokeRect(x, y, w, h);
+      ctx.shadowBlur = 0;
       const label = `${box.label} ${(box.score * 100).toFixed(0)}%`;
       ctx.font = '600 12px Sora, sans-serif';
       const tw = ctx.measureText(label).width + 8;
@@ -861,12 +1020,19 @@ export class VisionPage implements AfterViewInit, OnDestroy {
       ctx.fillRect(x, Math.max(0, y - 18), tw, 18);
       ctx.fillStyle = this.overlayText();
       ctx.fillText(label, x + 4, Math.max(12, y - 5));
+      ctx.shadowBlur = 6;
     }
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
   }
 
   private drawPoses(ctx: CanvasRenderingContext2D): void {
+    const iceColor = this.overlayIce();
+    const accentColor = this.overlayStroke();
+    ctx.shadowColor = iceColor;
+    ctx.shadowBlur = 4;
     for (const pose of this.poses) {
-      ctx.strokeStyle = 'rgba(179, 92, 42, 0.9)';
+      ctx.strokeStyle = iceColor;
       ctx.lineWidth = 2;
       for (const [a, b] of POSE_EDGES) {
         const ka = pose.keypoints[a];
@@ -879,15 +1045,19 @@ export class VisionPage implements AfterViewInit, OnDestroy {
         ctx.lineTo(kb.x, kb.y);
         ctx.stroke();
       }
+      ctx.shadowBlur = 0;
       for (const k of pose.keypoints) {
         if (!k.score) {
           continue;
         }
-        ctx.fillStyle = this.overlayStroke();
+        ctx.fillStyle = accentColor;
         ctx.beginPath();
         ctx.arc(k.x, k.y, 3, 0, Math.PI * 2);
         ctx.fill();
       }
+      ctx.shadowBlur = 4;
     }
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
   }
 }

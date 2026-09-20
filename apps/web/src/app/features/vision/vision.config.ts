@@ -36,6 +36,13 @@ export const VISION_CONFIG = {
    * canvas loop keeps painting between inferences.
    */
   faceMinIntervalMs: 150,
+  /**
+   * HandLandmarker runs on the main thread. Cap cadence so the canvas loop
+   * keeps painting between frames.
+   */
+  handsMinIntervalMs: 66,
+  mediapipeWasmPath: '/mediapipe',
+  handLandmarkerUrl: '/models/hand_landmarker.task',
   /** Wait for the worker to release ORT sessions before terminating it. */
   disposeTimeoutMs: 1500,
   /** WebGPU threads cap when `crossOriginIsolated`. */

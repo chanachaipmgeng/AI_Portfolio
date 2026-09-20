@@ -22,6 +22,7 @@ import { CHAT_ICONS } from '../../shared/icons';
 import { preferReducedMotion } from '../../shared/motion';
 import { AuraOrbComponent } from './aura-orb.component';
 import { TTS_CHUNK_CHARS, speakableText, speechChunks } from './speech-text';
+import { SileroVad, isSpeechProb } from './silero-vad';
 
 type MicState = 'idle' | 'listening' | 'transcribing' | 'unsupported' | 'denied';
 /** Server MediaRecorder STT (Gemini/Whisper) vs browser Web Speech. */
@@ -49,9 +50,14 @@ export const MAX_RECORD_SECONDS = 45;
 /** Silence after speech that ends a recording automatically. */
 const SILENCE_MS = 1400;
 const MIN_RECORD_MS = 1200;
-/** Time-domain RMS thresholds (0..1) for speech vs room noise. */
+/** Time-domain RMS thresholds (0..1) — fallback when Silero VAD is unavailable. */
 const SPEECH_RMS = 0.045;
 const SILENCE_RMS = 0.02;
+/** Barge-in: ignore mic for this long after Speak starts (speaker echo). */
+const BARGE_IN_GRACE_MS = 800;
+/** Barge-in needs consecutive high-prob frames before interrupting. */
+const BARGE_IN_SPEECH_FRAMES = 3;
+const BARGE_IN_PROB = 0.7;
 const REVIEW_SECONDS = 2;
 /** Brief gap between spoken sentences so playback does not feel clipped. */
 const SPEECH_CHUNK_GAP_MS = 220;
@@ -233,6 +239,15 @@ export class ChatPanelComponent implements OnDestroy {
   private stickToBottom = true;
   private programmaticScroll = false;
   private copyTimer: ReturnType<typeof setTimeout> | null = null;
+  private silero: SileroVad | null = null;
+  private scriptNode: ScriptProcessorNode | null = null;
+  private monitorSource: MediaStreamAudioSourceNode | null = null;
+  private bargeStream: MediaStream | null = null;
+  private bargeContext: AudioContext | null = null;
+  private bargeScript: ScriptProcessorNode | null = null;
+  private bargeStartedAt = 0;
+  private bargeSpeechFrames = 0;
+  private bargeActive = false;
 
   constructor() {
     void this.resolveSttEngine();
@@ -248,6 +263,13 @@ export class ChatPanelComponent implements OnDestroy {
         return;
       }
       document.documentElement.classList.toggle('speak-stage-open', open);
+      untracked(() => {
+        if (open) {
+          void this.startBargeIn();
+        } else {
+          this.stopBargeIn();
+        }
+      });
     });
     effect(() => {
       if (preferReducedMotion() || !this.speakNextAnswer) {
@@ -283,6 +305,7 @@ export class ChatPanelComponent implements OnDestroy {
     this.stopListening(true);
     this.cancelReview();
     this.stopSpeaking();
+    this.stopBargeIn();
     if (typeof document !== 'undefined') {
       document.documentElement.classList.remove('speak-stage-open');
     }
@@ -486,6 +509,7 @@ export class ChatPanelComponent implements OnDestroy {
     }
     this.speakLevel.set(0);
     this.speakingId.set(null);
+    this.stopBargeIn();
   }
 
   private consumeSentences(message: ChatMessage): void {
@@ -868,6 +892,8 @@ export class ChatPanelComponent implements OnDestroy {
       };
       recorder.start(250);
       this.micState.set('listening');
+      this.silero = await SileroVad.ensure();
+      this.silero?.reset();
       this.startAudioMonitor(stream);
       this.startClocks();
     } catch {
@@ -1140,8 +1166,9 @@ export class ChatPanelComponent implements OnDestroy {
   }
 
   /**
-   * One AnalyserNode drives both the waveform (rAF, skipped under reduced motion)
-   * and silence detection (interval, always on) for server recordings.
+   * One AnalyserNode drives the waveform (rAF, skipped under reduced motion).
+   * Silence detection prefers Silero VAD (ScriptProcessor PCM → 16 kHz frames);
+   * falls back to time-domain RMS when the model is unavailable.
    */
   private startAudioMonitor(stream: MediaStream): void {
     this.stopWave();
@@ -1156,35 +1183,70 @@ export class ChatPanelComponent implements OnDestroy {
       analyser.fftSize = 256;
       source.connect(analyser);
       this.audioContext = context;
+      this.monitorSource = source;
 
       const waveData = new Uint8Array(analyser.frequencyBinCount);
       const timeData = new Uint8Array(analyser.fftSize);
       this.heardSpeech = false;
       this.lastSpeechAt = performance.now();
 
-      this.vadTimer = setInterval(() => {
-        analyser.getByteTimeDomainData(timeData);
-        let sum = 0;
-        for (let i = 0; i < timeData.length; i += 1) {
-          const v = (timeData[i] - 128) / 128;
-          sum += v * v;
-        }
-        const rms = Math.sqrt(sum / timeData.length);
-        this.micLevel.set(Math.min(1, rms * 4));
-        const now = performance.now();
-        if (rms >= SPEECH_RMS) {
-          this.heardSpeech = true;
-          this.lastSpeechAt = now;
-        } else if (rms > SILENCE_RMS) {
-          this.lastSpeechAt = now;
-        }
-        const longEnough = now - this.recordStartedAt >= MIN_RECORD_MS;
-        if (this.heardSpeech && longEnough && now - this.lastSpeechAt >= SILENCE_MS) {
-          if (this.micState() === 'listening') {
-            this.stopListening(false);
+      if (this.silero) {
+        const processor = context.createScriptProcessor(4096, 1, 1);
+        const mute = context.createGain();
+        mute.gain.value = 0;
+        source.connect(processor);
+        processor.connect(mute);
+        mute.connect(context.destination);
+        this.scriptNode = processor;
+        processor.onaudioprocess = (ev) => {
+          if (this.micState() !== 'listening' || !this.silero) {
+            return;
           }
-        }
-      }, 100);
+          const input = ev.inputBuffer.getChannelData(0);
+          const copy = new Float32Array(input.length);
+          copy.set(input);
+          const peak = peakAbs(copy);
+          this.micLevel.set(Math.min(1, peak * 3));
+          void this.silero.pushPcm(copy, context.sampleRate).then((prob) => {
+            if (prob == null || this.micState() !== 'listening') {
+              return;
+            }
+            const now = performance.now();
+            if (isSpeechProb(prob)) {
+              this.heardSpeech = true;
+              this.lastSpeechAt = now;
+            }
+            const longEnough = now - this.recordStartedAt >= MIN_RECORD_MS;
+            if (this.heardSpeech && longEnough && now - this.lastSpeechAt >= SILENCE_MS) {
+              this.stopListening(false);
+            }
+          });
+        };
+      } else {
+        this.vadTimer = setInterval(() => {
+          analyser.getByteTimeDomainData(timeData);
+          let sum = 0;
+          for (let i = 0; i < timeData.length; i += 1) {
+            const v = (timeData[i]! - 128) / 128;
+            sum += v * v;
+          }
+          const rms = Math.sqrt(sum / timeData.length);
+          this.micLevel.set(Math.min(1, rms * 4));
+          const now = performance.now();
+          if (rms >= SPEECH_RMS) {
+            this.heardSpeech = true;
+            this.lastSpeechAt = now;
+          } else if (rms > SILENCE_RMS) {
+            this.lastSpeechAt = now;
+          }
+          const longEnough = now - this.recordStartedAt >= MIN_RECORD_MS;
+          if (this.heardSpeech && longEnough && now - this.lastSpeechAt >= SILENCE_MS) {
+            if (this.micState() === 'listening') {
+              this.stopListening(false);
+            }
+          }
+        }, 100);
+      }
 
       if (preferReducedMotion()) {
         this.waveBars.set(Array.from({ length: 24 }, () => 0.35));
@@ -1226,10 +1288,138 @@ export class ChatPanelComponent implements OnDestroy {
       clearInterval(this.vadTimer);
       this.vadTimer = null;
     }
+    if (this.scriptNode) {
+      try {
+        this.scriptNode.disconnect();
+      } catch {
+        /* already disconnected */
+      }
+      this.scriptNode.onaudioprocess = null;
+      this.scriptNode = null;
+    }
+    if (this.monitorSource) {
+      try {
+        this.monitorSource.disconnect();
+      } catch {
+        /* already disconnected */
+      }
+      this.monitorSource = null;
+    }
     void this.audioContext?.close().catch(() => undefined);
     this.audioContext = null;
     this.micLevel.set(0);
     this.waveBars.set(Array.from({ length: 24 }, () => 0.2));
+  }
+
+  /** Listen for user speech while Speak is playing; stops TTS + SSE (does not auto-Ask). */
+  private async startBargeIn(): Promise<void> {
+    if (this.bargeActive || this.micState() === 'listening' || this.micState() === 'transcribing') {
+      return;
+    }
+    if (typeof AudioContext === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      return;
+    }
+    this.bargeActive = true;
+    this.bargeStartedAt = performance.now();
+    this.bargeSpeechFrames = 0;
+    try {
+      if (!this.silero) {
+        this.silero = await SileroVad.ensure();
+      }
+      this.silero?.reset();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      if (!this.speakingId()) {
+        for (const track of stream.getTracks()) {
+          track.stop();
+        }
+        this.bargeActive = false;
+        return;
+      }
+      this.bargeStream = stream;
+      const context = new AudioContext();
+      this.bargeContext = context;
+      const source = context.createMediaStreamSource(stream);
+      const processor = context.createScriptProcessor(4096, 1, 1);
+      const mute = context.createGain();
+      mute.gain.value = 0;
+      source.connect(processor);
+      processor.connect(mute);
+      mute.connect(context.destination);
+      this.bargeScript = processor;
+      processor.onaudioprocess = (ev) => {
+        if (!this.speakingId() || !this.bargeActive) {
+          return;
+        }
+        if (performance.now() - this.bargeStartedAt < BARGE_IN_GRACE_MS) {
+          return;
+        }
+        const input = ev.inputBuffer.getChannelData(0);
+        const copy = new Float32Array(input.length);
+        copy.set(input);
+        if (this.silero) {
+          void this.silero.pushPcm(copy, context.sampleRate).then((prob) => {
+            if (prob == null || !this.speakingId()) {
+              return;
+            }
+            if (prob >= BARGE_IN_PROB) {
+              this.bargeSpeechFrames += 1;
+              if (this.bargeSpeechFrames >= BARGE_IN_SPEECH_FRAMES) {
+                this.onBargeIn();
+              }
+            } else {
+              this.bargeSpeechFrames = 0;
+            }
+          });
+        } else {
+          let sum = 0;
+          for (let i = 0; i < copy.length; i += 1) {
+            sum += copy[i]! * copy[i]!;
+          }
+          const rms = Math.sqrt(sum / copy.length);
+          if (rms >= SPEECH_RMS) {
+            this.bargeSpeechFrames += 1;
+            if (this.bargeSpeechFrames >= BARGE_IN_SPEECH_FRAMES) {
+              this.onBargeIn();
+            }
+          } else {
+            this.bargeSpeechFrames = 0;
+          }
+        }
+      };
+    } catch {
+      this.bargeActive = false;
+      this.stopBargeIn();
+    }
+  }
+
+  private onBargeIn(): void {
+    if (!this.speakingId() && !this.streaming()) {
+      return;
+    }
+    this.session.stopStreaming();
+    this.stopSpeaking();
+  }
+
+  private stopBargeIn(): void {
+    this.bargeActive = false;
+    this.bargeSpeechFrames = 0;
+    if (this.bargeScript) {
+      try {
+        this.bargeScript.disconnect();
+      } catch {
+        /* already disconnected */
+      }
+      this.bargeScript.onaudioprocess = null;
+      this.bargeScript = null;
+    }
+    if (this.bargeStream) {
+      for (const track of this.bargeStream.getTracks()) {
+        track.stop();
+      }
+      this.bargeStream = null;
+    }
+    void this.bargeContext?.close().catch(() => undefined);
+    this.bargeContext = null;
   }
 
   private scrollTranscript(force = false): void {
@@ -1245,4 +1435,15 @@ export class ChatPanelComponent implements OnDestroy {
       this.programmaticScroll = false;
     });
   }
+}
+
+function peakAbs(samples: Float32Array): number {
+  let peak = 0;
+  for (let i = 0; i < samples.length; i += 1) {
+    const v = Math.abs(samples[i]!);
+    if (v > peak) {
+      peak = v;
+    }
+  }
+  return peak;
 }

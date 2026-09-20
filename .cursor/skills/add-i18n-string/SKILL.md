@@ -31,13 +31,13 @@ description: Add or update EN/TH UI strings for AI_Portfolio public pages. Use w
 | Work index | `work.*` (filtersToggle, showMoreSkills, activeFilters, gallery a11y, empty state) |
 | Profile | `profile.*` (competency matrix lede) |
 | SEO | `seo.workTitle`, `seo.profileTitle`, … |
-| Chat / Voice | `chat.micHint`, `chat.lookingCache`, `chat.stopStream`, … |
+| Chat / Voice | `chat.micHint`, `chat.lookingCache`, `chat.stopStream`, barge-in tips, … |
 | Command palette | `palette.*` (incl. `openAppearance`, `styleModern` / `styleSimple` / `styleLuxe`, `resetAccent`) |
-| Admin / vision / graph runtime | `admin.viewSite`, `admin.loadFailed`, `admin.field.*` / `admin.section*` (CMS chrome labels), `vision.details`, `vision.*`, `graph.*` (incl. `graph.densityCore`) |
+| Admin / vision / graph runtime | `admin.viewSite`, `admin.loadFailed`, `admin.field.*` / `admin.section*` (CMS chrome labels), `vision.details`, `vision.hands*` (Hands pill + gesture status), `graph.*` (incl. `graph.densityCore`) |
 
 ## Speech / Voice
 
 `LocaleService.speechLang()` → `en-US` | `th-TH` for recognition and TTS.
 `LocaleService` also loads Noto Sans Thai stylesheet on demand when locale is `th`.
 
-Chat Voice keys to keep in sync when changing mic UX: `chat.micHint`, `chat.micHintServer`, `chat.transcribingHint`, `chat.lookingCache`, `chat.searching`, `chat.sttUnavailable`, `chat.voiceFailed`, `chat.openCaseStudy`, `chat.stopStream`, `chat.followUpsAria`.
+Chat Voice keys to keep in sync when changing mic UX: `chat.micHint`, `chat.micHintServer`, `chat.transcribingHint`, `chat.lookingCache`, `chat.searching`, `chat.sttUnavailable`, `chat.voiceFailed`, `chat.openCaseStudy`, `chat.stopStream`, `chat.followUpsAria`, `chat.bargeInHint`.

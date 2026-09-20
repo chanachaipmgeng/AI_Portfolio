@@ -18,7 +18,7 @@ Ship what you have. Close real gaps with measured CWV polish and citation deep-l
 |---|---|
 | Angular Signals / Zoneless + Tailwind + JSON-LD + Six-Beat | Web app (`provideExperimentalZonelessChangeDetection`) |
 | GraphRAG hybrid + SSE (`fetch` + ReadableStream) + Redis | Chat + Redis; early `status` SSE |
-| YOLOv8 WebGPU→WASM + worker + frame drop + concurrency switch | Vision playground (`worker` \| `main`) |
+| YOLOv8 WebGPU→WASM + worker + frame drop + concurrency switch | `/vision` (YOLO worker \| main; face + Hands main-thread) |
 | BackgroundTasks eventual consistency | ADR-003 |
 | Degree centrality + Leiden on backend | Sync metrics |
 | Force-directed layout on backend → JSON | `layoutX`/`layoutY` → workspace `x`/`y` (ADR-010) |

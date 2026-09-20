@@ -48,6 +48,16 @@ def main() -> int:
     require_header(headers, "Cross-Origin-Embedder-Policy", "credentialless")
     print("OK model cache + isolation headers")
 
+    status, headers, _ = fetch("/models/hand_landmarker.task", method="HEAD")
+    assert status == 200, status
+    require_header(headers, "Cache-Control", "max-age")
+    print("OK hand landmarker .task cache headers")
+
+    status, headers, _ = fetch("/mediapipe/vision_wasm_internal.wasm", method="HEAD")
+    assert status == 200, status
+    require_header(headers, "Content-Type", "wasm")
+    print("OK MediaPipe wasm served")
+
     # ORT loads its glue via dynamic import(); a non-JS MIME type breaks every YOLO session.
     status, headers, _ = fetch("/ort/ort-wasm-simd-threaded.mjs", method="HEAD")
     assert status == 200, status

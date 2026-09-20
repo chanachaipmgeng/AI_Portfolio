@@ -25,7 +25,7 @@ Enterprise-grade interactive portfolio that serves three goals:
 | Embeddings | `auto`: Google `gemini-embedding-001` (768-d via `outputDimensionality`) when `GOOGLE_API_KEY` set, else local hashing (64-d) |
 | Browser ↔ Neo4j | Never direct; all graph access via FastAPI |
 | Admin surface | Same Angular SPA under `/admin` (JWT); hub + projects/skills/media/profile |
-| Edge ML | YOLOv8 ONNX in-browser; frames never leave the device |
+| Edge ML | YOLOv8 ONNX + face-api + MediaPipe Hands in-browser; frames never leave the device |
 | Graph communities | Leiden (`leidenCommunity`); Louvain fallback only if packages missing |
 
 ## High-level topology
@@ -61,7 +61,7 @@ flowchart LR
 | AI-Optimized Frontend | Angular 19 Zoneless, Signals, Tailwind, JSON-LD | Six-Beat case studies; scraper-friendly markup |
 | GraphRAG Chatbot | FastAPI, hybrid retrieval, optional Gemini, Redis | WRRF fusion + early SSE `status` + semantic cache; Gemini STT → Ask |
 | Knowledge Graph Workspace | ECharts 2D graph | Pre-computed metrics + layout; interactive 2D render only |
-| Edge Computer Vision | YOLOv8 ONNX, WebGPU / WASM SIMD, Web Worker | On-device detection; adaptive frame dropping |
+| Edge Computer Vision | YOLOv8 ONNX, face-api, MediaPipe Hands, WebGPU / WASM SIMD, Web Worker | On-device detect / pose / face / hands; adaptive frame dropping |
 | Admin CMS & Persistence | PostgreSQL, Neo4j, BackgroundTasks, `media_data` volume | Polyglot write path + image library + profile CMS |
 
 ## Monorepo layout
@@ -77,11 +77,12 @@ AI_Portfolio/
           case-studies/
           graph-workspace/
           chat/
-          vision/                 # worker + ORT session
+          vision/                 # YOLO worker + face + MediaPipe Hands
           admin/                  # hub, projects, skills, media, profile
       public/
-        models/                   # yolov8n.onnx (fetched; not in git)
+        models/                   # yolov8n*.onnx, face-api, silero_vad, hand_landmarker.task (fetched; not in git)
         ort/                      # ORT WASM (synced from node_modules)
+        mediapipe/                # Tasks Vision wasm (synced; not in git)
     api/                          # FastAPI
       app/
         main.py                   # lifespan, middleware, exception handlers
@@ -124,7 +125,7 @@ See [frontend.md](./frontend.md) for detail.
 | `/profile` | Person page (sub-nav, radar, timeline) |
 | `/graph` | Knowledge graph workspace |
 | `/chat` | GraphRAG SSE client |
-| `/vision` | Edge YOLO playground |
+| `/vision` | On-device YOLO + face enroll/match + Hands |
 | `/admin` | CMS hub |
 | `/admin/projects/**` | Project CRUD + cover/evidence upload |
 | `/admin/skills` | Skills CRUD |
@@ -219,7 +220,7 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 ### ADR-007: Edge vision stays on-device
 
 - **Status:** Accepted (updated)
-- **Decision:** YOLOv8 ONNX in Worker; detect + pose (`yolov8n-pose`) overlays; WebGPU → WASM; adaptive frame drop; COOP/COEP required. When `crossOriginIsolated`, Prefer SharedArrayBuffer frame ring to the Proxy Worker (ImageBitmap fallback). **Face playground** uses face-api.js (TinyFaceDetector + FaceRecognitionNet) entirely on-device with an IndexedDB gallery — frames are never uploaded. Admin Face Login is a separate demo path (client descriptor → API cosine vs Postgres JSONB); it is not the IVAP InsightFace+pgvector production path.
+- **Decision:** YOLOv8 ONNX in Worker; detect + pose (`yolov8n-pose`) overlays; WebGPU → WASM; adaptive frame drop; COOP/COEP required. When `crossOriginIsolated`, prefer SharedArrayBuffer frame ring to the Proxy Worker (ImageBitmap fallback). **Face** uses face-api.js (TinyFaceDetector + FaceRecognitionNet) on-device with an IndexedDB gallery — frames are never uploaded. **Hands** uses MediaPipe HandLandmarker (self-hosted wasm under `/mediapipe`, model `/models/hand_landmarker.task`) on the main thread; pinch / open-palm drive an in-page preview orb only (not chat Speak or `/graph`). Admin Face Login is a separate path (client descriptor → API cosine vs Postgres JSONB); it is not the IVAP InsightFace+pgvector production path.
 
 ### ADR-008: Embeddings for GraphRAG
 

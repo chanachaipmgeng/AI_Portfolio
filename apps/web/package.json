@@ -9,7 +9,9 @@
     "test": "ng test",
     "fetch-model": "node ../../scripts/fetch-yolo-model.js",
     "fetch-face-models": "node ../../scripts/fetch-face-api-models.js",
-    "sync-ort": "node ../../scripts/sync-ort-assets.js"
+    "fetch-hand-model": "node ../../scripts/fetch-hand-model.js",
+    "sync-ort": "node ../../scripts/sync-ort-assets.js",
+    "sync-mediapipe": "node ../../scripts/sync-mediapipe-assets.js"
   },
   "private": true,
   "dependencies": {
@@ -21,6 +23,7 @@
     "@angular/platform-browser-dynamic": "^19.2.0",
     "@angular/router": "^19.2.0",
     "@lucide/angular": "^1.42.0",
+    "@mediapipe/tasks-vision": "^0.10.18",
     "@vladmandic/face-api": "^1.7.15",
     "echarts": "5.4.3",
     "onnxruntime-web": "^1.21.0",

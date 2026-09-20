@@ -57,8 +57,9 @@ h1 {
   margin-bottom: 0.75rem;
   padding: 0.7rem 0.9rem;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--panel);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  backdrop-filter: blur(12px);
   color: inherit;
   font: inherit;
   font-weight: 600;
@@ -85,8 +86,9 @@ h1 {
   gap: var(--stack-gap);
   padding: var(--stack-gap);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  backdrop-filter: blur(12px);
   box-shadow: var(--shadow-soft);
 
   &.is-open {

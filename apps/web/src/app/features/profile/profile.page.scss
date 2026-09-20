@@ -264,23 +264,36 @@ h1 {
   display: flex;
   gap: 0.35rem;
   margin: 0 0 1.25rem;
-  padding: 0.4rem 0;
+  padding: 0.4rem 0.5rem;
   overflow-x: auto;
-  background: color-mix(in srgb, var(--bg, var(--panel)) 92%, transparent);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  backdrop-filter: blur(12px);
 
   a {
     flex: 0 0 auto;
-    padding: 0.28rem 0.6rem;
+    padding: 0.35rem 0.75rem;
     border-radius: 999px;
     text-decoration: none;
     color: var(--ink-muted);
     font-size: 0.78rem;
     font-weight: 650;
+    transition: background 150ms ease, color 150ms ease;
 
     &.is-active {
-      color: var(--accent);
       background: var(--accent-soft);
+      color: var(--accent);
     }
+
+    &:hover:not(.is-active) {
+      color: var(--brand);
+      background: color-mix(in srgb, var(--line) 30%, transparent);
+    }
+  }
+
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 

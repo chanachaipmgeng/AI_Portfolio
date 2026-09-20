@@ -6,12 +6,13 @@ COPY apps/web/package.json apps/web/package-lock.json ./
 RUN npm ci
 COPY apps/web/ ./
 # Ensure ORT WASM assets exist for onnxruntime-web
-RUN mkdir -p public/ort public/models public/models/face-api \
+RUN mkdir -p public/ort public/models public/models/face-api public/mediapipe \
   && cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm \
         node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs \
         node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm \
         node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.mjs \
         public/ort/ 2>/dev/null || true \
+  && cp -r node_modules/@mediapipe/tasks-vision/wasm/. public/mediapipe/ 2>/dev/null || true \
   && if [ ! -f public/models/yolov8n.onnx ]; then \
        apk add --no-cache curl \
        && curl -fsSL -o public/models/yolov8n.onnx \
@@ -21,6 +22,16 @@ RUN mkdir -p public/ort public/models public/models/face-api \
        apk add --no-cache curl \
        && curl -fsSL -o public/models/yolov8n-pose.onnx \
             https://huggingface.co/Xenova/yolov8-pose-onnx/resolve/main/yolov8n-pose.onnx; \
+     fi \
+  && if [ ! -f public/models/silero_vad.onnx ]; then \
+       apk add --no-cache curl \
+       && curl -fsSL -o public/models/silero_vad.onnx \
+            https://github.com/snakers4/silero-vad/raw/master/src/silero_vad/data/silero_vad.onnx; \
+     fi \
+  && if [ ! -f public/models/hand_landmarker.task ]; then \
+       apk add --no-cache curl \
+       && curl -fsSL -o public/models/hand_landmarker.task \
+            https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task; \
      fi \
   && cp node_modules/@vladmandic/face-api/model/tiny_face_detector_model* \
         node_modules/@vladmandic/face-api/model/face_landmark_68_tiny_model* \

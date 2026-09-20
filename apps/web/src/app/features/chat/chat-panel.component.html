@@ -18,6 +18,7 @@
     </div>
     <div class="speak-stage__footer">
       <p class="speak-stage__caption">{{ 'chat.speakingCaption' | translate:locale.locale() }}</p>
+      <p class="speak-stage__hint">{{ 'chat.bargeInHint' | translate:locale.locale() }}</p>
       <button type="button" class="speak-stage__stop icon-btn" (click)="stopSpeaking()">
         <svg lucideSquare [size]="14" aria-hidden="true"></svg>
         {{ 'chat.stop' | translate:locale.locale() }}

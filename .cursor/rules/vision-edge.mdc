@@ -1,21 +1,22 @@
 ---
 description: On-device vision constraints for the AI_Portfolio /vision page and model assets
-globs: "{apps/web/src/app/features/vision/**,scripts/fetch-*.js,scripts/sync-ort-assets.js,infra/nginx/**}"
+globs: "{apps/web/src/app/features/vision/**,scripts/fetch-*.js,scripts/sync-ort-assets.js,scripts/sync-mediapipe-assets.js,infra/nginx/**}"
 alwaysApply: false
 ---
 
 # Edge vision
 
 - Inference stays in the browser (ADR-007). Do not POST camera frames. Admin face login sends a descriptor only.
-- `stop()` and engine swaps go through `releaseEngine()`: post `dispose` to the worker, await `disposed` (bounded by `disposeTimeoutMs`), then `terminate`; call `YoloSession.dispose()` on main-thread sessions. Never null a session reference and leave WASM/WebGPU allocated.
+- `stop()` and engine swaps go through `releaseEngine()`: post `dispose` to the worker, await `disposed` (bounded by `disposeTimeoutMs`), then `terminate`; call `YoloSession.dispose()` on main-thread sessions; call `HandsSession.dispose()` for MediaPipe. Never null a session reference and leave WASM/WebGPU allocated.
 - WebGPU → WASM fallback is a typed `GpuFallback` (`none | not-requested | no-navigator-gpu | session-failed`) surfaced on the Details **GPU** line. Do not reduce it to a silent backend string.
-- All tunables (input ladder, score / IoU / keypoint / face thresholds, face cadence, dispose timeout, thread cap, cache name) live in `vision.config.ts`. Import from there; do not add literals in `yolo-core`, `face-session`, or the page. Score and IoU changes go through the worker `tune` message (or `YoloSession.setTune`) — do not recreate the session.
+- All tunables (input ladder, score / IoU / keypoint / face thresholds, face / hands cadence, MediaPipe paths, dispose timeout, thread cap, cache name) live in `vision.config.ts`. Import from there; do not add literals in `yolo-core`, `face-session`, `hands-session`, or the page. Score and IoU changes go through the worker `tune` message (or `YoloSession.setTune`) — do not recreate the session.
 - Model weights stay out of git. Commit `public/models/manifest.json` only. Cache Storage name is `ai-portfolio-vision-models`. Shipped ONNX inputs are fixed 640; the FPS ladder resamples back to that size and widens infer stride.
 - Camera / model / inference failures map to `vision.*` i18n keys (`cameraErrorKey` for `getUserMedia`, `modelLoadFailed`, `inferFailed`) in EN and TH. Do not show raw `err.message` alone.
 - “Both” loads detect and pose sessions and alternates them per inference (`pickTask`); each result refreshes only its own layer. Keep the worker protocol task-tagged (`infer` / `inferSab` / `result` carry `task`).
-- Face inference stays main-thread (no worker) and is rate-capped by `faceMinIntervalMs`; say so in copy rather than promising worker parity.
-- Unit specs live beside the code (`yolo-core.spec.ts`, `vision-metrics.spec.ts`, `vision.page.spec.ts`) and run with Karma ChromeHeadless — extend them when touching parsers, the input ladder, or error mapping; no Vitest.
-- Model binaries (`*.onnx`, face-api `*.bin`, `public/ort/*.wasm`) stay gitignored. Fetch via `npm run fetch-model`, `fetch-face-models`, `sync-ort`.
+- Face and Hands inference stay main-thread (no worker) and are rate-capped by `faceMinIntervalMs` / `handsMinIntervalMs`; say so in copy rather than promising worker parity.
+- Hands gestures control the **in-page** preview orb only — do not wire them to chat Speak or `/graph`.
+- Unit specs live beside the code (`yolo-core.spec.ts`, `vision-metrics.spec.ts`, `hands-gestures.spec.ts`, `vision.page.spec.ts`) and run with Karma ChromeHeadless — extend them when touching parsers, gesture heuristics, the input ladder, or error mapping; no Vitest.
+- Model binaries (`*.onnx`, `*.task`, face-api `*.bin`, `public/ort/*.wasm`, `public/mediapipe/*`) stay gitignored. Fetch via `npm run fetch-model`, `fetch-face-models`, `fetch-hand-model`, `sync-ort`, `sync-mediapipe`.
 - Keep COOP `same-origin` and COEP `credentialless` on the Compose HTML response. Bare `ng serve` is not isolated — do not “fix” SAB by weakening headers.
 - `/ort/*.mjs` must be served as `application/javascript` (`types { application/javascript mjs; }` in `infra/nginx/web.conf`; `m?js` in the long-cache locations). ORT imports it dynamically; `octet-stream` makes every session fail with “no available backend found”. After editing a bind-mounted nginx config, `docker compose exec nginx nginx -s reload` (recreate alone may not reload the master).
 - Face match has no liveness check. Do not claim one.

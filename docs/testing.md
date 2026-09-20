@@ -122,13 +122,15 @@ cd e2e && npm ci && npx playwright install chromium && \
 
 ## Explicitly out of v1
 
-These are **not** deferred backlog ? they stay out of scope (see [roadmap.md](./roadmap.md)):
+These are **not** deferred backlog — they stay out of scope (see [roadmap.md](./roadmap.md)):
 
-- Kafka / Debezium CDC (ADR-003 ? lean BackgroundTasks)
+- Kafka / Debezium CDC (ADR-003 — lean BackgroundTasks)
 - Separate hosted vector DB product (Neo4j native vector indexes cover dense retrieve)
 - S3/CDN transforms, multi-admin roles, WYSIWYG
 - Full fine-tune / training cluster (feedback apply = Redis soft-reweight only)
-- Karma ? Vitest migration (Frontend Blueprint equivalent)
+- Karma → Vitest migration (Frontend Blueprint equivalent)
+- Prometheus `/metrics` / Redis chat threads (Sprint 5 ask-first)
+- Hands wired to chat Speak or `/graph` (vision-local only)
 
 ## Closed (was P2)
 

@@ -1,6 +1,6 @@
 # Documentation index
 
-Current system docs for **AI_Portfolio** (Phases 1–8 + polish, including UX Waves 2–3). Next work: [improvement-plan.md](./improvement-plan.md).
+Current system docs for **AI_Portfolio** (Phases 1–8 + polish, including UX Waves 2–3 and Sprint 6 voice/Hands). Sprint backlog in [improvement-plan.md](./improvement-plan.md) is **complete** (0–6); further work is ask-first (Prometheus, Redis threads, etc.).
 
 | Document | Audience | Contents |
 |---|---|---|
@@ -16,7 +16,7 @@ Current system docs for **AI_Portfolio** (Phases 1–8 + polish, including UX Wa
 | [test-report/index.html](./test-report/index.html) | QA | Browser screenshot tour (regenerate: `e2e` → `npm run test:report`) |
 | [ui-guide/index.html](./ui-guide/index.html) | QA | Full-screen UI guide (routes + control clicks); regenerate: `e2e` → `npm run test:guide`. PDF: [ui-guide/AI-Portfolio-UI-Guide.pdf](./ui-guide/AI-Portfolio-UI-Guide.pdf) via `npm run test:guide:pdf` (or `test:guide:all`) |
 | [roadmap.md](./roadmap.md) | Planning | Phase history (1–8) + polish waves |
-| [improvement-plan.md](./improvement-plan.md) | Planning | Sprints 0–5 done; Sprint 6 orb + Gemini TTS shipped (Silero / hands still planned) |
+| [improvement-plan.md](./improvement-plan.md) | Planning | Sprints 0–6 done (orb, Gemini TTS, Silero VAD + barge-in, MediaPipe Hands on `/vision`) |
 | [blueprint-alignment.md](./blueprint-alignment.md) | Reviewers | Vision-doc vs shipped stack (keep / skip / polish) |
 | [../AGENTS.md](../AGENTS.md) | Agents | Repo map + conventions for Cursor |
 | [../contracts/openapi.yaml](../contracts/openapi.yaml) | Contract | OpenAPI 3.1 source of truth |

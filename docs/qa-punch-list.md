@@ -22,9 +22,8 @@ Live pass on `http://localhost:18080` — Desktop 1440 + Mobile 390 + Dark + TH 
 
 ### Intentional / not exercised
 
-- Vision camera inference + mic STT (agent has no camera/mic)
-- Silero VAD / barge-in (Sprint 6 C — not started)
-- Whole-clip TTS latency (~14 s) — sentence chunking already mitigates
+- Vision camera inference + mic STT (agent has no camera/mic) — Hands pill is asserted in smoke without webcam
+- Whole-clip TTS latency (~14 s) — sentence chunking already mitigates; Gemini TTS + `speechSynthesis` fallback shipped
 
 ## Grounding + Gemini resilience (2026-09-06 evening)
 
@@ -85,4 +84,5 @@ No new frontend libs. Keep `LocaleService` + Web Speech; graph/vision deps alrea
 
 - Full bilingual project CMS schema, fine-tune cluster, Kafka/pgvector/Genkit
 - PyThaiNLP / Neo4j English full-text analyzers (CMS SoT remains English; dense multilingual covers Thai queries)
-- Speak remains browser TTS (server STT is Gemini preferred / Whisper fallback)
+- Prometheus `/metrics` and Redis server-side chat threads (Sprint 5 ask-first)
+- Hands → chat Speak orb or `/graph` ECharts wiring (Hands stay vision-local)
