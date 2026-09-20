@@ -730,6 +730,31 @@ html[data-contrast='high'] .tags li {
     color: var(--ink-muted);
     line-height: 1.6;
   }
+
+  .feature__impact {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    padding: 0.5rem 0.75rem;
+    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+    border-left: 3px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--brand);
+    margin: 0 0 1rem;
+
+    svg {
+      flex-shrink: 0;
+      margin-top: 0.18rem;
+      color: var(--accent);
+    }
+
+    strong {
+      color: var(--accent);
+      font-weight: 650;
+    }
+  }
 }
 
 .text-link {

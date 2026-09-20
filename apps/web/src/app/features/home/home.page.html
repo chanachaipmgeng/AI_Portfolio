@@ -353,6 +353,13 @@
 
             <p>{{ project.summary }}</p>
 
+            @if (project.businessImpact) {
+              <p class="feature__impact icon-inline">
+                <svg lucideTrendingUp [size]="14" aria-hidden="true"></svg>
+                <span><strong>{{ 'work.businessImpact' | translate:locale.locale() }}:</strong> {{ project.businessImpact }}</span>
+              </p>
+            }
+
             @if (project.skillNames.length) {
 
               <ul class="tags" [attr.aria-label]="'common.tech' | translate:locale.locale()">

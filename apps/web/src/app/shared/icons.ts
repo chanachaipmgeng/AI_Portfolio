@@ -53,6 +53,8 @@ import {
   LucideThumbsDown,
   LucideThumbsUp,
   LucideTrash,
+  LucideTrendingUp,
+  LucideList,
   LucideUser,
   LucideUserCog,
   LucideUserPlus,
@@ -89,6 +91,7 @@ export const WORK_ICONS = [
   LucideLayers,
   LucideSearch,
   LucideTags,
+  LucideTrendingUp,
   LucideWrench,
 ] as const;
 
@@ -124,6 +127,7 @@ export const HOME_ICONS = [
   LucideAward,
   LucideLayers,
   LucideZap,
+  LucideTrendingUp,
   LucideExternalLink,
   LucideBuilding2,
   LucideGraduationCap,
@@ -161,6 +165,7 @@ export const GRAPH_ICONS = [
   LucideZoomOut,
   LucideSearch,
   LucideArrowUpRight,
+  LucideList,
 ] as const;
 
 export const ADMIN_NAV_ICONS = [

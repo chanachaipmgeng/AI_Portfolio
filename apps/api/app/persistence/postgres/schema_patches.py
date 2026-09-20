@@ -34,6 +34,7 @@ PATCH_STATEMENTS: tuple[str, ...] = (
     "CREATE INDEX IF NOT EXISTS ix_projects_category ON projects (category)",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS face_embedding JSONB",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS face_enrolled_at TIMESTAMPTZ",
+    "ALTER TABLE projects ADD COLUMN IF NOT EXISTS business_impact TEXT NOT NULL DEFAULT ''",
 )
 
 

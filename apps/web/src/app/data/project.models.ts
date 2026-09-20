@@ -23,6 +23,7 @@ export interface ProjectSummary {
   slug: string;
   title: string;
   summary?: string | null;
+  businessImpact?: string;
   quantifiedResults: QuantifiedResult[];
   skillNames: string[];
   coverImageUrl?: string | null;

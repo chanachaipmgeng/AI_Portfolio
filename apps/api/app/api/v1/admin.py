@@ -89,6 +89,7 @@ def _to_admin_project(project: Project) -> AdminProject:
         slug=project.slug,
         title=project.title,
         summary=project.summary,
+        businessImpact=project.business_impact,
         quantifiedResults=[QuantifiedResult.model_validate(item) for item in (project.quantified_results or [])],
         skillNames=[s.name for s in project.skills],
         coverImageUrl=project.cover_image_url,
@@ -155,6 +156,7 @@ async def _apply_write(db: AsyncSession, project: Project, body: ProjectWrite) -
     project.quantified_results = [item.model_dump() for item in body.quantifiedResults]
     project.methodology = body.methodology
     project.lessons_learned = body.lessonsLearned
+    project.business_impact = body.businessImpact
     project.cover_image_url = body.coverImageUrl
     project.preview_video_url = body.previewVideoUrl
     project.category = (body.category or "").strip() or None

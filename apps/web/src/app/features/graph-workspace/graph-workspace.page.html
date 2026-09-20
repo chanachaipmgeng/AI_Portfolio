@@ -87,6 +87,29 @@
           }
         </div>
 
+        <div class="graph__view-toggle" role="group" [attr.aria-label]="'graph.viewToggle' | translate:locale.locale()">
+          <button type="button" class="graph__btn" [attr.aria-pressed]="viewMode() === 'graph'" (click)="setViewMode('graph')">
+            <svg lucideWaypoints [size]="14" aria-hidden="true"></svg>
+            {{ 'graph.viewGraph' | translate:locale.locale() }}
+          </button>
+          <button type="button" class="graph__btn" [attr.aria-pressed]="viewMode() === 'list'" (click)="setViewMode('list')">
+            <svg lucideList [size]="14" aria-hidden="true"></svg>
+            {{ 'graph.viewList' | translate:locale.locale() }}
+          </button>
+        </div>
+
+        <div class="graph__density" role="group" [attr.aria-label]="'graph.density' | translate:locale.locale()">
+          <button type="button" class="graph__btn" [attr.aria-pressed]="densityLevel() === 'all'" (click)="setDensity('all')">
+            {{ 'graph.densityAll' | translate:locale.locale() }}
+          </button>
+          <button type="button" class="graph__btn" [attr.aria-pressed]="densityLevel() === 'top20'" (click)="setDensity('top20')">
+            {{ 'graph.densityTop20' | translate:locale.locale() }}
+          </button>
+          <button type="button" class="graph__btn" [attr.aria-pressed]="densityLevel() === 'top10'" (click)="setDensity('top10')">
+            {{ 'graph.densityTop10' | translate:locale.locale() }}
+          </button>
+        </div>
+
         <div class="graph__actions">
           <button
             type="button"
@@ -154,7 +177,7 @@
         </div>
       </div>
 
-      <div class="graph__stage-canvas">
+      <div class="graph__stage-canvas" [hidden]="viewMode() === 'list'">
       <div
         #canvasHost
         class="graph__canvas"
@@ -188,7 +211,33 @@
       }
       </div>
 
-      <p class="graph__gesture">{{ 'graph.gesture' | translate:locale.locale() }}</p>
+      <p class="graph__gesture" [hidden]="viewMode() === 'list'">{{ 'graph.gesture' | translate:locale.locale() }}</p>
+
+      @if (viewMode() === 'list') {
+        <div class="graph__list-view">
+          @for (group of groupedNodes(); track group.type) {
+            <div class="graph__list-group">
+              <h3 class="graph__list-type">
+                <span class="graph__dot" [style.background]="typeSwatch(group.type)"></span>
+                {{ typeLabelKey(group.type) | translate:locale.locale() }}
+                <span class="graph__list-count">({{ group.nodes.length }})</span>
+              </h3>
+              <ul class="graph__list-items">
+                @for (node of group.nodes; track node.id) {
+                  <li>
+                    <button type="button" class="graph__list-node" (click)="onListNodeClick(node)">
+                      {{ node.label }}
+                      @if (node.slug) {
+                        <svg lucideArrowUpRight [size]="12" aria-hidden="true"></svg>
+                      }
+                    </button>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+      }
     </div>
 
     <aside class="graph__rail" [attr.aria-label]="'graph.inspector' | translate:locale.locale()">

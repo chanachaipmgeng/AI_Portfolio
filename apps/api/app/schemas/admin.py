@@ -10,6 +10,7 @@ class ProjectWrite(BaseModel):
     slug: str = Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
     title: str
     summary: str | None = None
+    businessImpact: str = ""
     problemContext: str
     roleScope: str
     quantifiedResults: list[QuantifiedResult] = Field(default_factory=list)

@@ -174,6 +174,34 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
   readonly searchable = signal<{ id: string; label: string; type: string }[]>([]);
   readonly nodeKinds = NODE_KINDS;
 
+  readonly viewMode = signal<'graph' | 'list'>(
+    typeof window !== 'undefined' && window.innerWidth < 720 ? 'list' : 'graph'
+  );
+  readonly densityLevel = signal<'all' | 'top10' | 'top20'>('all');
+
+  readonly filteredByDensity = computed(() => {
+    const base = this.nodes.filter((n) => this.isTypeVisible(String(n.type)));
+    const density = this.densityLevel();
+    if (density === 'all') {
+      return base;
+    }
+    const limit = density === 'top10' ? 10 : 20;
+    return [...base].sort((a, b) => (b.degree ?? 0) - (a.degree ?? 0)).slice(0, limit);
+  });
+
+  readonly groupedNodes = computed(() => {
+    const nodes = this.filteredByDensity();
+    const groups: { type: NodeKind; nodes: GraphNodeState[] }[] = [];
+    for (const kind of NODE_KINDS) {
+      const ofKind = nodes.filter((n) => n.type === kind);
+      if (ofKind.length > 0) {
+        ofKind.sort((a, b) => a.label.localeCompare(b.label));
+        groups.push({ type: kind, nodes: ofKind });
+      }
+    }
+    return groups;
+  });
+
   readonly searchHits = computed(() => {
     const q = this.query().trim().toLowerCase();
     if (!q) {
@@ -604,7 +632,7 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
     const useForce =
       opts?.force === true || (opts?.keepForce === true && this.physicsOn()) || this.physicsOn();
 
-    const visibleNodes = this.nodes.filter((n) => this.isTypeVisible(String(n.type)));
+    const visibleNodes = this.filteredByDensity();
     const visibleIds = new Set(visibleNodes.map((n) => n.id));
 
     const data = visibleNodes.map((n) => {
@@ -819,6 +847,27 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
       this.pulse.set(pixel && pixel.length >= 2 ? { x: pixel[0], y: pixel[1] } : null);
     } catch {
       this.pulse.set(null);
+    }
+  }
+
+  setViewMode(mode: 'graph' | 'list'): void {
+    this.viewMode.set(mode);
+    if (mode === 'graph') {
+      requestAnimationFrame(() => this.fitView());
+    }
+  }
+
+  setDensity(level: 'all' | 'top10' | 'top20'): void {
+    this.densityLevel.set(level);
+    this.renderOption({ keepForce: true });
+  }
+
+  onListNodeClick(node: GraphNodeState): void {
+    if (node.slug) {
+      void this.router.navigate(['/work', node.slug]);
+    } else {
+      this.setViewMode('graph');
+      setTimeout(() => this.focusNode(node.id), 50);
     }
   }
 

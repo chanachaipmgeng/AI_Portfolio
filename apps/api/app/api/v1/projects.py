@@ -38,6 +38,7 @@ def _to_summary(project: Project) -> ProjectSummary:
         slug=project.slug,
         title=project.title,
         summary=project.summary,
+        businessImpact=project.business_impact,
         quantifiedResults=_quantified_results(project.quantified_results),
         skillNames=[skill.name for skill in project.skills],
         coverImageUrl=project.cover_image_url,

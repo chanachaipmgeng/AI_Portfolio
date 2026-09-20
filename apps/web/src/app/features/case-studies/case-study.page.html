@@ -39,6 +39,12 @@
             <span>{{ current.client }}</span>
           }
         </p>
+        @if (current.businessImpact) {
+          <p class="case-hero__impact icon-inline">
+            <svg lucideTrendingUp [size]="15" aria-hidden="true"></svg>
+            <span><strong>{{ 'work.businessImpact' | translate:locale.locale() }}:</strong> {{ current.businessImpact }}</span>
+          </p>
+        }
         @if (current.skillNames.length) {
           <ul class="case-hero__skills" [attr.aria-label]="'common.tech' | translate:locale.locale()">
             @for (skill of current.skillNames.slice(0, 10); track skill) {

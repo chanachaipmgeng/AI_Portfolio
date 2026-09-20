@@ -1042,6 +1042,10 @@ components:
           type: string
         summary:
           type: string
+        businessImpact:
+          type: string
+          default: ""
+          description: Short 1-2 line business value / impact summary targeted at HR and non-tech recruiters
         quantifiedResults:
           type: array
           items:
@@ -1203,6 +1207,10 @@ components:
           type: string
         summary:
           type: string
+        businessImpact:
+          type: string
+          default: ""
+          description: Short 1-2 line business value / impact summary targeted at HR and non-tech recruiters
         problemContext:
           type: string
         roleScope:

@@ -29,6 +29,7 @@ class ProjectSummary(BaseModel):
     slug: str
     title: str
     summary: str | None = None
+    businessImpact: str = ""
     quantifiedResults: list[QuantifiedResult] = Field(default_factory=list)
     skillNames: list[str] = Field(default_factory=list)
     coverImageUrl: str | None = None

@@ -137,6 +137,7 @@
     "clearFilters": "Clear filters",
     "openCaseStudy": "Open case study",
     "resultsAria": "Measured outcomes",
+    "businessImpact": "Business Impact",
     "galleryPrev": "Previous image",
     "galleryNext": "Next image",
     "galleryDots": "Project images",
@@ -295,7 +296,14 @@
     "focusProject": "Focus {{label}}",
     "fitView": "Fit",
     "loadError": "Unable to load graph workspace from the API.",
-    "chartError": "Graph data loaded, but the chart failed to start. Refresh the page or try another browser."
+    "chartError": "Graph data loaded, but the chart failed to start. Refresh the page or try another browser.",
+    "viewToggle": "View mode",
+    "viewGraph": "Graph",
+    "viewList": "List",
+    "density": "Density filter",
+    "densityAll": "All",
+    "densityTop20": "Top 20",
+    "densityTop10": "Top 10"
   },
   "vision": {
     "eyebrow": "Computer vision",

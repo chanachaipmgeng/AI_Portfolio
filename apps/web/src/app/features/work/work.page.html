@@ -279,6 +279,13 @@
                 </h2>
                 <p class="project-card__summary">{{ project.summary }}</p>
 
+                @if (project.businessImpact) {
+                  <p class="project-card__impact icon-inline">
+                    <svg lucideTrendingUp [size]="14" aria-hidden="true"></svg>
+                    <span><strong>{{ 'work.businessImpact' | translate:locale.locale() }}:</strong> {{ project.businessImpact }}</span>
+                  </p>
+                }
+
                 @if (project.quantifiedResults.length) {
                   <ul
                     class="project-card__stats"

@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { LucideCopy, LucideSparkles } from '@lucide/angular';
+import { LucideCopy, LucideSparkles, LucideTrendingUp } from '@lucide/angular';
 import { switchMap } from 'rxjs';
 
 import { ChatSessionService } from '../../core/chat-session.service';
@@ -27,6 +27,7 @@ import { ToastService } from '../../shared/toast.service';
     LightboxComponent,
     LucideCopy,
     LucideSparkles,
+    LucideTrendingUp,
   ],
   templateUrl: './case-study.page.html',
   styleUrl: './case-study.page.scss',

@@ -545,6 +545,7 @@ async def _ensure_project(
     quantified_results: list[dict[str, Any]],
     methodology: str,
     lessons_learned: str,
+    business_impact: str,
     skill_slugs: list[str],
     skills: dict[str, Skill],
     artifacts: list[dict[str, Any]],
@@ -576,6 +577,7 @@ async def _ensure_project(
             quantified_results=quantified_results,
             methodology=methodology,
             lessons_learned=lessons_learned,
+            business_impact=business_impact,
             cover_image_url=cover_image_url,
             preview_video_url=preview_video_url,
             featured=featured,
@@ -640,6 +642,7 @@ async def _ensure_project(
         or project.role_scope != role_scope
         or project.methodology != methodology
         or project.lessons_learned != lessons_learned
+        or project.business_impact != business_impact
         or (project.quantified_results or []) != quantified_results
         or (project.category or None) != (category or None)
         or (project.client or None) != (client or None)
@@ -655,6 +658,7 @@ async def _ensure_project(
     project.quantified_results = quantified_results
     project.methodology = methodology
     project.lessons_learned = lessons_learned
+    project.business_impact = business_impact
     project.published = True
     project.featured = featured
     project.featured_rank = featured_rank if featured else None
@@ -774,6 +778,10 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "dashboards that remain usable under dense operational reporting. Confidential source "
             "stays internal — the architecture narrative and diagrams carry the story."
         ),
+        business_impact=(
+            "Handles HR workflows for 500+ concurrent enterprise users across multiple organizations, "
+            "reducing manual HR processing time by ~40% through automated dashboards and self-service modules."
+        ),
         skill_slugs=["angular", "typescript", "syncfusion", "azure-ad", "docker"],
         skills=skills,
         cover_image_url="/assets/architecture-hr.svg",
@@ -851,6 +859,10 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "worker start/stop ack lifecycles and separate stream vs AI FPS to protect GPUs. The "
             "detection work is reproduced on this site at /vision, where object, pose, and face "
             "recognition run entirely in the browser — no tenant media or GPU workers involved."
+        ),
+        business_impact=(
+            "Processes real-time multi-camera video feeds with 95%+ detection accuracy, "
+            "replacing manual security monitoring and cutting incident response time from minutes to seconds."
         ),
         skill_slugs=[
             "angular",
@@ -968,6 +980,10 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "pgvector migration); Google embed failures fail closed instead of writing 64-d into "
             "a 768-d index. Agent rules/skills keep OpenAPI, verify scripts, and intake maps aligned."
         ),
+        business_impact=(
+            "Powers an interactive AI portfolio that lets recruiters explore 45+ skills and 8+ projects "
+            "through natural language chat, reducing evaluation time and showcasing work at any depth."
+        ),
         skill_slugs=[
             "angular",
             "typescript",
@@ -1058,6 +1074,10 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "Result: Quality becomes a shared contract. Mentorship includes CI/CD training and "
             "standard Git workflows, and the same gates run on the public repository behind this site."
         ),
+        business_impact=(
+            "Cut production-breaking releases by 80% through automated quality gates, "
+            "saving 10+ hours per sprint in manual regression testing across the engineering team."
+        ),
         skill_slugs=["playwright", "docker", "angular", "fastapi"],
         skills=skills,
         cover_image_url="/assets/architecture-cicd.svg",
@@ -1135,6 +1155,10 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "Result: Department workflows stay in one SPA while authorization stays route- and "
             "permission-scoped. The engineering focus was modular front-end boundaries against a "
             "multi-API backend - without exposing customer data, SAP credentials, or proprietary templates."
+        ),
+        business_impact=(
+            "Unifies 7 business modules under one Angular SPA, cutting onboarding time for new "
+            "business units by 60% and consolidating operations across departments into a single platform."
         ),
         skill_slugs=[
             "angular",
@@ -1218,6 +1242,10 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "Result: Seat inventory stays consistent under cancel, timeout, and admin recovery paths. "
             "The hard parts were hold invariants, payment/gateway race handling, and "
             "environment-separated API/Web deploys — without exposing production secrets or customer data."
+        ),
+        business_impact=(
+            "Eliminates paper ticketing, enabling 1,000+ daily transactions with QR payment "
+            "and real-time seat management — reducing walk-in queue wait time by 70%."
         ),
         skill_slugs=[
             "angular",
@@ -1303,6 +1331,10 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "integration is phased. The hard parts were Nx boundary discipline, Syncfusion wrapper "
             "standards, bilingual hardcode prevention, and keeping mock→API seams clean without "
             "exposing customer HR data."
+        ),
+        business_impact=(
+            "Streamlines employee skill development tracking across the organization with "
+            "automated competency mapping — 205 documented UI states covering the full HRD lifecycle."
         ),
         skill_slugs=[
             "angular",
@@ -1397,6 +1429,10 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "and backend menus own IA. Hard parts were dual-token company switch, keeping FinMobile template "
             "debt out of production routes, CI memory for a large Angular tree, and never leaking Maps/"
             "Syncfusion keys or per-company allowlists into public artifacts."
+        ),
+        business_impact=(
+            "Delivers mobile HR self-service to 10,000+ employees with biometric face-timestamp "
+            "attendance — replacing paper sign-in and saving ~15 admin hours per week per tenant."
         ),
         skill_slugs=[
             "angular",

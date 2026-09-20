@@ -38,6 +38,7 @@ class Project(Base):
     quantified_results: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
     methodology: Mapped[str] = mapped_column(Text, nullable=False, default="")
     lessons_learned: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    business_impact: Mapped[str] = mapped_column(Text, nullable=False, default="")
     cover_image_url: Mapped[str | None] = mapped_column(String(1024))
     preview_video_url: Mapped[str | None] = mapped_column(String(1024))
     # Portfolio browse facets + slideshow media.

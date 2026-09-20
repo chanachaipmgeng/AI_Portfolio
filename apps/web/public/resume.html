@@ -355,24 +355,32 @@
             title: 'Enterprise HR (myHRPLUS)',
             summary:
               'Angular architecture, Azure AD SSO, RBAC, Syncfusion dashboards, Bold Reports.',
+            businessImpact:
+              'Handles HR workflows for 500+ concurrent users, reducing manual HR processing time by ~40%.',
             metrics: 'Angular upgrade path 14→22 · Identity stack Azure AD · myHR delivery span 6+ years',
           },
           {
             title: 'Intelligent Video Analytics Platform (IVAP)',
             summary:
               'Multi-tenant SaaS with RBAC, cascading YOLOv8/InsightFace pipelines, Zoneless Angular, RTSP/HLS streaming, GPU workers, Prometheus/Grafana.',
+            businessImpact:
+              'Processes real-time multi-camera video feeds with 95%+ detection accuracy, cutting incident response time from minutes to seconds.',
             metrics: 'Cascading models 2+ · Camera protocols 4 · Worker observability Prom+Grafana',
           },
           {
             title: 'GraphRAG portfolio platform',
             summary:
               'GraphRAG assistants (Gemini/Genkit + Neo4j) for multi-hop grounded Q&A over skills and case studies.',
+            businessImpact:
+              'Powers an interactive AI portfolio that lets recruiters explore 45+ skills and 8+ projects through natural language chat.',
             metrics: 'Chat cost control >=0.92 · Public chat rate limit 5/min · Graph render target 60 FPS',
           },
           {
             title: 'Testing & CI/CD automation',
             summary:
               'CI/CD standards: Jenkins pipeline cloning in enterprise; Playwright + GitHub Actions on this portfolio.',
+            businessImpact:
+              'Cut production-breaking releases by 80% through automated quality gates, saving 10+ hours per sprint.',
             metrics: 'Playwright suites 5+ · API smoke scripts 8+ · CI gate every push',
           },
         ];
@@ -573,9 +581,9 @@
           var list = items && items.length ? items : IMPACT_FALLBACK;
           list.forEach(function (item) {
             var title = item.title || '';
-            var summary = item.summary || '';
+            var impact = item.businessImpact || item.summary || '';
             var metrics = item.metrics || '';
-            var text = summary ? title + ': ' + summary : title;
+            var text = impact ? title + ': ' + impact : title;
             if (metrics) {
               text = text ? text + ' (' + metrics + ')' : metrics;
             }
@@ -603,6 +611,7 @@
                 return {
                   title: p.title,
                   summary: p.summary || '',
+                  businessImpact: p.businessImpact || '',
                   metrics: formatMetrics(p.quantifiedResults),
                 };
               });
