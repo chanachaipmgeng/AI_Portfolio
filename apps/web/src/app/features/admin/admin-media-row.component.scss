@@ -1,0 +1,41 @@
+.media-row {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm, 0.35rem);
+  background: color-mix(in srgb, var(--panel) 92%, var(--brand) 8%);
+}
+
+label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+input,
+select {
+  width: 100%;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm, 0.35rem);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.preview {
+  display: block;
+  max-width: 100%;
+  width: 20rem;
+  height: auto;
+  object-fit: cover;
+  border-radius: var(--radius-sm, 0.35rem);
+  border: 1px solid var(--line);
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}

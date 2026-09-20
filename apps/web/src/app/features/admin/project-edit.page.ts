@@ -6,11 +6,12 @@ import { LocaleService } from '../../core/locale.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { ADMIN_CRUD_ICONS } from '../../shared/icons';
 import { AdminApi, AdminProject, ProjectWrite, Skill, SyncLog } from './admin.api';
+import { AdminMediaRowComponent } from './admin-media-row.component';
 
 @Component({
   selector: 'app-admin-project-edit-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, ...ADMIN_CRUD_ICONS],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, AdminMediaRowComponent, ...ADMIN_CRUD_ICONS],
   templateUrl: './project-edit.page.html',
   styleUrl: './project-edit.page.scss',
 })

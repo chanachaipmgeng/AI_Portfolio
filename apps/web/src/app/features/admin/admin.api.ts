@@ -168,6 +168,10 @@ export class AdminApi {
     return this.http.post<MediaAsset>(`${this.base}/media`, form);
   }
 
+  updateMedia(id: string, body: { altText?: string | null }): Observable<MediaAsset> {
+    return this.http.patch<MediaAsset>(`${this.base}/media/${id}`, body);
+  }
+
   deleteMedia(id: string): Observable<void> {
     return this.http.delete<void>(`${this.base}/media/${id}`);
   }

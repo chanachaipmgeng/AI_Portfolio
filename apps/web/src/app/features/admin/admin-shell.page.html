@@ -3,6 +3,15 @@
     <div class="admin-shell__brand">
       <p class="admin-shell__kicker">{{ 'admin.shellKicker' | translate:locale.locale() }}</p>
       <p class="admin-shell__title">{{ 'admin.shellTitle' | translate:locale.locale() }}</p>
+      @if (syncFailedCount() > 0) {
+        <a
+          class="admin-shell__sync-badge"
+          routerLink="/admin/projects"
+          data-testid="admin-sync-failed-badge"
+        >
+          {{ 'admin.syncFailedBadge' | translate:locale.locale():{ count: syncFailedCount() } }}
+        </a>
+      }
     </div>
     <app-admin-nav />
     <div class="admin-shell__motif" aria-hidden="true"></div>

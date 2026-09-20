@@ -82,6 +82,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin/profile.page').then((m) => m.AdminProfilePage),
       },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./features/admin/settings.page').then((m) => m.AdminSettingsPage),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

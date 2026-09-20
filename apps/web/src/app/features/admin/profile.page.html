@@ -13,119 +13,191 @@
     <p class="notice" role="status">{{ status() }}</p>
   }
 
-  <form class="form-stack" [formGroup]="form" (ngSubmit)="save()">
-    <label>Name <input formControlName="name" /></label>
-    <label>Headline <input formControlName="headline" /></label>
-    <label>Job title <input formControlName="jobTitle" /></label>
-    <label>Location <input formControlName="location" /></label>
-    <label>Company <input formControlName="company" /></label>
-    <label>Email <input formControlName="email" /></label>
-    <label>LinkedIn <input formControlName="linkedIn" /></label>
-    <label>GitHub <input formControlName="github" /></label>
+  <div class="edit-layout">
+    <nav class="edit__toc" data-testid="admin-profile-toc" [attr.aria-label]="'admin.editToc' | translate:locale.locale()">
+      <p>{{ 'admin.editToc' | translate:locale.locale() }}</p>
+      <a href="#profile-identity">{{ 'admin.tocIdentity' | translate:locale.locale() }}</a>
+      <a href="#profile-photo">{{ 'admin.tocPhoto' | translate:locale.locale() }}</a>
+      <a href="#profile-facts">{{ 'admin.tocFacts' | translate:locale.locale() }}</a>
+      <a href="#profile-about">{{ 'admin.tocAbout' | translate:locale.locale() }}</a>
+      <a href="#profile-languages">{{ 'admin.tocLanguages' | translate:locale.locale() }}</a>
+      <a href="#profile-experience">{{ 'admin.tocExperience' | translate:locale.locale() }}</a>
+      <a href="#profile-education">{{ 'admin.tocEducation' | translate:locale.locale() }}</a>
+      <a href="#profile-certs">{{ 'admin.tocCerts' | translate:locale.locale() }}</a>
+    </nav>
 
-    <fieldset>
-      <legend>Profile photo</legend>
-      <label>
-        Photo URL
-        <input formControlName="avatarUrl" placeholder="/media/… (leave empty to show initials)" />
-      </label>
-      <label>
-        Upload photo
-        <input type="file" accept="image/*" (change)="uploadAvatar($event)" />
-      </label>
-      @if (form.controls.avatarUrl.value) {
-        <img class="preview" [src]="form.controls.avatarUrl.value" alt="" width="160" height="160" />
-      }
-    </fieldset>
+    <form class="form-stack form-stack--wide" [formGroup]="form" (ngSubmit)="save()">
+      <fieldset class="edit-section chapter" id="profile-identity">
+        <legend>{{ 'admin.sectionIdentity' | translate:locale.locale() }}</legend>
+        <label>
+          {{ 'admin.field.name' | translate:locale.locale() }}
+          <input formControlName="name" />
+        </label>
+        <label>
+          {{ 'admin.field.headline' | translate:locale.locale() }}
+          <input formControlName="headline" />
+        </label>
+        <label>
+          {{ 'admin.field.jobTitle' | translate:locale.locale() }}
+          <input formControlName="jobTitle" />
+        </label>
+        <label>
+          {{ 'admin.field.location' | translate:locale.locale() }}
+          <input formControlName="location" />
+        </label>
+        <label>
+          {{ 'admin.field.company' | translate:locale.locale() }}
+          <input formControlName="company" />
+        </label>
+        <label>
+          {{ 'admin.field.email' | translate:locale.locale() }}
+          <input formControlName="email" />
+        </label>
+        <label>
+          {{ 'admin.field.linkedIn' | translate:locale.locale() }}
+          <input formControlName="linkedIn" />
+        </label>
+        <label>
+          {{ 'admin.field.github' | translate:locale.locale() }}
+          <input formControlName="github" />
+        </label>
+      </fieldset>
 
-    <fieldset>
-      <legend>Profile facts</legend>
-      <label>Resume URL <input formControlName="resumeUrl" placeholder="/resume.html" /></label>
-      <label>
-        Availability
-        <input formControlName="availability" placeholder="e.g. Open to senior / lead roles" />
-      </label>
-      <label>
-        Years of experience
-        <input type="number" min="0" max="60" formControlName="yearsExperience" />
-      </label>
-    </fieldset>
-
-    <fieldset>
-      <legend>About</legend>
-      <div formArrayName="about">
-        @for (ctrl of about.controls; track $index; let i = $index) {
-          <textarea [formControlName]="i" rows="2"></textarea>
-        }
-      </div>
-      <button type="button" class="ghost" (click)="addAbout()">Add paragraph</button>
-    </fieldset>
-
-    <fieldset formArrayName="languages">
-      <legend>Languages</legend>
-      @for (group of languages.controls; track $index; let i = $index) {
-        <div class="form-stack" [formGroupName]="i" style="margin-bottom: 1rem">
-          <input formControlName="name" placeholder="Language" />
-          <input formControlName="level" placeholder="Level (e.g. Native, Working proficiency)" />
-        </div>
-      }
-      <button type="button" class="ghost" (click)="addLanguage()">Add language</button>
-    </fieldset>
-
-    <fieldset formArrayName="experience">
-      <legend>Experience</legend>
-      @for (group of experience.controls; track $index; let i = $index) {
-        <div class="form-stack" [formGroupName]="i" style="margin-bottom: 1rem">
-          <input formControlName="title" placeholder="Title" />
-          <input formControlName="org" placeholder="Organization" />
-          <input formControlName="period" placeholder="Period" />
-          <input formControlName="location" placeholder="Location" />
-          <textarea formControlName="bulletsText" rows="3" placeholder="Bullets (one per line)"></textarea>
-        </div>
-      }
-      <button type="button" class="ghost" (click)="addExperience()">Add role</button>
-    </fieldset>
-
-    <fieldset formArrayName="education">
-      <legend>Education</legend>
-      @for (group of education.controls; track $index; let i = $index) {
-        <div class="form-stack" [formGroupName]="i" style="margin-bottom: 1rem">
-          <input formControlName="school" placeholder="School" />
-          <input formControlName="credential" placeholder="Credential" />
-          <input formControlName="period" placeholder="Period" />
-          <textarea formControlName="detail" rows="2" placeholder="Detail"></textarea>
+      <fieldset class="edit-section chapter" id="profile-photo">
+        <legend>{{ 'admin.sectionPhoto' | translate:locale.locale() }}</legend>
+        <label>
+          {{ 'admin.field.photoUrl' | translate:locale.locale() }}
           <input
-            formControlName="evidenceUrl"
-            placeholder="Evidence URL (optional PDF/image — prefer redacted transcripts)"
+            formControlName="avatarUrl"
+            [attr.placeholder]="'admin.ph.avatarEmpty' | translate:locale.locale()"
           />
-        </div>
-      }
-      <button type="button" class="ghost" (click)="addEducation()">Add education</button>
-    </fieldset>
+        </label>
+        <label>
+          {{ 'admin.field.uploadPhoto' | translate:locale.locale() }}
+          <input type="file" accept="image/*" (change)="uploadAvatar($event)" />
+        </label>
+        @if (form.controls.avatarUrl.value) {
+          <img class="preview" [src]="form.controls.avatarUrl.value" alt="" width="160" height="160" />
+        }
+      </fieldset>
 
-    <fieldset formArrayName="certifications">
-      <legend>Certifications</legend>
-      @for (group of certifications.controls; track $index; let i = $index) {
-        <div class="form-stack" [formGroupName]="i" style="margin-bottom: 1rem">
-          <input formControlName="title" placeholder="Certification title" />
-          <input formControlName="evidenceUrl" placeholder="Evidence URL (optional PDF/image)" />
-        </div>
-      }
-      <button type="button" class="ghost" (click)="addCert()">Add certification</button>
-    </fieldset>
+      <fieldset class="edit-section chapter" id="profile-facts">
+        <legend>{{ 'admin.sectionFacts' | translate:locale.locale() }}</legend>
+        <label>
+          {{ 'admin.field.resumeUrl' | translate:locale.locale() }}
+          <input formControlName="resumeUrl" [attr.placeholder]="'admin.ph.resume' | translate:locale.locale()" />
+        </label>
+        <label>
+          {{ 'admin.field.availability' | translate:locale.locale() }}
+          <input
+            formControlName="availability"
+            [attr.placeholder]="'admin.ph.availability' | translate:locale.locale()"
+          />
+        </label>
+        <label>
+          {{ 'admin.field.yearsExperience' | translate:locale.locale() }}
+          <input type="number" min="0" max="60" formControlName="yearsExperience" />
+        </label>
+      </fieldset>
 
-    <div class="actions">
-      <button type="submit" class="icon-btn" [disabled]="saving()">
-        <svg lucideCheck [size]="15" aria-hidden="true"></svg>
-        {{
-          saving()
-            ? ('admin.saving' | translate:locale.locale())
-            : ('admin.saveProfile' | translate:locale.locale())
-        }}
-      </button>
-      <a routerLink="/" class="ghost icon-inline" style="display: inline-flex; align-items: center; padding: 0.55rem 0.9rem"
-        >{{ 'admin.viewSite' | translate:locale.locale() }}</a
-      >
-    </div>
-  </form>
+      <fieldset class="edit-section chapter" id="profile-about">
+        <legend>{{ 'admin.sectionAbout' | translate:locale.locale() }}</legend>
+        <div formArrayName="about">
+          @for (ctrl of about.controls; track $index; let i = $index) {
+            <textarea [formControlName]="i" rows="2"></textarea>
+          }
+        </div>
+        <button type="button" class="ghost" (click)="addAbout()">
+          {{ 'admin.addParagraph' | translate:locale.locale() }}
+        </button>
+      </fieldset>
+
+      <fieldset class="edit-section chapter" id="profile-languages" formArrayName="languages">
+        <legend>{{ 'admin.sectionLanguages' | translate:locale.locale() }}</legend>
+        @for (group of languages.controls; track $index; let i = $index) {
+          <div class="nested-block" [formGroupName]="i">
+            <input formControlName="name" [attr.placeholder]="'admin.ph.language' | translate:locale.locale()" />
+            <input formControlName="level" [attr.placeholder]="'admin.ph.level' | translate:locale.locale()" />
+          </div>
+        }
+        <button type="button" class="ghost" (click)="addLanguage()">
+          {{ 'admin.addLanguage' | translate:locale.locale() }}
+        </button>
+      </fieldset>
+
+      <fieldset class="edit-section chapter" id="profile-experience" formArrayName="experience">
+        <legend>{{ 'admin.sectionExperience' | translate:locale.locale() }}</legend>
+        @for (group of experience.controls; track $index; let i = $index) {
+          <div class="nested-block" [formGroupName]="i">
+            <input formControlName="title" [attr.placeholder]="'admin.ph.title' | translate:locale.locale()" />
+            <input formControlName="org" [attr.placeholder]="'admin.ph.org' | translate:locale.locale()" />
+            <input formControlName="period" [attr.placeholder]="'admin.ph.period' | translate:locale.locale()" />
+            <input formControlName="location" [attr.placeholder]="'admin.ph.location' | translate:locale.locale()" />
+            <textarea
+              formControlName="bulletsText"
+              rows="3"
+              [attr.placeholder]="'admin.ph.bullets' | translate:locale.locale()"
+            ></textarea>
+          </div>
+        }
+        <button type="button" class="ghost" (click)="addExperience()">
+          {{ 'admin.addRole' | translate:locale.locale() }}
+        </button>
+      </fieldset>
+
+      <fieldset class="edit-section chapter" id="profile-education" formArrayName="education">
+        <legend>{{ 'admin.sectionEducation' | translate:locale.locale() }}</legend>
+        @for (group of education.controls; track $index; let i = $index) {
+          <div class="nested-block" [formGroupName]="i">
+            <input formControlName="school" [attr.placeholder]="'admin.ph.school' | translate:locale.locale()" />
+            <input
+              formControlName="credential"
+              [attr.placeholder]="'admin.ph.credential' | translate:locale.locale()"
+            />
+            <input formControlName="period" [attr.placeholder]="'admin.ph.period' | translate:locale.locale()" />
+            <textarea
+              formControlName="detail"
+              rows="2"
+              [attr.placeholder]="'admin.ph.detail' | translate:locale.locale()"
+            ></textarea>
+            <input
+              formControlName="evidenceUrl"
+              [attr.placeholder]="'admin.ph.evidenceUrl' | translate:locale.locale()"
+            />
+          </div>
+        }
+        <button type="button" class="ghost" (click)="addEducation()">
+          {{ 'admin.addEducation' | translate:locale.locale() }}
+        </button>
+      </fieldset>
+
+      <fieldset class="edit-section chapter" id="profile-certs" formArrayName="certifications">
+        <legend>{{ 'admin.sectionCerts' | translate:locale.locale() }}</legend>
+        @for (group of certifications.controls; track $index; let i = $index) {
+          <div class="nested-block" [formGroupName]="i">
+            <input formControlName="title" [attr.placeholder]="'admin.ph.certTitle' | translate:locale.locale()" />
+            <input
+              formControlName="evidenceUrl"
+              [attr.placeholder]="'admin.ph.certEvidence' | translate:locale.locale()"
+            />
+          </div>
+        }
+        <button type="button" class="ghost" (click)="addCert()">
+          {{ 'admin.addCert' | translate:locale.locale() }}
+        </button>
+      </fieldset>
+
+      <div class="sticky-actions actions" data-testid="admin-profile-sticky-actions">
+        <button type="submit" class="icon-btn" [disabled]="saving()">
+          <svg lucideCheck [size]="15" aria-hidden="true"></svg>
+          {{
+            saving()
+              ? ('admin.saving' | translate:locale.locale())
+              : ('admin.saveProfile' | translate:locale.locale())
+          }}
+        </button>
+        <a routerLink="/" class="ghost icon-inline">{{ 'admin.viewSite' | translate:locale.locale() }}</a>
+      </div>
+    </form>
+  </div>
 </section>

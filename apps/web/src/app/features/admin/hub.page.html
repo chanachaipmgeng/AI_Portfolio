@@ -16,92 +16,86 @@
     <p class="error" role="alert">{{ error() }}</p>
   }
 
-  <ul class="stat-grid stagger-children">
-    <li>
-      <a routerLink="/admin/projects">
-        <data [value]="projectCount()" appCountUp>{{ projectCount() }}</data>
-        <span>{{ 'admin.statProjects' | translate:locale.locale() }}</span>
-      </a>
-    </li>
-    <li>
-      <a routerLink="/admin/skills">
-        <data [value]="skillCount()" appCountUp>{{ skillCount() }}</data>
-        <span>{{ 'admin.statSkills' | translate:locale.locale() }}</span>
-      </a>
-    </li>
-    <li>
-      <a routerLink="/admin/media">
-        <data [value]="mediaCount()" appCountUp>{{ mediaCount() }}</data>
-        <span>{{ 'admin.statMedia' | translate:locale.locale() }}</span>
-      </a>
-    </li>
-    <li>
-      <a routerLink="/admin/projects">
-        <data [value]="pendingSync()" appCountUp>{{ pendingSync() }}</data>
-        <span>{{ 'admin.statSync' | translate:locale.locale() }}</span>
-      </a>
-    </li>
-    <li>
-      <span>
+  <section class="admin-section" aria-labelledby="hub-content-heading">
+    <h2 id="hub-content-heading">{{ 'admin.hubContentHeading' | translate:locale.locale() }}</h2>
+    <p class="lede">{{ 'admin.hubContentLede' | translate:locale.locale() }}</p>
+
+    <ul class="stat-grid stagger-children">
+      <li>
+        <a routerLink="/admin/projects">
+          <data [value]="projectCount()" appCountUp>{{ projectCount() }}</data>
+          <span>{{ 'admin.statProjects' | translate:locale.locale() }}</span>
+        </a>
+      </li>
+      <li>
+        <a routerLink="/admin/skills">
+          <data [value]="skillCount()" appCountUp>{{ skillCount() }}</data>
+          <span>{{ 'admin.statSkills' | translate:locale.locale() }}</span>
+        </a>
+      </li>
+      <li>
+        <a routerLink="/admin/media">
+          <data [value]="mediaCount()" appCountUp>{{ mediaCount() }}</data>
+          <span>{{ 'admin.statMedia' | translate:locale.locale() }}</span>
+        </a>
+      </li>
+      <li>
+        <a routerLink="/admin/projects">
+          <data [value]="pendingSync()" appCountUp>{{ pendingSync() }}</data>
+          <span>{{ 'admin.statSync' | translate:locale.locale() }}</span>
+        </a>
+      </li>
+      <li>
+        <a routerLink="/admin/profile">
+          <span class="stat-grid__label">{{ 'admin.profile' | translate:locale.locale() }}</span>
+          <span>{{ 'admin.editProfile' | translate:locale.locale() }}</span>
+        </a>
+      </li>
+    </ul>
+
+    <p class="hint">
+      <a routerLink="/admin/profile">{{ 'admin.editProfile' | translate:locale.locale() }}</a>
+    </p>
+  </section>
+
+  <section class="admin-section admin-section--ops" aria-labelledby="hub-ops-heading">
+    <h2 id="hub-ops-heading">{{ 'admin.hubOpsHeading' | translate:locale.locale() }}</h2>
+    <p class="lede">{{ 'admin.hubOpsLede' | translate:locale.locale() }}</p>
+
+    <div class="feedback-preview" aria-labelledby="feedback-heading">
+      <h2 id="feedback-heading">{{ 'admin.feedbackHeading' | translate:locale.locale() }}</h2>
+      <p class="hint">{{ 'admin.feedbackHint' | translate:locale.locale() }}</p>
+      <p class="hint">
         <data [value]="feedbackCount()" appCountUp>{{ feedbackCount() }}</data>
-        <span>{{ 'admin.statFeedback' | translate:locale.locale() }}</span>
-      </span>
-    </li>
-  </ul>
-
-  <section class="feedback-preview" aria-labelledby="feedback-heading">
-    <h2 id="feedback-heading">{{ 'admin.feedbackHeading' | translate:locale.locale() }}</h2>
-    <p class="hint">{{ 'admin.feedbackHint' | translate:locale.locale() }}</p>
-    <button type="button" (click)="applyFeedbackPolicy()">{{
-      'admin.applyFeedback' | translate:locale.locale()
-    }}</button>
-    @if (applyStatus()) {
-      <p class="hint" role="status">{{ applyStatus() }}</p>
-    }
-    @if (penalties().length) {
-      <ul>
-        @for (item of penalties(); track item.id) {
-          <li><strong>{{ item.downs }}↓</strong> — {{ item.id }}</li>
-        }
-      </ul>
-    }
-    @if (recentFeedback().length) {
-      <h3>{{ 'admin.recent' | translate:locale.locale() }}</h3>
-      <ul>
-        @for (item of recentFeedback(); track item.createdAt + item.question) {
-          <li>
-            <strong>{{ item.rating }}</strong> — {{ item.question }}
-          </li>
-        }
-      </ul>
-    }
-  </section>
-
-  <section class="face-enroll" aria-labelledby="face-heading">
-    <h2 id="face-heading">{{ 'admin.faceEnrollHeading' | translate:locale.locale() }}</h2>
-    <p class="hint">{{ 'admin.faceEnrollHint' | translate:locale.locale() }}</p>
-    @if (faceStatus()) {
-      <p class="hint" role="status">{{ faceStatus() }}</p>
-    }
-    <video #enrollVideo playsinline muted class="face-preview" [hidden]="!facePreview()"></video>
-    <div class="actions">
-      <button type="button" class="icon-btn" data-testid="admin-face-enroll" (click)="enrollFace()" [disabled]="faceBusy()">
-        <svg lucideScanFace [size]="15" aria-hidden="true"></svg>
-        {{ 'admin.faceEnrollBtn' | translate:locale.locale() }}
-      </button>
-      <button
-        type="button"
-        class="ghost icon-btn"
-        (click)="clearFace()"
-        [disabled]="faceBusy() || !faceEnrolled()"
-      >
-        <svg lucideTrash [size]="15" aria-hidden="true"></svg>
-        {{ 'admin.faceClearBtn' | translate:locale.locale() }}
-      </button>
+        {{ 'admin.statFeedback' | translate:locale.locale() }}
+      </p>
+      <button type="button" (click)="applyFeedbackPolicy()">{{
+        'admin.applyFeedback' | translate:locale.locale()
+      }}</button>
+      @if (applyStatus()) {
+        <p class="hint" role="status">{{ applyStatus() }}</p>
+      }
+      @if (penalties().length) {
+        <ul>
+          @for (item of penalties(); track item.id) {
+            <li><strong>{{ item.downs }}↓</strong> — {{ item.id }}</li>
+          }
+        </ul>
+      }
+      @if (recentFeedback().length) {
+        <h3>{{ 'admin.recent' | translate:locale.locale() }}</h3>
+        <ul>
+          @for (item of recentFeedback(); track item.createdAt + item.question) {
+            <li>
+              <strong>{{ item.rating }}</strong> — {{ item.question }}
+            </li>
+          }
+        </ul>
+      }
     </div>
-  </section>
 
-  <p class="hint">
-    <a routerLink="/admin/profile">{{ 'admin.editProfile' | translate:locale.locale() }}</a>
-  </p>
+    <p class="hint">
+      <a routerLink="/admin/settings">{{ 'admin.faceSettingsLink' | translate:locale.locale() }}</a>
+    </p>
+  </section>
 </section>

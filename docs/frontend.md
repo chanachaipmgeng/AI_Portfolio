@@ -16,12 +16,13 @@ App root: `apps/web/`.
 | `/chat` | `features/chat` | SSE GraphRAG client (Voice + Speak TTS + thumbs); `chat-panel.component` is reused by the shell Ask dock |
 | `/vision` | `features/vision` | On-device YOLOv8 detect/pose + face-api Face enroll/match (IndexedDB) |
 | `/admin/login` | `features/admin` | JWT login |
-| `/admin` | `features/admin` | CMS hub — counts + sync status |
-| `/admin/projects` | `features/admin` | Project table + cover thumbs |
-| `/admin/projects/new\|:id` | `features/admin` | Six-Beat form, `businessImpact` one-liner, category / client / period, cover + slideshow gallery upload & reorder, evidence gallery |
+| `/admin` | `features/admin` | CMS hub — Content stats + Ops (feedback / face) |
+| `/admin/projects` | `features/admin` | Project table + filters (All / Published / Draft / Sync failed) |
+| `/admin/projects/new\|:id` | `features/admin` | Sectioned Six-Beat form + TOC + sticky Save & sync + public preview |
 | `/admin/skills` | `features/admin` | Skills full CRUD |
-| `/admin/media` | `features/admin` | Media library (grid, upload, delete) |
-| `/admin/profile` | `features/admin` | Profile / avatar + resume URL / availability / years / languages / experience / education / certs (`evidenceUrl`) |
+| `/admin/media` | `features/admin` | Media library (dense grid, alt edit, copy toast, upload, delete) |
+| `/admin/profile` | `features/admin` | Chaptered profile form + sticky save |
+| `/admin/settings` | `features/admin` | Face login enroll/clear |
 | `/resume.html` | `public/resume.html` | Print/PDF resume — follows site lighting + `data-style` + optional accent; ATS print stylesheet |
 
 Lazy-loaded feature chunks keep the initial bundle small (~486 KB raw / **~100 KB estimated gzip** initial JS+CSS — under the Frontend Blueprint &lt;150 KB compressed target). Theme preference is **System / Light / Dark** (`ThemeService.preference` + `cycle()`; resolved `data-theme` is `light` or `dark`; `data-theme-preference` stores the choice; persist `ai-portfolio-theme`) plus high-contrast. Appearance styles **modern / simple / luxe** (`data-style`, `ai-portfolio-style`) and optional accent picker (`ai-portfolio-accent` → derived `--accent*` / `--bg-1` / `--glow` via `theme-palette.ts`; header `app-appearance-panel`). Shared layout tokens in `styles.scss`: `--page-max` (72rem), `--page-max-narrow` (48rem), `--page-max-chat` (70rem `/chat`), `--page-max-profile` (64rem), `--page-gutter`, `--danger`, plus spacing rhythm `--space-xs`…`--space-2xl`, `--section-y`, `--stack-gap`, `--card-gap`, `--tabbar-clearance`, and `.page-shell` / `--narrow` / `--chat` / `--profile` (shell padding uses `--space-lg` / `--space-2xl`). Admin uses a sidebar **control-room** shell (GraphRAG motif) with shared rail navigation — **public header/footer/Ask FAB are hidden** on `/admin/**`. Router uses `withComponentInputBinding` + `withViewTransitions` (skipped when `prefers-reduced-motion`).
@@ -46,6 +47,13 @@ Public chrome (and Admin CMS chrome + runtime status/errors) is bilingual via `L
 - JWT interceptor on `/api/v1/admin/**`; `FormData` multipart for media upload
 - Evidence rows: preview for `image`/`diagram`; **Upload** fills `url` from media API; external/`/assets/...` URLs still allowed
 - Public home + Person JSON-LD + **`/resume.html`** read profile API when available (resume falls back to inline seed if API is down)
+- **Chrome**: full-height control-room shell (no public header offset); rail nav Hub · Projects · Skills · Media · Profile · Settings; JARVIS tokens (`--accent` / `--radius` / display font) shared with the public site — Appearance picker stays public-only; sync-failed badge under brand when `neo4jSyncStatus === 'FAILED'` (links to Projects)
+- **Hub**: Content board (stats) vs Ops card (feedback reweight); face enroll moved to Settings
+- **Project edit**: sticky section TOC + sticky Save & sync; Six-Beat fieldset; Open public page → `/work/{slug}`; Evidence/Gallery use shared `admin-media-row` (upload, preview, reorder)
+- **Profile**: chaptered fieldsets + sticky save; form chrome labels EN/TH via `admin.field.*` / `admin.section*` (CMS body stays English)
+- **Projects list**: client filters All / Published / Draft / Sync failed; desktop table + mobile card stack (≤900px)
+- **Settings**: Face login enroll/clear (`data-testid="admin-face-enroll"`)
+- **Media**: denser grid; inline alt edit (`PATCH /admin/media/{id}`); copy URL + upload toast via `ToastService`
 
 ### Print resume (`/resume.html`)
 

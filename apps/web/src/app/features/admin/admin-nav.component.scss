@@ -1,0 +1,46 @@
+.admin-nav {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 1rem;
+}
+
+.admin-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius, 0.65rem);
+  border: 1px solid transparent;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease;
+}
+
+.admin-nav a.is-active,
+.admin-nav a:hover {
+  color: var(--brand);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.admin-nav a.is-active {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+@media (max-width: 900px) {
+  .admin-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .admin-nav a {
+    padding: 0.45rem 0.7rem;
+  }
+
+  .admin-nav a.is-active {
+    box-shadow: none;
+  }
+}

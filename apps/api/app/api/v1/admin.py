@@ -32,6 +32,7 @@ from app.schemas.admin import (
     AdminProjectListResponse,
     MediaAssetOut,
     MediaListResponse,
+    MediaUpdate,
     ProfilePayload,
     ProjectWrite,
     SkillListResponse,
@@ -465,6 +466,23 @@ async def admin_upload_media(
         uploaded_by=admin.id,
     )
     db.add(asset)
+    await db.commit()
+    await db.refresh(asset)
+    return _media_out(asset)
+
+
+@router.patch("/media/{media_id}", response_model=MediaAssetOut)
+async def admin_update_media(
+    media_id: UUID,
+    body: MediaUpdate,
+    db: AsyncSession = Depends(get_db),
+    _: User = Depends(get_current_admin),
+) -> MediaAssetOut:
+    result = await db.execute(select(MediaAsset).where(MediaAsset.id == media_id))
+    asset = result.scalar_one_or_none()
+    if asset is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Media not found")
+    asset.alt_text = body.altText
     await db.commit()
     await db.refresh(asset)
     return _media_out(asset)

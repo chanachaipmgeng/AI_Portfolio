@@ -45,6 +45,7 @@ import {
   LucideScanFace,
   LucideSearch,
   LucideSend,
+  LucideSettings,
   LucideSlidersHorizontal,
   LucideSparkles,
   LucideSquare,
@@ -174,6 +175,7 @@ export const ADMIN_NAV_ICONS = [
   LucideTags,
   LucideImage,
   LucideUserCog,
+  LucideSettings,
 ] as const;
 
 export const ADMIN_SHELL_ICONS = [LucideLogOut, LucideExternalLink] as const;
@@ -186,4 +188,5 @@ export const ADMIN_CRUD_ICONS = [
   LucideCheck,
   LucideLogIn,
   LucideScanFace,
+  LucideExternalLink,
 ] as const;

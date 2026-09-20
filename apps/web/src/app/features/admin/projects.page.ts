@@ -1,10 +1,12 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { LocaleService } from '../../core/locale.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { ADMIN_CRUD_ICONS } from '../../shared/icons';
 import { AdminApi, AdminProject } from './admin.api';
+
+export type ProjectFilter = 'all' | 'published' | 'draft' | 'failed';
 
 @Component({
   selector: 'app-admin-projects-page',
@@ -18,13 +20,32 @@ export class AdminProjectsPage implements OnInit {
   readonly locale = inject(LocaleService);
 
   readonly projects = signal<AdminProject[]>([]);
+  readonly filter = signal<ProjectFilter>('all');
   readonly error = signal<string | null>(null);
   readonly notice = signal<string | null>(null);
   readonly loading = signal(true);
   readonly retryingId = signal<string | null>(null);
 
+  readonly filtered = computed(() => {
+    const items = this.projects();
+    switch (this.filter()) {
+      case 'published':
+        return items.filter((p) => p.published);
+      case 'draft':
+        return items.filter((p) => !p.published);
+      case 'failed':
+        return items.filter((p) => p.neo4jSyncStatus === 'FAILED');
+      default:
+        return items;
+    }
+  });
+
   ngOnInit(): void {
     this.reload();
+  }
+
+  setFilter(next: ProjectFilter): void {
+    this.filter.set(next);
   }
 
   reload(): void {

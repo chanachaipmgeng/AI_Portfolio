@@ -941,9 +941,10 @@ async function main() {
       section: 'Admin CMS',
       title: 'CMS Hub',
       url: '/admin',
-      blurb: 'Counts, feedback policy, face enroll',
+      blurb: 'Content board + Ops (feedback / face); CMS sidebar only',
     }, async () => {
       await adminLogin(page);
+      await page.getByRole('heading', { name: /Content|เนื้อหา/i }).waitFor();
       await page.getByRole('navigation', { name: 'CMS' }).waitFor();
     });
 
@@ -971,11 +972,12 @@ async function main() {
       section: 'Admin CMS',
       title: 'Project edit',
       url: '/admin/projects/:id',
-      blurb: 'Six-Beat form + businessImpact + Save & sync',
+      blurb: 'Section TOC + sticky Save & sync + businessImpact',
     }, async () => {
       await page.goto('/admin/projects', { waitUntil: 'networkidle' });
       await page.locator('table tbody tr').first().getByRole('link', { name: 'Edit' }).click();
       await page.getByRole('heading', { name: /Edit project/i }).waitFor({ timeout: 15_000 });
+      await page.getByRole('navigation', { name: /Project sections|On this page|ในหน้านี้/i }).waitFor({ timeout: 8_000 });
       await page.getByLabel(/Business impact/i).scrollIntoViewIfNeeded();
     });
 

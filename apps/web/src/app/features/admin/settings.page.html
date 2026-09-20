@@ -1,0 +1,43 @@
+<section class="admin">
+  <header class="admin__header">
+    <div>
+      <h1>{{ 'admin.settingsTitle' | translate:locale.locale() }}</h1>
+      <p>{{ 'admin.settingsLede' | translate:locale.locale() }}</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  <div class="face-enroll" aria-labelledby="face-heading">
+    <h2 id="face-heading">{{ 'admin.faceEnrollHeading' | translate:locale.locale() }}</h2>
+    <p class="hint">{{ 'admin.faceEnrollHint' | translate:locale.locale() }}</p>
+    @if (faceStatus()) {
+      <p class="hint" role="status">{{ faceStatus() }}</p>
+    }
+    <video #enrollVideo playsinline muted class="face-preview" [hidden]="!facePreview()"></video>
+    <div class="actions">
+      <button
+        type="button"
+        class="icon-btn"
+        data-testid="admin-face-enroll"
+        (click)="enrollFace()"
+        [disabled]="faceBusy()"
+      >
+        <svg lucideScanFace [size]="15" aria-hidden="true"></svg>
+        {{ 'admin.faceEnrollBtn' | translate:locale.locale() }}
+      </button>
+      <button
+        type="button"
+        class="ghost icon-btn"
+        data-testid="admin-face-clear"
+        (click)="clearFace()"
+        [disabled]="faceBusy() || !faceEnrolled()"
+      >
+        <svg lucideTrash [size]="15" aria-hidden="true"></svg>
+        {{ 'admin.faceClearBtn' | translate:locale.locale() }}
+      </button>
+    </div>
+  </div>
+</section>

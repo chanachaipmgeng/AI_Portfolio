@@ -1,0 +1,60 @@
+<div class="media-row" [formGroup]="group()">
+  @if (mode() === 'evidence') {
+    <label>
+      {{ 'admin.field.title' | translate:locale.locale() }}
+      <input formControlName="title" [attr.placeholder]="'admin.ph.title' | translate:locale.locale()" />
+    </label>
+    <label>
+      {{ 'admin.field.kind' | translate:locale.locale() }}
+      <select formControlName="kind">
+        <option value="diagram">diagram</option>
+        <option value="image">image</option>
+        <option value="code">code</option>
+        <option value="link">link</option>
+      </select>
+    </label>
+  }
+  <label>
+    {{ 'admin.field.url' | translate:locale.locale() }}
+    <input
+      formControlName="url"
+      [attr.placeholder]="
+        mode() === 'gallery'
+          ? ('admin.ph.mediaOrAssets' | translate:locale.locale())
+          : ('admin.ph.url' | translate:locale.locale())
+      "
+    />
+  </label>
+  <label>
+    {{ 'admin.field.altText' | translate:locale.locale() }}
+    <input formControlName="altText" [attr.placeholder]="'admin.ph.altText' | translate:locale.locale()" />
+  </label>
+  <label>
+    {{ 'admin.field.caption' | translate:locale.locale() }}
+    <input formControlName="caption" [attr.placeholder]="'admin.ph.caption' | translate:locale.locale()" />
+  </label>
+  <label>
+    {{ 'admin.uploadImage' | translate:locale.locale() }}
+    <input type="file" accept="image/*" (change)="onFile($event)" />
+  </label>
+  @if (showPreview() && group().value.url) {
+    <img
+      class="preview"
+      [src]="group().value.url"
+      [alt]="group().value.altText || ''"
+      width="320"
+      height="180"
+    />
+  }
+  <div class="row-actions">
+    <button type="button" class="ghost" (click)="moveUp.emit()" [disabled]="!canMoveUp()">
+      {{ 'admin.moveUp' | translate:locale.locale() }}
+    </button>
+    <button type="button" class="ghost" (click)="moveDown.emit()" [disabled]="!canMoveDown()">
+      {{ 'admin.moveDown' | translate:locale.locale() }}
+    </button>
+    <button type="button" class="danger" (click)="remove.emit()">
+      {{ 'admin.remove' | translate:locale.locale() }}
+    </button>
+  </div>
+</div>

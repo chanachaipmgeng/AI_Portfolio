@@ -11,252 +11,285 @@
     }}</span>
   </nav>
 
-  <h1>{{
-    isNew()
-      ? ('admin.newProjectTitle' | translate:locale.locale())
-      : ('admin.editProjectTitle' | translate:locale.locale())
-  }}</h1>
-  @if (status()) {
-    <p class="status">{{ status() }}</p>
-  }
-  @if (error()) {
-    <p class="error" role="alert">{{ error() }}</p>
-  }
-  @if (uploading()) {
-    <p class="status">{{ 'admin.uploading' | translate:locale.locale() }}</p>
-  }
-
-  <form [formGroup]="form" (ngSubmit)="save()">
-    <label>
-      Title
-      <input formControlName="title" />
-    </label>
-    <label>
-      Slug
-      <input formControlName="slug" />
-    </label>
-    <label>
-      Summary
-      <textarea formControlName="summary" rows="2"></textarea>
-    </label>
-
-    <fieldset>
-      <legend>Portfolio metadata</legend>
-      <label>
-        Category (drives the “By type” filter on /work)
-        <input formControlName="category" list="project-categories" placeholder="e.g. Enterprise Platform" />
-      </label>
-      <datalist id="project-categories">
-        <option value="Enterprise Platform"></option>
-        <option value="AI &amp; Computer Vision"></option>
-        <option value="Applied AI &amp; Knowledge Graph"></option>
-        <option value="Platform Engineering"></option>
-        <option value="Booking &amp; Payments"></option>
-      </datalist>
-      <label>
-        Client / organization
-        <input formControlName="client" placeholder="e.g. myHR Corporation Limited" />
-      </label>
-      <label>
-        Period
-        <input formControlName="period" placeholder="e.g. 2023 – Present" />
-      </label>
-    </fieldset>
-
-    <fieldset>
-      <legend>Cover image</legend>
-      <label>
-        Cover URL
-        <input formControlName="coverImageUrl" placeholder="/media/… or /assets/…" />
-      </label>
-      <label>
-        Preview video URL (hover)
-        <input formControlName="previewVideoUrl" placeholder="/assets/previews/….webm or /media/…" />
-      </label>
-      <label>
-        Upload cover
-        <input type="file" accept="image/*" (change)="uploadCover($event)" />
-      </label>
-      @if (form.controls.coverImageUrl.value) {
-        <img class="preview" [src]="form.controls.coverImageUrl.value" alt="" width="320" height="180" />
+  <header class="edit__header">
+    <div>
+      <h1>{{
+        isNew()
+          ? ('admin.newProjectTitle' | translate:locale.locale())
+          : ('admin.editProjectTitle' | translate:locale.locale())
+      }}</h1>
+      @if (status()) {
+        <p class="status">{{ status() }}</p>
       }
-    </fieldset>
-
-    <label>
-      Problem context
-      <textarea formControlName="problemContext" rows="4"></textarea>
-    </label>
-    <label>
-      Role &amp; scope
-      <textarea formControlName="roleScope" rows="3"></textarea>
-    </label>
-    <label>
-      Methodology
-      <textarea formControlName="methodology" rows="4"></textarea>
-    </label>
-    <label>
-      Lessons learned
-      <textarea formControlName="lessonsLearned" rows="3"></textarea>
-    </label>
-    <label>
-      Business impact (one-liner for HR / executives)
-      <textarea
-        formControlName="businessImpact"
-        rows="2"
-        placeholder="One or two sentences on business value — shown under the project title"
-      ></textarea>
-    </label>
-
-    <fieldset>
-      <legend>Quantified results</legend>
-      <div formArrayName="quantifiedResults">
-        @for (group of quantifiedResults.controls; track $index; let i = $index) {
-          <div class="row" [formGroupName]="i">
-            <input formControlName="label" placeholder="Label" />
-            <input formControlName="value" placeholder="Value" />
-            <input formControlName="unit" placeholder="Unit" />
-          </div>
-        }
-      </div>
-      <button type="button" class="ghost" (click)="addResult()">Add result</button>
-    </fieldset>
-
-    <fieldset>
-      <legend>Evidence</legend>
-      <div formArrayName="evidence">
-        @for (group of evidence.controls; track $index; let i = $index) {
-          <div class="stack" [formGroupName]="i">
-            <input formControlName="title" placeholder="Title" />
-            <select formControlName="kind">
-              <option value="diagram">diagram</option>
-              <option value="image">image</option>
-              <option value="code">code</option>
-              <option value="link">link</option>
-            </select>
-            <input formControlName="url" placeholder="URL" />
-            <input formControlName="altText" placeholder="Alt text" />
-            <input formControlName="caption" placeholder="Caption" />
-            <label>
-              Upload image
-              <input type="file" accept="image/*" (change)="uploadEvidence(i, $event)" />
-            </label>
-            @if (isImageEvidence(group.value.kind, group.value.url || '')) {
-              <img class="preview" [src]="group.value.url" [alt]="group.value.altText || ''" width="320" height="180" />
-            }
-            <div class="row-actions">
-              <button type="button" class="ghost" (click)="moveEvidence(i, -1)" [disabled]="i === 0">Up</button>
-              <button
-                type="button"
-                class="ghost"
-                (click)="moveEvidence(i, 1)"
-                [disabled]="i === evidence.length - 1"
-              >
-                Down
-              </button>
-              <button type="button" class="danger" (click)="removeEvidence(i)">Remove</button>
-            </div>
-          </div>
-        }
-      </div>
-      <button type="button" class="ghost" (click)="addEvidence()">Add evidence</button>
-    </fieldset>
-
-    <fieldset>
-      <legend>Image gallery (slideshow on /work)</legend>
-      <div formArrayName="gallery">
-        @for (group of gallery.controls; track $index; let i = $index) {
-          <div class="stack" [formGroupName]="i">
-            <input formControlName="url" placeholder="/media/… or /assets/…" />
-            <input formControlName="altText" placeholder="Alt text" />
-            <input formControlName="caption" placeholder="Caption" />
-            <label>
-              Upload image
-              <input type="file" accept="image/*" (change)="uploadGalleryImage(i, $event)" />
-            </label>
-            @if (group.value.url) {
-              <img
-                class="preview"
-                [src]="group.value.url"
-                [alt]="group.value.altText || ''"
-                width="320"
-                height="180"
-              />
-            }
-            <div class="row-actions">
-              <button type="button" class="ghost" (click)="moveGalleryImage(i, -1)" [disabled]="i === 0">
-                Up
-              </button>
-              <button
-                type="button"
-                class="ghost"
-                (click)="moveGalleryImage(i, 1)"
-                [disabled]="i === gallery.length - 1"
-              >
-                Down
-              </button>
-              <button type="button" class="danger" (click)="removeGalleryImage(i)">Remove</button>
-            </div>
-          </div>
-        }
-      </div>
-      <button type="button" class="ghost" (click)="addGalleryImage()">Add image</button>
-    </fieldset>
-
-    <fieldset>
-      <legend>{{ 'admin.skillsLegend' | translate:locale.locale() }}</legend>
-      <div class="skills">
-        @for (skill of skills(); track skill.id) {
-          <label class="check">
-            <input
-              type="checkbox"
-              [checked]="isSkillSelected(skill.id)"
-              (change)="toggleSkill(skill.id, $any($event.target).checked)"
-            />
-            {{ skill.name }}
-          </label>
-        }
-      </div>
-    </fieldset>
-
-    <label class="check">
-      <input type="checkbox" formControlName="published" />
-      Published
-    </label>
-    <label class="check">
-      <input type="checkbox" formControlName="featured" />
-      Featured on home (max 5)
-    </label>
-    <label>
-      Featured rank
-      <input type="number" formControlName="featuredRank" min="1" max="5" step="1" />
-    </label>
-
-    <div class="footer-actions">
-      <button type="submit" class="icon-btn" [disabled]="saving()">
-        <svg lucideCheck [size]="15" aria-hidden="true"></svg>
-        {{ 'admin.saveSync' | translate:locale.locale() }}
-      </button>
-      @if (!isNew()) {
-        <button type="button" class="ghost icon-btn" (click)="retry()">
-          <svg lucideRefreshCw [size]="14" aria-hidden="true"></svg>
-          Retry sync
-        </button>
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
       }
-      <a routerLink="/admin/projects">Back</a>
+      @if (uploading()) {
+        <p class="status">{{ 'admin.uploading' | translate:locale.locale() }}</p>
+      }
     </div>
-  </form>
+    @if (form.controls.slug.value) {
+      <a
+        class="ghost icon-inline preview-link"
+        [routerLink]="['/work', form.controls.slug.value]"
+        target="_blank"
+        rel="noopener"
+      >
+        <svg lucideExternalLink [size]="14" aria-hidden="true"></svg>
+        {{ 'admin.openPublicPage' | translate:locale.locale() }}
+      </a>
+    }
+  </header>
+
+  <div class="edit-layout">
+    <nav class="edit__toc" data-testid="admin-project-edit-toc" [attr.aria-label]="'admin.editToc' | translate:locale.locale()">
+      <p>{{ 'admin.editToc' | translate:locale.locale() }}</p>
+      <a href="#edit-basics">{{ 'admin.tocBasics' | translate:locale.locale() }}</a>
+      <a href="#edit-meta">{{ 'admin.tocMeta' | translate:locale.locale() }}</a>
+      <a href="#edit-cover">{{ 'admin.tocCover' | translate:locale.locale() }}</a>
+      <a href="#edit-sixbeat">{{ 'admin.tocSixBeat' | translate:locale.locale() }}</a>
+      <a href="#edit-metrics">{{ 'admin.tocMetrics' | translate:locale.locale() }}</a>
+      <a href="#edit-evidence">{{ 'admin.tocEvidence' | translate:locale.locale() }}</a>
+      <a href="#edit-gallery">{{ 'admin.tocGallery' | translate:locale.locale() }}</a>
+      <a href="#edit-skills">{{ 'admin.tocSkills' | translate:locale.locale() }}</a>
+      <a href="#edit-publish">{{ 'admin.tocPublish' | translate:locale.locale() }}</a>
+      @if (!isNew()) {
+        <a href="#edit-logs">{{ 'admin.tocLogs' | translate:locale.locale() }}</a>
+      }
+    </nav>
+
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <section class="edit-section" id="edit-basics">
+        <h2>{{ 'admin.sectionBasics' | translate:locale.locale() }}</h2>
+        <p class="section-lede">{{ 'admin.sectionBasicsLede' | translate:locale.locale() }}</p>
+        <div class="stack">
+          <label>
+            {{ 'admin.field.title' | translate:locale.locale() }}
+            <input formControlName="title" />
+          </label>
+          <label>
+            {{ 'admin.field.slug' | translate:locale.locale() }}
+            <input formControlName="slug" />
+          </label>
+          <label>
+            {{ 'admin.field.summary' | translate:locale.locale() }}
+            <textarea formControlName="summary" rows="2"></textarea>
+          </label>
+        </div>
+      </section>
+
+      <fieldset class="edit-section" id="edit-meta">
+        <legend>{{ 'admin.sectionMeta' | translate:locale.locale() }}</legend>
+        <p class="section-lede">{{ 'admin.sectionMetaLede' | translate:locale.locale() }}</p>
+        <label>
+          {{ 'admin.field.category' | translate:locale.locale() }}
+          <input
+            formControlName="category"
+            list="project-categories"
+            [attr.placeholder]="'admin.ph.category' | translate:locale.locale()"
+          />
+        </label>
+        <datalist id="project-categories">
+          <option value="Enterprise Platform"></option>
+          <option value="AI &amp; Computer Vision"></option>
+          <option value="Applied AI &amp; Knowledge Graph"></option>
+          <option value="Platform Engineering"></option>
+          <option value="Booking &amp; Payments"></option>
+        </datalist>
+        <label>
+          {{ 'admin.field.client' | translate:locale.locale() }}
+          <input formControlName="client" [attr.placeholder]="'admin.ph.client' | translate:locale.locale()" />
+        </label>
+        <label>
+          {{ 'admin.field.period' | translate:locale.locale() }}
+          <input formControlName="period" [attr.placeholder]="'admin.ph.period' | translate:locale.locale()" />
+        </label>
+      </fieldset>
+
+      <fieldset class="edit-section" id="edit-cover">
+        <legend>{{ 'admin.sectionCover' | translate:locale.locale() }}</legend>
+        <p class="section-lede">{{ 'admin.sectionCoverLede' | translate:locale.locale() }}</p>
+        <label>
+          {{ 'admin.field.coverUrl' | translate:locale.locale() }}
+          <input
+            formControlName="coverImageUrl"
+            [attr.placeholder]="'admin.ph.mediaOrAssets' | translate:locale.locale()"
+          />
+        </label>
+        <label>
+          {{ 'admin.field.previewVideoUrl' | translate:locale.locale() }}
+          <input
+            formControlName="previewVideoUrl"
+            [attr.placeholder]="'admin.ph.previewVideo' | translate:locale.locale()"
+          />
+        </label>
+        <label>
+          {{ 'admin.field.uploadCover' | translate:locale.locale() }}
+          <input type="file" accept="image/*" (change)="uploadCover($event)" />
+        </label>
+        @if (form.controls.coverImageUrl.value) {
+          <img class="preview" [src]="form.controls.coverImageUrl.value" alt="" width="320" height="180" />
+        }
+      </fieldset>
+
+      <fieldset class="edit-section" id="edit-sixbeat">
+        <legend>{{ 'admin.sectionSixBeat' | translate:locale.locale() }}</legend>
+        <p class="section-lede">{{ 'admin.sectionSixBeatLede' | translate:locale.locale() }}</p>
+        <label>
+          {{ 'admin.field.problemContext' | translate:locale.locale() }}
+          <textarea formControlName="problemContext" rows="4"></textarea>
+        </label>
+        <label>
+          {{ 'admin.field.roleScope' | translate:locale.locale() }}
+          <textarea formControlName="roleScope" rows="3"></textarea>
+        </label>
+        <label>
+          {{ 'admin.field.methodology' | translate:locale.locale() }}
+          <textarea formControlName="methodology" rows="4"></textarea>
+        </label>
+        <label>
+          {{ 'admin.field.lessonsLearned' | translate:locale.locale() }}
+          <textarea formControlName="lessonsLearned" rows="3"></textarea>
+        </label>
+        <label>
+          {{ 'admin.field.businessImpact' | translate:locale.locale() }}
+          <textarea
+            formControlName="businessImpact"
+            rows="2"
+            [attr.placeholder]="'admin.ph.businessImpact' | translate:locale.locale()"
+          ></textarea>
+        </label>
+      </fieldset>
+
+      <fieldset class="edit-section" id="edit-metrics">
+        <legend>{{ 'admin.sectionMetrics' | translate:locale.locale() }}</legend>
+        <p class="section-lede">{{ 'admin.sectionMetricsLede' | translate:locale.locale() }}</p>
+        <div formArrayName="quantifiedResults">
+          @for (group of quantifiedResults.controls; track $index; let i = $index) {
+            <div class="row" [formGroupName]="i">
+              <input formControlName="label" [attr.placeholder]="'admin.ph.metricLabel' | translate:locale.locale()" />
+              <input formControlName="value" [attr.placeholder]="'admin.ph.metricValue' | translate:locale.locale()" />
+              <input formControlName="unit" [attr.placeholder]="'admin.ph.metricUnit' | translate:locale.locale()" />
+            </div>
+          }
+        </div>
+        <button type="button" class="ghost" (click)="addResult()">
+          {{ 'admin.addResult' | translate:locale.locale() }}
+        </button>
+      </fieldset>
+
+      <fieldset class="edit-section" id="edit-evidence">
+        <legend>{{ 'admin.sectionEvidence' | translate:locale.locale() }}</legend>
+        <p class="section-lede">{{ 'admin.sectionEvidenceLede' | translate:locale.locale() }}</p>
+        <div formArrayName="evidence" class="media-rows">
+          @for (group of evidence.controls; track $index; let i = $index) {
+            <app-admin-media-row
+              [group]="$any(group)"
+              mode="evidence"
+              [index]="i"
+              [canMoveUp]="i > 0"
+              [canMoveDown]="i < evidence.length - 1"
+              [showPreview]="isImageEvidence(group.value.kind, group.value.url || '')"
+              (moveUp)="moveEvidence(i, -1)"
+              (moveDown)="moveEvidence(i, 1)"
+              (remove)="removeEvidence(i)"
+              (upload)="uploadEvidence(i, $event)"
+            />
+          }
+        </div>
+        <button type="button" class="ghost" (click)="addEvidence()">
+          {{ 'admin.addEvidence' | translate:locale.locale() }}
+        </button>
+      </fieldset>
+
+      <fieldset class="edit-section" id="edit-gallery">
+        <legend>{{ 'admin.sectionGallery' | translate:locale.locale() }}</legend>
+        <p class="section-lede">{{ 'admin.sectionGalleryLede' | translate:locale.locale() }}</p>
+        <div formArrayName="gallery" class="media-rows">
+          @for (group of gallery.controls; track $index; let i = $index) {
+            <app-admin-media-row
+              [group]="$any(group)"
+              mode="gallery"
+              [index]="i"
+              [canMoveUp]="i > 0"
+              [canMoveDown]="i < gallery.length - 1"
+              [showPreview]="!!group.value.url"
+              (moveUp)="moveGalleryImage(i, -1)"
+              (moveDown)="moveGalleryImage(i, 1)"
+              (remove)="removeGalleryImage(i)"
+              (upload)="uploadGalleryImage(i, $event)"
+            />
+          }
+        </div>
+        <button type="button" class="ghost" (click)="addGalleryImage()">
+          {{ 'admin.addGalleryImage' | translate:locale.locale() }}
+        </button>
+      </fieldset>
+
+      <fieldset class="edit-section" id="edit-skills">
+        <legend>{{ 'admin.skillsLegend' | translate:locale.locale() }}</legend>
+        <div class="skills">
+          @for (skill of skills(); track skill.id) {
+            <label class="check">
+              <input
+                type="checkbox"
+                [checked]="isSkillSelected(skill.id)"
+                (change)="toggleSkill(skill.id, $any($event.target).checked)"
+              />
+              {{ skill.name }}
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <section class="edit-section" id="edit-publish">
+        <h2>{{ 'admin.sectionPublish' | translate:locale.locale() }}</h2>
+        <p class="section-lede">{{ 'admin.sectionPublishLede' | translate:locale.locale() }}</p>
+        <label class="check">
+          <input type="checkbox" formControlName="published" />
+          {{ 'admin.field.published' | translate:locale.locale() }}
+        </label>
+        <label class="check">
+          <input type="checkbox" formControlName="featured" />
+          {{ 'admin.field.featured' | translate:locale.locale() }}
+        </label>
+        <label>
+          {{ 'admin.field.featuredRank' | translate:locale.locale() }}
+          <input type="number" formControlName="featuredRank" min="1" max="5" step="1" />
+        </label>
+      </section>
+
+      <div class="sticky-actions footer-actions" data-testid="admin-project-sticky-actions">
+        <button type="submit" class="icon-btn" [disabled]="saving()">
+          <svg lucideCheck [size]="15" aria-hidden="true"></svg>
+          {{ 'admin.saveSync' | translate:locale.locale() }}
+        </button>
+        @if (!isNew()) {
+          <button type="button" class="ghost icon-btn" (click)="retry()">
+            <svg lucideRefreshCw [size]="14" aria-hidden="true"></svg>
+            {{ 'admin.retrySync' | translate:locale.locale() }}
+          </button>
+        }
+        <a routerLink="/admin/projects">{{ 'admin.back' | translate:locale.locale() }}</a>
+      </div>
+    </form>
+  </div>
 
   @if (!isNew()) {
-    <section class="logs" aria-labelledby="sync-logs-heading">
+    <section class="logs edit-section" id="edit-logs" aria-labelledby="sync-logs-heading">
       <div class="logs__header">
-        <h2 id="sync-logs-heading">Sync logs</h2>
+        <h2 id="sync-logs-heading">{{ 'admin.sectionSyncLogs' | translate:locale.locale() }}</h2>
         <button type="button" class="ghost refresh icon-btn" (click)="refreshLogs()" [disabled]="logsLoading()">
           <svg lucideRefreshCw [size]="14" aria-hidden="true" [class.spin-slow]="logsLoading()"></svg>
-          {{ logsLoading() ? 'Refreshing…' : 'Refresh logs' }}
+          {{
+            logsLoading()
+              ? ('admin.refreshingLogs' | translate:locale.locale())
+              : ('admin.refreshLogs' | translate:locale.locale())
+          }}
         </button>
       </div>
       @if (!syncLogs().length && !logsLoading()) {
-        <p class="logs__empty">No sync attempts yet.</p>
+        <p class="logs__empty">{{ 'admin.noSyncAttempts' | translate:locale.locale() }}</p>
       } @else {
         <ul>
           @for (log of syncLogs(); track log.id) {
@@ -265,7 +298,7 @@
                 <span class="badge" [attr.data-status]="log.status">{{ log.status }}</span>
                 <time [attr.datetime]="log.startedAt">{{ formatWhen(log.startedAt) }}</time>
               </div>
-              <p>{{ log.message || 'No message' }}</p>
+              <p>{{ log.message || ('admin.noMessage' | translate:locale.locale()) }}</p>
             </li>
           }
         </ul>

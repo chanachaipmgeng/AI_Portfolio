@@ -1,0 +1,26 @@
+<nav class="admin-nav" [attr.aria-label]="'admin.navAria' | translate:locale.locale()">
+  <a routerLink="/admin" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">
+    <svg lucideGauge [size]="15" aria-hidden="true"></svg>
+    {{ 'admin.hub' | translate:locale.locale() }}
+  </a>
+  <a routerLink="/admin/projects" routerLinkActive="is-active">
+    <svg lucideFolderKanban [size]="15" aria-hidden="true"></svg>
+    {{ 'admin.projects' | translate:locale.locale() }}
+  </a>
+  <a routerLink="/admin/skills" routerLinkActive="is-active">
+    <svg lucideTags [size]="15" aria-hidden="true"></svg>
+    {{ 'admin.skills' | translate:locale.locale() }}
+  </a>
+  <a routerLink="/admin/media" routerLinkActive="is-active">
+    <svg lucideImage [size]="15" aria-hidden="true"></svg>
+    {{ 'admin.media' | translate:locale.locale() }}
+  </a>
+  <a routerLink="/admin/profile" routerLinkActive="is-active">
+    <svg lucideUserCog [size]="15" aria-hidden="true"></svg>
+    {{ 'admin.profile' | translate:locale.locale() }}
+  </a>
+  <a routerLink="/admin/settings" routerLinkActive="is-active">
+    <svg lucideSettings [size]="15" aria-hidden="true"></svg>
+    {{ 'admin.settings' | translate:locale.locale() }}
+  </a>
+</nav>

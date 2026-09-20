@@ -82,6 +82,10 @@ class MediaListResponse(BaseModel):
     total: int
 
 
+class MediaUpdate(BaseModel):
+    altText: str | None = None
+
+
 class ExperienceItem(BaseModel):
     title: str
     org: str

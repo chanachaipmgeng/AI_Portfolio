@@ -66,17 +66,21 @@ test.describe('Admin CMS flow', () => {
     await expect(page.getByRole('heading', { name: /Sign in with face/i })).toBeVisible();
   });
 
-  test('login shows hub then projects table with sync badge', async ({ page }) => {
+  test('login shows hub then settings face enroll and projects table', async ({ page }) => {
     await adminLogin(page);
 
+    await expect(page.getByRole('link', { name: /Face login settings/i })).toBeVisible();
+
+    await cmsNav(page).getByRole('link', { name: 'Settings' }).click();
+    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible({ timeout: 10_000 });
     await expect(page.getByRole('heading', { name: /Admin face login/i })).toBeVisible();
     await expect(page.getByTestId('admin-face-enroll')).toBeVisible();
 
     await cmsNav(page).getByRole('link', { name: 'Projects' }).click();
     await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator('table')).toBeVisible();
+    await expect(page.locator('table.projects-table')).toBeVisible();
     await reloadUntil(page, async () => {
-      await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 10_000 });
+      await expect(page.locator('table.projects-table tbody tr').first()).toBeVisible({ timeout: 10_000 });
       await expect(page.locator('span.badge[data-status]').first()).toBeVisible();
     });
   });
@@ -101,7 +105,11 @@ test.describe('Admin CMS flow', () => {
     await reloadUntil(page, async () => {
       await expect(page.locator('input[formcontrolname="name"]').first()).toHaveValue(/.+/);
     });
-    await expect(page.getByRole('button', { name: /Save profile/i })).toBeVisible();
+    await expect(page.getByTestId('admin-profile-toc')).toBeVisible();
+    await expect(page.getByTestId('admin-profile-sticky-actions')).toBeVisible();
+    await expect(
+      page.getByTestId('admin-profile-sticky-actions').getByRole('button', { name: /Save profile/i }),
+    ).toBeVisible();
   });
 
   test('project edit form opens from projects table', async ({ page }) => {
@@ -109,12 +117,16 @@ test.describe('Admin CMS flow', () => {
 
     await cmsNav(page).getByRole('link', { name: 'Projects' }).click();
     await reloadUntil(page, async () => {
-      await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 10_000 });
+      await expect(page.locator('table.projects-table tbody tr').first()).toBeVisible({ timeout: 10_000 });
     });
-    await page.locator('table tbody tr').first().getByRole('link', { name: 'Edit' }).click();
+    await page.locator('table.projects-table tbody tr').first().getByRole('link', { name: 'Edit' }).click();
     await expect(page.getByRole('heading', { name: /Edit project/i })).toBeVisible({
       timeout: 15_000,
     });
-    await expect(page.getByRole('button', { name: /Save & sync/i })).toBeVisible();
+    await expect(page.getByTestId('admin-project-edit-toc')).toBeVisible();
+    await expect(page.getByTestId('admin-project-sticky-actions')).toBeVisible();
+    await expect(
+      page.getByTestId('admin-project-sticky-actions').getByRole('button', { name: /Save & sync/i }),
+    ).toBeVisible();
   });
 });

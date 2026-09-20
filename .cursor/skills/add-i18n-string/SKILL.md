@@ -33,7 +33,7 @@ description: Add or update EN/TH UI strings for AI_Portfolio public pages. Use w
 | SEO | `seo.workTitle`, `seo.profileTitle`, … |
 | Chat / Voice | `chat.micHint`, `chat.lookingCache`, `chat.stopStream`, … |
 | Command palette | `palette.*` (incl. `openAppearance`, `styleModern` / `styleSimple` / `styleLuxe`, `resetAccent`) |
-| Admin / vision / graph runtime | `admin.viewSite`, `admin.loadFailed`, `vision.details`, `vision.*`, `graph.*` (incl. `graph.densityCore`) |
+| Admin / vision / graph runtime | `admin.viewSite`, `admin.loadFailed`, `admin.field.*` / `admin.section*` (CMS chrome labels), `vision.details`, `vision.*`, `graph.*` (incl. `graph.densityCore`) |
 
 ## Speech / Voice
 

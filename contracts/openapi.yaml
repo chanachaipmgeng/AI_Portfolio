@@ -696,6 +696,33 @@ paths:
           $ref: "#/components/responses/ValidationError"
 
   /admin/media/{mediaId}:
+    patch:
+      tags: [admin]
+      operationId: adminUpdateMedia
+      summary: Update media metadata (alt text)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/MediaId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MediaUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaAsset"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/ValidationError"
     delete:
       tags: [admin]
       operationId: adminDeleteMedia
@@ -1338,6 +1365,14 @@ components:
         createdAt:
           type: string
           format: date-time
+
+    MediaUpdate:
+      type: object
+      properties:
+        altText:
+          type: string
+          nullable: true
+          description: Accessible alt text for the asset
 
     MediaListResponse:
       type: object

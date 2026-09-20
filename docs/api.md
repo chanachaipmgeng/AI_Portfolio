@@ -145,6 +145,7 @@ Then: `Authorization: Bearer <access_token>`.
 | `DELETE` | `/admin/skills/{skillId}` | Delete (409 if linked) |
 | `GET` | `/admin/media` | List uploads |
 | `POST` | `/admin/media` | Multipart upload (`file`, optional `altText`) |
+| `PATCH` | `/admin/media/{mediaId}` | Update metadata (`altText`) |
 | `DELETE` | `/admin/media/{mediaId}` | Delete file + row (409 if referenced) |
 | `GET`/`PUT` | `/admin/profile` | Public profile CMS payload |
 | `GET` | `/admin/chat-feedback` | Recent chat thumbs |

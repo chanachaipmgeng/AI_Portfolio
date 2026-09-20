@@ -19,14 +19,46 @@
     <p class="notice" role="status">{{ notice() }}</p>
   }
 
+  <div class="filter-chips" role="group" [attr.aria-label]="'admin.projectFilters' | translate:locale.locale()">
+    <button type="button" [attr.aria-pressed]="filter() === 'all'" [class.is-active]="filter() === 'all'" (click)="setFilter('all')">
+      {{ 'admin.filterAll' | translate:locale.locale() }}
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="filter() === 'published'"
+      [class.is-active]="filter() === 'published'"
+      (click)="setFilter('published')"
+    >
+      {{ 'admin.filterPublished' | translate:locale.locale() }}
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="filter() === 'draft'"
+      [class.is-active]="filter() === 'draft'"
+      (click)="setFilter('draft')"
+    >
+      {{ 'admin.filterDraft' | translate:locale.locale() }}
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="filter() === 'failed'"
+      [class.is-active]="filter() === 'failed'"
+      (click)="setFilter('failed')"
+    >
+      {{ 'admin.filterSyncFailed' | translate:locale.locale() }}
+    </button>
+  </div>
+
   @if (loading()) {
     <div class="skeleton-table" role="status" [attr.aria-label]="'admin.loading' | translate:locale.locale()">
       @for (_ of [1, 2, 3, 4]; track $index) {
         <div class="skeleton skeleton--row" aria-hidden="true"></div>
       }
     </div>
+  } @else if (!filtered().length) {
+    <p class="hint">{{ 'admin.projectsEmptyFilter' | translate:locale.locale() }}</p>
   } @else {
-    <table>
+    <table class="projects-table">
       <thead>
         <tr>
           <th>{{ 'admin.cover' | translate:locale.locale() }}</th>
@@ -37,7 +69,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (project of projects(); track project.id) {
+        @for (project of filtered(); track project.id) {
           <tr>
             <td>
               @if (project.coverImageUrl) {
@@ -97,5 +129,68 @@
         }
       </tbody>
     </table>
+
+    <ul class="project-cards">
+      @for (project of filtered(); track project.id) {
+        <li class="project-card">
+          <div class="project-card__media">
+            @if (project.coverImageUrl) {
+              <img class="thumb" [src]="project.coverImageUrl" alt="" width="72" height="72" />
+            } @else {
+              <span class="project-card__placeholder" aria-hidden="true">—</span>
+            }
+          </div>
+          <div class="project-card__body">
+            <a class="project-card__title" [routerLink]="['/admin/projects', project.id]">{{
+              project.title
+            }}</a>
+            <p class="slug">{{ project.slug }}</p>
+            <div class="project-card__meta">
+              <span>{{
+                project.published
+                  ? ('admin.yes' | translate:locale.locale())
+                  : ('admin.draft' | translate:locale.locale())
+              }}</span>
+              <span class="badge" [attr.data-status]="project.neo4jSyncStatus">{{
+                project.neo4jSyncStatus
+              }}</span>
+            </div>
+            @if (project.syncError) {
+              <p class="error">{{ project.syncError }}</p>
+            }
+            <div class="row-actions">
+              <a class="icon-inline" [routerLink]="['/admin/projects', project.id]">
+                <svg lucidePencil [size]="14" aria-hidden="true"></svg>
+                {{ 'admin.edit' | translate:locale.locale() }}
+              </a>
+              @if (project.neo4jSyncStatus !== 'SYNCED') {
+                <button
+                  type="button"
+                  class="icon-btn"
+                  (click)="retry(project)"
+                  [disabled]="retryingId() === project.id"
+                >
+                  <svg
+                    lucideRefreshCw
+                    [size]="14"
+                    aria-hidden="true"
+                    [class.spin-slow]="retryingId() === project.id"
+                  ></svg>
+                  {{
+                    retryingId() === project.id
+                      ? ('admin.retrying' | translate:locale.locale())
+                      : ('admin.retry' | translate:locale.locale())
+                  }}
+                </button>
+              }
+              <button type="button" class="danger icon-btn" (click)="remove(project)">
+                <svg lucideTrash [size]="14" aria-hidden="true"></svg>
+                {{ 'admin.delete' | translate:locale.locale() }}
+              </button>
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
   }
 </section>
