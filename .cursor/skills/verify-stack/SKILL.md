@@ -72,3 +72,17 @@ BASE_URL=http://localhost:18080 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=cha
 ```
 
 Opens `docs/test-report/index.html`.
+
+## UI guide + PDF (optional)
+
+Clicks primary chrome controls and full-page captures → `docs/ui-guide/` + printable PDF:
+
+```powershell
+cd e2e
+$env:BASE_URL='http://localhost:18080'
+$env:ADMIN_EMAIL='admin@example.com'
+$env:ADMIN_PASSWORD='change-me'
+npm run test:guide:all
+```
+
+Outputs `docs/ui-guide/index.html`, `screenshots/*.png`, and `AI-Portfolio-UI-Guide.pdf`.

@@ -51,6 +51,27 @@ BASE_URL=http://localhost:18080 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=cha
 
 Open `docs/test-report/index.html` in a browser. Vision camera inference remains manual-only (UI is covered).
 
+## UI guide (screenshots + PDF)
+
+Interactive capture tour (public routes, theme/locale/filter/graph/Ask-dock clicks, mobile, admin) writes:
+
+- `docs/ui-guide/index.html`
+- `docs/ui-guide/screenshots/*.png`
+- `docs/ui-guide/results.json`
+- `docs/ui-guide/AI-Portfolio-UI-Guide.pdf` (via `test:guide:pdf`)
+
+```bash
+cd e2e
+npm ci
+npx playwright install chromium
+# PowerShell:
+$env:BASE_URL='http://localhost:18080'
+$env:ADMIN_EMAIL='admin@example.com'
+$env:ADMIN_PASSWORD='change-me'
+npm run test:guide:all
+```
+
+`test:guide` captures only; `test:guide:pdf` rebuilds the PDF from the latest HTML + PNGs (pdf-lib + system Thai-capable TTF).
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`) on `push` / `pull_request` to `master`:

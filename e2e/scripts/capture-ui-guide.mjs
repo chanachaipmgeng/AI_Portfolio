@@ -1,10 +1,15 @@
 /**
- * Full-screen capture tour → docs/ui-guide/index.html (คู่มือ UI)
+ * Full-screen capture tour → docs/ui-guide/index.html (+ PDF via export-ui-guide-pdf.mjs)
+ *
+ * Clicks primary chrome controls (theme, locale, work filter, graph density/list/
+ * lengthen, Ask dock, etc.) and screenshots each state.
  *
  * Usage (Compose up):
  *   cd e2e
  *   $env:BASE_URL='http://localhost:18080'
- *   node scripts/capture-ui-guide.mjs
+ *   npm run test:guide          # screenshots + HTML
+ *   npm run test:guide:pdf      # AI-Portfolio-UI-Guide.pdf
+ *   npm run test:guide:all      # both
  */
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
@@ -35,6 +40,14 @@ const SLUGS = [
 
 function ensureDirs() {
   fs.mkdirSync(SHOTS, { recursive: true });
+  for (const name of fs.readdirSync(SHOTS)) {
+    if (!name.endsWith('.png')) continue;
+    try {
+      fs.unlinkSync(path.join(SHOTS, name));
+    } catch {
+      /* ignore locked leftovers; shot() retries */
+    }
+  }
 }
 
 function escapeHtml(s) {
@@ -101,8 +114,23 @@ async function shot(page, id, opts = {}) {
   await neutralizeLayoutHints(page);
   if (fullPage) await settleDocumentHeight(page);
   const file = `${id}.png`;
-  await page.screenshot({ path: path.join(SHOTS, file), fullPage, animations: 'disabled' });
-  return file;
+  const dest = path.join(SHOTS, file);
+  let lastErr;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      await page.screenshot({ path: dest, fullPage, animations: 'disabled' });
+      return file;
+    } catch (err) {
+      lastErr = err;
+      await page.waitForTimeout(400 * attempt);
+      try {
+        if (fs.existsSync(dest)) fs.unlinkSync(dest);
+      } catch {
+        /* still locked — retry */
+      }
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
 }
 
 async function record(page, meta, fn) {
@@ -152,7 +180,7 @@ async function adminLogin(page) {
 function writeGuideHtml(when = new Date().toISOString()) {
   // Force UTF-8 without BOM (PowerShell Set-Content -Encoding utf8 corrupts Thai)
   const html = buildHtml(when);
-  fs.writeFileSync(path.join(OUT, 'index.html'), html, { encoding: 'utf8' });
+  writeTextWithRetry(path.join(OUT, 'index.html'), html);
 }
 
 function buildHtml(when = new Date().toISOString()) {
@@ -290,8 +318,8 @@ function buildHtml(when = new Date().toISOString()) {
   <main>
     <h1>AI Portfolio — คู่มือหน้าจอ</h1>
     <p class="lede">
-      รวมแคปหน้าจอทุกเส้นทางหลัก (Desktop / Mobile / Dark / TH / Admin) สำหรับตรวจ layout และเนื้อหา
-      หลังปรับจังหวะช่องไฟ public pages
+      รวมแคปหน้าจอทุกเส้นทางหลักและปุ่มควบคุมสำคัญ (Desktop / Mobile / Dark / TH / Admin)
+      รวมถึง theme, locale, work filter, graph Core/List/Lengthen, Ask dock, metric cards, competency matrix
     </p>
     <div class="summary">
       <span class="pill">Base: ${escapeHtml(BASE)}</span>
@@ -350,11 +378,13 @@ async function main() {
       section: 'Desktop · Public',
       title: 'Home',
       url: '/',
-      blurb: 'Hero, hub bento, competencies, featured work, contact',
+      blurb: '60/40 hero (View projects + Ask my AI), hub bento, featured case studies only',
     }, async () => {
       await page.goto('/', { waitUntil: 'networkidle' });
       await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 15_000 });
-      await page.getByRole('heading', { name: /Featured|R&D work/i }).waitFor({ timeout: 15_000 });
+      await page.getByRole('heading', { name: /Featured work/i }).waitFor({ timeout: 15_000 });
+      await page.getByRole('link', { name: /View projects/i }).first().waitFor();
+      await page.getByRole('link', { name: /Ask my AI/i }).first().waitFor();
     });
 
     await record(page, {
@@ -390,12 +420,14 @@ async function main() {
         section: 'Desktop · Case studies',
         title: cs.title,
         url: `/work/${cs.slug}`,
-        blurb: 'Gallery hero + Six-Beat + TOC',
+        blurb: 'Meta → title → businessImpact → metric cards → gallery → Six-Beat',
       }, async () => {
         await page.goto(`/work/${cs.slug}`, { waitUntil: 'networkidle' });
         await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 15_000 });
         const text = await page.locator('#main').innerText();
         if (text.length < 200) throw new Error('Case content too short');
+        const metrics = page.locator('.case-metrics');
+        if (await metrics.count()) await metrics.first().scrollIntoViewIfNeeded();
       });
     }
 
@@ -404,12 +436,13 @@ async function main() {
       section: 'Desktop · Public',
       title: 'Profile',
       url: '/profile',
-      blurb: 'Hero, skill radar, experience timeline',
+      blurb: 'Hero, skill radar, competency matrix, experience timeline',
     }, async () => {
       await page.goto('/profile', { waitUntil: 'networkidle' });
       await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 15_000 });
-      const radar = page.getByRole('heading', { name: /Skill|radar|competenc/i }).first();
-      await radar.scrollIntoViewIfNeeded().catch(() => {});
+      const matrix = page.locator('.skill-matrix').first();
+      await matrix.waitFor({ timeout: 15_000 });
+      await matrix.scrollIntoViewIfNeeded();
       await page.waitForTimeout(400);
     });
 
@@ -418,11 +451,12 @@ async function main() {
       section: 'Desktop · Public',
       title: 'Knowledge graph',
       url: '/graph',
-      blurb: 'ECharts 2D workspace — Lengthen edges / Labels',
+      blurb: 'ECharts 2D workspace — density + Lengthen edges / Labels',
     }, async () => {
       await page.goto('/graph', { waitUntil: 'networkidle' });
       await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 15_000 });
       await page.getByText(/Nodes/i).first().waitFor({ timeout: 15_000 });
+      await page.getByRole('button', { name: /^Core$/i }).waitFor();
     });
 
     await record(page, {
@@ -454,7 +488,7 @@ async function main() {
       section: 'Desktop · Public',
       title: 'Resume (print HTML)',
       url: '/resume.html',
-      blurb: 'Static print resume hydrated from API',
+      blurb: 'JARVIS-themed print resume hydrated from API',
     }, async () => {
       await page.goto('/resume.html', { waitUntil: 'networkidle' });
       await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 15_000 });
@@ -471,6 +505,58 @@ async function main() {
       await page.goto('/', { waitUntil: 'domcontentloaded' });
       await page.keyboard.press('Control+K');
       await page.getByRole('dialog').waitFor({ timeout: 5_000 });
+    });
+
+    await record(page, {
+      id: 'flow-theme-dark',
+      section: 'Desktop · Shell flows',
+      title: 'Theme → Dark',
+      url: '/',
+      blurb: 'Header theme cycle control → data-theme=dark',
+      fullPage: false,
+    }, async () => {
+      await page.goto('/', { waitUntil: 'networkidle' });
+      const themeBtn = page.getByRole('button', { name: /Color theme/i });
+      await themeBtn.waitFor({ timeout: 8_000 });
+      for (let i = 0; i < 3; i++) {
+        const theme = await page.locator('html').getAttribute('data-theme');
+        if (theme === 'dark') break;
+        await themeBtn.click();
+        await page.waitForTimeout(250);
+      }
+      await page.waitForFunction(() => document.documentElement.getAttribute('data-theme') === 'dark');
+    });
+
+    await record(page, {
+      id: 'flow-locale-th',
+      section: 'Desktop · Shell flows',
+      title: 'Locale → TH',
+      url: '/',
+      blurb: 'Language switcher → html[lang=th]',
+      fullPage: false,
+    }, async () => {
+      await page.goto('/', { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: 'TH', exact: true }).click();
+      await page.waitForFunction(() => document.documentElement.lang === 'th');
+      await page.getByRole('link', { name: 'แชท', exact: true }).first().waitFor();
+    });
+
+    await record(page, {
+      id: 'flow-work-filter',
+      section: 'Desktop · Shell flows',
+      title: 'Work — category filter',
+      url: '/work',
+      blurb: 'Sticky filter rail: press a category chip',
+    }, async () => {
+      await page.evaluate(() => {
+        localStorage.setItem('ai_portfolio_locale', 'en');
+        localStorage.setItem('ai-portfolio-theme', 'light');
+      });
+      await page.goto('/work', { waitUntil: 'networkidle' });
+      const chip = page.locator('.filters__group button[aria-pressed], .filters button.chip, fieldset.filters__group button').first();
+      await chip.waitFor({ timeout: 10_000 });
+      await chip.click();
+      await page.waitForTimeout(500);
     });
 
     await record(page, {
@@ -496,6 +582,7 @@ async function main() {
     }, async () => {
       await page.goto('/work/graph-rag-portfolio-platform', { waitUntil: 'networkidle' });
       await page.getByRole('heading', { level: 1 }).waitFor();
+      await page.locator('.case-metrics').first().waitFor({ timeout: 10_000 }).catch(() => {});
       await page.getByRole('button', { name: /Ask AI/i }).click();
       const dialog = page.getByRole('dialog', { name: /Ask/i });
       await dialog.waitFor({ timeout: 8_000 });
@@ -503,6 +590,97 @@ async function main() {
       if (!/Reading:|Tell me about|GraphRAG/i.test(t)) {
         throw new Error('missing case context in dock');
       }
+    });
+
+    await record(page, {
+      id: 'flow-graph-core',
+      section: 'Desktop · Shell flows',
+      title: 'Graph — Core density',
+      url: '/graph',
+      blurb: 'Density filter → Core (Person / Skill / Project)',
+      fullPage: false,
+    }, async () => {
+      await page.goto('/graph', { waitUntil: 'networkidle' });
+      await page.getByText(/Nodes/i).first().waitFor({ timeout: 15_000 });
+      await page.getByRole('button', { name: /^Core$/i }).click();
+      await page.waitForTimeout(800);
+      const pressed = await page.getByRole('button', { name: /^Core$/i }).getAttribute('aria-pressed');
+      if (pressed !== 'true') throw new Error('Core density not pressed');
+    });
+
+    await record(page, {
+      id: 'flow-graph-list',
+      section: 'Desktop · Shell flows',
+      title: 'Graph — List view',
+      url: '/graph',
+      blurb: 'View mode → List',
+      fullPage: false,
+    }, async () => {
+      await page.getByRole('button', { name: /^List$/i }).click();
+      await page.waitForTimeout(500);
+      const pressed = await page.getByRole('button', { name: /^List$/i }).getAttribute('aria-pressed');
+      if (pressed !== 'true') throw new Error('List view not pressed');
+    });
+
+    await record(page, {
+      id: 'flow-graph-lengthen',
+      section: 'Desktop · Shell flows',
+      title: 'Graph — Lengthen edges',
+      url: '/graph',
+      blurb: 'Toolbar Lengthen edges (force re-spread)',
+      fullPage: false,
+    }, async () => {
+      await page.getByRole('button', { name: /^Graph$/i }).click();
+      await page.waitForTimeout(400);
+      await page.getByRole('button', { name: /Lengthen edges/i }).click();
+      await page.waitForTimeout(900);
+    });
+
+    await record(page, {
+      id: 'flow-graph-labels',
+      section: 'Desktop · Shell flows',
+      title: 'Graph — Labels toggle',
+      url: '/graph',
+      blurb: 'Toggle Labels off then on',
+      fullPage: false,
+    }, async () => {
+      const labels = page.getByRole('button', { name: /^Labels/i });
+      await labels.click();
+      await page.waitForTimeout(400);
+      await labels.click();
+      await page.waitForTimeout(400);
+    });
+
+    await record(page, {
+      id: 'flow-chat-chip',
+      section: 'Desktop · Shell flows',
+      title: 'Chat — suggestion chip',
+      url: '/chat',
+      blurb: 'Click a suggested prompt into the composer (no Ask — avoids rate limit)',
+      fullPage: false,
+    }, async () => {
+      await page.goto('/chat', { waitUntil: 'networkidle' });
+      await page.getByRole('textbox').first().waitFor();
+      const chip = page.locator('button.chip, .suggestions button, [class*="suggest"] button').first();
+      if (await chip.isVisible().catch(() => false)) {
+        await chip.click();
+        await page.waitForTimeout(300);
+      }
+    });
+
+    await record(page, {
+      id: 'flow-profile-matrix',
+      section: 'Desktop · Shell flows',
+      title: 'Profile — competency matrix',
+      url: '/profile',
+      blurb: 'Scroll to Frontend · Backend · AI/Data · DevOps · Security · Leadership',
+      fullPage: false,
+    }, async () => {
+      await page.goto('/profile', { waitUntil: 'networkidle' });
+      const matrix = page.locator('.skill-matrix').first();
+      await matrix.waitFor({ timeout: 15_000 });
+      await matrix.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
     });
 
     await ctx.close();
@@ -526,16 +704,21 @@ async function main() {
       ['dark-case', '/work/graph-rag-portfolio-platform', 'Case study (Dark)'],
       ['dark-chat', '/chat', 'Chat (Dark)'],
       ['dark-graph', '/graph', 'Graph (Dark)'],
+      ['dark-resume', '/resume.html', 'Resume (Dark)'],
     ]) {
       await record(page, {
         id,
         section: 'Desktop · Dark theme',
         title,
         url,
-        blurb: 'data-theme=dark',
+        blurb: 'data-theme=dark / JARVIS navy',
       }, async () => {
         await page.goto(url, { waitUntil: 'networkidle' });
         await page.waitForTimeout(700);
+        if (url === '/resume.html') {
+          await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 15_000 });
+          return;
+        }
         const theme = await page.locator('html').getAttribute('data-theme');
         if (theme !== 'dark') throw new Error(`expected dark, got ${theme}`);
       });
@@ -635,7 +818,7 @@ async function main() {
       ['m-work', '/work', 'Work'],
       ['m-profile', '/profile', 'Profile'],
       ['m-chat', '/chat', 'Chat'],
-      ['m-graph', '/graph', 'Graph'],
+      ['m-graph', '/graph', 'Graph (Core default)'],
       ['m-vision', '/vision', 'Vision'],
       ['m-case', '/work/enterprise-hr-dashboard', 'Case study'],
     ]) {
@@ -644,13 +827,43 @@ async function main() {
         section: 'Mobile · 390px',
         title,
         url,
-        blurb: '≤719px tab bar + page content',
+        blurb: id === 'm-graph'
+          ? '≤719px: Core density + Graph/List + tab bar'
+          : '≤719px tab bar + page content',
       }, async () => {
         await page.goto(url, { waitUntil: 'networkidle' });
         await page.waitForTimeout(700);
         await page.locator('h1').first().waitFor({ timeout: 12_000 });
+        if (id === 'm-graph') {
+          const core = page.getByRole('button', { name: /^Core$/i });
+          await core.waitFor({ timeout: 10_000 });
+          const pressed = await core.getAttribute('aria-pressed');
+          if (pressed !== 'true') {
+            await core.click();
+            await page.waitForTimeout(500);
+          }
+        }
+        if (id === 'm-case') {
+          await page.locator('.case-metrics').first().scrollIntoViewIfNeeded().catch(() => {});
+        }
+        if (id === 'm-profile') {
+          await page.locator('.skill-matrix').first().scrollIntoViewIfNeeded().catch(() => {});
+        }
       });
     }
+
+    await record(page, {
+      id: 'm-graph-list',
+      section: 'Mobile · 390px',
+      title: 'Graph — List view',
+      url: '/graph',
+      blurb: 'Mobile List density companion to Core graph',
+      fullPage: false,
+    }, async () => {
+      await page.goto('/graph', { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: /^List$/i }).click();
+      await page.waitForTimeout(500);
+    });
 
     await ctx.close();
   }
@@ -714,11 +927,12 @@ async function main() {
       section: 'Admin CMS',
       title: 'Project edit',
       url: '/admin/projects/:id',
-      blurb: 'Six-Beat form + Save & sync',
+      blurb: 'Six-Beat form + businessImpact + Save & sync',
     }, async () => {
       await page.goto('/admin/projects', { waitUntil: 'networkidle' });
       await page.locator('table tbody tr').first().getByRole('link', { name: 'Edit' }).click();
       await page.getByRole('heading', { name: /Edit project/i }).waitFor({ timeout: 15_000 });
+      await page.getByLabel(/Business impact/i).scrollIntoViewIfNeeded();
     });
 
     await ctx.close();
@@ -726,16 +940,45 @@ async function main() {
 
   await browser.close();
 
-  fs.writeFileSync(
-    path.join(OUT, 'results.json'),
-    JSON.stringify({ base: BASE, when: new Date().toISOString(), entries }, null, 2),
-  );
-  writeGuideHtml();
+  const when = new Date().toISOString();
+  const payload = JSON.stringify({ base: BASE, when, entries }, null, 2);
+  writeTextWithRetry(path.join(OUT, 'results.json'), payload);
+  writeGuideHtml(when);
 
   const fail = entries.filter((e) => e.status === 'fail').length;
   console.log(`\nGuide: ${path.join(OUT, 'index.html')}`);
   console.log(`Pass ${entries.length - fail} / Fail ${fail} / Total ${entries.length}`);
   process.exit(fail ? 1 : 0);
+}
+
+function writeTextWithRetry(filePath, contents, attempts = 6) {
+  let lastErr;
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      fs.writeFileSync(filePath, contents, { encoding: 'utf8' });
+      return;
+    } catch (err) {
+      lastErr = err;
+      const tmp = `${filePath}.tmp-${process.pid}-${i}`;
+      try {
+        fs.writeFileSync(tmp, contents, { encoding: 'utf8' });
+        fs.renameSync(tmp, filePath);
+        return;
+      } catch (err2) {
+        lastErr = err2;
+        try {
+          if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
+        } catch {
+          /* ignore */
+        }
+      }
+      const until = Date.now() + 300 * i;
+      while (Date.now() < until) {
+        /* brief backoff for Windows file locks */
+      }
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error(String(lastErr));
 }
 
 main().catch((err) => {

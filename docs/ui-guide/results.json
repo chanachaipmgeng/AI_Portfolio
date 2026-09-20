@@ -1,13 +1,13 @@
 {
   "base": "http://localhost:18080",
-  "when": "2026-09-19T22:17:19.728Z",
+  "when": "2026-09-20T02:28:10.668Z",
   "entries": [
     {
       "id": "01-home",
       "section": "Desktop · Public",
       "title": "Home",
       "url": "/",
-      "blurb": "Hero, hub bento, competencies, featured work, contact",
+      "blurb": "60/40 hero (View projects + Ask my AI), hub bento, featured case studies only",
       "status": "pass",
       "notes": "",
       "file": "01-home.png"
@@ -37,7 +37,7 @@
       "section": "Desktop · Case studies",
       "title": "Case — myHRPLUS / HR Dashboard",
       "url": "/work/enterprise-hr-dashboard",
-      "blurb": "Gallery hero + Six-Beat + TOC",
+      "blurb": "Meta → title → businessImpact → metric cards → gallery → Six-Beat",
       "status": "pass",
       "notes": "",
       "file": "case-enterprise-hr-dashboard.png"
@@ -47,7 +47,7 @@
       "section": "Desktop · Case studies",
       "title": "Case — IVAP",
       "url": "/work/ai-vision-detection-pipelines",
-      "blurb": "Gallery hero + Six-Beat + TOC",
+      "blurb": "Meta → title → businessImpact → metric cards → gallery → Six-Beat",
       "status": "pass",
       "notes": "",
       "file": "case-ai-vision-detection-pipelines.png"
@@ -57,7 +57,7 @@
       "section": "Desktop · Case studies",
       "title": "Case — GraphRAG Portfolio",
       "url": "/work/graph-rag-portfolio-platform",
-      "blurb": "Gallery hero + Six-Beat + TOC",
+      "blurb": "Meta → title → businessImpact → metric cards → gallery → Six-Beat",
       "status": "pass",
       "notes": "",
       "file": "case-graph-rag-portfolio-platform.png"
@@ -67,7 +67,7 @@
       "section": "Desktop · Case studies",
       "title": "Case — DGF / YNEX",
       "url": "/work/dgf-enterprise-ynex",
-      "blurb": "Gallery hero + Six-Beat + TOC",
+      "blurb": "Meta → title → businessImpact → metric cards → gallery → Six-Beat",
       "status": "pass",
       "notes": "",
       "file": "case-dgf-enterprise-ynex.png"
@@ -77,7 +77,7 @@
       "section": "Desktop · Case studies",
       "title": "Case — eTicket Planetarium",
       "url": "/work/planetarium-eticket-booking",
-      "blurb": "Gallery hero + Six-Beat + TOC",
+      "blurb": "Meta → title → businessImpact → metric cards → gallery → Six-Beat",
       "status": "pass",
       "notes": "",
       "file": "case-planetarium-eticket-booking.png"
@@ -87,7 +87,7 @@
       "section": "Desktop · Case studies",
       "title": "Case — CI/CD Automation",
       "url": "/work/testing-cicd-automation",
-      "blurb": "Gallery hero + Six-Beat + TOC",
+      "blurb": "Meta → title → businessImpact → metric cards → gallery → Six-Beat",
       "status": "pass",
       "notes": "",
       "file": "case-testing-cicd-automation.png"
@@ -97,7 +97,7 @@
       "section": "Desktop · Case studies",
       "title": "Case — mySkill-X HRD",
       "url": "/work/myskill-x-hrd",
-      "blurb": "Gallery hero + Six-Beat + TOC",
+      "blurb": "Meta → title → businessImpact → metric cards → gallery → Six-Beat",
       "status": "pass",
       "notes": "",
       "file": "case-myskill-x-hrd.png"
@@ -107,7 +107,7 @@
       "section": "Desktop · Case studies",
       "title": "Case — ZeemePlus Mobile ESS",
       "url": "/work/zeeme-plus-mobile-ess",
-      "blurb": "Gallery hero + Six-Beat + TOC",
+      "blurb": "Meta → title → businessImpact → metric cards → gallery → Six-Beat",
       "status": "pass",
       "notes": "",
       "file": "case-zeeme-plus-mobile-ess.png"
@@ -117,7 +117,7 @@
       "section": "Desktop · Public",
       "title": "Profile",
       "url": "/profile",
-      "blurb": "Hero, skill radar, experience timeline",
+      "blurb": "Hero, skill radar, competency matrix, experience timeline",
       "status": "pass",
       "notes": "",
       "file": "03-profile.png"
@@ -127,7 +127,7 @@
       "section": "Desktop · Public",
       "title": "Knowledge graph",
       "url": "/graph",
-      "blurb": "ECharts 2D workspace — Lengthen edges / Labels",
+      "blurb": "ECharts 2D workspace — density + Lengthen edges / Labels",
       "status": "pass",
       "notes": "",
       "file": "04-graph.png"
@@ -157,7 +157,7 @@
       "section": "Desktop · Public",
       "title": "Resume (print HTML)",
       "url": "/resume.html",
-      "blurb": "Static print resume hydrated from API",
+      "blurb": "JARVIS-themed print resume hydrated from API",
       "status": "pass",
       "notes": "",
       "file": "07-resume.png"
@@ -171,6 +171,36 @@
       "status": "pass",
       "notes": "",
       "file": "flow-palette.png"
+    },
+    {
+      "id": "flow-theme-dark",
+      "section": "Desktop · Shell flows",
+      "title": "Theme → Dark",
+      "url": "/",
+      "blurb": "Header theme cycle control → data-theme=dark",
+      "status": "pass",
+      "notes": "",
+      "file": "flow-theme-dark.png"
+    },
+    {
+      "id": "flow-locale-th",
+      "section": "Desktop · Shell flows",
+      "title": "Locale → TH",
+      "url": "/",
+      "blurb": "Language switcher → html[lang=th]",
+      "status": "pass",
+      "notes": "",
+      "file": "flow-locale-th.png"
+    },
+    {
+      "id": "flow-work-filter",
+      "section": "Desktop · Shell flows",
+      "title": "Work — category filter",
+      "url": "/work",
+      "blurb": "Sticky filter rail: press a category chip",
+      "status": "pass",
+      "notes": "",
+      "file": "flow-work-filter.png"
     },
     {
       "id": "flow-ask-dock",
@@ -193,11 +223,71 @@
       "file": "flow-ask-dock-case.png"
     },
     {
+      "id": "flow-graph-core",
+      "section": "Desktop · Shell flows",
+      "title": "Graph — Core density",
+      "url": "/graph",
+      "blurb": "Density filter → Core (Person / Skill / Project)",
+      "status": "pass",
+      "notes": "",
+      "file": "flow-graph-core.png"
+    },
+    {
+      "id": "flow-graph-list",
+      "section": "Desktop · Shell flows",
+      "title": "Graph — List view",
+      "url": "/graph",
+      "blurb": "View mode → List",
+      "status": "pass",
+      "notes": "",
+      "file": "flow-graph-list.png"
+    },
+    {
+      "id": "flow-graph-lengthen",
+      "section": "Desktop · Shell flows",
+      "title": "Graph — Lengthen edges",
+      "url": "/graph",
+      "blurb": "Toolbar Lengthen edges (force re-spread)",
+      "status": "pass",
+      "notes": "",
+      "file": "flow-graph-lengthen.png"
+    },
+    {
+      "id": "flow-graph-labels",
+      "section": "Desktop · Shell flows",
+      "title": "Graph — Labels toggle",
+      "url": "/graph",
+      "blurb": "Toggle Labels off then on",
+      "status": "pass",
+      "notes": "",
+      "file": "flow-graph-labels.png"
+    },
+    {
+      "id": "flow-chat-chip",
+      "section": "Desktop · Shell flows",
+      "title": "Chat — suggestion chip",
+      "url": "/chat",
+      "blurb": "Click a suggested prompt into the composer (no Ask — avoids rate limit)",
+      "status": "pass",
+      "notes": "",
+      "file": "flow-chat-chip.png"
+    },
+    {
+      "id": "flow-profile-matrix",
+      "section": "Desktop · Shell flows",
+      "title": "Profile — competency matrix",
+      "url": "/profile",
+      "blurb": "Scroll to Frontend · Backend · AI/Data · DevOps · Security · Leadership",
+      "status": "pass",
+      "notes": "",
+      "file": "flow-profile-matrix.png"
+    },
+    {
       "id": "dark-home",
       "section": "Desktop · Dark theme",
       "title": "Home (Dark)",
       "url": "/",
-      "blurb": "data-theme=dark",
+      "blurb": "data-theme=dark / JARVIS navy",
       "status": "pass",
       "notes": "",
       "file": "dark-home.png"
@@ -207,7 +297,7 @@
       "section": "Desktop · Dark theme",
       "title": "Work (Dark)",
       "url": "/work",
-      "blurb": "data-theme=dark",
+      "blurb": "data-theme=dark / JARVIS navy",
       "status": "pass",
       "notes": "",
       "file": "dark-work.png"
@@ -217,7 +307,7 @@
       "section": "Desktop · Dark theme",
       "title": "Case study (Dark)",
       "url": "/work/graph-rag-portfolio-platform",
-      "blurb": "data-theme=dark",
+      "blurb": "data-theme=dark / JARVIS navy",
       "status": "pass",
       "notes": "",
       "file": "dark-case.png"
@@ -227,7 +317,7 @@
       "section": "Desktop · Dark theme",
       "title": "Chat (Dark)",
       "url": "/chat",
-      "blurb": "data-theme=dark",
+      "blurb": "data-theme=dark / JARVIS navy",
       "status": "pass",
       "notes": "",
       "file": "dark-chat.png"
@@ -237,10 +327,20 @@
       "section": "Desktop · Dark theme",
       "title": "Graph (Dark)",
       "url": "/graph",
-      "blurb": "data-theme=dark",
+      "blurb": "data-theme=dark / JARVIS navy",
       "status": "pass",
       "notes": "",
       "file": "dark-graph.png"
+    },
+    {
+      "id": "dark-resume",
+      "section": "Desktop · Dark theme",
+      "title": "Resume (Dark)",
+      "url": "/resume.html",
+      "blurb": "data-theme=dark / JARVIS navy",
+      "status": "pass",
+      "notes": "",
+      "file": "dark-resume.png"
     },
     {
       "id": "th-home",
@@ -325,9 +425,9 @@
     {
       "id": "m-graph",
       "section": "Mobile · 390px",
-      "title": "Graph",
+      "title": "Graph (Core default)",
       "url": "/graph",
-      "blurb": "≤719px tab bar + page content",
+      "blurb": "≤719px: Core density + Graph/List + tab bar",
       "status": "pass",
       "notes": "",
       "file": "m-graph.png"
@@ -351,6 +451,16 @@
       "status": "pass",
       "notes": "",
       "file": "m-case.png"
+    },
+    {
+      "id": "m-graph-list",
+      "section": "Mobile · 390px",
+      "title": "Graph — List view",
+      "url": "/graph",
+      "blurb": "Mobile List density companion to Core graph",
+      "status": "pass",
+      "notes": "",
+      "file": "m-graph-list.png"
     },
     {
       "id": "admin-login",
@@ -427,7 +537,7 @@
       "section": "Admin CMS",
       "title": "Project edit",
       "url": "/admin/projects/:id",
-      "blurb": "Six-Beat form + Save & sync",
+      "blurb": "Six-Beat form + businessImpact + Save & sync",
       "status": "pass",
       "notes": "",
       "file": "admin-project-edit.png"
