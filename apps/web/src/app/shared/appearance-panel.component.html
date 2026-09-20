@@ -1,0 +1,135 @@
+<div class="appearance">
+  <button
+    type="button"
+    class="theme-toggle icon-btn appearance__trigger"
+    [attr.aria-expanded]="theme.panelOpen()"
+    aria-controls="appearance-panel"
+    [attr.aria-label]="'appearance.open' | translate:locale.locale()"
+    (click)="toggle()"
+  >
+    <svg lucidePalette [size]="15" aria-hidden="true"></svg>
+    <span class="appearance__trigger-label">{{ 'appearance.trigger' | translate:locale.locale() }}</span>
+    <span
+      class="appearance__swatch"
+      aria-hidden="true"
+      [style.background]="effectiveAccent()"
+    ></span>
+  </button>
+
+  @if (theme.panelOpen()) {
+    <div
+      #panel
+      id="appearance-panel"
+      class="appearance__panel"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'appearance.title' | translate:locale.locale()"
+      (keydown)="onPanelKey($event)"
+    >
+      <header class="appearance__head">
+        <h2>{{ 'appearance.title' | translate:locale.locale() }}</h2>
+        <button
+          type="button"
+          class="appearance__close"
+          (click)="close()"
+          [attr.aria-label]="'appearance.close' | translate:locale.locale()"
+        >
+          <svg lucideX [size]="16" aria-hidden="true"></svg>
+        </button>
+      </header>
+
+      <section class="appearance__section" aria-labelledby="appearance-lighting">
+        <h3 id="appearance-lighting">{{ 'appearance.lighting' | translate:locale.locale() }}</h3>
+        <div class="appearance__seg" role="radiogroup" [attr.aria-label]="'appearance.lighting' | translate:locale.locale()">
+          @for (pref of prefs; track pref) {
+            <button
+              type="button"
+              class="appearance__seg-btn"
+              role="radio"
+              [attr.aria-checked]="theme.preference() === pref"
+              [class.is-active]="theme.preference() === pref"
+              (click)="setPreference(pref)"
+            >
+              @if (pref === 'system') {
+                <svg lucideMonitor [size]="14" aria-hidden="true"></svg>
+              } @else if (pref === 'dark') {
+                <svg lucideMoon [size]="14" aria-hidden="true"></svg>
+              } @else {
+                <svg lucideSun [size]="14" aria-hidden="true"></svg>
+              }
+              <span>{{ prefLabelKey(pref) | translate:locale.locale() }}</span>
+            </button>
+          }
+        </div>
+      </section>
+
+      <section class="appearance__section" aria-labelledby="appearance-style">
+        <h3 id="appearance-style">{{ 'appearance.styleHeading' | translate:locale.locale() }}</h3>
+        <div class="appearance__styles" role="radiogroup" [attr.aria-label]="'appearance.styleHeading' | translate:locale.locale()">
+          @for (style of styles; track style) {
+            <button
+              type="button"
+              class="appearance__style"
+              role="radio"
+              [attr.aria-checked]="theme.style() === style"
+              [class.is-active]="theme.style() === style"
+              [attr.data-preview]="style"
+              (click)="setStyle(style)"
+            >
+              <span class="appearance__style-preview" aria-hidden="true"></span>
+              <span class="appearance__style-meta">
+                <span class="appearance__style-name">{{ styleLabelKey(style) | translate:locale.locale() }}</span>
+                @if (theme.style() === style) {
+                  <svg lucideCheck [size]="14" aria-hidden="true"></svg>
+                }
+              </span>
+            </button>
+          }
+        </div>
+      </section>
+
+      <section class="appearance__section" aria-labelledby="appearance-color">
+        <h3 id="appearance-color">{{ 'appearance.colorHeading' | translate:locale.locale() }}</h3>
+        <p class="appearance__hint">{{ 'appearance.colorHint' | translate:locale.locale() }}</p>
+        <div class="appearance__color-row">
+          <label class="appearance__picker">
+            <span class="sr-only">{{ 'appearance.pickColor' | translate:locale.locale() }}</span>
+            <input
+              type="color"
+              [value]="effectiveAccent()"
+              (input)="onColorInput($event)"
+            />
+          </label>
+          <input
+            type="text"
+            class="appearance__hex"
+            maxlength="7"
+            spellcheck="false"
+            autocomplete="off"
+            [attr.aria-label]="'appearance.hex' | translate:locale.locale()"
+            [value]="hexDraft()"
+            (change)="onHexChange($event)"
+            (keydown.enter)="onHexChange($event)"
+          />
+          <button type="button" class="appearance__ghost" (click)="resetAccent()">
+            {{ 'appearance.resetAccent' | translate:locale.locale() }}
+          </button>
+        </div>
+        @if (preview(); as swatches) {
+          <div class="appearance__palette" aria-hidden="true">
+            <span [style.background]="swatches.accent"></span>
+            <span [style.background]="swatches.accentDeep"></span>
+            <span [style.background]="swatches.accentIce"></span>
+            <span [style.background]="swatches.accentSoft"></span>
+          </div>
+        }
+      </section>
+
+      <footer class="appearance__foot">
+        <button type="button" class="appearance__ghost" (click)="resetAll()">
+          {{ 'appearance.resetAll' | translate:locale.locale() }}
+        </button>
+      </footer>
+    </div>
+  }
+</div>

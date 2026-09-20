@@ -3,7 +3,8 @@
 @tailwind utilities;
 
 :root,
-html[data-theme='light'] {
+html[data-theme='light'],
+html[data-style='modern'][data-theme='light'] {
   --brand: #0b1a4a;
   --accent: #1a3cff;
   --accent-deep: #1428ff;
@@ -19,6 +20,11 @@ html[data-theme='light'] {
   --bg-0: #f3f7ff;
   --bg-1: #e4ecff;
   --danger: #8b2e2e;
+  --radius-sm: 0.35rem;
+  --radius: 0.65rem;
+  --radius-lg: 1rem;
+  --heading-weight: 700;
+  --panel-border: color-mix(in srgb, #0b1a4a 10%, transparent);
   --page-max: 72rem;
   --page-max-narrow: 48rem;
   --page-max-chat: 70rem;
@@ -39,8 +45,9 @@ html[data-theme='light'] {
   --tabbar-clearance: 4.25rem;
 }
 
-/* Dark = deep royal navy + electric blue (JARVIS). */
-html[data-theme='dark'] {
+/* Dark = deep royal navy + electric blue (JARVIS / modern). */
+html[data-theme='dark'],
+html[data-style='modern'][data-theme='dark'] {
   --brand: #eaf2ff;
   --accent: #5b8cff;
   --accent-deep: #1e3aff;
@@ -56,6 +63,105 @@ html[data-theme='dark'] {
   --bg-0: #030a24;
   --bg-1: #06155200;
   --danger: #f0a0a0;
+  --radius-sm: 0.35rem;
+  --radius: 0.65rem;
+  --radius-lg: 1rem;
+  --heading-weight: 700;
+  --panel-border: color-mix(in srgb, #a8d8ff 12%, transparent);
+}
+
+/* Simple — flat, tight radii, muted surfaces */
+html[data-style='simple'][data-theme='light'] {
+  --brand: #15202b;
+  --accent: #2563eb;
+  --accent-deep: #1d4ed8;
+  --accent-ice: #93c5fd;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --surface: #f8fafc;
+  --panel: #ffffff;
+  --ink-muted: #475569;
+  --on-brand: #f8fafc;
+  --line: color-mix(in srgb, #15202b 12%, transparent);
+  --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --glow: none;
+  --bg-0: #f8fafc;
+  --bg-1: #f1f5f9;
+  --danger: #991b1b;
+  --radius-sm: 0.2rem;
+  --radius: 0.35rem;
+  --radius-lg: 0.5rem;
+  --heading-weight: 600;
+  --panel-border: color-mix(in srgb, #15202b 10%, transparent);
+}
+
+html[data-style='simple'][data-theme='dark'] {
+  --brand: #f1f5f9;
+  --accent: #60a5fa;
+  --accent-deep: #3b82f6;
+  --accent-ice: #bfdbfe;
+  --accent-soft: rgba(96, 165, 250, 0.16);
+  --surface: #0f172a;
+  --panel: #1e293b;
+  --ink-muted: #94a3b8;
+  --on-brand: #0f172a;
+  --line: color-mix(in srgb, #e2e8f0 14%, transparent);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --glow: none;
+  --bg-0: #0f172a;
+  --bg-1: #1e293b;
+  --danger: #fca5a5;
+  --radius-sm: 0.2rem;
+  --radius: 0.35rem;
+  --radius-lg: 0.5rem;
+  --heading-weight: 600;
+  --panel-border: color-mix(in srgb, #e2e8f0 12%, transparent);
+}
+
+/* Luxe — deeper surfaces, softer radii, gold-capable default accent */
+html[data-style='luxe'][data-theme='light'] {
+  --brand: #1c1430;
+  --accent: #9a7b2f;
+  --accent-deep: #7a6124;
+  --accent-ice: #d4b56a;
+  --accent-soft: rgba(154, 123, 47, 0.14);
+  --surface: #f7f2ea;
+  --panel: #fffdf8;
+  --ink-muted: #5c5368;
+  --on-brand: #f7f2ea;
+  --line: color-mix(in srgb, #1c1430 12%, transparent);
+  --shadow-soft: 0 24px 48px rgba(28, 20, 48, 0.12);
+  --glow: 0 0 36px rgba(154, 123, 47, 0.14);
+  --bg-0: #f7f2ea;
+  --bg-1: #efe6d8;
+  --danger: #8b2e2e;
+  --radius-sm: 0.5rem;
+  --radius: 0.9rem;
+  --radius-lg: 1.35rem;
+  --heading-weight: 700;
+  --panel-border: color-mix(in srgb, #9a7b2f 22%, transparent);
+}
+
+html[data-style='luxe'][data-theme='dark'] {
+  --brand: #f3ebe0;
+  --accent: #d4b56a;
+  --accent-deep: #9a7b2f;
+  --accent-ice: #f0e0b8;
+  --accent-soft: rgba(212, 181, 106, 0.18);
+  --surface: #120e1c;
+  --panel: #1c1528;
+  --ink-muted: #c4b8a8;
+  --on-brand: #120e1c;
+  --line: color-mix(in srgb, #f0e0b8 14%, transparent);
+  --shadow-soft: 0 28px 56px rgba(0, 0, 0, 0.55);
+  --glow: 0 0 44px rgba(212, 181, 106, 0.16);
+  --bg-0: #120e1c;
+  --bg-1: #1c1528;
+  --danger: #f0a0a0;
+  --radius-sm: 0.5rem;
+  --radius: 0.9rem;
+  --radius-lg: 1.35rem;
+  --heading-weight: 700;
+  --panel-border: color-mix(in srgb, #d4b56a 18%, transparent);
 }
 
 html[data-contrast='high'] {
@@ -158,8 +264,23 @@ body::before {
   mask-size: 520px 520px;
 }
 
-html[data-theme='dark'] body::before {
-  opacity: 0.07;
+html[data-style='simple'] body {
+  background-image: linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
+}
+
+html[data-style='simple'] body::before {
+  display: none;
+}
+
+html[data-style='luxe'] h1,
+html[data-style='luxe'] h2,
+html[data-style='luxe'] .brand-signal {
+  font-weight: var(--heading-weight);
+  letter-spacing: -0.02em;
+}
+
+html[data-style='luxe'] body::before {
+  opacity: 0.035;
 }
 
 html[data-contrast='high'] body::before,

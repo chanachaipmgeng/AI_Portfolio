@@ -10,6 +10,7 @@ import { ContrastService } from './core/contrast.service';
 import { ThemeService } from './core/theme.service';
 import { TranslatePipe } from './core/translate.pipe';
 import { AskDockComponent } from './shared/ask-dock.component';
+import { AppearancePanelComponent } from './shared/appearance-panel.component';
 import { CommandPaletteComponent } from './shared/command-palette.component';
 import { focusableWithin, trapTab } from './shared/focus-trap';
 import { SHELL_ICONS } from './shared/icons';
@@ -24,6 +25,7 @@ import { ToastHostComponent } from './shared/toast-host.component';
     RouterLinkActive,
     TranslatePipe,
     CommandPaletteComponent,
+    AppearancePanelComponent,
     ToastHostComponent,
     AskDockComponent,
     ...SHELL_ICONS,

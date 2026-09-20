@@ -32,6 +32,35 @@
       />
     </noscript>
     <link rel="preload" as="image" href="/assets/architecture-overview.svg" fetchpriority="high" />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('ai-portfolio-theme');
+          var style = localStorage.getItem('ai-portfolio-style');
+          var accent = localStorage.getItem('ai-portfolio-accent');
+          var resolved =
+            theme === 'light' || theme === 'dark'
+              ? theme
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          var root = document.documentElement;
+          root.setAttribute('data-theme', resolved);
+          root.setAttribute('data-theme-preference', theme || 'system');
+          if (style === 'simple' || style === 'luxe' || style === 'modern') {
+            root.setAttribute('data-style', style);
+          } else {
+            root.setAttribute('data-style', 'modern');
+          }
+          if (accent && /^#?[0-9a-fA-F]{3,6}$/.test(accent)) {
+            root.dataset.bootAccent = accent.charAt(0) === '#' ? accent : '#' + accent;
+          }
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+          document.documentElement.setAttribute('data-style', 'modern');
+        }
+      })();
+    </script>
   </head>
   <body>
     <app-root></app-root>

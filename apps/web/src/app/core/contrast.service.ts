@@ -1,11 +1,14 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, inject, signal } from '@angular/core';
 
+import { ThemeService } from './theme.service';
+
 const CONTRAST_KEY = 'ai-portfolio-contrast';
 
 @Injectable({ providedIn: 'root' })
 export class ContrastService {
   private readonly document = inject(DOCUMENT);
+  private readonly theme = inject(ThemeService);
   readonly highContrast = signal(false);
 
   init(): void {
@@ -33,5 +36,6 @@ export class ContrastService {
     } catch {
       /* ignore */
     }
+    this.theme.refreshAppearance();
   }
 }

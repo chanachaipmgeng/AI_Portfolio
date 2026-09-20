@@ -508,23 +508,67 @@ async function main() {
     });
 
     await record(page, {
+      id: 'flow-appearance',
+      section: 'Desktop · Shell flows',
+      title: 'Appearance panel',
+      url: '/',
+      blurb: 'Lighting + style (modern/simple/luxe) + accent color picker',
+      fullPage: false,
+    }, async () => {
+      await page.goto('/', { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: /Appearance|Look|หน้าตา/i }).click();
+      await page.getByRole('dialog', { name: /Appearance|หน้าตา/i }).waitFor({ timeout: 5_000 });
+    });
+
+    await record(page, {
       id: 'flow-theme-dark',
       section: 'Desktop · Shell flows',
       title: 'Theme → Dark',
       url: '/',
-      blurb: 'Header theme cycle control → data-theme=dark',
+      blurb: 'Appearance panel Lighting → Dark',
       fullPage: false,
     }, async () => {
       await page.goto('/', { waitUntil: 'networkidle' });
-      const themeBtn = page.getByRole('button', { name: /Color theme/i });
-      await themeBtn.waitFor({ timeout: 8_000 });
-      for (let i = 0; i < 3; i++) {
-        const theme = await page.locator('html').getAttribute('data-theme');
-        if (theme === 'dark') break;
-        await themeBtn.click();
-        await page.waitForTimeout(250);
-      }
+      await page.getByRole('button', { name: /Appearance|Look|หน้าตา/i }).click();
+      const panel = page.getByRole('dialog', { name: /Appearance|หน้าตา/i });
+      await panel.waitFor({ timeout: 5_000 });
+      await panel.getByRole('radio', { name: /^Dark$|^มืด$/i }).click();
       await page.waitForFunction(() => document.documentElement.getAttribute('data-theme') === 'dark');
+    });
+
+    await record(page, {
+      id: 'flow-style-simple',
+      section: 'Desktop · Shell flows',
+      title: 'Style → Simple',
+      url: '/',
+      blurb: 'data-style=simple',
+      fullPage: false,
+    }, async () => {
+      await page.goto('/', { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: /Appearance|Look|หน้าตา/i }).click();
+      const panel = page.getByRole('dialog', { name: /Appearance|หน้าตา/i });
+      await panel.waitFor({ timeout: 5_000 });
+      await panel.getByRole('radio', { name: /Simple|เรียบง่าย/i }).click();
+      await page.waitForFunction(() => document.documentElement.getAttribute('data-style') === 'simple');
+    });
+
+    await record(page, {
+      id: 'flow-style-luxe',
+      section: 'Desktop · Shell flows',
+      title: 'Style → Luxe + custom accent',
+      url: '/',
+      blurb: 'data-style=luxe and accent hex applied',
+      fullPage: false,
+    }, async () => {
+      await page.goto('/', { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: /Appearance|Look|หน้าตา/i }).click();
+      const panel = page.getByRole('dialog', { name: /Appearance|หน้าตา/i });
+      await panel.waitFor({ timeout: 5_000 });
+      await panel.getByRole('radio', { name: /Luxe|หรูหรา/i }).click();
+      const hex = panel.locator('input.appearance__hex');
+      await hex.fill('#c45c26');
+      await hex.dispatchEvent('change');
+      await page.waitForFunction(() => document.documentElement.getAttribute('data-style') === 'luxe');
     });
 
     await record(page, {

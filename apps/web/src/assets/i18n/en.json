@@ -25,6 +25,25 @@
     "tabBar": "Primary pages",
     "closeMenu": "Close menu"
   },
+  "appearance": {
+    "open": "Appearance settings",
+    "trigger": "Look",
+    "title": "Appearance",
+    "close": "Close appearance",
+    "lighting": "Lighting",
+    "styleHeading": "Style",
+    "style": {
+      "modern": "Modern",
+      "simple": "Simple",
+      "luxe": "Luxe"
+    },
+    "colorHeading": "Accent color",
+    "colorHint": "Pick a color to build a matching palette (accent, deep, ice, soft).",
+    "pickColor": "Pick accent color",
+    "hex": "Accent hex",
+    "resetAccent": "Reset color",
+    "resetAll": "Reset style & color"
+  },
   "common": {
     "email": "Email",
     "github": "GitHub",
@@ -413,6 +432,11 @@
     "askAi": "Ask AI: {{query}}",
     "noResults": "No matches",
     "themeToggle": "Toggle color theme",
+    "openAppearance": "Open appearance settings",
+    "styleModern": "Style: Modern",
+    "styleSimple": "Style: Simple",
+    "styleLuxe": "Style: Luxe",
+    "resetAccent": "Reset accent color",
     "localeToggle": "Switch language",
     "contrastToggle": "Toggle contrast",
     "hint": "Ctrl K"

@@ -10,7 +10,7 @@ alwaysApply: false
 - CSS-hidden chrome (Ask FAB under the tab bar) is still in the DOM. Assert `toBeHidden()`, not `toHaveCount(0)`.
 - `@defer (on viewport)` content is absent until scrolled. Call `scrollIntoViewIfNeeded()` on the heading before asserting the deferred widget (profile radar).
 - PowerShell has no `&&` and no `head`. Set `$env:BASE_URL`, `$env:ADMIN_EMAIL`, `$env:ADMIN_PASSWORD` on separate lines.
-- Theme button accessible name is `nav.themeGroup` (“Color theme”), not the destination label. Cycle assertions read `html[data-theme]`.
+- Appearance trigger accessible name is `appearance.open` (“Appearance settings” / Look). Prefer opening `app-appearance-panel` then clicking Lighting/Style radios; assert `html[data-theme]` and `html[data-style]`. Do not expect the old cycle-only `nav.themeGroup` button.
 - Admin profile form: `input[formcontrolname="name"]` also matches language rows. Scope the profile name with `.first()` (or a tighter locator). Keep the non-empty value assertion.
 - `verify_chat.py` must keep asserting `status` / `meta` / `token|done` / `done`, `suggestions` (including a cache-eligible ask), and chat 429. Do not drop those when adding history checks.
 - `verify_hardening.py` must keep asserting `/ort/*.mjs` is `Content-Type` javascript. ORT loads that file with `import()`.

@@ -26,12 +26,13 @@ description: Add or update EN/TH UI strings for AI_Portfolio public pages. Use w
 
 | Area | Key prefix examples |
 |---|---|
-| Shell | `nav.work`, `nav.profile`, `nav.chat`, `nav.graph`, `nav.more`, `nav.admin`, `shell.*` |
+| Shell | `nav.work`, `nav.profile`, `nav.chat`, `nav.graph`, `nav.more`, `nav.admin`, `shell.*`, `appearance.*` (Look panel: lighting / style / accent) |
 | Home | `home.*` (featured + hub + profile teaser; no liveDemo Graph/Vision cards) |
 | Work index | `work.*` (filtersToggle, showMoreSkills, activeFilters, gallery a11y, empty state) |
 | Profile | `profile.*` (competency matrix lede) |
 | SEO | `seo.workTitle`, `seo.profileTitle`, … |
 | Chat / Voice | `chat.micHint`, `chat.lookingCache`, `chat.stopStream`, … |
+| Command palette | `palette.*` (incl. `openAppearance`, `styleModern` / `styleSimple` / `styleLuxe`, `resetAccent`) |
 | Admin / vision / graph runtime | `admin.viewSite`, `admin.loadFailed`, `vision.details`, `vision.*`, `graph.*` (incl. `graph.densityCore`) |
 
 ## Speech / Voice

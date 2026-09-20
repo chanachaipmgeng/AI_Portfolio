@@ -85,4 +85,4 @@ $env:ADMIN_PASSWORD='change-me'
 npm run test:guide:all
 ```
 
-Outputs `docs/ui-guide/index.html`, `screenshots/*.png`, and `AI-Portfolio-UI-Guide.pdf`.
+Outputs `docs/ui-guide/index.html`, `screenshots/*.png`, and `AI-Portfolio-UI-Guide.pdf`. Capture tour should include Appearance panel open, style simple/luxe, and accent hex when those surfaces change.

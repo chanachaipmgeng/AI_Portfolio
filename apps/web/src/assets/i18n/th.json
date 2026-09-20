@@ -25,6 +25,25 @@
     "tabBar": "หน้าหลัก",
     "closeMenu": "ปิดเมนู"
   },
+  "appearance": {
+    "open": "ตั้งค่าหน้าตา",
+    "trigger": "หน้าตา",
+    "title": "หน้าตา",
+    "close": "ปิดแผงหน้าตา",
+    "lighting": "แสง",
+    "styleHeading": "สไตล์",
+    "style": {
+      "modern": "ทันสมัย",
+      "simple": "เรียบง่าย",
+      "luxe": "หรูหรา"
+    },
+    "colorHeading": "สีหลัก",
+    "colorHint": "เลือกสีเพื่อสร้างพาเลตต์ (accent / deep / ice / soft)",
+    "pickColor": "เลือกสีหลัก",
+    "hex": "รหัสสี hex",
+    "resetAccent": "รีเซ็ตสี",
+    "resetAll": "รีเซ็ตสไตล์และสี"
+  },
   "common": {
     "email": "อีเมล",
     "github": "GitHub",
@@ -413,6 +432,11 @@
     "askAi": "ถาม AI: {{query}}",
     "noResults": "ไม่พบรายการ",
     "themeToggle": "สลับธีมสี",
+    "openAppearance": "เปิดตั้งค่าหน้าตา",
+    "styleModern": "สไตล์: ทันสมัย",
+    "styleSimple": "สไตล์: เรียบง่าย",
+    "styleLuxe": "สไตล์: หรูหรา",
+    "resetAccent": "รีเซ็ตสีหลัก",
     "localeToggle": "สลับภาษา",
     "contrastToggle": "สลับคอนทราสต์",
     "hint": "Ctrl K"

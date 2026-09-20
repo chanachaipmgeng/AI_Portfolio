@@ -93,11 +93,55 @@ export class CommandPaletteComponent {
       }));
     const actions: PaletteItem[] = [
       {
+        id: 'appearance',
+        label: this.locale.t('palette.openAppearance'),
+        run: () => {
+          this.theme.openPanel();
+          this.close();
+        },
+      },
+      {
         id: 'theme',
         label: this.locale.t('palette.themeToggle'),
         run: () => {
           this.theme.cycle();
           this.toast.show(this.locale.t('palette.themeToggle'), { tone: 'success' });
+          this.close();
+        },
+      },
+      {
+        id: 'style-modern',
+        label: this.locale.t('palette.styleModern'),
+        run: () => {
+          this.theme.setStyle('modern');
+          this.toast.show(this.locale.t('palette.styleModern'), { tone: 'success' });
+          this.close();
+        },
+      },
+      {
+        id: 'style-simple',
+        label: this.locale.t('palette.styleSimple'),
+        run: () => {
+          this.theme.setStyle('simple');
+          this.toast.show(this.locale.t('palette.styleSimple'), { tone: 'success' });
+          this.close();
+        },
+      },
+      {
+        id: 'style-luxe',
+        label: this.locale.t('palette.styleLuxe'),
+        run: () => {
+          this.theme.setStyle('luxe');
+          this.toast.show(this.locale.t('palette.styleLuxe'), { tone: 'success' });
+          this.close();
+        },
+      },
+      {
+        id: 'accent-reset',
+        label: this.locale.t('palette.resetAccent'),
+        run: () => {
+          this.theme.resetAccent();
+          this.toast.show(this.locale.t('palette.resetAccent'), { tone: 'success' });
           this.close();
         },
       },

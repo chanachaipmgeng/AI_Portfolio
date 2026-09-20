@@ -84,23 +84,7 @@
               {{ 'nav.langTh' | translate:locale.locale() }}
             </button>
           </div>
-          <button
-            type="button"
-            class="theme-toggle icon-btn"
-            [attr.aria-label]="'nav.themeGroup' | translate:locale.locale()"
-            (click)="cycleTheme()"
-          >
-            @if (theme.preference() === 'system') {
-              <svg lucideMonitor [size]="15" aria-hidden="true"></svg>
-              <span>{{ 'nav.themeSystem' | translate:locale.locale() }}</span>
-            } @else if (theme.theme() === 'dark') {
-              <svg lucideMoon [size]="15" aria-hidden="true"></svg>
-              <span>{{ 'nav.themeDark' | translate:locale.locale() }}</span>
-            } @else {
-              <svg lucideSun [size]="15" aria-hidden="true"></svg>
-              <span>{{ 'nav.themeLight' | translate:locale.locale() }}</span>
-            }
-          </button>
+          <app-appearance-panel />
           <button
             type="button"
             class="contrast-toggle icon-btn"
