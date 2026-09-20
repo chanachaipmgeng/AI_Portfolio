@@ -372,6 +372,19 @@
           word-break: break-all;
         }
       }
+
+      .resume-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+      @media (min-width: 768px) {
+        .resume-grid {
+          grid-template-columns: 240px 1fr;
+          gap: 3rem;
+        }
+      }
+      .resume-sidebar h2 { margin-top: 0; }
     </style>
     <script>
       (function () {
@@ -500,54 +513,53 @@
         <a href="javascript:window.print()">Print / Save PDF</a>
       </div>
 
-      <h2>Professional summary</h2>
-      <div id="summary"></div>
+      
+      
+      
+      <div class="resume-grid">
+        <div class="resume-sidebar">
+          <h2>Professional summary</h2>
+          <div id="summary"></div>
 
-      <h2>Languages</h2>
-      <ul id="languages"></ul>
+          <h2>Skills</h2>
+          <div class="stack">
+            <p>
+              <strong>Frontend:</strong> Angular, Signals, Nx, ECharts, Ionic, Tailwind, RxJS
+            </p>
+            <p>
+              <strong>Backend:</strong> Python, FastAPI, Java, Spring Boot, Node.js, PostgreSQL, Neo4j
+            </p>
+            <p>
+              <strong>AI & Vision:</strong> GraphRAG, OpenCV, YOLO, InsightFace, MediaPipe, Gemini
+            </p>
+            <p>
+              <strong>DevOps:</strong> Docker, Nginx, Jenkins, GitHub Actions, Playwright
+            </p>
+          </div>
 
-      <h2>Skills</h2>
-      <div class="stack">
-        <p>
-          <strong>Frontend:</strong> Angular / TypeScript, Angular Signals, Zoneless, NgRx, Nx
-          Monorepo, Esbuild, Syncfusion, ECharts, Ionic, Tailwind CSS, RxJS
-        </p>
-        <p>
-          <strong>Backend:</strong> Python (FastAPI), Java Enterprise, Spring Boot, JBoss, Node.js
-        </p>
-        <p>
-          <strong>Database &amp; Data:</strong> PostgreSQL, SQL Server, Oracle DB, Neo4j, Redis,
-          Vector Embeddings (pgvector)
-        </p>
-        <p>
-          <strong>AI:</strong> GraphRAG, YOLOv8, InsightFace, Gemini, NVIDIA Triton, face-api.js
-        </p>
-        <p>
-          <strong>DevOps &amp; Security:</strong> Docker, GitLab CI, Bitbucket Pipelines, Jenkins,
-          Azure AD SSO/OIDC, RLS, JWT Token Exchange, JWT RBAC, Playwright, Vitest
-        </p>
-        <p>
-          <strong>Leadership:</strong> Solution Architecture, Technical Mentorship, Edge AI
-          Hardware Evaluation
-        </p>
+          <h2>Languages</h2>
+          <ul id="languages"></ul>
+
+          <h2>Education</h2>
+          <div id="education"></div>
+
+          <h2>Certifications</h2>
+          <ul id="certifications"></ul>
+
+          <h2>Contact</h2>
+          <p id="contact"></p>
+        </div>
+        
+        <div class="resume-main">
+          <h2>Experience</h2>
+          <div id="experience"></div>
+
+          <h2>Selected impact</h2>
+          <ul id="impact"></ul>
+        </div>
       </div>
-
-      <h2>Experience</h2>
-      <div id="experience"></div>
-
-      <h2>Selected impact</h2>
-      <ul id="impact"></ul>
-
-      <h2>Education</h2>
-      <div id="education"></div>
-
-      <h2>Certifications</h2>
-      <ul id="certifications"></ul>
-
-      <h2>Contact</h2>
-      <p id="contact"></p>
-      </div>
-    </main>
+        </div>
+      </main>
     <script>
       (function () {
         var PROFILE_FALLBACK = {

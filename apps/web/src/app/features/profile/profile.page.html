@@ -186,10 +186,17 @@
           <h3>{{ job.title }}</h3>
           <p class="timeline__meta">{{ job.org }} · {{ job.period }} · {{ job.location }}</p>
           <ul>
-            @for (bullet of job.bullets; track bullet) {
-              <li>{{ bullet }}</li>
+            @for (bullet of job.bullets; track bullet; let i = $index) {
+              @if (i < 2 || expandedJobs().has(job.title + job.period)) {
+                <li>{{ bullet }}</li>
+              }
             }
           </ul>
+          @if (job.bullets.length > 2) {
+            <button class="text-link" (click)="toggleJob(job.title + job.period)">
+              {{ expandedJobs().has(job.title + job.period) ? 'Show less' : 'Show more' }}
+            </button>
+          }
         </li>
       }
     </ol>

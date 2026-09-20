@@ -78,6 +78,18 @@ export class ProfilePage implements OnInit {
     localizeProfile(this.profile(), this.locale.locale()),
   );
 
+  readonly expandedJobs = signal<Set<string>>(new Set());
+
+  toggleJob(jobId: string): void {
+    const next = new Set(this.expandedJobs());
+    if (next.has(jobId)) {
+      next.delete(jobId);
+    } else {
+      next.add(jobId);
+    }
+    this.expandedJobs.set(next);
+  }
+
   readonly avatarUrl = computed(() => this.displayProfile().avatarUrl ?? '');
   readonly resumeUrl = computed(() => this.displayProfile().resumeUrl || '/resume.html');
   readonly yearsExperience = computed(() => this.displayProfile().yearsExperience ?? 0);

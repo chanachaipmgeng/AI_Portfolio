@@ -1,3 +1,4 @@
+import { AudioSfxService } from '../../core/audio-sfx.service';
 import {
   Component,
   ElementRef,
@@ -106,11 +107,14 @@ function writeStored(key: string, value: string): void {
   styleUrl: './chat-panel.component.scss',
   host: { '[class.panel--dock]': 'variant() === "dock"' },
 })
+
+
 export class ChatPanelComponent implements OnDestroy {
   readonly variant = input<'page' | 'dock'>('page');
 
   readonly locale = inject(LocaleService);
   readonly session = inject(ChatSessionService);
+  private readonly sfx = inject(AudioSfxService);
 
   readonly question = this.session.question;
   readonly messages = this.session.messages;
@@ -250,6 +254,7 @@ export class ChatPanelComponent implements OnDestroy {
   private bargeActive = false;
 
   constructor() {
+    this.sfx.playStartup();
     void this.resolveSttEngine();
     effect(() => {
       this.messages();
@@ -379,6 +384,7 @@ export class ChatPanelComponent implements OnDestroy {
   }
 
   toggleVoice(): void {
+    this.sfx.playTick();
     if (this.streaming() || this.micState() === 'unsupported' || this.micState() === 'transcribing') {
       return;
     }
@@ -432,6 +438,7 @@ export class ChatPanelComponent implements OnDestroy {
   }
 
   async ask(): Promise<void> {
+    this.sfx.playTick();
     this.suppressVoiceAutoAsk = true;
     this.cancelReview();
     this.stopListening(true);

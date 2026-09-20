@@ -43,6 +43,8 @@ import { GpuFallback, InferTune, YoloSession, YoloTask } from './yolo-session';
 import { clampScore, percentile } from './vision-metrics';
 import type { WorkerInMessage, WorkerModel, WorkerOutMessage } from './yolo.worker';
 
+import { AudioSfxService } from '../../core/audio-sfx.service';
+
 type ConcurrencyMode = 'worker' | 'main';
 type OverlayMode = 'detect' | 'pose' | 'both' | 'face' | 'hands';
 
@@ -83,6 +85,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   @ViewChild('fpsSpark', { static: false }) fpsSparkRef?: ElementRef<HTMLCanvasElement>;
 
   readonly locale = inject(LocaleService);
+  private readonly sfx = inject(AudioSfxService);
   readonly config = VISION_CONFIG;
   private readonly route = inject(ActivatedRoute);
   readonly mode = signal<ConcurrencyMode>('worker');
@@ -325,6 +328,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   }
 
   async onOverlayChange(overlay: OverlayMode): Promise<void> {
+    this.sfx.playBeep();
     this.overlay.set(overlay);
     if (!this.running()) {
       return;

@@ -20,6 +20,7 @@ interface RadarPoint {
   template: `
     @if (axes().length >= 3) {
       <figure class="radar">
+        <div class="radar__sweep" aria-hidden="true"></div>
         <svg
           class="radar__svg"
           viewBox="0 0 240 240"
@@ -90,7 +91,29 @@ interface RadarPoint {
       max-width: 18rem;
     }
 
-    .radar__svg {
+    
+      .radar__sweep {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 65%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: conic-gradient(from 0deg, transparent 55%, color-mix(in srgb, var(--accent) 45%, transparent) 100%);
+        animation: radar-spin 3s linear infinite;
+        pointer-events: none;
+        z-index: 1;
+        mix-blend-mode: plus-lighter;
+        transform: translate(-50%, -50%);
+      }
+
+      @keyframes radar-spin {
+        from { transform: translate(-50%, -50%) rotate(0deg); }
+        to { transform: translate(-50%, -50%) rotate(360deg); }
+      }
+      
+      .radar__svg {
+
       display: block;
       width: 100%;
       height: auto;
