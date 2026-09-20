@@ -1,0 +1,994 @@
+{
+  "base": "http://localhost:18080",
+  "when": "2026-09-20T19:20:07.377Z",
+  "pages": [
+    {
+      "pageId": "home",
+      "pageTitle": "Home",
+      "url": "/",
+      "actions": [
+        {
+          "name": "Locale → TH",
+          "status": "pass",
+          "detail": "html[lang=th]",
+          "kind": "scenario"
+        },
+        {
+          "name": "Locale → EN",
+          "status": "pass",
+          "detail": "",
+          "kind": "scenario"
+        },
+        {
+          "name": "Open Appearance",
+          "status": "pass",
+          "detail": "",
+          "kind": "scenario"
+        },
+        {
+          "name": "Open Ask dock",
+          "status": "pass",
+          "detail": "",
+          "kind": "scenario"
+        },
+        {
+          "name": "Open command palette",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "EN",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "TH",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Appearance settings",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Contrast",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Ask",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Close Ask panel",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Summarize core experience and skills",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "How do Face Scan and vision pipelines work?",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "What enterprise-scale delivery have you led?",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "How does GraphRAG connect skills to projects?",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Start voice input",
+          "kind": "button",
+          "status": "skip",
+          "detail": "denylist (destructive / permission / write)"
+        }
+      ],
+      "status": "pass",
+      "notes": ""
+    },
+    {
+      "pageId": "work",
+      "pageTitle": "Work index",
+      "url": "/work",
+      "actions": [
+        {
+          "name": "Work layout → List",
+          "status": "pass",
+          "detail": "",
+          "kind": "scenario"
+        },
+        {
+          "name": "Work layout → Grid",
+          "status": "pass",
+          "detail": "",
+          "kind": "scenario"
+        },
+        {
+          "name": "Open command palette",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "EN",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "TH",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Appearance settings",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Contrast",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Enterprise Platform4",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "AI & Computer Vision1",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Applied AI & Knowledge Graph1",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Booking & Payments1",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Platform Engineering1",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "DevOps8",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Frontend8",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Backend6",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Data5",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Leadership5",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "QA4",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Security4",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "AI2",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Integrations2",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Angular8",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "TypeScript7",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "ECharts4",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Angular Signals3",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Docker6",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "GitLab CI3",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "(remaining 32 buttons)",
+          "kind": "button",
+          "status": "skip",
+          "detail": "per-page click cap 25"
+        }
+      ],
+      "status": "pass",
+      "notes": ""
+    },
+    {
+      "pageId": "case",
+      "pageTitle": "Case study (GraphRAG)",
+      "url": "/work/graph-rag-portfolio-platform",
+      "actions": [
+        {
+          "name": "Copy link",
+          "status": "pass",
+          "detail": "",
+          "kind": "scenario"
+        },
+        {
+          "name": "Open command palette",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "EN",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "TH",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Appearance settings",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Contrast",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Copy link",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Enlarge evidence: AI Portfolio GraphRAG topology",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Ask AI about my experience",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        }
+      ],
+      "status": "pass",
+      "notes": ""
+    },
+    {
+      "pageId": "profile",
+      "pageTitle": "Profile",
+      "url": "/profile",
+      "actions": [
+        {
+          "name": "Open command palette",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "EN",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "TH",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Appearance settings",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Contrast",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Show more",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Ask AI about my experience",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        }
+      ],
+      "status": "pass",
+      "notes": ""
+    },
+    {
+      "pageId": "graph",
+      "pageTitle": "Knowledge graph",
+      "url": "/graph",
+      "actions": [
+        {
+          "name": "Graph · Core",
+          "status": "pass",
+          "detail": "",
+          "kind": "scenario"
+        },
+        {
+          "name": "Graph · All",
+          "status": "pass",
+          "detail": "",
+          "kind": "scenario"
+        },
+        {
+          "name": "Graph · Top 20",
+          "status": "pass",
+          "detail": "",
+          "kind": "scenario"
+        },
+        {
+          "name": "Graph · Lengthen edges",
+          "status": "pass",
+          "detail": "",
+          "kind": "scenario"
+        },
+        {
+          "name": "Graph · List view",
+          "status": "pass",
+          "detail": "",
+          "kind": "scenario"
+        },
+        {
+          "name": "Open command palette",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "EN",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "TH",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Appearance settings",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Contrast",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Person",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Skill",
+          "kind": "button",
+          "status": "pass",
+          "detail": "navigated to /work/myskill-x-hrd (restored)"
+        },
+        {
+          "name": "Project",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Technology",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Graph",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "List",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Core",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "All",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Top 20",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Top 10",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "By type",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Labels on",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Spreading…",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Zoom in",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Zoom out",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Fit",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Lengthen edges",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Reset",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Chanachai Otepim",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Angular",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "(remaining 26 buttons)",
+          "kind": "button",
+          "status": "skip",
+          "detail": "per-page click cap 25"
+        }
+      ],
+      "status": "pass",
+      "notes": ""
+    },
+    {
+      "pageId": "chat",
+      "pageTitle": "Chat",
+      "url": "/chat",
+      "actions": [
+        {
+          "name": "Ask → assistant bubble",
+          "status": "pass",
+          "detail": "",
+          "kind": "scenario"
+        },
+        {
+          "name": "Stop stream",
+          "status": "pass",
+          "detail": "",
+          "kind": "scenario"
+        },
+        {
+          "name": "Open command palette",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "EN",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "TH",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Appearance settings",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Contrast",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Export",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Stop",
+          "kind": "button",
+          "status": "skip",
+          "detail": "denylist (destructive / permission / write)"
+        }
+      ],
+      "status": "pass",
+      "notes": ""
+    },
+    {
+      "pageId": "vision",
+      "pageTitle": "Vision",
+      "url": "/vision",
+      "actions": [
+        {
+          "name": "Overlay · Bounding boxes",
+          "status": "pass",
+          "detail": "aria-pressed=true",
+          "kind": "scenario"
+        },
+        {
+          "name": "Overlay · Skeleton",
+          "status": "pass",
+          "detail": "aria-pressed=true",
+          "kind": "scenario"
+        },
+        {
+          "name": "Overlay · Face",
+          "status": "pass",
+          "detail": "aria-pressed=true",
+          "kind": "scenario"
+        },
+        {
+          "name": "Overlay · Hands",
+          "status": "pass",
+          "detail": "aria-pressed=true",
+          "kind": "scenario"
+        },
+        {
+          "name": "Toggle Details",
+          "status": "pass",
+          "detail": "open flipped",
+          "kind": "scenario"
+        },
+        {
+          "name": "Open command palette",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "EN",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "TH",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Appearance settings",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Contrast",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Bounding boxes",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Skeleton / keypoints",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Boxes + skeleton",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Face enroll / match",
+          "kind": "button",
+          "status": "skip",
+          "detail": "denylist (destructive / permission / write)"
+        },
+        {
+          "name": "Hands",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Start camera",
+          "kind": "button",
+          "status": "skip",
+          "detail": "denylist (destructive / permission / write)"
+        },
+        {
+          "name": "Reset preview",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        },
+        {
+          "name": "Ask AI about my experience",
+          "kind": "button",
+          "status": "skip",
+          "detail": "not visible at click time"
+        }
+      ],
+      "status": "pass",
+      "notes": ""
+    },
+    {
+      "pageId": "admin-hub",
+      "pageTitle": "Admin · CMS Hub",
+      "url": "/admin",
+      "actions": [
+        {
+          "name": "Apply feedback policy",
+          "status": "pass",
+          "detail": "",
+          "kind": "scenario"
+        },
+        {
+          "name": "Log out",
+          "kind": "button",
+          "status": "skip",
+          "detail": "denylist (destructive / permission / write)"
+        },
+        {
+          "name": "Apply feedback policy",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        }
+      ],
+      "status": "pass",
+      "notes": ""
+    },
+    {
+      "pageId": "admin-projects",
+      "pageTitle": "Admin · Projects",
+      "url": "/admin/projects",
+      "actions": [
+        {
+          "name": "Log out",
+          "kind": "button",
+          "status": "skip",
+          "detail": "denylist (destructive / permission / write)"
+        },
+        {
+          "name": "All",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Published",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Draft",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Sync failed",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Delete",
+          "kind": "button",
+          "status": "skip",
+          "detail": "denylist (destructive / permission / write)"
+        }
+      ],
+      "status": "pass",
+      "notes": ""
+    },
+    {
+      "pageId": "admin-skills",
+      "pageTitle": "Admin · Skills",
+      "url": "/admin/skills",
+      "actions": [
+        {
+          "name": "Log out",
+          "kind": "button",
+          "status": "skip",
+          "detail": "denylist (destructive / permission / write)"
+        },
+        {
+          "name": "Create skill",
+          "kind": "button",
+          "status": "skip",
+          "detail": "denylist (destructive / permission / write)"
+        },
+        {
+          "name": "Edit",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Delete",
+          "kind": "button",
+          "status": "skip",
+          "detail": "denylist (destructive / permission / write)"
+        }
+      ],
+      "status": "pass",
+      "notes": ""
+    },
+    {
+      "pageId": "admin-media",
+      "pageTitle": "Admin · Media",
+      "url": "/admin/media",
+      "actions": [
+        {
+          "name": "Log out",
+          "kind": "button",
+          "status": "skip",
+          "detail": "denylist (destructive / permission / write)"
+        },
+        {
+          "name": "Save alt",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Copy URL",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Delete",
+          "kind": "button",
+          "status": "skip",
+          "detail": "denylist (destructive / permission / write)"
+        }
+      ],
+      "status": "pass",
+      "notes": ""
+    },
+    {
+      "pageId": "admin-profile",
+      "pageTitle": "Admin · Profile",
+      "url": "/admin/profile",
+      "actions": [
+        {
+          "name": "Log out",
+          "kind": "button",
+          "status": "skip",
+          "detail": "denylist (destructive / permission / write)"
+        },
+        {
+          "name": "Add paragraph",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Add language",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Add role",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Add education",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Add certification",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        },
+        {
+          "name": "Save profile",
+          "kind": "button",
+          "status": "pass",
+          "detail": "ok"
+        }
+      ],
+      "status": "pass",
+      "notes": ""
+    },
+    {
+      "pageId": "admin-settings",
+      "pageTitle": "Admin · Settings",
+      "url": "/admin/settings",
+      "actions": [
+        {
+          "name": "Log out",
+          "kind": "button",
+          "status": "skip",
+          "detail": "denylist (destructive / permission / write)"
+        },
+        {
+          "name": "Enroll face",
+          "kind": "button",
+          "status": "skip",
+          "detail": "denylist (destructive / permission / write)"
+        },
+        {
+          "name": "Clear face",
+          "kind": "button",
+          "status": "skip",
+          "detail": "denylist (destructive / permission / write)"
+        }
+      ],
+      "status": "pass",
+      "notes": ""
+    }
+  ],
+  "consoleErrors": []
+}

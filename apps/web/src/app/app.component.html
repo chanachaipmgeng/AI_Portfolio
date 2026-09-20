@@ -38,9 +38,6 @@
         <a routerLink="/profile" routerLinkActive="is-active" (click)="closeNav()">{{
           'nav.profile' | translate:locale.locale()
         }}</a>
-        <a routerLink="/chat" routerLinkActive="is-active" (click)="closeNav()">{{
-          'nav.chat' | translate:locale.locale()
-        }}</a>
         <a routerLink="/graph" routerLinkActive="is-active" (click)="closeNav()">{{
           'nav.graph' | translate:locale.locale()
         }}</a>
@@ -176,7 +173,7 @@
         <li><a routerLink="/graph">{{ 'nav.graph' | translate:locale.locale() }}</a></li>
         <li><a routerLink="/vision">{{ 'nav.vision' | translate:locale.locale() }}</a></li>
         <li><a href="/resume.html">{{ 'common.resume' | translate:locale.locale() }}</a></li>
-        <li><a routerLink="/chat">{{ 'common.askAi' | translate:locale.locale() }}</a></li>
+        <li><a href="#" (click)="openAskDock($event); $event.preventDefault()">{{ 'common.askAi' | translate:locale.locale() }}</a></li>
         <li><a routerLink="/admin/login">{{ 'nav.admin' | translate:locale.locale() }}</a></li>
       </ul>
     </div>
@@ -194,7 +191,7 @@
       <svg lucideUser [size]="18" aria-hidden="true"></svg>
       <span>{{ 'nav.profile' | translate:locale.locale() }}</span>
     </a>
-    <a routerLink="/chat" routerLinkActive="is-active">
+    <a href="#" (click)="openAskDock($event); $event.preventDefault()" [class.is-active]="chatSession.dockOpen()">
       <svg lucideSparkles [size]="18" aria-hidden="true"></svg>
       <span>{{ 'nav.chat' | translate:locale.locale() }}</span>
     </a>

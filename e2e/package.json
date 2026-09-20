@@ -8,6 +8,8 @@
     "test:guide": "node scripts/capture-ui-guide.mjs",
     "test:guide:pdf": "node scripts/export-ui-guide-pdf.mjs",
     "test:guide:all": "node scripts/run-ui-guide-all.mjs",
+    "test:dark-modern": "node scripts/capture-dark-modern.mjs",
+    "test:click-probe": "node scripts/click-probe.mjs",
     "test:tour": "node scripts/browser-tour-qa.mjs",
     "install:browsers": "playwright install chromium"
   },

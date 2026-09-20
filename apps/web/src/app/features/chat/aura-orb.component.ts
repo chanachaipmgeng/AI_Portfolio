@@ -253,6 +253,7 @@ interface Uniforms {
   template: `<canvas #canvas aria-hidden="true"></canvas>`,
   host: {
     '[class.compact]': 'compact()',
+    '[class.inline]': 'inline()',
     '[class.stage]': 'stage()',
     '[class.static]': 'staticOrb',
   },
@@ -264,12 +265,14 @@ interface Uniforms {
       pointer-events: none;
     }
     :host.compact { height: 3.75rem; }
+    :host.inline { height: 1.65rem; width: 1.65rem; }
     :host.stage {
       width: min(88vmin, 20rem);
       height: min(88vmin, 20rem);
     }
     canvas { width: min(100%, 16rem); height: 100%; display: block; }
     :host.compact canvas { width: 3.75rem; }
+    :host.inline canvas { width: 1.65rem; height: 1.65rem; filter: drop-shadow(0 0 4px rgba(80, 210, 255, 0.4)); }
     :host.stage canvas {
       width: 100%;
       height: 100%;
@@ -282,6 +285,7 @@ export class AuraOrbComponent implements AfterViewInit, OnDestroy {
   readonly state = input<AuraState>('idle');
   readonly level = input(0);
   readonly compact = input(false);
+  readonly inline = input(false);
   readonly stage = input(false);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');

@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Click probe — AI Portfolio</title>
+  <style>
+    :root { --bg:#030a24; --panel:#0a1a4a; --ink:#eaf2ff; --muted:#b8c8f0; --accent:#5b8cff; --line:rgba(168,216,255,.16); --pass:#3dd68c; --fail:#ff6b7a; --partial:#f0c14a; --skip:#8aa0c8; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Sora, system-ui, sans-serif; color:var(--ink); background:var(--bg); line-height:1.45; }
+    main { max-width: 56rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 { font-family: Fraunces, Georgia, serif; margin: 0 0 .4rem; }
+    .lede { color: var(--muted); max-width: 40rem; }
+    .stats { display:flex; flex-wrap:wrap; gap:.75rem 1.25rem; margin: 1rem 0 1.5rem; color:var(--muted); font-size:.9rem; }
+    .stats strong { color: var(--ink); }
+    nav { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:1.5rem; }
+    nav a { color:var(--accent); text-decoration:none; font-size:.8rem; padding:.25rem .55rem; border:1px solid var(--line); border-radius:999px; }
+    section { margin-bottom: 2rem; padding: 1rem; background: color-mix(in srgb, var(--panel) 85%, transparent); border:1px solid var(--line); border-radius:12px; }
+    h2 { margin: 0 0 .5rem; font-size:1.05rem; display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+    .meta { margin: 0 0 .75rem; font-size:.82rem; color:var(--muted); }
+    .meta a { color: var(--accent); }
+    table { width:100%; border-collapse: collapse; font-size:.82rem; }
+    th, td { text-align:left; padding:.35rem .4rem; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:var(--muted); font-weight:600; }
+    .badge { font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; padding:.15rem .4rem; border-radius:5px; }
+    .badge--pass { background:color-mix(in srgb,var(--pass) 22%,transparent); color:var(--pass); }
+    .badge--fail { background:color-mix(in srgb,var(--fail) 22%,transparent); color:var(--fail); }
+    .badge--partial { background:color-mix(in srgb,var(--partial) 22%,transparent); color:var(--partial); }
+    .badge--skip { background:color-mix(in srgb,var(--skip) 22%,transparent); color:var(--skip); }
+    .muted { color: var(--muted); }
+    footer { margin-top: 1.5rem; color:var(--muted); font-size:.8rem; }
+    code { color: var(--accent); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Click probe</h1>
+  <p class="lede">Exercises visible buttons + page scenarios. Skips camera, mic, delete/save/upload, and print. Generated 2026-09-20T19:20:07.377Z · <code>http://localhost:18080</code></p>
+  <p class="stats">
+    <span><strong>13</strong> pages</span>
+    <span><strong>13</strong> page pass</span>
+    <span><strong>0</strong> page partial</span>
+    <span><strong>0</strong> page fail</span>
+    <span><strong>88</strong> actions pass</span>
+    <span><strong>57</strong> skipped</span>
+    <span><strong>0</strong> actions fail</span>
+  </p>
+  <nav><a href="#home">Home</a><a href="#work">Work index</a><a href="#case">Case study (GraphRAG)</a><a href="#profile">Profile</a><a href="#graph">Knowledge graph</a><a href="#chat">Chat</a><a href="#vision">Vision</a><a href="#admin-hub">Admin · CMS Hub</a><a href="#admin-projects">Admin · Projects</a><a href="#admin-skills">Admin · Skills</a><a href="#admin-media">Admin · Media</a><a href="#admin-profile">Admin · Profile</a><a href="#admin-settings">Admin · Settings</a></nav>
+  <section id="home">
+  <h2>Home <span class="badge badge--pass">pass</span></h2>
+  <p class="meta"><a href="http://localhost:18080/" target="_blank" rel="noopener">/</a>
+  </p>
+  <table>
+    <thead><tr><th>Kind</th><th>Control</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody><tr>
+  <td><code>scenario</code></td>
+  <td>Locale → TH</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">html[lang=th]</td>
+</tr>
+<tr>
+  <td><code>scenario</code></td>
+  <td>Locale → EN</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted"></td>
+</tr>
+<tr>
+  <td><code>scenario</code></td>
+  <td>Open Appearance</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted"></td>
+</tr>
+<tr>
+  <td><code>scenario</code></td>
+  <td>Open Ask dock</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted"></td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Open command palette</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>EN</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>TH</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Appearance settings</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Contrast</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Ask</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Close Ask panel</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Summarize core experience and skills</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>How do Face Scan and vision pipelines work?</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>What enterprise-scale delivery have you led?</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>How does GraphRAG connect skills to projects?</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Start voice input</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">denylist (destructive / permission / write)</td>
+</tr></tbody>
+  </table>
+</section>
+<section id="work">
+  <h2>Work index <span class="badge badge--pass">pass</span></h2>
+  <p class="meta"><a href="http://localhost:18080/work" target="_blank" rel="noopener">/work</a>
+  </p>
+  <table>
+    <thead><tr><th>Kind</th><th>Control</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody><tr>
+  <td><code>scenario</code></td>
+  <td>Work layout → List</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted"></td>
+</tr>
+<tr>
+  <td><code>scenario</code></td>
+  <td>Work layout → Grid</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted"></td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Open command palette</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>EN</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>TH</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Appearance settings</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Contrast</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Enterprise Platform4</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>AI &amp; Computer Vision1</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Applied AI &amp; Knowledge Graph1</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Booking &amp; Payments1</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Platform Engineering1</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>DevOps8</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Frontend8</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Backend6</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Data5</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Leadership5</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>QA4</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Security4</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>AI2</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Integrations2</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Angular8</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>TypeScript7</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>ECharts4</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Angular Signals3</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Docker6</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>GitLab CI3</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>(remaining 32 buttons)</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">per-page click cap 25</td>
+</tr></tbody>
+  </table>
+</section>
+<section id="case">
+  <h2>Case study (GraphRAG) <span class="badge badge--pass">pass</span></h2>
+  <p class="meta"><a href="http://localhost:18080/work/graph-rag-portfolio-platform" target="_blank" rel="noopener">/work/graph-rag-portfolio-platform</a>
+  </p>
+  <table>
+    <thead><tr><th>Kind</th><th>Control</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody><tr>
+  <td><code>scenario</code></td>
+  <td>Copy link</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted"></td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Open command palette</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>EN</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>TH</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Appearance settings</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Contrast</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Copy link</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Enlarge evidence: AI Portfolio GraphRAG topology</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Ask AI about my experience</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr></tbody>
+  </table>
+</section>
+<section id="profile">
+  <h2>Profile <span class="badge badge--pass">pass</span></h2>
+  <p class="meta"><a href="http://localhost:18080/profile" target="_blank" rel="noopener">/profile</a>
+  </p>
+  <table>
+    <thead><tr><th>Kind</th><th>Control</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody><tr>
+  <td><code>button</code></td>
+  <td>Open command palette</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>EN</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>TH</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Appearance settings</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Contrast</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Show more</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Ask AI about my experience</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr></tbody>
+  </table>
+</section>
+<section id="graph">
+  <h2>Knowledge graph <span class="badge badge--pass">pass</span></h2>
+  <p class="meta"><a href="http://localhost:18080/graph" target="_blank" rel="noopener">/graph</a>
+  </p>
+  <table>
+    <thead><tr><th>Kind</th><th>Control</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody><tr>
+  <td><code>scenario</code></td>
+  <td>Graph · Core</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted"></td>
+</tr>
+<tr>
+  <td><code>scenario</code></td>
+  <td>Graph · All</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted"></td>
+</tr>
+<tr>
+  <td><code>scenario</code></td>
+  <td>Graph · Top 20</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted"></td>
+</tr>
+<tr>
+  <td><code>scenario</code></td>
+  <td>Graph · Lengthen edges</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted"></td>
+</tr>
+<tr>
+  <td><code>scenario</code></td>
+  <td>Graph · List view</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted"></td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Open command palette</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>EN</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>TH</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Appearance settings</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Contrast</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Person</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Skill</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">navigated to /work/myskill-x-hrd (restored)</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Project</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Technology</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Graph</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>List</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Core</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>All</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Top 20</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Top 10</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>By type</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Labels on</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Spreading…</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Zoom in</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Zoom out</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Fit</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Lengthen edges</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Reset</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Chanachai Otepim</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Angular</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>(remaining 26 buttons)</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">per-page click cap 25</td>
+</tr></tbody>
+  </table>
+</section>
+<section id="chat">
+  <h2>Chat <span class="badge badge--pass">pass</span></h2>
+  <p class="meta"><a href="http://localhost:18080/chat" target="_blank" rel="noopener">/chat</a>
+  </p>
+  <table>
+    <thead><tr><th>Kind</th><th>Control</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody><tr>
+  <td><code>scenario</code></td>
+  <td>Ask → assistant bubble</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted"></td>
+</tr>
+<tr>
+  <td><code>scenario</code></td>
+  <td>Stop stream</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted"></td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Open command palette</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>EN</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>TH</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Appearance settings</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Contrast</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Export</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Stop</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">denylist (destructive / permission / write)</td>
+</tr></tbody>
+  </table>
+</section>
+<section id="vision">
+  <h2>Vision <span class="badge badge--pass">pass</span></h2>
+  <p class="meta"><a href="http://localhost:18080/vision" target="_blank" rel="noopener">/vision</a>
+  </p>
+  <table>
+    <thead><tr><th>Kind</th><th>Control</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody><tr>
+  <td><code>scenario</code></td>
+  <td>Overlay · Bounding boxes</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">aria-pressed=true</td>
+</tr>
+<tr>
+  <td><code>scenario</code></td>
+  <td>Overlay · Skeleton</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">aria-pressed=true</td>
+</tr>
+<tr>
+  <td><code>scenario</code></td>
+  <td>Overlay · Face</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">aria-pressed=true</td>
+</tr>
+<tr>
+  <td><code>scenario</code></td>
+  <td>Overlay · Hands</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">aria-pressed=true</td>
+</tr>
+<tr>
+  <td><code>scenario</code></td>
+  <td>Toggle Details</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">open flipped</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Open command palette</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>EN</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>TH</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Appearance settings</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Contrast</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Bounding boxes</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Skeleton / keypoints</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Boxes + skeleton</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Face enroll / match</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">denylist (destructive / permission / write)</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Hands</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Start camera</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">denylist (destructive / permission / write)</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Reset preview</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Ask AI about my experience</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">not visible at click time</td>
+</tr></tbody>
+  </table>
+</section>
+<section id="admin-hub">
+  <h2>Admin · CMS Hub <span class="badge badge--pass">pass</span></h2>
+  <p class="meta"><a href="http://localhost:18080/admin" target="_blank" rel="noopener">/admin</a>
+  </p>
+  <table>
+    <thead><tr><th>Kind</th><th>Control</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody><tr>
+  <td><code>scenario</code></td>
+  <td>Apply feedback policy</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted"></td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Log out</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">denylist (destructive / permission / write)</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Apply feedback policy</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr></tbody>
+  </table>
+</section>
+<section id="admin-projects">
+  <h2>Admin · Projects <span class="badge badge--pass">pass</span></h2>
+  <p class="meta"><a href="http://localhost:18080/admin/projects" target="_blank" rel="noopener">/admin/projects</a>
+  </p>
+  <table>
+    <thead><tr><th>Kind</th><th>Control</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody><tr>
+  <td><code>button</code></td>
+  <td>Log out</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">denylist (destructive / permission / write)</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>All</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Published</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Draft</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Sync failed</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Delete</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">denylist (destructive / permission / write)</td>
+</tr></tbody>
+  </table>
+</section>
+<section id="admin-skills">
+  <h2>Admin · Skills <span class="badge badge--pass">pass</span></h2>
+  <p class="meta"><a href="http://localhost:18080/admin/skills" target="_blank" rel="noopener">/admin/skills</a>
+  </p>
+  <table>
+    <thead><tr><th>Kind</th><th>Control</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody><tr>
+  <td><code>button</code></td>
+  <td>Log out</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">denylist (destructive / permission / write)</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Create skill</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">denylist (destructive / permission / write)</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Edit</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Delete</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">denylist (destructive / permission / write)</td>
+</tr></tbody>
+  </table>
+</section>
+<section id="admin-media">
+  <h2>Admin · Media <span class="badge badge--pass">pass</span></h2>
+  <p class="meta"><a href="http://localhost:18080/admin/media" target="_blank" rel="noopener">/admin/media</a>
+  </p>
+  <table>
+    <thead><tr><th>Kind</th><th>Control</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody><tr>
+  <td><code>button</code></td>
+  <td>Log out</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">denylist (destructive / permission / write)</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Save alt</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Copy URL</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Delete</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">denylist (destructive / permission / write)</td>
+</tr></tbody>
+  </table>
+</section>
+<section id="admin-profile">
+  <h2>Admin · Profile <span class="badge badge--pass">pass</span></h2>
+  <p class="meta"><a href="http://localhost:18080/admin/profile" target="_blank" rel="noopener">/admin/profile</a>
+  </p>
+  <table>
+    <thead><tr><th>Kind</th><th>Control</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody><tr>
+  <td><code>button</code></td>
+  <td>Log out</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">denylist (destructive / permission / write)</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Add paragraph</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Add language</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Add role</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Add education</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Add certification</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Save profile</td>
+  <td><span class="badge badge--pass">pass</span></td>
+  <td class="muted">ok</td>
+</tr></tbody>
+  </table>
+</section>
+<section id="admin-settings">
+  <h2>Admin · Settings <span class="badge badge--pass">pass</span></h2>
+  <p class="meta"><a href="http://localhost:18080/admin/settings" target="_blank" rel="noopener">/admin/settings</a>
+  </p>
+  <table>
+    <thead><tr><th>Kind</th><th>Control</th><th>Result</th><th>Detail</th></tr></thead>
+    <tbody><tr>
+  <td><code>button</code></td>
+  <td>Log out</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">denylist (destructive / permission / write)</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Enroll face</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">denylist (destructive / permission / write)</td>
+</tr>
+<tr>
+  <td><code>button</code></td>
+  <td>Clear face</td>
+  <td><span class="badge badge--skip">skip</span></td>
+  <td class="muted">denylist (destructive / permission / write)</td>
+</tr></tbody>
+  </table>
+</section>
+  <footer>
+    <code>e2e/scripts/click-probe.mjs</code> · denylist avoids destructive CMS writes and webcam/mic.
+    
+  </footer>
+</main>
+</body>
+</html>

@@ -1,6 +1,6 @@
 import { Component, ElementRef, OnDestroy, OnInit, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideDownload, LucideMaximize2, LucideSparkles, LucideX } from '@lucide/angular';
+import { LucideDownload, LucideSparkles, LucideX } from '@lucide/angular';
 
 import { ChatSessionService } from '../core/chat-session.service';
 import { LocaleService } from '../core/locale.service';
@@ -15,7 +15,7 @@ import { focusableWithin } from './focus-trap';
 @Component({
   selector: 'app-ask-dock',
   standalone: true,
-  imports: [RouterLink, TranslatePipe, ChatPanelComponent, LucideSparkles, LucideX, LucideMaximize2, LucideDownload],
+  imports: [TranslatePipe, ChatPanelComponent, LucideSparkles, LucideX, LucideDownload],
   template: `
     <aside
       #root
@@ -43,9 +43,6 @@ import { focusableWithin } from './focus-trap';
             <svg lucideDownload [size]="16" aria-hidden="true"></svg>
           </button>
         }
-        <a class="ask-dock__tool" routerLink="/chat" [attr.aria-label]="'dock.openFull' | translate:locale.locale()" [title]="'dock.openFull' | translate:locale.locale()">
-          <svg lucideMaximize2 [size]="16" aria-hidden="true"></svg>
-        </a>
         <button type="button" class="ask-dock__tool" (click)="session.closeDock()" [attr.aria-label]="'dock.close' | translate:locale.locale()" [title]="'dock.close' | translate:locale.locale()">
           <svg lucideX [size]="18" aria-hidden="true"></svg>
         </button>

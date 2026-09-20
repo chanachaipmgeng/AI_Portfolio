@@ -51,7 +51,8 @@
 
 | Path | Regenerate |
 |---|---|
-| [artifacts/test-report/](./artifacts/test-report/) | `cd e2e && npm run test:report` |
+| [artifacts/dark-modern/](./artifacts/dark-modern/) | Dark + Modern full tour: `cd e2e && npm run test:dark-modern` |
+| [artifacts/click-probe/](./artifacts/click-probe/) | Button/scenario functional probe: `cd e2e && npm run test:click-probe` |
 | [artifacts/ui-guide/](./artifacts/ui-guide/) | `cd e2e && npm run test:guide` (+ `:pdf` / `:all`) |
 | [artifacts/qa-screenshots/](./artifacts/qa-screenshots/) | Visual QA scripts |
 | [artifacts/eval/questions.json](./artifacts/eval/questions.json) | Golden-set for `scripts/eval_chat.py` |

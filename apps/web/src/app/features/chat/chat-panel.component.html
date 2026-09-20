@@ -2,19 +2,12 @@
   <div
     class="speak-stage"
     role="dialog"
-    aria-modal="true"
+    aria-modal="false"
     [attr.aria-label]="'chat.speakingStage' | translate:locale.locale()"
-    [style.--speak-level]="auraLevel()"
   >
-    <div class="speak-stage__glow" aria-hidden="true"></div>
-    <div class="speak-stage__hud" aria-hidden="true"></div>
-    <div class="speak-stage__core">
-      <app-aura-orb
-        class="speak-stage__orb"
-        state="speaking"
-        [level]="auraLevel()"
-        [stage]="true"
-      />
+    <div class="speak-stage__hologram" aria-hidden="true">
+      <div class="speak-stage__glow" [style.transform]="'scale(' + (1 + auraLevel() * 0.2) + ')'" [style.opacity]="0.4 + auraLevel() * 0.4"></div>
+      <app-aura-orb class="speak-stage__orb" state="speaking" [level]="auraLevel()" [stage]="true" />
     </div>
     <div class="speak-stage__footer">
       <p class="speak-stage__caption">{{ 'chat.speakingCaption' | translate:locale.locale() }}</p>

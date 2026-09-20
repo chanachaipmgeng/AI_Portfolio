@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-style="modern">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dark · Modern screen tour — AI Portfolio</title>
+  <style>
+    :root {
+      --bg: #030a24; --panel: #0a1a4a; --ink: #eaf2ff; --muted: #b8c8f0;
+      --accent: #5b8cff; --line: rgba(168, 216, 255, 0.16); --pass: #3dd68c; --fail: #ff6b7a; --partial: #f0c14a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Sora, system-ui, sans-serif; color: var(--ink);
+      background: radial-gradient(900px 480px at 20% -10%, rgba(91,140,255,.22), transparent 55%), var(--bg);
+      line-height: 1.5;
+    }
+    main { max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 { font-family: Fraunces, Georgia, serif; letter-spacing: -0.03em; margin: 0 0 .4rem; font-size: clamp(1.8rem, 4vw, 2.4rem); }
+    .lede { color: var(--muted); max-width: 42rem; margin: 0 0 1.25rem; }
+    .stats { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin: 0 0 1.5rem; color: var(--muted); font-size: .9rem; }
+    .stats strong { color: var(--ink); }
+    nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 2rem; }
+    nav a {
+      color: var(--accent); text-decoration: none; font-size: .82rem; font-weight: 600;
+      padding: .35rem .65rem; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--panel) 80%, transparent);
+    }
+    section { margin-bottom: 2.5rem; }
+    h2 { font-size: 1.15rem; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); border-bottom: 1px solid var(--line); padding-bottom: .4rem; }
+    .grid { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
+    @media (min-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
+    .card {
+      background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line);
+      border-radius: 14px; padding: .9rem; overflow: hidden;
+    }
+    .card header { display: flex; justify-content: space-between; gap: .75rem; align-items: start; margin-bottom: .35rem; }
+    .card h3 { margin: 0; font-size: 1rem; }
+    .meta { margin: 0 0 .5rem; font-size: .8rem; }
+    .meta a { color: var(--accent); }
+    .notes { margin: 0 0 .65rem; font-size: .82rem; color: var(--partial); }
+    .badge { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: .2rem .45rem; border-radius: 6px; }
+    .badge--pass { background: color-mix(in srgb, var(--pass) 22%, transparent); color: var(--pass); }
+    .badge--fail { background: color-mix(in srgb, var(--fail) 22%, transparent); color: var(--fail); }
+    .badge--partial { background: color-mix(in srgb, var(--partial) 22%, transparent); color: var(--partial); }
+    img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: #000; }
+    .muted { color: var(--muted); }
+    footer { margin-top: 2rem; color: var(--muted); font-size: .82rem; }
+    code { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Dark · Modern screen tour</h1>
+    <p class="lede">Full public + admin capture with <code>data-theme=dark</code> and <code>data-style=modern</code> only. Generated 2026-09-20T18:56:51.290Z against <code>http://localhost:18080</code>.</p>
+    <p class="stats">
+      <span><strong>24</strong> screens</span>
+      <span><strong>23</strong> pass</span>
+      <span><strong>1</strong> partial</span>
+      <span><strong>0</strong> fail</span>
+    </p>
+    <nav aria-label="Sections"><a href="#sec-Public">Public</a><a href="#sec-Case-studies">Case studies</a><a href="#sec-Admin">Admin</a></nav>
+    <section id="sec-Public">
+  <h2>Public</h2>
+  <div class="grid"><article class="card" id="01-home">
+  <header>
+    <h3>Home</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/" target="_blank" rel="noopener">/</a></p>
+  
+  <a href="screenshots/01-home.png" target="_blank" rel="noopener"><img src="screenshots/01-home.png" alt="Home" loading="lazy" /></a>
+</article>
+<article class="card" id="02-work">
+  <header>
+    <h3>Work index</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work" target="_blank" rel="noopener">/work</a></p>
+  
+  <a href="screenshots/02-work.png" target="_blank" rel="noopener"><img src="screenshots/02-work.png" alt="Work index" loading="lazy" /></a>
+</article>
+<article class="card" id="11-profile">
+  <header>
+    <h3>Profile</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/profile" target="_blank" rel="noopener">/profile</a></p>
+  
+  <a href="screenshots/11-profile.png" target="_blank" rel="noopener"><img src="screenshots/11-profile.png" alt="Profile" loading="lazy" /></a>
+</article>
+<article class="card" id="12-graph">
+  <header>
+    <h3>Knowledge graph</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/graph" target="_blank" rel="noopener">/graph</a></p>
+  
+  <a href="screenshots/12-graph.png" target="_blank" rel="noopener"><img src="screenshots/12-graph.png" alt="Knowledge graph" loading="lazy" /></a>
+</article>
+<article class="card" id="13-chat">
+  <header>
+    <h3>Chat</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/chat" target="_blank" rel="noopener">/chat</a></p>
+  <p class="notes">Composer only — Ask not fired (rate-limit safe)</p>
+  <a href="screenshots/13-chat.png" target="_blank" rel="noopener"><img src="screenshots/13-chat.png" alt="Chat" loading="lazy" /></a>
+</article>
+<article class="card" id="14-vision">
+  <header>
+    <h3>Vision</h3>
+    <span class="badge badge--partial">partial</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/vision" target="_blank" rel="noopener">/vision</a></p>
+  <p class="notes">UI OK — camera not started</p>
+  <a href="screenshots/14-vision.png" target="_blank" rel="noopener"><img src="screenshots/14-vision.png" alt="Vision" loading="lazy" /></a>
+</article>
+<article class="card" id="15-resume">
+  <header>
+    <h3>Resume HTML</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/resume.html" target="_blank" rel="noopener">/resume.html</a></p>
+  
+  <a href="screenshots/15-resume.png" target="_blank" rel="noopener"><img src="screenshots/15-resume.png" alt="Resume HTML" loading="lazy" /></a>
+</article></div>
+</section>
+<section id="sec-Case-studies">
+  <h2>Case studies</h2>
+  <div class="grid"><article class="card" id="03-case-enterprise-hr-dashboard">
+  <header>
+    <h3>Case — HR / myHRPLUS</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/enterprise-hr-dashboard" target="_blank" rel="noopener">/work/enterprise-hr-dashboard</a></p>
+  
+  <a href="screenshots/03-case-enterprise-hr-dashboard.png" target="_blank" rel="noopener"><img src="screenshots/03-case-enterprise-hr-dashboard.png" alt="Case — HR / myHRPLUS" loading="lazy" /></a>
+</article>
+<article class="card" id="04-case-ai-vision-detection-pipelines">
+  <header>
+    <h3>Case — IVAP</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/ai-vision-detection-pipelines" target="_blank" rel="noopener">/work/ai-vision-detection-pipelines</a></p>
+  
+  <a href="screenshots/04-case-ai-vision-detection-pipelines.png" target="_blank" rel="noopener"><img src="screenshots/04-case-ai-vision-detection-pipelines.png" alt="Case — IVAP" loading="lazy" /></a>
+</article>
+<article class="card" id="05-case-graph-rag-portfolio-platform">
+  <header>
+    <h3>Case — GraphRAG Portfolio</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/graph-rag-portfolio-platform" target="_blank" rel="noopener">/work/graph-rag-portfolio-platform</a></p>
+  
+  <a href="screenshots/05-case-graph-rag-portfolio-platform.png" target="_blank" rel="noopener"><img src="screenshots/05-case-graph-rag-portfolio-platform.png" alt="Case — GraphRAG Portfolio" loading="lazy" /></a>
+</article>
+<article class="card" id="06-case-testing-cicd-automation">
+  <header>
+    <h3>Case — CI/CD Automation</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/testing-cicd-automation" target="_blank" rel="noopener">/work/testing-cicd-automation</a></p>
+  
+  <a href="screenshots/06-case-testing-cicd-automation.png" target="_blank" rel="noopener"><img src="screenshots/06-case-testing-cicd-automation.png" alt="Case — CI/CD Automation" loading="lazy" /></a>
+</article>
+<article class="card" id="07-case-dgf-enterprise-ynex">
+  <header>
+    <h3>Case — DGF / YNEX</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/dgf-enterprise-ynex" target="_blank" rel="noopener">/work/dgf-enterprise-ynex</a></p>
+  
+  <a href="screenshots/07-case-dgf-enterprise-ynex.png" target="_blank" rel="noopener"><img src="screenshots/07-case-dgf-enterprise-ynex.png" alt="Case — DGF / YNEX" loading="lazy" /></a>
+</article>
+<article class="card" id="08-case-planetarium-eticket-booking">
+  <header>
+    <h3>Case — eTicket Planetarium</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/planetarium-eticket-booking" target="_blank" rel="noopener">/work/planetarium-eticket-booking</a></p>
+  
+  <a href="screenshots/08-case-planetarium-eticket-booking.png" target="_blank" rel="noopener"><img src="screenshots/08-case-planetarium-eticket-booking.png" alt="Case — eTicket Planetarium" loading="lazy" /></a>
+</article>
+<article class="card" id="09-case-myskill-x-hrd">
+  <header>
+    <h3>Case — mySkill-X HRD</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/myskill-x-hrd" target="_blank" rel="noopener">/work/myskill-x-hrd</a></p>
+  
+  <a href="screenshots/09-case-myskill-x-hrd.png" target="_blank" rel="noopener"><img src="screenshots/09-case-myskill-x-hrd.png" alt="Case — mySkill-X HRD" loading="lazy" /></a>
+</article>
+<article class="card" id="10-case-zeeme-plus-mobile-ess">
+  <header>
+    <h3>Case — ZeemePlus Mobile ESS</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work/zeeme-plus-mobile-ess" target="_blank" rel="noopener">/work/zeeme-plus-mobile-ess</a></p>
+  
+  <a href="screenshots/10-case-zeeme-plus-mobile-ess.png" target="_blank" rel="noopener"><img src="screenshots/10-case-zeeme-plus-mobile-ess.png" alt="Case — ZeemePlus Mobile ESS" loading="lazy" /></a>
+</article></div>
+</section>
+<section id="sec-Admin">
+  <h2>Admin</h2>
+  <div class="grid"><article class="card" id="20-admin-login">
+  <header>
+    <h3>Admin login</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/admin/login" target="_blank" rel="noopener">/admin/login</a></p>
+  
+  <a href="screenshots/20-admin-login.png" target="_blank" rel="noopener"><img src="screenshots/20-admin-login.png" alt="Admin login" loading="lazy" /></a>
+</article>
+<article class="card" id="21-admin-hub">
+  <header>
+    <h3>CMS Hub</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/admin" target="_blank" rel="noopener">/admin</a></p>
+  
+  <a href="screenshots/21-admin-hub.png" target="_blank" rel="noopener"><img src="screenshots/21-admin-hub.png" alt="CMS Hub" loading="lazy" /></a>
+</article>
+<article class="card" id="22-admin-projects">
+  <header>
+    <h3>Projects</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/admin/projects" target="_blank" rel="noopener">/admin/projects</a></p>
+  
+  <a href="screenshots/22-admin-projects.png" target="_blank" rel="noopener"><img src="screenshots/22-admin-projects.png" alt="Projects" loading="lazy" /></a>
+</article>
+<article class="card" id="23-admin-project-new">
+  <header>
+    <h3>New project</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/admin/projects/new" target="_blank" rel="noopener">/admin/projects/new</a></p>
+  
+  <a href="screenshots/23-admin-project-new.png" target="_blank" rel="noopener"><img src="screenshots/23-admin-project-new.png" alt="New project" loading="lazy" /></a>
+</article>
+<article class="card" id="24-admin-project-edit">
+  <header>
+    <h3>Edit project</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/admin/projects/:id" target="_blank" rel="noopener">/admin/projects/:id</a></p>
+  
+  <a href="screenshots/24-admin-project-edit.png" target="_blank" rel="noopener"><img src="screenshots/24-admin-project-edit.png" alt="Edit project" loading="lazy" /></a>
+</article>
+<article class="card" id="25-admin-skills">
+  <header>
+    <h3>Skills</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/admin/skills" target="_blank" rel="noopener">/admin/skills</a></p>
+  
+  <a href="screenshots/25-admin-skills.png" target="_blank" rel="noopener"><img src="screenshots/25-admin-skills.png" alt="Skills" loading="lazy" /></a>
+</article>
+<article class="card" id="26-admin-media">
+  <header>
+    <h3>Media library</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/admin/media" target="_blank" rel="noopener">/admin/media</a></p>
+  
+  <a href="screenshots/26-admin-media.png" target="_blank" rel="noopener"><img src="screenshots/26-admin-media.png" alt="Media library" loading="lazy" /></a>
+</article>
+<article class="card" id="27-admin-profile">
+  <header>
+    <h3>Public profile CMS</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/admin/profile" target="_blank" rel="noopener">/admin/profile</a></p>
+  
+  <a href="screenshots/27-admin-profile.png" target="_blank" rel="noopener"><img src="screenshots/27-admin-profile.png" alt="Public profile CMS" loading="lazy" /></a>
+</article>
+<article class="card" id="28-admin-settings">
+  <header>
+    <h3>Settings</h3>
+    <span class="badge badge--pass">pass</span>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/admin/settings" target="_blank" rel="noopener">/admin/settings</a></p>
+  
+  <a href="screenshots/28-admin-settings.png" target="_blank" rel="noopener"><img src="screenshots/28-admin-settings.png" alt="Settings" loading="lazy" /></a>
+</article></div>
+</section>
+    <footer>
+      Created by <code>e2e/scripts/capture-dark-modern.mjs</code> ·
+      Vision camera inference and live mic are not exercised.
+    </footer>
+  </main>
+</body>
+</html>

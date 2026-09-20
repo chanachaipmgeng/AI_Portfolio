@@ -27,11 +27,6 @@ export const routes: Routes = [
       import('./features/graph-workspace/graph-workspace.page').then((m) => m.GraphWorkspacePage),
   },
   {
-    path: 'chat',
-    loadComponent: () =>
-      import('./features/chat/chat.page').then((m) => m.ChatPage),
-  },
-  {
     path: 'vision',
     loadComponent: () =>
       import('./features/vision/vision.page').then((m) => m.VisionPage),

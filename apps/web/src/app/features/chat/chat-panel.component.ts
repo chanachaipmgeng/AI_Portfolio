@@ -135,6 +135,11 @@ export class ChatPanelComponent implements OnDestroy {
   readonly voiceFlow = signal(false);
   readonly voiceRetryAvailable = signal(false);
   readonly speakingId = signal<string | null>(null);
+  readonly speakingMessage = computed(() => {
+    const id = this.speakingId();
+    if (!id) return null;
+    return this.messages().find((m) => m.id === id) ?? null;
+  });
   readonly copiedId = signal<string | null>(null);
   readonly showJump = signal(false);
   readonly ttsSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;

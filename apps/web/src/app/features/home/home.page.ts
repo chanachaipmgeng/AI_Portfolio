@@ -1,5 +1,6 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, OnDestroy, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { AuraOrbComponent } from '../chat/aura-orb.component';
+import { Component, OnDestroy, OnInit, AfterViewInit, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 
@@ -42,11 +43,12 @@ export interface Competency {
     SpotlightDirective,
     MagneticDirective,
     ...HOME_ICONS,
+    AuraOrbComponent,
   ],
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss',
 })
-export class HomePage implements OnInit, OnDestroy {
+export class HomePage implements OnInit, AfterViewInit, OnDestroy {
   private readonly projectsApi = inject(ProjectsApi);
   private readonly profileApi = inject(ProfileApi);
   private readonly seo = inject(SeoService);
@@ -58,6 +60,13 @@ export class HomePage implements OnInit, OnDestroy {
   readonly error = signal<string | null>(null);
   readonly projects = signal<ProjectSummary[]>([]);
   readonly projectTotal = signal(0);
+  readonly showIntro = signal(false);
+  readonly isShrinking = signal(false);
+  readonly introLevel = signal(0);
+  readonly introText = signal('');
+  private introUtterance: SpeechSynthesisUtterance | null = null;
+  private introFrame = 0;
+
   readonly heroQuestion = signal('');
   readonly promptIndex = signal(0);
   private promptTimer: ReturnType<typeof setInterval> | null = null;
@@ -202,6 +211,54 @@ export class HomePage implements OnInit, OnDestroy {
         this.loading.set(false);
       },
     });
+  }
+
+  ngAfterViewInit(): void {
+    if (typeof window !== 'undefined' && !localStorage.getItem('ai-portfolio-intro-seen')) {
+      this.showIntro.set(true);
+      // Let the page render, then start
+      setTimeout(() => this.startIntro(), 800);
+    }
+  }
+
+  private startIntro(): void {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      this.skipIntro();
+      return;
+    }
+    const msg = this.locale.locale() === 'th' 
+      ? 'สวัสดีครับ ผมคือ JARVIS ยินดีต้อนรับสู่ AI Portfolio ของ ชนะชัย คุณสามารถดูผลงาน หรือสอบถามข้อมูลเพิ่มเติมผ่านระบบแชทได้เลยครับ'
+      : 'Hello, I am JARVIS. Welcome to Chanachai\'s AI Portfolio. Feel free to explore the work or ask me anything in the chat.';
+    
+    this.introText.set(msg);
+    this.introUtterance = new SpeechSynthesisUtterance(msg);
+    this.introUtterance.lang = this.locale.speechLang();
+    this.introUtterance.rate = 1.05;
+    
+    const animate = () => {
+      this.introLevel.set(Math.random() * 0.8 + 0.2);
+      this.introFrame = requestAnimationFrame(animate);
+    };
+    
+    this.introUtterance.onstart = () => animate();
+    this.introUtterance.onend = () => this.skipIntro();
+    this.introUtterance.onerror = () => this.skipIntro();
+    
+    window.speechSynthesis.speak(this.introUtterance);
+  }
+
+  skipIntro(): void {
+    this.isShrinking.set(true);
+    setTimeout(() => {
+      this.showIntro.set(false);
+      this.isShrinking.set(false);
+    }, 800); // Wait for animation
+    
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('ai-portfolio-intro-seen', '1');
+      if (this.introUtterance) window.speechSynthesis.cancel();
+      cancelAnimationFrame(this.introFrame);
+    }
   }
 
   ngOnDestroy(): void {

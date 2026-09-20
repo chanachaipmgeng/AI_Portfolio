@@ -64,6 +64,20 @@ cd apps/web
 npx ng test --watch=false --browsers=ChromeHeadless
 ```
 
+## Dark · Modern tour (optional)
+
+Captures every public + admin screen with `data-theme=dark` and `data-style=modern` only:
+
+```powershell
+cd e2e
+$env:BASE_URL='http://localhost:18080'
+$env:ADMIN_EMAIL='admin@example.com'
+$env:ADMIN_PASSWORD='change-me'
+npm run test:dark-modern
+```
+
+Opens `docs/artifacts/dark-modern/index.html`.
+
 ## Screenshot report (optional)
 
 ```bash

@@ -1,0 +1,226 @@
+{
+  "base": "http://localhost:18080",
+  "when": "2026-09-20T18:56:51.289Z",
+  "appearance": {
+    "theme": "dark",
+    "style": "modern"
+  },
+  "results": [
+    {
+      "id": "01-home",
+      "section": "Public",
+      "title": "Home",
+      "url": "/",
+      "status": "pass",
+      "notes": "",
+      "file": "01-home.png"
+    },
+    {
+      "id": "02-work",
+      "section": "Public",
+      "title": "Work index",
+      "url": "/work",
+      "status": "pass",
+      "notes": "",
+      "file": "02-work.png"
+    },
+    {
+      "id": "03-case-enterprise-hr-dashboard",
+      "section": "Case studies",
+      "title": "Case — HR / myHRPLUS",
+      "url": "/work/enterprise-hr-dashboard",
+      "status": "pass",
+      "notes": "",
+      "file": "03-case-enterprise-hr-dashboard.png"
+    },
+    {
+      "id": "04-case-ai-vision-detection-pipelines",
+      "section": "Case studies",
+      "title": "Case — IVAP",
+      "url": "/work/ai-vision-detection-pipelines",
+      "status": "pass",
+      "notes": "",
+      "file": "04-case-ai-vision-detection-pipelines.png"
+    },
+    {
+      "id": "05-case-graph-rag-portfolio-platform",
+      "section": "Case studies",
+      "title": "Case — GraphRAG Portfolio",
+      "url": "/work/graph-rag-portfolio-platform",
+      "status": "pass",
+      "notes": "",
+      "file": "05-case-graph-rag-portfolio-platform.png"
+    },
+    {
+      "id": "06-case-testing-cicd-automation",
+      "section": "Case studies",
+      "title": "Case — CI/CD Automation",
+      "url": "/work/testing-cicd-automation",
+      "status": "pass",
+      "notes": "",
+      "file": "06-case-testing-cicd-automation.png"
+    },
+    {
+      "id": "07-case-dgf-enterprise-ynex",
+      "section": "Case studies",
+      "title": "Case — DGF / YNEX",
+      "url": "/work/dgf-enterprise-ynex",
+      "status": "pass",
+      "notes": "",
+      "file": "07-case-dgf-enterprise-ynex.png"
+    },
+    {
+      "id": "08-case-planetarium-eticket-booking",
+      "section": "Case studies",
+      "title": "Case — eTicket Planetarium",
+      "url": "/work/planetarium-eticket-booking",
+      "status": "pass",
+      "notes": "",
+      "file": "08-case-planetarium-eticket-booking.png"
+    },
+    {
+      "id": "09-case-myskill-x-hrd",
+      "section": "Case studies",
+      "title": "Case — mySkill-X HRD",
+      "url": "/work/myskill-x-hrd",
+      "status": "pass",
+      "notes": "",
+      "file": "09-case-myskill-x-hrd.png"
+    },
+    {
+      "id": "10-case-zeeme-plus-mobile-ess",
+      "section": "Case studies",
+      "title": "Case — ZeemePlus Mobile ESS",
+      "url": "/work/zeeme-plus-mobile-ess",
+      "status": "pass",
+      "notes": "",
+      "file": "10-case-zeeme-plus-mobile-ess.png"
+    },
+    {
+      "id": "11-profile",
+      "section": "Public",
+      "title": "Profile",
+      "url": "/profile",
+      "status": "pass",
+      "notes": "",
+      "file": "11-profile.png"
+    },
+    {
+      "id": "12-graph",
+      "section": "Public",
+      "title": "Knowledge graph",
+      "url": "/graph",
+      "status": "pass",
+      "notes": "",
+      "file": "12-graph.png"
+    },
+    {
+      "id": "13-chat",
+      "section": "Public",
+      "title": "Chat",
+      "url": "/chat",
+      "status": "pass",
+      "notes": "Composer only — Ask not fired (rate-limit safe)",
+      "file": "13-chat.png"
+    },
+    {
+      "id": "14-vision",
+      "section": "Public",
+      "title": "Vision",
+      "url": "/vision",
+      "status": "partial",
+      "notes": "UI OK — camera not started",
+      "file": "14-vision.png"
+    },
+    {
+      "id": "15-resume",
+      "section": "Public",
+      "title": "Resume HTML",
+      "url": "/resume.html",
+      "status": "pass",
+      "notes": "",
+      "file": "15-resume.png"
+    },
+    {
+      "id": "20-admin-login",
+      "section": "Admin",
+      "title": "Admin login",
+      "url": "/admin/login",
+      "status": "pass",
+      "notes": "",
+      "file": "20-admin-login.png"
+    },
+    {
+      "id": "21-admin-hub",
+      "section": "Admin",
+      "title": "CMS Hub",
+      "url": "/admin",
+      "status": "pass",
+      "notes": "",
+      "file": "21-admin-hub.png"
+    },
+    {
+      "id": "22-admin-projects",
+      "section": "Admin",
+      "title": "Projects",
+      "url": "/admin/projects",
+      "status": "pass",
+      "notes": "",
+      "file": "22-admin-projects.png"
+    },
+    {
+      "id": "23-admin-project-new",
+      "section": "Admin",
+      "title": "New project",
+      "url": "/admin/projects/new",
+      "status": "pass",
+      "notes": "",
+      "file": "23-admin-project-new.png"
+    },
+    {
+      "id": "24-admin-project-edit",
+      "section": "Admin",
+      "title": "Edit project",
+      "url": "/admin/projects/:id",
+      "status": "pass",
+      "notes": "",
+      "file": "24-admin-project-edit.png"
+    },
+    {
+      "id": "25-admin-skills",
+      "section": "Admin",
+      "title": "Skills",
+      "url": "/admin/skills",
+      "status": "pass",
+      "notes": "",
+      "file": "25-admin-skills.png"
+    },
+    {
+      "id": "26-admin-media",
+      "section": "Admin",
+      "title": "Media library",
+      "url": "/admin/media",
+      "status": "pass",
+      "notes": "",
+      "file": "26-admin-media.png"
+    },
+    {
+      "id": "27-admin-profile",
+      "section": "Admin",
+      "title": "Public profile CMS",
+      "url": "/admin/profile",
+      "status": "pass",
+      "notes": "",
+      "file": "27-admin-profile.png"
+    },
+    {
+      "id": "28-admin-settings",
+      "section": "Admin",
+      "title": "Settings",
+      "url": "/admin/settings",
+      "status": "pass",
+      "notes": "",
+      "file": "28-admin-settings.png"
+    }
+  ]
+}
