@@ -71,11 +71,11 @@ cd e2e
 BASE_URL=http://localhost:18080 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=change-me npm run test:report
 ```
 
-Opens `docs/test-report/index.html`.
+Opens `docs/artifacts/test-report/index.html`.
 
 ## UI guide + PDF (optional)
 
-Clicks primary chrome controls and full-page captures → `docs/ui-guide/` + printable PDF:
+Clicks primary chrome controls and full-page captures → `docs/artifacts/ui-guide/` + printable PDF:
 
 ```powershell
 cd e2e
@@ -85,4 +85,4 @@ $env:ADMIN_PASSWORD='change-me'
 npm run test:guide:all
 ```
 
-Outputs `docs/ui-guide/index.html`, `screenshots/*.png`, and `AI-Portfolio-UI-Guide.pdf`. Capture tour should include Appearance panel open, style simple/luxe, and accent hex when those surfaces change.
+Outputs `docs/artifacts/ui-guide/index.html`, `screenshots/*.png`, and `AI-Portfolio-UI-Guide.pdf`. Capture tour should include Appearance panel open, style simple/luxe, and accent hex when those surfaces change.

@@ -203,7 +203,7 @@ Prefer the Compose URL for vision and production-like headers.
 
 ## Test & improve
 
-Master index: [testing.md](./testing.md)
+Master index: [testing.md](../ops/testing.md)
 
 ### Must-pass smoke
 

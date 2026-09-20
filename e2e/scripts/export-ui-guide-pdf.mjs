@@ -1,5 +1,5 @@
 /**
- * Build docs/ui-guide/AI-Portfolio-UI-Guide.pdf from index.html + screenshots.
+ * Build docs/artifacts/ui-guide/AI-Portfolio-UI-Guide.pdf from index.html + screenshots.
  *
  * Full-page Playwright print hangs on tall screenshots — assemble with pdf-lib instead.
  *
@@ -16,7 +16,7 @@ import os from 'node:os';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', '..');
-const GUIDE = path.join(ROOT, 'docs', 'ui-guide');
+const GUIDE = path.join(ROOT, 'docs', 'artifacts', 'ui-guide');
 const OUT = path.join(GUIDE, 'AI-Portfolio-UI-Guide.pdf');
 
 const PAGE_W = 841.89; // A4 landscape

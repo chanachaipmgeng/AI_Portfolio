@@ -25,4 +25,4 @@ alwaysApply: false
 - Startup: `ensure_vector_indexes` (drop on dim None/mismatch) + `mark_stale_embedding_projects_pending` then `_sync_pending_projects`.
 - Feedback: Redis soft-reweight after WRRF — never claim model fine-tuning. Typed ack/apply/penalties responses (`ChatFeedbackAck`, etc.).
 - Seed: `_ensure_project` may set category/client/period/gallery; widen `graph_dirty` for quantified/artifacts/browse; preserve admin `/media/` uploads when refreshing seed. Rebuild API image after seed edits (`compose up -d --build api`), not bare `restart`.
-- After contract changes, update `contracts/openapi.yaml` and `docs/api.md` in the same change set.
+- After contract changes, update `contracts/openapi.yaml` and `docs/system/api.md` in the same change set.

@@ -2,7 +2,7 @@
 
 ## Visual QA all screens (2026-09-19)
 
-Live pass on `http://localhost:18080` — Desktop 1440 + Mobile 390 + Dark + TH + Admin. Screenshots under `docs/qa-screenshots/`. Finish suite: **21/21 pass**.
+Live pass on `http://localhost:18080` — Desktop 1440 + Mobile 390 + Dark + TH + Admin. Screenshots under `docs/artifacts/qa-screenshots/`. Finish suite: **21/21 pass**.
 
 | Surface | Result | Notes |
 |---|---|---|

@@ -20,7 +20,7 @@ Individual scripts:
 | `scripts/verify_graph.py` | Graph workspace contract |
 | `scripts/verify_vector_index.py` | Neo4j `project_embedding` / `skill_embedding` present, expected dim (768 if Google key else 64), state ONLINE/POPULATING |
 | `scripts/verify_chat.py` | SSE stream + cache + 429 |
-| `scripts/eval_chat.py` | Golden set in `docs/eval/questions.json` (retrieval, citation, Thai script). Not in `verify_all` — it spends the chat rate bucket |
+| `scripts/eval_chat.py` | Golden set in `docs/artifacts/eval/questions.json` (retrieval, citation, Thai script). Not in `verify_all` — it spends the chat rate bucket |
 | `scripts/verify_admin_sync.py` | Admin login + sync status |
 | `scripts/verify_hardening.py` | Headers, cache, chat/auth limits |
 | `scripts/verify_redis_limit.py` | Redis limiter via edge URL |
@@ -40,25 +40,25 @@ Karma stays the web runner (no Vitest migration — see “Explicitly out of v1�
 
 Full visual tour of public + admin screens (with checks) writes:
 
-- `docs/test-report/index.html`
-- `docs/test-report/screenshots/*.png`
-- `docs/test-report/results.json`
+- `docs/artifacts/test-report/index.html`
+- `docs/artifacts/test-report/screenshots/*.png`
+- `docs/artifacts/test-report/results.json`
 
 ```bash
 cd e2e
 BASE_URL=http://localhost:18080 ADMIN_EMAIL=admin@example.com ADMIN_PASSWORD=change-me npm run test:report
 ```
 
-Open `docs/test-report/index.html` in a browser. Vision camera inference remains manual-only (UI is covered).
+Open `docs/artifacts/test-report/index.html` in a browser. Vision camera inference remains manual-only (UI is covered).
 
 ## UI guide (screenshots + PDF)
 
 Interactive capture tour (public routes, theme/locale/filter/graph/Ask-dock clicks, mobile, admin) writes:
 
-- `docs/ui-guide/index.html`
-- `docs/ui-guide/screenshots/*.png`
-- `docs/ui-guide/results.json`
-- `docs/ui-guide/AI-Portfolio-UI-Guide.pdf` (via `test:guide:pdf`)
+- `docs/artifacts/ui-guide/index.html`
+- `docs/artifacts/ui-guide/screenshots/*.png`
+- `docs/artifacts/ui-guide/results.json`
+- `docs/artifacts/ui-guide/AI-Portfolio-UI-Guide.pdf` (via `test:guide:pdf`)
 
 ```bash
 cd e2e
@@ -95,10 +95,10 @@ cd e2e && npm ci && npx playwright install chromium && \
 
 | Section | Detail matrix |
 |---|---|
-| API / Chat / Sync | [api.md ? Test & improve](./api.md#test--improve) |
-| Frontend | [frontend.md ? Test & improve](./frontend.md#test--improve) |
-| Data / Sync | [data-model.md ? Test & improve](./data-model.md#test--improve) |
-| Security / Edge | [security.md ? Test & improve](./security.md#test--improve) |
+| API / Chat / Sync | [api.md ? Test & improve](../system/api.md#test--improve) |
+| Frontend | [frontend.md ? Test & improve](../system/frontend.md#test--improve) |
+| Data / Sync | [data-model.md ? Test & improve](../system/data-model.md#test--improve) |
+| Security / Edge | [security.md ? Test & improve](../system/security.md#test--improve) |
 | Ops | [runbook.md](./runbook.md) |
 
 ## Manual checklist (cross-cutting)
@@ -122,7 +122,7 @@ cd e2e && npm ci && npx playwright install chromium && \
 
 ## Explicitly out of v1
 
-These are **not** deferred backlog — they stay out of scope (see [roadmap.md](./roadmap.md)):
+These are **not** deferred backlog — they stay out of scope (see [roadmap.md](../planning/done/roadmap_2026-09-20.md)):
 
 - Kafka / Debezium CDC (ADR-003 — lean BackgroundTasks)
 - Separate hosted vector DB product (Neo4j native vector indexes cover dense retrieve)
@@ -140,4 +140,4 @@ These are **not** deferred backlog — they stay out of scope (see [roadmap.md](
 - Micro-interactions + deferred wow (pose/SAB/TTS/server FA2/hover video/feedback loop)
 - Public EN/TH locale toggle + chat `locale` (ADR-013)
 - Rich GraphRAG grounding (Six-Beat/Person/evidence) + Gemini model cascade on 429
-- Screenshot tour refresh includes TH home, graph Lengthen-edges / Labels, admin new + Apply feedback ? see [qa-punch-list.md](./qa-punch-list.md)
+- Screenshot tour refresh includes TH home, graph Lengthen-edges / Labels, admin new + Apply feedback ? see [qa-punch-list.md](../planning/done/qa-punch-list_2026-09-19.md)

@@ -6,18 +6,27 @@ GraphRAG chat (multi-turn, markdown, follow-ups, Gemini TTS, Silero VAD), intera
 
 ## Documentation
 
+Start at **[docs/README.md](docs/README.md)** (index). Layout:
+
+| Area | Path |
+|---|---|
+| Living system SoT | [docs/system/](docs/system/) |
+| Ops / QA / intake | [docs/ops/](docs/ops/) |
+| Plans **done** | [docs/planning/done/](docs/planning/done/) (`topic_YYYY-MM-DD.md`) |
+| Plans **open** | [docs/planning/open/](docs/planning/open/) (`topic_YYYY-MM-DD.md`) |
+| Generated artifacts | [docs/artifacts/](docs/artifacts/) |
+
 | Document | Purpose |
 |---|---|
-| [docs/README.md](docs/README.md) | **Docs index** |
-| [docs/architecture.md](docs/architecture.md) | System topology, pillars, ADRs |
-| [docs/data-model.md](docs/data-model.md) | PostgreSQL / Neo4j / Redis |
-| [docs/api.md](docs/api.md) | HTTP + SSE API guide |
-| [docs/frontend.md](docs/frontend.md) | Angular routes, EN/TH locale, vision, CWV |
-| [docs/security.md](docs/security.md) | Isolation, headers, rate limits |
-| [docs/runbook.md](docs/runbook.md) | Bring-up, verify, troubleshooting |
-| [docs/testing.md](docs/testing.md) | Smoke matrix, Playwright, CI, improve backlog |
-| [docs/roadmap.md](docs/roadmap.md) | Phase history + polish waves |
-| [docs/blueprint-alignment.md](docs/blueprint-alignment.md) | Vision-doc vs shipped trade-offs |
+| [docs/system/architecture.md](docs/system/architecture.md) | System topology, pillars, ADRs |
+| [docs/system/data-model.md](docs/system/data-model.md) | PostgreSQL / Neo4j / Redis |
+| [docs/system/api.md](docs/system/api.md) | HTTP + SSE API guide |
+| [docs/system/frontend.md](docs/system/frontend.md) | Angular routes, EN/TH, vision, CWV |
+| [docs/system/security.md](docs/system/security.md) | Isolation, headers, rate limits |
+| [docs/ops/runbook.md](docs/ops/runbook.md) | Bring-up, verify, troubleshooting |
+| [docs/ops/testing.md](docs/ops/testing.md) | Smoke matrix, Playwright, CI |
+| [docs/planning/done/improvement-plan_2026-09-20.md](docs/planning/done/improvement-plan_2026-09-20.md) | Sprints 0–6 (closed) |
+| [docs/planning/open/ask-first-backlog_2026-09-21.md](docs/planning/open/ask-first-backlog_2026-09-21.md) | Not started / ask-first |
 | [AGENTS.md](AGENTS.md) | Agent / Cursor conventions |
 | [contracts/openapi.yaml](contracts/openapi.yaml) | OpenAPI 3.1 contract |
 
@@ -61,25 +70,9 @@ Invoke-RestMethod -Uri http://localhost:18080/api/v1/admin/auth/login -Method Po
   -Body '{"email":"admin@example.com","password":"change-me"}'
 ```
 
-Credentials come from `.env` (`ADMIN_EMAIL` / `ADMIN_PASSWORD`).
-
-### Local Angular (optional)
-
-```bash
-cd apps/web
-npm run sync-ort
-npm run fetch-model
-npm start
-```
-
-Proxies `/api` → `http://localhost:18080`. Use the Compose site for Vision (COOP/COEP).
-
-### Verify
+Verify:
 
 ```bash
 python scripts/verify_all.py
+cd e2e && npm test
 ```
-
-Playwright (Compose up): `cd e2e && npm test` — smoke includes EN|TH lang toggle.
-
-CI runs the same smoke suite on GitHub Actions (plus web/API build checks and Playwright e2e).

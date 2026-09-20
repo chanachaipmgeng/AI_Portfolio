@@ -1,9 +1,9 @@
 # AI_Portfolio — System Architecture
 
-**Status:** Phases 1–8 implemented (see [roadmap.md](./roadmap.md)).  
+**Status:** Phases 1–8 implemented (see [roadmap.md](../planning/done/roadmap_2026-09-20.md)).  
 Reference blueprint: [Full System Architecture Blueprint](https://docs.google.com/document/d/12p8x1f-M_MW1JYF2Y2xIJlv0Fjjmnlwi/edit)
 
-Docs index: [README.md](./README.md)
+Docs index: [README.md](../README.md)
 
 ## Vision
 
@@ -107,7 +107,7 @@ AI_Portfolio/
       Dockerfile.api
       Dockerfile.web
   scripts/                        # verify_*, fetch-yolo, sync-ort
-  docs/                           # this folder
+  docs/                           # system/ · ops/ · planning/{done,open}/ · artifacts/
   docker-compose.yml
   docker-compose.prod.yml
   .env.example
@@ -167,7 +167,7 @@ API startup re-syncs **PENDING/FAILED** projects then `recompute_graph_metrics()
 - Redis fixed window: **5 / min / IP** on chat, **10 / min / IP** on STT (`STT_RATE_LIMIT_PER_MINUTE`), plus Nginx zones
 - Semantic cache: cosine ≥ **0.92** over last 100 entries (24h TTL)
 - Nginx: chat / auth / api rate zones, connection limit, COOP/COEP + security headers, `client_max_body_size 22m`  
-  Details: [security.md](./security.md), [runbook.md](./runbook.md)
+  Details: [security.md](./security.md), [runbook.md](../ops/runbook.md)
 
 ## Deployment
 
@@ -200,7 +200,7 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 - **Status:** Accepted
 - **Context:** Enterprise blueprints often prescribe Transactional Outbox + Debezium/Kafka for PG→graph sync. At personal-portfolio scale that stack adds ops cost without proportional interview value.
 - **Decision:** In-process FastAPI `BackgroundTasks` after PostgreSQL commit; `neo4j_sync_status` (`PENDING` / `SYNCED` / `FAILED`) + Admin Retry + `sync_logs`. This is a **lean eventual-consistency path** — same consistency story as a minimal outbox (domain write succeeds first; Neo4j catches up asynchronously) without a broker or CDC connector.
-- **Consequences:** Sync can lag or fail until Retry; no cross-instance job queue. Kafka/Debezium remain explicitly out of v1 ([roadmap](./roadmap.md)).
+- **Consequences:** Sync can lag or fail until Retry; no cross-instance job queue. Kafka/Debezium remain explicitly out of v1 ([roadmap](../planning/done/roadmap_2026-09-20.md)).
 
 ### ADR-004: Admin inside the public SPA
 

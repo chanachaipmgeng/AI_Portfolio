@@ -1,6 +1,6 @@
 # apps/web — Angular portfolio SPA
 
-Zoneless Angular 19 app for AI_Portfolio. See [docs/frontend.md](../../docs/frontend.md) for product docs.
+Zoneless Angular 19 app for AI_Portfolio. See [docs/system/frontend.md](../../docs/system/frontend.md) for product docs.
 
 ## Scripts
 

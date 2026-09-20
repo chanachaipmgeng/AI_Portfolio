@@ -33,7 +33,7 @@ flowchart TB
 | Public APIs | Unauthenticated (published content + rate limits) |
 | `/media/*` | Public read of uploaded files; **no** directory listing; mutations only via admin API |
 
-Rotate secrets before any public deploy (see [runbook.md](./runbook.md)).
+Rotate secrets before any public deploy (see [runbook.md](../ops/runbook.md)).
 
 ## Media uploads
 
@@ -47,7 +47,7 @@ Rotate secrets before any public deploy (see [runbook.md](./runbook.md)).
 
 ## HTTP hardening (Nginx)
 
-Shared snippet: [`infra/nginx/security-headers.conf`](../infra/nginx/security-headers.conf)
+Shared snippet: [`infra/nginx/security-headers.conf`](../../infra/nginx/security-headers.conf)
 
 | Header | Value |
 |---|---|
@@ -94,7 +94,7 @@ Verify with `python scripts/verify_hardening.py` (also via `python scripts/verif
 
 ## Test & improve
 
-Master index: [testing.md](./testing.md)
+Master index: [testing.md](../ops/testing.md)
 
 ### Must-pass smoke
 

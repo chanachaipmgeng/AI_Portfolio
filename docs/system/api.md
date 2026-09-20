@@ -1,6 +1,6 @@
 # API reference
 
-Base path: **`/api/v1`** (behind Nginx). Contract file: [`contracts/openapi.yaml`](../contracts/openapi.yaml).
+Base path: **`/api/v1`** (behind Nginx). Contract file: [`contracts/openapi.yaml`](../../contracts/openapi.yaml).
 
 When `APP_ENV=production`, interactive `/docs` and `/openapi.json` are disabled; use the YAML contract instead.
 
@@ -226,7 +226,7 @@ Validation errors use FastAPI’s 422 `detail` array plus `request_id`.
 
 ## Test & improve
 
-Master index: [testing.md](./testing.md)
+Master index: [testing.md](../ops/testing.md)
 
 ### Must-pass smoke
 

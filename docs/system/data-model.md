@@ -221,7 +221,7 @@ Semantic cache hit: best cosine similarity of query embedding vs entry embedding
 
 ## Test & improve
 
-Master index: [testing.md](./testing.md)
+Master index: [testing.md](../ops/testing.md)
 
 ### Must-pass smoke
 

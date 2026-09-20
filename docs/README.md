@@ -1,24 +1,67 @@
 # Documentation index
 
-Current system docs for **AI_Portfolio** (Phases 1–8 + polish, including UX Waves 2–3 and Sprint 6 voice/Hands). Sprint backlog in [improvement-plan.md](./improvement-plan.md) is **complete** (0–6); further work is ask-first (Prometheus, Redis threads, etc.).
+โครงสร้างเอกสาร AI_Portfolio — แยก **ระบบที่ใช้อยู่** / **ปฏิบัติการ** / **แผน (ทำแล้ว vs ยังไม่ทำ)** / **artifacts**
+
+| Folder | ใช้เมื่อ | ชื่อไฟล์ |
+|---|---|---|
+| [system/](./system/) | SoT ของระบบที่แก้ทับเมื่อโค้ดเปลี่ยน | ชื่อคงที่ (ไม่มีวันที่) |
+| [ops/](./ops/) | Runbook, testing, intake | ชื่อคงที่ |
+| [planning/done/](./planning/done/) | แผน/sprint ที่ปิดแล้ว | `topic_YYYY-MM-DD.md` |
+| [planning/open/](./planning/open/) | ยังไม่ทำ / ask-first | `topic_YYYY-MM-DD.md` |
+| [artifacts/](./artifacts/) | Screenshot, UI guide, eval set (generate ได้) | ตามเครื่องมือ |
+
+รายละเอียดกฎ: [planning/README.md](./planning/README.md) · skill `maintain-docs` · rule `docs-layout`
+
+---
+
+## System (living)
 
 | Document | Audience | Contents |
 |---|---|---|
-| [case-study-intake.md](./case-study-intake.md) | You / agents | Checklist + Six-Beat template to import experience from other repos (e.g. eTicket) |
-| [architecture.md](./architecture.md) | Architects / reviewers | Topology, pillars, media volume, monorepo, ADRs (incl. ADR-013 i18n) |
-| [data-model.md](./data-model.md) | Backend | PostgreSQL ER (incl. gallery/category, profile avatar JSONB), Neo4j, Redis, sync |
-| [api.md](./api.md) | Frontend / integrators | HTTP endpoints, work filters/facets, chat `locale`/`history`, SSE, STT rate split |
-| [frontend.md](./frontend.md) | Frontend | `/` featured, `/work`, `/profile`, Lucide + motion, EN/TH, chat, Graph, Vision |
-| [security.md](./security.md) | Ops / security | Isolation, headers, chat vs STT rate limits, media upload rules |
-| [runbook.md](./runbook.md) | Ops | Bring-up, schema patches (no Alembic), volumes, verify, troubleshooting |
-| [testing.md](./testing.md) | QA | Smoke matrix (`verify_schema`/`verify_contract`), Playwright, CI |
-| [qa-punch-list.md](./qa-punch-list.md) | QA | Latest Compose rebuild findings / open adjustments |
-| [test-report/index.html](./test-report/index.html) | QA | Browser screenshot tour (regenerate: `e2e` → `npm run test:report`) |
-| [ui-guide/index.html](./ui-guide/index.html) | QA | Full-screen UI guide (routes + control clicks); regenerate: `e2e` → `npm run test:guide`. PDF: [ui-guide/AI-Portfolio-UI-Guide.pdf](./ui-guide/AI-Portfolio-UI-Guide.pdf) via `npm run test:guide:pdf` (or `test:guide:all`) |
-| [roadmap.md](./roadmap.md) | Planning | Phase history (1–8) + polish waves |
-| [improvement-plan.md](./improvement-plan.md) | Planning | Sprints 0–6 done (orb, Gemini TTS, Silero VAD + barge-in, MediaPipe Hands on `/vision`) |
-| [blueprint-alignment.md](./blueprint-alignment.md) | Reviewers | Vision-doc vs shipped stack (keep / skip / polish) |
-| [../AGENTS.md](../AGENTS.md) | Agents | Repo map + conventions for Cursor |
-| [../contracts/openapi.yaml](../contracts/openapi.yaml) | Contract | OpenAPI 3.1 source of truth |
+| [system/architecture.md](./system/architecture.md) | Architects | Topology, pillars, ADRs |
+| [system/data-model.md](./system/data-model.md) | Backend | PostgreSQL / Neo4j / Redis / sync |
+| [system/api.md](./system/api.md) | Integrators | HTTP + SSE narrative |
+| [system/frontend.md](./system/frontend.md) | Frontend | Routes, EN/TH, chat, graph, vision |
+| [system/security.md](./system/security.md) | Ops / security | Headers, rate limits, media rules |
 
-Start here for local demo: [../README.md](../README.md)
+## Ops
+
+| Document | Audience | Contents |
+|---|---|---|
+| [ops/runbook.md](./ops/runbook.md) | Ops | Bring-up, schema patches, troubleshooting |
+| [ops/testing.md](./ops/testing.md) | QA | Smoke matrix, Playwright, CI |
+| [ops/case-study-intake.md](./ops/case-study-intake.md) | You / agents | Six-Beat intake from other repos |
+
+## Planning — done
+
+| Document | Closed | Contents |
+|---|---|---|
+| [planning/done/improvement-plan_2026-09-20.md](./planning/done/improvement-plan_2026-09-20.md) | 2026-09-20 | Sprints 0–6 (orb, TTS, Silero, Hands) |
+| [planning/done/roadmap_2026-09-20.md](./planning/done/roadmap_2026-09-20.md) | 2026-09-20 | Phases 1–8 + polish waves |
+| [planning/done/blueprint-alignment_2026-09-20.md](./planning/done/blueprint-alignment_2026-09-20.md) | 2026-09-20 | Vision-doc vs shipped trade-offs |
+| [planning/done/qa-punch-list_2026-09-19.md](./planning/done/qa-punch-list_2026-09-19.md) | 2026-09-19 | Visual QA pass notes |
+
+## Planning — open
+
+| Document | Updated | Contents |
+|---|---|---|
+| [planning/open/ask-first-backlog_2026-09-21.md](./planning/open/ask-first-backlog_2026-09-21.md) | 2026-09-21 | Prometheus, Redis threads, Hands→chat/graph, … |
+
+## Artifacts (generated)
+
+| Path | Regenerate |
+|---|---|
+| [artifacts/test-report/](./artifacts/test-report/) | `cd e2e && npm run test:report` |
+| [artifacts/ui-guide/](./artifacts/ui-guide/) | `cd e2e && npm run test:guide` (+ `:pdf` / `:all`) |
+| [artifacts/qa-screenshots/](./artifacts/qa-screenshots/) | Visual QA scripts |
+| [artifacts/eval/questions.json](./artifacts/eval/questions.json) | Golden-set for `scripts/eval_chat.py` |
+
+## Repo pointers
+
+| Path | Role |
+|---|---|
+| [../AGENTS.md](../AGENTS.md) | Agent conventions |
+| [../contracts/openapi.yaml](../contracts/openapi.yaml) | OpenAPI 3.1 SoT |
+| [../README.md](../README.md) | Demo bring-up |
+
+Local demo: [../README.md](../README.md)

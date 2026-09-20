@@ -1,5 +1,5 @@
 /**
- * Full-screen capture tour → docs/ui-guide/index.html (+ PDF via export-ui-guide-pdf.mjs)
+ * Full-screen capture tour → docs/artifacts/ui-guide/index.html (+ PDF via export-ui-guide-pdf.mjs)
  *
  * Clicks primary chrome controls (theme, locale, work filter, graph density/list/
  * lengthen, Ask dock, etc.) and screenshots each state.
@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', '..');
-const OUT = path.join(ROOT, 'docs', 'ui-guide');
+const OUT = path.join(ROOT, 'docs', 'artifacts', 'ui-guide');
 const SHOTS = path.join(OUT, 'screenshots');
 const BASE = process.env.BASE_URL || 'http://localhost:18080';
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@example.com';

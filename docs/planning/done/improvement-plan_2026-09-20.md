@@ -30,7 +30,7 @@ Do not add these unless the user asks: pgvector, Kafka/Debezium, model fine-tuni
 | P1 | Prompts live inline; no version in SSE `meta` | Closed in Sprint 3 — `prompts.py` `PROMPT_VERSION=v1` on `meta` |
 | P1 | No query rewrite when `history` is set; no rerank | Closed in Sprint 3 — rewrite 1.5s (else raw); `RAG_RERANK=1` listwise top 8, 2s |
 | P1 | Thumbs do not refresh penalties until Admin Apply | Closed in Sprint 3 — debounced apply (4s); Admin Apply stays immediate |
-| P1 | No golden-set eval | Closed in Sprint 3 — `docs/eval/questions.json` + `scripts/eval_chat.py` |
+| P1 | No golden-set eval | Closed in Sprint 3 — `docs/artifacts/eval/questions.json` + `scripts/eval_chat.py` |
 | P2 | Cache stampede and O(n) cosine scan | Closed in Sprint 5 — singleflight + `semcache:chat:index` |
 | P2 | Sparse channel is `CONTAINS` over labels | Closed in Sprint 5 — Neo4j full-text `portfolio_text` (+ CONTAINS fallback) |
 | P2 | New `httpx` client per Gemini/embed call | Closed in Sprint 5 — `core/http_client.py` lifespan client |
@@ -60,7 +60,7 @@ Admin face login stays descriptor-only cosine vs `users.face_embedding`. No live
 
 **Status:** Done (this change set).
 
-- `docs/frontend.md`, `architecture.md` (ADR-014), `blueprint-alignment.md`, `testing.md`, `runbook.md`, `docs/README.md`
+- `docs/system/frontend.md`, `architecture.md` (ADR-014), `blueprint-alignment.md`, `testing.md`, `runbook.md`, `docs/README.md`
 - `contracts/openapi.yaml` descriptions (SSE, STT bucket, feedback, fixed window)
 - Skills: `polish-chat-ux`, `graph-workspace`, `verify-stack`, `sync-docs-openapi`, new `edge-vision`
 - Rules: `project-stack`, `angular-web`, `fastapi-api`, `docs-contracts`, new `vision-edge`, `e2e-playwright`
@@ -95,7 +95,7 @@ Admin face login stays descriptor-only cosine vs `users.face_embedding`. No live
 | Reusable panel | `features/chat/chat-panel.component` (`variant` page / dock) |
 | Ask dock | `shared/ask-dock.component` — desktop FAB opens a non-modal right drawer; Escape closes; focus returns; hidden ≤719px and on `/chat`, `/graph`, `/admin/**`; case study registers “Tell me about {title}” |
 | Mic UX | icon-only mic, `Ctrl/⌘+M`, Silero VAD silence auto-stop (~1.4 s; RMS fallback) + 45 s cap + clock, barge-in while Speak, STT locale follows UI EN/TH, 2 s review countdown before auto-send (persisted toggle), Retry transcription from the kept blob, Transcribe → Search → Answer stepper |
-| Tests / docs | `smoke.spec.ts` dock test; `docs/frontend.md`; rules `angular-web`, `project-stack`; skill `polish-chat-ux` |
+| Tests / docs | `smoke.spec.ts` dock test; `docs/system/frontend.md`; rules `angular-web`, `project-stack`; skill `polish-chat-ux` |
 
 ## Sprint 2 — Vision correctness
 
@@ -127,11 +127,11 @@ Admin face login stays descriptor-only cosine vs `users.face_embedding`. No live
 
 | Item | Target |
 |---|---|
-| Prompt registry + `PROMPT_VERSION` on SSE `meta` | Done — `services/rag/prompts.py` (`v1`); OpenAPI + `docs/api.md` |
+| Prompt registry + `PROMPT_VERSION` on SSE `meta` | Done — `services/rag/prompts.py` (`v1`); OpenAPI + `docs/system/api.md` |
 | Query rewrite when `history` is non-empty (Gemini, 1.5s timeout, else raw question) | Done — `rewrite_question`; retrieval only, answer still sees the original turn |
 | Listwise rerank of top 8, off unless `RAG_RERANK=1`, 2s timeout | Done — `rerank_hits` / `apply_rerank_order` |
 | Debounced `BackgroundTasks` apply after a thumb-down; keep Admin Apply | Done — `try_acquire_apply_slot` + `debounced_apply` (4s); admin route unchanged |
-| Golden set | Done — `docs/eval/questions.json` + `scripts/eval_chat.py` |
+| Golden set | Done — `docs/artifacts/eval/questions.json` + `scripts/eval_chat.py` |
 
 **Eval baseline** (Compose `localhost:18080`, 2026-09-19, `RAG_RERANK` off): retrieval **3/3**, citation **3/3**, Thai script **1/1**.
 

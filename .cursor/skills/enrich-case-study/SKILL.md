@@ -11,7 +11,7 @@ description: >-
 
 ## Read first
 
-1. [docs/case-study-intake.md](../../docs/case-study-intake.md) — required fields + YAML template  
+1. [docs/ops/case-study-intake.md](../../docs/ops/case-study-intake.md) — required fields + YAML template  
 2. Existing seeds in `apps/api/app/persistence/postgres/seed.py` — match tone (Situation / Task / Action / Result)  
 3. Source project: prefer `docs/SYSTEM.md`, `AGENTS.md`, `.cursor/skills/*/SKILL.md`
 
@@ -46,7 +46,7 @@ description: >-
 | Angular 19, FastAPI, Neo4j, Redis, Gemini, Docker, Playwright | skillSlugs |
 | Independent R&D | client |
 | Applied AI & Knowledge Graph | category |
-| `AGENTS.md` + `docs/architecture.md` + OpenAPI | problemContext backbone |
+| `AGENTS.md` + `docs/system/architecture.md` + OpenAPI | problemContext backbone |
 
 Portfolio slug: **`graph-rag-portfolio-platform`** · cover `architecture-overview.svg`.
 

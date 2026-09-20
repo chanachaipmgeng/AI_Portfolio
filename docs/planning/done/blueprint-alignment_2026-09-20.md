@@ -44,7 +44,7 @@ Also ahead of many blueprint drafts: Nginx hardening zones, Playwright flows, CO
 
 ## TLS note
 
-Nginx terminates HTTP at the Compose edge for local demo. For public hosts, terminate **TLS at the platform load balancer / reverse proxy** in front of the `nginx` service (or mount certs into Nginx). See [runbook.md](./runbook.md).
+Nginx terminates HTTP at the Compose edge for local demo. For public hosts, terminate **TLS at the platform load balancer / reverse proxy** in front of the `nginx` service (or mount certs into Nginx). See [runbook.md](../../ops/runbook.md).
 
 ## Skipped on purpose
 
@@ -63,7 +63,7 @@ Nginx terminates HTTP at the Compose edge for local demo. For public hosts, term
 - Admin sync short-poll after save for live PENDING→SYNCED feel
 - Micro-interactions: chat Voice (Gemini STT preferred → auto-Ask GraphRAG) + Speak TTS, graph Lengthen-edges + Project click → case study, vision FPS sparkline, home metrics hover + high-contrast
 - Chat perceived latency: early SSE `status`, parallel dense/sparse/graph, single query embedding for cache+dense
-- CWV: deferred Noto Thai, hero SVG preload, aspect-ratio shells; documented lab metrics in [frontend.md](./frontend.md)
+- CWV: deferred Noto Thai, hero SVG preload, aspect-ratio shells; documented lab metrics in [frontend.md](../../system/frontend.md)
 - Deferred wave: yolov8n-pose skeleton, SAB frame ring, server ForceAtlas2 (`networkx.forceatlas2_layout`), home `preview_video_url` hover clips
 - Bilingual EN/TH public chrome + chat `locale` (ADR-013); Admin chrome follows locale; CMS body SoT English with optional `profile.i18n.th`
 - Rich GraphRAG grounding: Project Six-Beat + quantified + evidence + Person profile in retrieve context; Gemini tries fallback models on 429/5xx

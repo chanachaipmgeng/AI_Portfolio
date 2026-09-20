@@ -32,7 +32,7 @@ description: Maintain the AI_Portfolio /graph ECharts 2D knowledge graph UI and 
 
 ## When editing
 
-1. Keep OpenAPI `GraphNode.slug` + `docs/api.md` / `docs/frontend.md` / ADR-010 in sync.
+1. Keep OpenAPI `GraphNode.slug` + `docs/system/api.md` / `docs/system/frontend.md` / ADR-010 in sync.
 2. Update `graph.*` in **both** `en.json` and `th.json` (skill `add-i18n-string`).
 3. After web changes: `docker compose up -d --build web` (not bare restart).
 4. Manual check: `/graph` loads, labels readable, Lengthen edges settles, Project click opens case study; on a narrow viewport Core density + Graph/List still work.

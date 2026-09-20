@@ -1,6 +1,6 @@
 # Operations runbook
 
-Day-2 operations for AI_Portfolio (Phases 1–8). Related: [security.md](./security.md), [api.md](./api.md).
+Day-2 operations for AI_Portfolio (Phases 1–8). Related: [security.md](../system/security.md), [api.md](../system/api.md).
 
 ## Bring-up
 
@@ -61,7 +61,7 @@ Postgres / Redis / Neo4j publish **no** host ports.
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `Permissions-Policy: camera=(self), microphone=(self), geolocation=()`
 
-Snippet: [`infra/nginx/security-headers.conf`](../infra/nginx/security-headers.conf)
+Snippet: [`infra/nginx/security-headers.conf`](../../infra/nginx/security-headers.conf)
 
 ## Rate limits
 
@@ -208,4 +208,4 @@ On every push/PR to `master`, GitHub Actions runs web build, API compile, Compos
 - Motion: `prefers-reduced-motion` respected
 - `@defer` (idle constellation; viewport radar / gallery / graph Jump card), `NgOptimizedImage` with same-origin `IMAGE_LOADER` passthrough, and `content-visibility: auto` on long home/profile sections
 - Home and graph page SCSS may exceed the 8 kB component style budget; those warnings are accepted
-- See [frontend.md](./frontend.md)
+- See [frontend.md](../system/frontend.md)

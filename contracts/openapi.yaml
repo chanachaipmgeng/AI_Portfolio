@@ -13,7 +13,7 @@ info:
     (POST /admin/chat-feedback/apply) — not model fine-tuning.
     Dense retrieval and semantic cache use Google gemini-embedding-001 (768-d) when GOOGLE_API_KEY
     is set (EMBEDDING_PROVIDER=auto), otherwise local hashing embeddings.
-    Narrative API guide: docs/api.md
+    Narrative API guide: docs/system/api.md
 servers:
   - url: /api/v1
     description: Versioned API behind Nginx reverse proxy

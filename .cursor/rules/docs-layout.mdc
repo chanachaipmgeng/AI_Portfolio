@@ -1,0 +1,38 @@
+---
+description: Docs folder layout — system vs ops vs planning done/open (dated) vs artifacts
+globs: "{docs/**,.cursor/skills/**/SKILL.md,AGENTS.md,README.md}"
+alwaysApply: false
+---
+
+# Docs layout
+
+```
+docs/
+  README.md                 # index only
+  system/                   # living SoT — stable names, edit in place
+  ops/                      # runbook, testing, intake — stable names
+  planning/
+    done/                   # closed plans — topic_YYYY-MM-DD.md
+    open/                   # not done / ask-first — topic_YYYY-MM-DD.md
+  artifacts/                # generated screenshots, UI guide, eval JSON
+```
+
+## Rules
+
+1. **Done vs open:** closed work → `planning/done/`; unfinished → `planning/open/`. Never put sprint status only inside `system/`.
+2. **Dated filenames** for planning only: `topic_YYYY-MM-DD.md` (ISO date). Done = close date; open = create/update date. Prefer `git mv` into `done/` when closing — do not silently rewrite a done file into a new plan.
+3. **System/ops stay undated** (`architecture.md`, `api.md`, …) so links stay stable. Update content in place when code ships.
+4. **Open backlog** starts at `planning/open/ask-first-backlog_YYYY-MM-DD.md`. Specs for a single item get their own dated file under `open/`.
+5. **Artifacts** are regenerable; do not hand-edit as SoT. Scripts write under `docs/artifacts/…`.
+6. After moves, update `docs/README.md`, `AGENTS.md`, root `README.md`, and skills that cite paths. Use skill `maintain-docs`.
+
+## Link targets (current)
+
+| Topic | Path |
+|---|---|
+| API narrative | `docs/system/api.md` |
+| Frontend | `docs/system/frontend.md` |
+| Architecture / ADRs | `docs/system/architecture.md` |
+| Schema patches | `docs/ops/runbook.md` |
+| Closed sprints | `docs/planning/done/improvement-plan_2026-09-20.md` |
+| Ask-first leftovers | `docs/planning/open/ask-first-backlog_2026-09-21.md` |

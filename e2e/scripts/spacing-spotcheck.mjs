@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.resolve(__dirname, '..', '..', 'docs', 'qa-screenshots', 'spacing');
+const OUT = path.resolve(__dirname, '..', '..', 'docs', 'artifacts', 'qa-screenshots', 'spacing');
 const BASE = process.env.BASE_URL || 'http://localhost:18080';
 
 import fs from 'node:fs';

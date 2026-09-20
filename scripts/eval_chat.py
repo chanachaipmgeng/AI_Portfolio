@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Golden-set eval for GraphRAG chat. Not part of verify_all (uses the chat rate bucket).
 
-Checks, per question in docs/eval/questions.json:
+Checks, per question in docs/artifacts/eval/questions.json:
 - retrieval hit: `done.sources` is non-empty
 - citation: a source label appears in the answer, or a Context-style `(Kind: …)` cite
 - Thai script in the answer when `expectThai` is true
@@ -18,7 +18,7 @@ from pathlib import Path
 from verify_lib import BASE, fetch
 
 ROOT = Path(__file__).resolve().parents[1]
-QUESTIONS = ROOT / "docs" / "eval" / "questions.json"
+QUESTIONS = ROOT / "docs" / "artifacts" / "eval" / "questions.json"
 CITE = re.compile(
     r"\((?:Project|Skill|Person|Technology|โปรเจกต์|ทักษะ)\s*:",
     re.IGNORECASE,

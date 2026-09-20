@@ -2,7 +2,7 @@
 
 Use this when adding experience from another codebase (for example `D:\Project\myProject\eticket`) into **AI_Portfolio** so GraphRAG chat, featured home cards, the `/work` index, and Six-Beat pages stay complete.
 
-Agents: follow [`.cursor/skills/enrich-case-study/SKILL.md`](../.cursor/skills/enrich-case-study/SKILL.md).
+Agents: follow [`.cursor/skills/enrich-case-study/SKILL.md`](../../.cursor/skills/enrich-case-study/SKILL.md).
 
 ## What AI_Portfolio needs
 
@@ -78,7 +78,7 @@ featuredRank: 5
 
 ## How to land it in this repo
 
-1. Add/update skills + `_ensure_project(...)` in [`apps/api/app/persistence/postgres/seed.py`](../apps/api/app/persistence/postgres/seed.py) **or** create via Admin CMS (`/admin/projects`).  
+1. Add/update skills + `_ensure_project(...)` in [`apps/api/app/persistence/postgres/seed.py`](../../apps/api/app/persistence/postgres/seed.py) **or** create via Admin CMS (`/admin/projects`).  
 2. Add public diagram under `apps/web/public/assets/` when you have a non-confidential sketch (**UTF-8** SVG XML).  
 3. Rebuild API so seed refresh + Neo4j sync run (`docker compose up -d --build api` → `neo4j_sync_status` SYNCED).  
 4. Spot-check: `/work`, `/work/{slug}`, home featured, `/profile` skill chips, `/chat` about the product, graph nodes for new skills.  

@@ -1,5 +1,5 @@
 /**
- * Visual QA matrix → docs/qa-screenshots/
+ * Visual QA matrix → docs/artifacts/qa-screenshots/
  * Desktop 1440 + Mobile 390 + Dark + TH + Admin
  *
  * Usage (Compose up):
@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', '..');
-const OUT = path.join(ROOT, 'docs', 'qa-screenshots');
+const OUT = path.join(ROOT, 'docs', 'artifacts', 'qa-screenshots');
 const BASE = process.env.BASE_URL || 'http://localhost:18080';
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@example.com';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'change-me';

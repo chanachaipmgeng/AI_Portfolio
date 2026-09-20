@@ -6,15 +6,15 @@ alwaysApply: false
 
 # Docs & contracts
 
-- OpenAPI (`contracts/openapi.yaml`) is the machine contract; `docs/api.md` is the narrative guide.
-- When adding public endpoints or request fields (`history`, project filters, facets, profile `i18n`, etc.), update OpenAPI + api.md; touch `docs/frontend.md` for UI-facing behavior (`/work`, `/profile`, galleries, nav IA, `.page-shell` tokens, admin chrome hide).
-- Data shape changes → `docs/data-model.md`; schema patch workflow → `docs/runbook.md` § Schema changes; ADRs → `docs/architecture.md` (incl. ADR-004 admin shell).
-- Layout/chrome-only waves: update `docs/frontend.md` + testing checklist; no OpenAPI change required. Keep `.cursor/rules/angular-web.mdc` / `AGENTS.md` aligned.
+- OpenAPI (`contracts/openapi.yaml`) is the machine contract; `docs/system/api.md` is the narrative guide.
+- When adding public endpoints or request fields (`history`, project filters, facets, profile `i18n`, etc.), update OpenAPI + `docs/system/api.md`; touch `docs/system/frontend.md` for UI-facing behavior (`/work`, `/profile`, galleries, nav IA, `.page-shell` tokens, admin chrome hide).
+- Data shape changes → `docs/system/data-model.md`; schema patch workflow → `docs/ops/runbook.md` § Schema changes; ADRs → `docs/system/architecture.md` (incl. ADR-004 admin shell).
+- Layout/chrome-only waves: update `docs/system/frontend.md` + `docs/ops/testing.md` checklist; no OpenAPI change required. Keep `.cursor/rules/angular-web.mdc` / `AGENTS.md` aligned.
 - Chat SSE types must stay aligned: `status` / `meta` / `token` / `done` / `suggestions` / `error` — plus STT enums (`gemini`|`whisper`|`none`) and separate chat vs STT rate limits in api.md / security.md. STT default is **10/min/IP** (fixed window), not the chat bucket. Cache hits still emit `suggestions`.
-- `docs/improvement-plan.md` is the **completed** sprint backlog (Sprints 0–6 done: chat/vision correctness through voice persona + MediaPipe Hands). Treat it as historical status — do not reopen closed gaps without user ask. Ask-first leftovers (Prometheus `/metrics`, Redis chat threads) stay out of scope until requested.
-- Roadmap / blueprint-alignment / architecture ADRs: mark waves Done; do not reopen intentional skips without user ask.
-- Test claims in `docs/testing.md` must match real Playwright/scripts (`verify_all` includes `verify_schema` + `verify_contract`; smoke covers nav IA, Hands pill on `/vision`, the Ask dock, and admin without public chrome; `verify_chat.py` asserts status/meta/token/done/suggestions + 429; `verify_hardening.py` asserts `/ort/*.mjs` is JavaScript plus hand `.task` / MediaPipe wasm when present). Web unit tests are Karma (`ng test --browsers=ChromeHeadless`), not Vitest.
-- Nginx caching notes (hashed vs non-hashed SVG) live in `docs/runbook.md` § Caching & SSE.
+- Planning layout: closed work → `docs/planning/done/topic_YYYY-MM-DD.md`; unfinished → `docs/planning/open/…`. Current closed sprint archive: `improvement-plan_2026-09-20.md`. Ask-first leftovers: `ask-first-backlog_2026-09-21.md`. See rule `docs-layout` + skill `maintain-docs`.
+- Roadmap / blueprint-alignment under `planning/done/` are historical — do not reopen intentional skips without user ask.
+- Test claims in `docs/ops/testing.md` must match real Playwright/scripts. Artifacts live under `docs/artifacts/` (not `docs/ui-guide` at root).
+- Nginx caching notes live in `docs/ops/runbook.md` § Caching & SSE.
 - Validate YAML after OpenAPI edits, then drift-check against the running API:
 
 ```bash

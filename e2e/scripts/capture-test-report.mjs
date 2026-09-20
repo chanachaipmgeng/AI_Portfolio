@@ -1,5 +1,5 @@
 /**
- * Browser screenshot tour → docs/test-report/index.html
+ * Browser screenshot tour → docs/artifacts/test-report/index.html
  *
  * Usage (Compose must be up):
  *   cd e2e
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', '..');
-const OUT = path.join(ROOT, 'docs', 'test-report');
+const OUT = path.join(ROOT, 'docs', 'artifacts', 'test-report');
 const SHOTS = path.join(OUT, 'screenshots');
 const BASE = process.env.BASE_URL || 'http://localhost:18080';
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@example.com';
