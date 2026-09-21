@@ -9,6 +9,7 @@ def test_locale_and_provider_gate() -> None:
         "locale": "en",
         "question": "How does retrieval work here?",
         "embedding": [1.0, 0.0],
+        "promptVersion": "v3",
     }
     assert (
         cache_entry_score(
@@ -40,6 +41,7 @@ def test_exact_question_beats_low_cosine() -> None:
         "locale": "en",
         "question": "How does retrieval work here?",
         "embedding": [0.0, 1.0],
+        "promptVersion": "v3",
     }
     score = cache_entry_score(
         entry,
@@ -58,6 +60,7 @@ def test_cosine_must_clear_threshold() -> None:
         "locale": "th",
         "question": "another question entirely",
         "embedding": [1.0, 0.0],
+        "promptVersion": "v3",
     }
     hit = cache_entry_score(
         entry,
@@ -87,6 +90,37 @@ def test_exact_cache_key_changes_with_locale() -> None:
     again = exact_cache_key("  how does retrieval work? ", "en", "local")
     assert en == again
     assert en != th
+
+
+def test_old_prompt_version_does_not_hit() -> None:
+    entry = {
+        "provider": "google",
+        "locale": "en",
+        "question": "How does retrieval work here?",
+        "embedding": [1.0, 0.0],
+        "promptVersion": "v1",
+    }
+    assert (
+        cache_entry_score(
+            entry,
+            question="How does retrieval work here?",
+            locale="en",
+            provider="google",
+            query_vec=[1.0, 0.0],
+            threshold=0.92,
+        )
+        is None
+    )
+
+
+def test_exact_cache_key_includes_prompt_version() -> None:
+    from app.core.semantic_cache import exact_cache_key
+    from app.services.rag.prompts import PROMPT_VERSION
+
+    key = exact_cache_key("How does retrieval work?", "en", "local")
+    assert PROMPT_VERSION == "v3"
+    other = exact_cache_key("How does retrieval work?", "en", "google")
+    assert key != other
 
 
 def test_singleflight_runs_the_leader_once() -> None:

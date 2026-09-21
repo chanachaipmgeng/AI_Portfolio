@@ -79,7 +79,7 @@ Content-Type: application/json
 → audio/wav (16-bit mono, 24 kHz)
 ```
 
-Speaks text the client already has. It does not retrieve or answer. Gemini TTS (`GEMINI_TTS_MODEL`, default `gemini-3.1-flash-tts-preview`, then `gemini-2.5-pro-preview-tts` if that model is rate-limited; `gemini-2.5-flash-preview-tts` answers 400 on new keys and is out; voice `GEMINI_TTS_VOICE` / `Kore`) when `GOOGLE_API_KEY` is set, 12 s per model. The request wraps the transcript in a calm/slightly-slower style prompt (locale-aware) so delivery is conversational rather than rushed. Redis caches the WAV by text + locale + voice for 7 days (`tts:v2:`). Third rate bucket `TTS_RATE_LIMIT_PER_MINUTE` (default 12). **503** when every speech model is unavailable or too slow. The browser `speechSynthesis` voice remains the client fallback (rate ~0.88) with a short gap between sentence chunks; the web client also aborts its own fetch at 12 s and prefetches the next sentence while the current one plays.
+Speaks text the client already has. It does not retrieve or answer. Gemini TTS (`GEMINI_TTS_MODEL`, default `gemini-3.1-flash-tts-preview`, then `gemini-2.5-pro-preview-tts` if that model is rate-limited; `gemini-2.5-flash-preview-tts` answers 400 on new keys and is out; voice `GEMINI_TTS_VOICE` / `Kore`) when `GOOGLE_API_KEY` is set, 12 s per model. The request wraps the transcript in a calm/slightly-slower style prompt (locale-aware) so delivery is conversational rather than rushed. Redis caches the WAV by text + locale + voice for 7 days (`tts:v3:`). Third rate bucket `TTS_RATE_LIMIT_PER_MINUTE` (default 12). **503** when every speech model is unavailable or too slow. The browser `speechSynthesis` voice remains the client fallback (rate ~0.88) with a short gap between sentence chunks; the web client also aborts its own fetch at 12 s and prefetches the next sentence while the current one plays.
 
 Event payload shapes (`data: {...}`):
 
@@ -100,7 +100,7 @@ Semantic cache: list key `semcache:chat:entries` plus exact hash index `semcache
 
 Without `GOOGLE_API_KEY`, the generator streams a grounded template from retrieved graph hits (no Gemini call).
 
-Retrieval context includes Project Six-Beat fields (`contextText` / methodology / quantified / evidence) and a prepended Person profile hit when available. Hybrid fused top-k defaults to **8**; Gemini `maxOutputTokens` is **1200**. Transient Gemini failures (429/5xx/404) try the next model in the cascade before grounded fallback.
+Retrieval context includes Project Six-Beat fields (`contextText` / methodology / quantified / evidence) and a prepended Person profile hit when available. Hybrid fused top-k defaults to **8**; Gemini `maxOutputTokens` is **360** for a short conversational turn (`PROMPT_VERSION` `v3` — 2–4 spoken-style sentences; Thai cites use `(โปรเจกต์: …)`). Transient Gemini failures (429/5xx/404) try the next model in the cascade before grounded fallback. Semantic cache keys include `promptVersion` so a reply-policy bump does not replay older essays.
 
 ---
 

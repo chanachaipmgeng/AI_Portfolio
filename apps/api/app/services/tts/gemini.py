@@ -33,7 +33,7 @@ _TTS_FALLBACKS = (
 # a better experience than a longer wait.
 _PER_MODEL_TIMEOUT_S = 12.0
 # Bumped when delivery style changes so Redis does not replay rushed clips.
-_CACHE_VERSION = "v2"
+_CACHE_VERSION = "v3"
 
 
 def tts_model_order(primary: str) -> list[str]:
@@ -122,10 +122,10 @@ def _tts_prompt(spoken: str, locale: str) -> str:
     """Style the delivery; the model must speak only the transcript, not these notes."""
     if locale == "th":
         return (
-            "Read the transcript aloud in Thai. Speak calmly and conversationally, "
-            "slightly slower than a newsreader, with short natural pauses between phrases. "
-            "Do not rush. Do not read these instructions.\n\n"
-            f"Transcript:\n{spoken}"
+            "อ่านข้อความต่อไปนี้เป็นภาษาไทย น้ำเสียงคุย ไม่ใช่ข่าวหรือพากย์สารคดี "
+            "เว้นจังหวะสั้นๆ ตามวลี อย่าเร่ง และอย่าอ่านวงเล็บอ้างอิง "
+            "ห้ามอ่านคำสั่งนี้\n\n"
+            f"ข้อความ:\n{spoken}"
         )
     return (
         "Read the transcript aloud. Speak calmly and conversationally, "

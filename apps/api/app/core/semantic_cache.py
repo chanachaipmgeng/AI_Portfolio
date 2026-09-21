@@ -9,6 +9,7 @@ from typing import Any, Literal
 from app.core.redis_client import get_redis
 from app.core.settings import get_settings
 from app.services.embeddings.service import cosine_similarity, embed_text, embedding_provider
+from app.services.rag.prompts import PROMPT_VERSION
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +32,7 @@ def _normalize_locale(locale: str | None) -> ChatLocale:
 def exact_cache_key(question: str, locale: str | None, provider: str | None = None) -> str:
     """Stable hash for an exact question. Same key coalesces in-flight Asks."""
     prov = provider if provider is not None else embedding_provider()
-    raw = f"{_normalize_locale(locale)}|{prov}|{question.strip().casefold()}"
+    raw = f"{PROMPT_VERSION}|{_normalize_locale(locale)}|{prov}|{question.strip().casefold()}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
@@ -73,6 +74,8 @@ def cache_entry_score(
     if entry.get("provider") and entry.get("provider") != provider:
         return None
     if _normalize_locale(entry.get("locale")) != _normalize_locale(locale):
+        return None
+    if str(entry.get("promptVersion") or "v1") != PROMPT_VERSION:
         return None
     stored_q = str(entry.get("question") or "").strip().casefold()
     want_q = question.strip().casefold()
@@ -212,6 +215,7 @@ async def store_semantic_cache(
             "locale": _normalize_locale(locale),
             "embedding": vec,
             "provider": embedding_provider(),
+            "promptVersion": PROMPT_VERSION,
         }
     )
     await redis.lpush(_CACHE_KEY, payload)

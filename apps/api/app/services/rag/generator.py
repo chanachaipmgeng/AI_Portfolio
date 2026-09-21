@@ -39,6 +39,9 @@ HistoryTurn = dict[str, str]
 # Seconds to wait for a model's first byte before cascading. Flash models answer in ~2 s with
 # minimal thinking; anything past this is an upstream tail and the next model is faster.
 STREAM_FIRST_BYTE_S = 10.0
+# Conversational turn, not a case-study dump. ~2–4 short sentences with citations.
+ANSWER_MAX_OUTPUT_TOKENS = 360
+SUGGESTION_MAX_CHARS = 72
 
 
 def _normalize_locale(locale: str | None) -> ChatLocale:
@@ -108,55 +111,20 @@ def build_grounded_fallback(
         shown.add(person.id)
     other = [h for h in hits if h.id not in shown][:2]
 
+    lead = projects[0] if projects else (skills[0] if skills else (person or (other[0] if other else hits[0])))
+    extra = [h.label for h in (*projects[1:2], *skills[:2], *other[:1]) if h.id != lead.id]
     if lang == "th":
-        lines = [
-            f"สรุปจากกราฟความรู้สำหรับ “{question.strip()}” "
-            "(Gemini ชั่วคราวใช้ไม่ได้ — คำตอบนี้ grounded จาก retrieve โดยตรง):",
-            "",
-        ]
-        if person:
-            lines.append(f"โปรไฟล์: {_hit_blurb(person, 360)}")
-            lines.append("")
-        if projects:
-            lines.append("โปรเจกต์ที่เกี่ยวข้อง:")
-            for hit in projects:
-                lines.append(f"- {hit.label}: {_hit_blurb(hit)}")
-            lines.append("")
-        if skills:
-            lines.append(
-                "ทักษะที่เชื่อมโยง: "
-                + ", ".join(f"{h.label}" for h in skills)
-            )
-            lines.append("")
-        for hit in other:
-            lines.append(f"- ({hit.kind}) {hit.label}: {_hit_blurb(hit, 240)}")
-        lines.append(
-            "รายละเอียดเต็มอยู่ใน Six-Beat ของแต่ละเคสและหน้า Graph workspace"
-        )
-        return "\n".join(lines)
+        bits = [f"ใกล้คำถามที่สุดในกราฟคือ {lead.label} — {_hit_blurb(lead, 140)}"]
+        if extra:
+            bits.append("เกี่ยวด้วย " + " กับ ".join(extra))
+        bits.append("ถามต่อได้ถ้าอยากเจาะจุดไหน")
+        return " ".join(bits)
 
-    lines = [
-        f"Direct answer to “{question.strip()}” from the portfolio knowledge graph "
-        "(Gemini temporarily unavailable — this reply is retrieval-grounded only):",
-        "",
-    ]
-    if person:
-        lines.append(f"Profile: {_hit_blurb(person, 360)}")
-        lines.append("")
-    if projects:
-        lines.append("Relevant projects:")
-        for hit in projects:
-            lines.append(f"- {hit.label}: {_hit_blurb(hit)}")
-        lines.append("")
-    if skills:
-        lines.append("Linked skills: " + ", ".join(h.label for h in skills))
-        lines.append("")
-    for hit in other:
-        lines.append(f"- ({hit.kind}) {hit.label}: {_hit_blurb(hit, 240)}")
-    lines.append(
-        "See each case study’s Six-Beat page and the Graph workspace for the full connected trail."
-    )
-    return "\n".join(lines)
+    bits = [f"Closest match in the graph: {lead.label} ({_hit_blurb(lead, 140)})"]
+    if extra:
+        bits.append("Also related: " + ", ".join(extra) + ".")
+    bits.append("Ask a follow-up if you want one thread in more detail.")
+    return " ".join(bits)
 
 
 def _normalize_history(history: list[HistoryTurn] | None) -> list[HistoryTurn]:
@@ -172,10 +140,25 @@ def _normalize_history(history: list[HistoryTurn] | None) -> list[HistoryTurn]:
     return cleaned
 
 
+_KIND_TH = {
+    "Project": "โปรเจกต์",
+    "Skill": "ทักษะ",
+    "Person": "โปรไฟล์",
+    "Technology": "เทคโนโลยี",
+}
+
+
+def _kind_tag(kind: str, locale: ChatLocale) -> str:
+    if locale == "th":
+        return _KIND_TH.get(kind, kind)
+    return kind
+
+
 def _build_contents(
     question: str,
     hits: list[RetrievalHit],
     history: list[HistoryTurn],
+    locale: ChatLocale = "en",
 ) -> list[dict[str, Any]]:
     # Truncate densified contextText for the LLM prompt (full text stays in Neo4j for retrieve).
     parts: list[str] = []
@@ -186,7 +169,7 @@ def _build_contents(
             blurb = _hit_blurb(h, 520)
         else:
             blurb = _hit_blurb(h, 220)
-        parts.append(f"[{h.kind}] {h.label}: {blurb}")
+        parts.append(f"[{_kind_tag(h.kind, locale)}] {h.label}: {blurb}")
     context = "\n\n".join(parts) or "No graph context."
     contents: list[dict[str, Any]] = []
     for turn in history:
@@ -199,7 +182,18 @@ def _build_contents(
     contents.append(
         {
             "role": "user",
-            "parts": [{"text": f"Context:\n{context}\n\nQuestion: {question}"}],
+            "parts": [
+                {
+                    "text": (
+                        f"Context:\n{context}\n\nQuestion: {question}\n\n"
+                        + (
+                            "ตอบสั้นเป็นภาษาพูดธรรมชาติ ตอบเฉพาะคำถามนี้"
+                            if locale == "th"
+                            else "Reply in a short conversational turn. Answer only this question."
+                        )
+                    )
+                }
+            ],
         }
     )
     return contents
@@ -211,17 +205,17 @@ def _fallback_suggestions(hits: list[RetrievalHit], locale: ChatLocale) -> list[
     if locale == "th":
         out: list[str] = []
         if projects:
-            out.append(f"เล่าบทบาทในโปรเจกต์ {projects[0]} แบบละเอียด")
+            out.append(f"บทบาทใน {projects[0]}?")
         if skills:
-            out.append(f"{skills[0]} ถูกใช้ในงานใดบ้าง")
-        out.append("สรุป trade-off สถาปัตยกรรมที่สำคัญ")
+            out.append(f"{skills[0]} ใช้ที่ไหน?")
+        out.append("trade-off สำคัญที่สุด?")
         return out[:3]
     out = []
     if projects:
-        out.append(f"Walk through the role in {projects[0]}")
+        out.append(f"Role in {projects[0]}?")
     if skills:
-        out.append(f"Where was {skills[0]} applied?")
-    out.append("What architecture trade-offs matter most?")
+        out.append(f"Where was {skills[0]} used?")
+    out.append("Biggest architecture trade-off?")
     return out[:3]
 
 
@@ -285,12 +279,13 @@ async def suggest_followups(
 
     labels = ", ".join(f"{h.kind}:{h.label}" for h in hits[:6]) or "portfolio"
     prompt = (
-        "Suggest 3 short follow-up questions a recruiter might ask next about this portfolio. "
+        "Suggest 3 follow-up questions a recruiter would ask next, each under 12 words. "
+        "Continue one thread from the answer — do not restart the topic. "
         f"Reply language: {'Thai' if lang == 'th' else 'English'}. "
         "Return ONLY a JSON array of 3 strings. No markdown.\n"
         f"Sources: {labels}\n"
-        f"Q: {question[:500]}\n"
-        f"A: {answer[:800]}"
+        f"Q: {question[:400]}\n"
+        f"A: {answer[:400]}"
     )
     body = {
         "contents": [{"role": "user", "parts": [{"text": prompt}]}],
@@ -346,6 +341,9 @@ def _clean_suggestion(item: object) -> str | None:
     text = text.strip("\"'` ,")
     if len(text) < 8:
         return None
+    if len(text) > SUGGESTION_MAX_CHARS:
+        clipped = text[: SUGGESTION_MAX_CHARS].rsplit(" ", 1)[0].rstrip("?.!,;:")
+        text = f"{clipped}?" if clipped else text[:SUGGESTION_MAX_CHARS]
     return text
 
 
@@ -445,8 +443,8 @@ async def _stream_gemini(
     # time-to-first-token on gemini-3.6-flash (measured 4.0 s → 1.7 s).
     body = {
         "systemInstruction": {"parts": [{"text": _system_instruction(locale)}]},
-        "contents": _build_contents(question, hits, history or []),
-        "generationConfig": generation_config(temperature=0.2, maxOutputTokens=1200),
+        "contents": _build_contents(question, hits, history or [], locale),
+        "generationConfig": generation_config(temperature=0.35, maxOutputTokens=ANSWER_MAX_OUTPUT_TOKENS),
     }
     answer_parts: list[str] = []
     client = get_http_client()

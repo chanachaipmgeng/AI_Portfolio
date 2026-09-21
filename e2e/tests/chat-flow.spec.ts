@@ -5,8 +5,9 @@ test.describe('Chat GraphRAG flow', () => {
     await page.addInitScript(() => {
       localStorage.setItem('ai_portfolio_locale', 'en');
     });
-    await page.goto('/chat');
-    await expect(page.getByRole('heading', { name: /Chat with my experience/i })).toBeVisible();
+    await page.goto('/');
+    await page.locator('.ask-ai-launch').click();
+    await expect(page.getByRole('heading', { name: /Ask AI/i })).toBeVisible();
 
     const question = page.locator('#question');
     await question.fill('Which skills were applied in the GraphRAG portfolio platform?');
@@ -49,8 +50,9 @@ test.describe('Chat GraphRAG flow', () => {
     });
     // Cool-down after EN chat rate window when suites run back-to-back.
     await page.waitForTimeout(12_000);
-    await page.goto('/chat');
-    await expect(page.getByRole('heading', { name: /แชทกับประสบการณ์|Chat with my experience/i })).toBeVisible();
+    await page.goto('/');
+    await page.locator('.ask-ai-launch').click();
+    await expect(page.getByRole('heading', { name: /ถาม AI|Ask AI/i })).toBeVisible();
 
     const question = page.locator('#question');
     await question.fill('สรุปสั้น ๆ ว่า GraphRAG ในพอร์ตโฟลิโอนี้ดึงทักษะและโปรเจกต์อย่างไร');

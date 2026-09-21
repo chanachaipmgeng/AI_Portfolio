@@ -56,7 +56,7 @@
   },
   "dock": {
     "title": "Ask AI",
-    "subtitle": "Grounded in the case studies on this site",
+    "subtitle": "Short answers, grounded in the case studies",
     "readingContext": "Reading: {{title}}",
     "openFull": "Open full chat",
     "close": "Close Ask panel"
@@ -190,18 +190,19 @@
   "chat": {
     "eyebrow": "GraphRAG",
     "title": "Chat with my experience",
-    "lede": "Ask about my experience and get answers grounded in the case studies on this site. Hover or focus a citation to preview the source. You can also ask by voice — recording ends when you pause, and you get a moment to review the transcript.",
-    "empty": "Ask about architecture decisions, skills, or project trade-offs.",
+    "lede": "Ask one thing at a time and I'll reply in a short turn, grounded in the case studies. Hover a citation to preview the source. Voice works too — recording ends when you pause.",
+    "empty": "Ask one thing — I'll keep the reply short.",
     "cacheHit": "answered from cache",
     "lookingCache": "Checking cache…",
     "searching": "Searching my experience…",
-    "writing": "Writing the answer…",
+    "writing": "Replying…",
     "feedbackGroup": "Answer feedback",
     "feedbackLabel": "Was this useful?",
     "helpful": "Helpful",
     "notHelpful": "Not helpful",
     "speak": "Speak",
     "stop": "Stop",
+    "stopSpeaking": "Stop reading",
     "speakingStage": "Speaking answer",
     "speakingCaption": "Reading the answer aloud",
     "thanks": "Thanks — stored for review.",
@@ -259,10 +260,10 @@
     "listeningWave": "Listening",
     "stopStream": "Stop",
     "suggestedPrompts": [
-      "Summarize core experience and skills",
-      "How do Face Scan and vision pipelines work?",
-      "What enterprise-scale delivery have you led?",
-      "How does GraphRAG connect skills to projects?"
+      "What do you focus on right now?",
+      "How does the vision pipeline work?",
+      "Which enterprise systems have you led?",
+      "How does GraphRAG retrieve context?"
     ]
   },
   "graph": {

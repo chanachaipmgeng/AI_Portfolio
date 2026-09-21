@@ -16,7 +16,14 @@ def test_tts_cache_key_includes_locale_and_voice() -> None:
     other = tts_cache_key("Hello.", "en", "Aoede")
     assert en != th
     assert en != other
-    assert en.startswith("tts:v2:")
+    assert en.startswith("tts:v3:")
+
+
+def test_thai_tts_prompt_is_spoken_thai() -> None:
+    prompt = _tts_prompt("ระบบตอบจากกราฟ", "th")
+    assert "ข้อความ:" in prompt
+    assert "ระบบตอบจากกราฟ" in prompt
+    assert "Read the transcript" not in prompt
 
 
 def test_tts_model_order_keeps_fallbacks_after_primary() -> None:
@@ -38,8 +45,9 @@ def test_tts_prompt_keeps_transcript_and_pace_notes() -> None:
     th = _tts_prompt("สวัสดีครับ", "th")
     en = _tts_prompt("Hello there.", "en")
     assert "สวัสดีครับ" in th
-    assert "Thai" in th
-    assert "Transcript:" in th
+    assert "ข้อความ:" in th
+    assert "น้ำเสียงคุย" in th
     assert "Hello there." in en
+    assert "Transcript:" in en
     assert "Do not read these instructions" in en
-    assert "slower" in en.lower() or "slower" in th.lower()
+    assert "slower" in en.lower()

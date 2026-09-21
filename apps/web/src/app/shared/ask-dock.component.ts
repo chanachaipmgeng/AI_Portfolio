@@ -74,9 +74,13 @@ export class AskDockComponent implements OnInit, OnDestroy {
   }
 
   onKey(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      this.session.closeDock();
+    if (event.key !== 'Escape') {
+      return;
     }
+    if (document.documentElement.classList.contains('speak-stage-open')) {
+      return;
+    }
+    event.preventDefault();
+    this.session.closeDock();
   }
 }

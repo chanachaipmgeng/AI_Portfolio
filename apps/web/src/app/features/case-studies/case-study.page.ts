@@ -61,6 +61,14 @@ export class CaseStudyPage implements OnInit, OnDestroy {
     { id: 'beat-lessons', key: 'sixBeat.lessons' },
   ] as const;
 
+  askAbout(event: Event, title: string): void {
+    event.preventDefault();
+    const q = this.locale.t('caseStudy.askAboutQ', { title });
+    this.chatSession.openDock();
+    this.chatSession.question.set(q);
+    void this.chatSession.ask();
+  }
+
   ngOnInit(): void {
     if (CaseStudyPage.catalog) {
       this.syncNeighbors();

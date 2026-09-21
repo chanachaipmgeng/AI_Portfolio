@@ -8,7 +8,7 @@ export interface CiteSource {
 }
 
 const CITE_RE =
-  /\((?:Project|Skill|Person|Technology|โปรเจกต์|ทักษะ)\s*[:：]\s*([^)]+)\)/gi;
+  /\((?:Project|Skill|Person|Technology|โปรเจกต์|ทักษะ|โปรไฟล์|เทคโนโลยี)\s*[:：]\s*([^)]+)\)/gi;
 
 function escapeAttr(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');

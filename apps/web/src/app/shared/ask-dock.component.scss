@@ -13,6 +13,7 @@
   border-left: 1px solid color-mix(in srgb, var(--brand) 14%, transparent);
   box-shadow: -18px 0 42px color-mix(in srgb, var(--brand) 14%, transparent);
   animation: dock-in 220ms ease-out both;
+  /* Opacity only — a transform here would trap position:fixed Speak in the drawer. */
 
   @media (max-width: 719px) {
     top: 0;
@@ -88,11 +89,9 @@
 
 @keyframes dock-in {
   from {
-    transform: translateX(1.5rem);
     opacity: 0;
   }
   to {
-    transform: translateX(0);
     opacity: 1;
   }
 }

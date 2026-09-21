@@ -2,6 +2,7 @@ import { NgOptimizedImage } from '@angular/common';
 import { AuraOrbComponent } from '../chat/aura-orb.component';
 import { Component, OnDestroy, OnInit, AfterViewInit, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { ChatSessionService } from '../../core/chat-session.service';
 import { forkJoin } from 'rxjs';
 
 import { LocaleService } from '../../core/locale.service';
@@ -53,6 +54,7 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
   private readonly profileApi = inject(ProfileApi);
   private readonly seo = inject(SeoService);
   private readonly router = inject(Router);
+  private readonly chatSession = inject(ChatSessionService);
   readonly locale = inject(LocaleService);
 
   readonly profile = signal<Profile>(PROFILE_FALLBACK);
@@ -180,10 +182,17 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  openDock(event: Event): void {
+    event.preventDefault();
+    this.chatSession.openDock();
+  }
+
   askFromHero(event: Event): void {
     event.preventDefault();
     const q = this.heroQuestion().trim() || this.heroPlaceholder();
-    void this.router.navigate(['/chat'], { queryParams: { q } });
+    this.chatSession.openDock();
+    this.chatSession.question.set(q);
+    void this.chatSession.ask();
   }
 
   ngOnInit(): void {

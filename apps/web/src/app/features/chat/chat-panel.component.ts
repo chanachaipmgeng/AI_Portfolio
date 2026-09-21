@@ -328,6 +328,7 @@ export class ChatPanelComponent implements OnDestroy {
   onGlobalKey(event: KeyboardEvent): void {
     if (event.key === 'Escape' && this.speakingId()) {
       event.preventDefault();
+      event.stopPropagation();
       this.stopSpeaking();
       return;
     }
@@ -335,6 +336,15 @@ export class ChatPanelComponent implements OnDestroy {
       event.preventDefault();
       this.toggleVoice();
     }
+  }
+
+  onStageKey(event: KeyboardEvent): void {
+    if (event.key !== 'Escape') {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    this.stopSpeaking();
   }
 
   onTranscriptScroll(): void {

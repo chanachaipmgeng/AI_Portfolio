@@ -9,9 +9,12 @@ from app.services.rag.prompts import (
 
 
 def test_prompt_version_is_stable() -> None:
-    assert PROMPT_VERSION == "v1"
-    assert "GraphRAG" in system_instruction("en")
-    assert "ภาษาไทย" in system_instruction("th")
+    assert PROMPT_VERSION == "v3"
+    assert "live Q&A" in system_instruction("en")
+    assert "พูดจริง" in system_instruction("th")
+    assert "โปรเจกต์" in system_instruction("th")
+    assert "2–4" in system_instruction("en")
+    assert "2–4" in system_instruction("th")
 
 
 def test_standalone_question_keeps_first_line() -> None:

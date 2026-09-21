@@ -12,6 +12,11 @@ export function speakableText(markdown: string): string {
     .replace(/`([^`]*)`/g, '$1')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(
+      /\((?:Project|Skill|Person|Technology|โปรเจกต์|ทักษะ|โปรไฟล์|เทคโนโลยี)\s*[:：][^)]*\)/gi,
+      ' ',
+    )
+    .replace(/\[\d+\]/g, ' ')
     .replace(/^\s{0,3}#{1,6}\s+/gm, '')
     .replace(/^\s*(?:[-*+]|\d+[.)])\s+/gm, '')
     .replace(/(\*\*|__)(.+?)\1/g, '$2')

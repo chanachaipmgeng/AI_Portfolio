@@ -1,5 +1,6 @@
 import { Component, ElementRef, HostListener, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { ChatSessionService } from '../core/chat-session.service';
 
 import { ContrastService } from '../core/contrast.service';
 import { LocaleService } from '../core/locale.service';
@@ -60,6 +61,7 @@ function fuzzy(query: string, text: string): boolean {
 export class CommandPaletteComponent {
   readonly locale = inject(LocaleService);
   private readonly router = inject(Router);
+  private readonly chatSession = inject(ChatSessionService);
   private readonly projectsApi = inject(ProjectsApi);
   private readonly theme = inject(ThemeService);
   private readonly contrast = inject(ContrastService);
@@ -272,8 +274,12 @@ export class CommandPaletteComponent {
 
   private go(path: string, fragment?: string, q?: string): void {
     this.close();
-    if (q) {
-      void this.router.navigate(['/chat'], { queryParams: { q } });
+    if (path === '/chat' || q) {
+      this.chatSession.openDock();
+      if (q) {
+        this.chatSession.question.set(q);
+        void this.chatSession.ask();
+      }
       return;
     }
     const url = fragment ? `${path}#${fragment}` : path;

@@ -148,7 +148,7 @@ export class AppComponent implements OnInit {
   }
 
   private askAiVisible(path: string): boolean {
-    return !path.startsWith('/chat') && !path.startsWith('/admin') && !path.startsWith('/graph');
+    return !path.startsWith('/admin') && !path.startsWith('/graph');
   }
 
   /** Browser path wins on first paint, before the router URL catches up. */

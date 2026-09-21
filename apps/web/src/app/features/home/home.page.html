@@ -55,7 +55,7 @@
 
     <div class="cta-row animate-rise-late">
       <a class="cta" routerLink="/work" appMagnetic>{{ 'home.viewProjects' | translate:locale.locale() }}</a>
-      <a class="cta" routerLink="/chat" appMagnetic>{{ 'home.askMyAi' | translate:locale.locale() }}</a>
+      <a class="cta" href="#" (click)="openDock($event)" appMagnetic>{{ 'home.askMyAi' | translate:locale.locale() }}</a>
     </div>
     <form class="hero-ask" (submit)="askFromHero($event)">
       <label class="sr-only" for="hero-ask">{{ 'home.askPlaceholder' | translate:locale.locale() }}</label>
@@ -120,7 +120,7 @@
       </a>
     </li>
     <li appReveal [appRevealDelay]="120" appRevealVariant="scale">
-      <a class="hub-tile" routerLink="/chat" appSpotlight>
+      <a class="hub-tile" href="#" (click)="openDock($event)" appSpotlight>
         <span class="hub-tile__icon" aria-hidden="true"><svg lucideSparkles [size]="18"></svg></span>
         <span class="hub-tile__title">{{ 'nav.chat' | translate:locale.locale() }}</span>
         <span class="hub-tile__meta" aria-hidden="true">{{ hubPrompt() }}</span>
@@ -551,7 +551,7 @@
       </h2>
       <p>{{ 'home.askAiBody' | translate:locale.locale() }}</p>
     </div>
-    <a class="cta" routerLink="/chat" appMagnetic>{{ 'home.openChat' | translate:locale.locale() }}</a>
+    <a class="cta" href="#" (click)="openDock($event)" appMagnetic>{{ 'home.openChat' | translate:locale.locale() }}</a>
   </div>
 </section>
 
@@ -619,7 +619,7 @@
 
     <li>
 
-      <a routerLink="/chat">
+      <a href="#" (click)="openDock($event)">
 
         <span class="contact-links__icon" aria-hidden="true"><svg lucideSparkles [size]="18"></svg></span>
 

@@ -9,6 +9,13 @@ describe('speakableText', () => {
   it('keeps Thai text and collapses whitespace', () => {
     expect(speakableText('ระบบ   ใช้  Redis\n\n\nเพื่อ cache')).toBe('ระบบ ใช้ Redis\nเพื่อ cache');
   });
+
+  it('does not speak citation labels or footnote marks', () => {
+    expect(
+      speakableText('ดึงบริบทจากกราฟ (โปรเจกต์: AI Portfolio GraphRAG Platform) [2] แล้วตอบ'),
+    ).toBe('ดึงบริบทจากกราฟ แล้วตอบ');
+    expect(speakableText('Uses Neo4j (Skill: Neo4j) for vectors.')).toBe('Uses Neo4j for vectors.');
+  });
 });
 
 describe('speechChunks', () => {

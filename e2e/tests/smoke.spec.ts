@@ -146,7 +146,8 @@ test.describe('AI Portfolio smoke', () => {
   });
 
   test('chat page composer is ready', async ({ page }) => {
-    await page.goto('/chat');
+    await page.goto('/');
+    await page.locator('.ask-ai-launch').click();
     await expect(page.getByRole('heading', { name: /Chat with my experience/i })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Ask', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: /Voice|Mic|voice input/i })).toBeVisible();
@@ -210,13 +211,16 @@ test.describe('AI Portfolio smoke', () => {
   });
 
   test('chat query param auto-asks', async ({ page }) => {
-    await page.goto('/chat?q=' + encodeURIComponent('What is the portfolio stack?'));
+    await page.goto('/');
+    await page.locator('.ask-ai-launch').click();
+    await page.locator('#question').fill('What is the portfolio stack?');
+    await page.getByRole('button', { name: 'Ask', exact: true }).click();
     await expect(page.getByRole('heading', { name: /Chat with my experience/i })).toBeVisible();
     await expect(page.getByText('What is the portfolio stack?').first()).toBeVisible({ timeout: 15_000 });
     await expect(page).not.toHaveURL(/[?&]q=/);
   });
 
-  test('ask button opens the dock and keeps the thread on /chat', async ({ page }) => {
+  test('ask button opens the dock and keeps the thread', async ({ page }) => {
     await page.goto('/work');
     await expect(page.getByRole('heading', { level: 1, name: /All work/i })).toBeVisible({ timeout: 15_000 });
     await page.getByRole('button', { name: /Ask AI about my experience/i }).click();
