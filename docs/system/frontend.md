@@ -18,7 +18,7 @@ App root: `apps/web/`.
 | `/admin/login` | `features/admin` | JWT login |
 | `/admin` | `features/admin` | CMS hub — Content stats + Ops (feedback / face) |
 | `/admin/projects` | `features/admin` | Project table + filters (All / Published / Draft / Sync failed) |
-| `/admin/projects/new\|:id` | `features/admin` | Sectioned Six-Beat form + TOC + sticky Save & sync + public preview |
+| `/admin/projects/new\|:id` | `features/admin` | Sectioned Six-Beat form + optional Thai overlay + TOC + sticky Save & sync + public preview |
 | `/admin/skills` | `features/admin` | Skills full CRUD |
 | `/admin/media` | `features/admin` | Media library (dense grid, alt edit, copy toast, upload, delete) |
 | `/admin/profile` | `features/admin` | Chaptered profile form + sticky save |
@@ -40,7 +40,7 @@ Primary header links: **Work · Profile · Graph**. **More** disclosure holds Vi
 
 ### Locale (EN / TH)
 
-Public chrome (and Admin CMS chrome + runtime status/errors) is bilingual via `LocaleService` + `assets/i18n/{en,th}.json` (header **EN | TH** toggle; persists `ai_portfolio_locale`). CMS project body text stays English; public home/profile may apply lite `profile.i18n.th` overlays (incl. Thai display `name` and `languages`). Chat POSTs `locale` and optional multi-turn `history` with the stream request; Speak TTS uses `en-US` / `th-TH`. Voice prefers Gemini STT (`GET /chat/stt` + `POST /chat/transcribe` when `GOOGLE_API_KEY` is set), else Whisper (`OPENAI_API_KEY`), else browser Web Speech; a successful transcript fills the composer and, with auto-send on, sends after a 2 s review countdown. Chat empty state shows locale-specific suggested prompt chips that auto-Ask; post-answer follow-ups come from SSE `suggestions` (`meta.promptVersion` names the prompt registry). Semantic cache entries are keyed by question embedding, `locale`, and `promptVersion` (skipped when `history` is non-empty) and invalidated on successful project sync. **Noto Sans Thai** loads on demand when locale is `th` (keeps EN first paint lighter).
+Public chrome (and Admin CMS chrome + runtime status/errors) is bilingual via `LocaleService` + `assets/i18n/{en,th}.json` (header **EN | TH** toggle; persists `ai_portfolio_locale`). CMS project body text stays English; Admin project edit can store optional `projects.i18n.th` overlays (title / summary / Six-Beat) used when the public locale is Thai. Public home/profile may apply lite `profile.i18n.th` overlays (incl. Thai display `name` and `languages`). Chat POSTs `locale` and optional multi-turn `history` with the stream request; Speak TTS uses `en-US` / `th-TH`. Voice prefers Gemini STT (`GET /chat/stt` + `POST /chat/transcribe` when `GOOGLE_API_KEY` is set), else Whisper (`OPENAI_API_KEY`), else browser Web Speech; a successful transcript fills the composer and, with auto-send on, sends after a 2 s review countdown. Chat empty state shows locale-specific suggested prompt chips that auto-Ask; post-answer follow-ups come from SSE `suggestions` (`meta.promptVersion` names the prompt registry). Semantic cache entries are keyed by question embedding, `locale`, and `promptVersion` (skipped when `history` is non-empty) and invalidated on successful project sync. **Noto Sans Thai** loads on demand when locale is `th` (keeps EN first paint lighter).
 
 ### Admin CMS notes
 

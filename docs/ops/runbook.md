@@ -136,15 +136,23 @@ Back up `media_data` with Postgres dumps when migrating hosts (`docker run --rm 
 
 ## Schema changes (Alembic + patches)
 
-Startup still runs `Base.metadata.create_all` then `ensure_schema_patches`. Alembic
-lives under `apps/api/alembic/` (baseline `0001`) for dual-run — pair `models.py`
-changes with `schema_patches.PATCH_STATEMENTS` until a full Alembic cutover.
+Startup still runs `Base.metadata.create_all` then `ensure_schema_patches`, then
+`run_alembic_upgrade()` (`apps/api/alembic/`, head includes `0002_projects_i18n`).
+Pair `models.py` changes with `schema_patches.PATCH_STATEMENTS` **and** a new Alembic
+revision until patches are retired.
 
 1. Add the column to the SQLAlchemy model.
 2. Add `ALTER TABLE … ADD COLUMN IF NOT EXISTS …` (and any backfill) to
    `schema_patches.py`. `NOT NULL` needs a `DEFAULT` so existing rows backfill
    safely.
-3. Prefer a new Alembic revision for the same DDL when evolving further.
+3. Add a matching Alembic revision (prefer `IF NOT EXISTS` while dual-running).
+4. Guard with `python scripts/verify_schema.py`.
+
+Manual upgrade (API container or local `apps/api` with `DATABASE_URL`):
+
+```bash
+cd apps/api && alembic upgrade head
+```
 
 ## Prometheus metrics
 
@@ -154,9 +162,10 @@ changes with `schema_patches.PATCH_STATEMENTS` until a full Alembic cutover.
 
 ## Observability / optional stacks
 
-- Kafka: `docker compose --profile kafka up -d` + `KAFKA_ENABLED=1`
-- Dense backend: `DENSE_BACKEND=pgvector` (falls back to Neo4j if empty)
+- Kafka: `docker compose --profile kafka up -d` + `KAFKA_ENABLED=1` (long-lived producer + Redis audit)
+- Dense backend: `DENSE_BACKEND=pgvector` stores 768-d on sync and tries ANN first (Neo4j fallback)
 - Generator: `GENERATOR_BACKEND=genkit` (Python stub delegates to raw stream)
+- Playbook: [pgvector-kafka-dual-run.md](./pgvector-kafka-dual-run.md)
 
 ## Schema changes (legacy note)
 

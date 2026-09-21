@@ -54,6 +54,15 @@ export class AdminProjectEditPage implements OnInit {
     quantifiedResults: this.fb.array([this.resultGroup()]),
     evidence: this.fb.array([this.evidenceGroup()]),
     gallery: this.fb.array([] as ReturnType<AdminProjectEditPage['galleryGroup']>[]),
+    i18nTh: this.fb.nonNullable.group({
+      title: [''],
+      summary: [''],
+      businessImpact: [''],
+      problemContext: [''],
+      roleScope: [''],
+      methodology: [''],
+      lessonsLearned: [''],
+    }),
   });
 
   get quantifiedResults(): FormArray {
@@ -316,6 +325,7 @@ export class AdminProjectEditPage implements OnInit {
           caption: e.caption || null,
         })),
       skillIds: this.selectedSkillIds(),
+      i18n: this.buildI18nPayload(raw.i18nTh),
     };
 
     const request$ = this.isNew()
@@ -440,10 +450,41 @@ export class AdminProjectEditPage implements OnInit {
       published: project.published,
       featured: project.featured ?? false,
       featuredRank: project.featuredRank ?? null,
+      i18nTh: {
+        title: project.i18n?.th?.title ?? '',
+        summary: project.i18n?.th?.summary ?? '',
+        businessImpact: project.i18n?.th?.businessImpact ?? '',
+        problemContext: project.i18n?.th?.problemContext ?? '',
+        roleScope: project.i18n?.th?.roleScope ?? '',
+        methodology: project.i18n?.th?.methodology ?? '',
+        lessonsLearned: project.i18n?.th?.lessonsLearned ?? '',
+      },
     });
 
     this.skillNamesToSelect = project.skillNames;
     this.applySkillSelection();
+  }
+
+  private buildI18nPayload(th: {
+    title: string;
+    summary: string;
+    businessImpact: string;
+    problemContext: string;
+    roleScope: string;
+    methodology: string;
+    lessonsLearned: string;
+  }): ProjectWrite['i18n'] {
+    const overlay: Record<string, string> = {};
+    for (const [key, value] of Object.entries(th)) {
+      const trimmed = value.trim();
+      if (trimmed) {
+        overlay[key] = trimmed;
+      }
+    }
+    if (!Object.keys(overlay).length) {
+      return null;
+    }
+    return { th: overlay };
   }
 
   private applySkillSelection(): void {

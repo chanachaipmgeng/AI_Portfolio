@@ -48,6 +48,7 @@
       <a href="#edit-meta">{{ 'admin.tocMeta' | translate:locale.locale() }}</a>
       <a href="#edit-cover">{{ 'admin.tocCover' | translate:locale.locale() }}</a>
       <a href="#edit-sixbeat">{{ 'admin.tocSixBeat' | translate:locale.locale() }}</a>
+      <a href="#edit-i18n-th">{{ 'admin.tocI18nTh' | translate:locale.locale() }}</a>
       <a href="#edit-metrics">{{ 'admin.tocMetrics' | translate:locale.locale() }}</a>
       <a href="#edit-evidence">{{ 'admin.tocEvidence' | translate:locale.locale() }}</a>
       <a href="#edit-gallery">{{ 'admin.tocGallery' | translate:locale.locale() }}</a>
@@ -158,6 +159,39 @@
             rows="2"
             [attr.placeholder]="'admin.ph.businessImpact' | translate:locale.locale()"
           ></textarea>
+        </label>
+      </fieldset>
+
+      <fieldset class="edit-section" id="edit-i18n-th" formGroupName="i18nTh">
+        <legend>{{ 'admin.sectionI18nTh' | translate:locale.locale() }}</legend>
+        <p class="section-lede">{{ 'admin.sectionI18nThLede' | translate:locale.locale() }}</p>
+        <label>
+          {{ 'admin.field.title' | translate:locale.locale() }} (TH)
+          <input formControlName="title" />
+        </label>
+        <label>
+          {{ 'admin.field.summary' | translate:locale.locale() }} (TH)
+          <textarea formControlName="summary" rows="2"></textarea>
+        </label>
+        <label>
+          {{ 'admin.field.businessImpact' | translate:locale.locale() }} (TH)
+          <textarea formControlName="businessImpact" rows="2"></textarea>
+        </label>
+        <label>
+          {{ 'admin.field.problemContext' | translate:locale.locale() }} (TH)
+          <textarea formControlName="problemContext" rows="3"></textarea>
+        </label>
+        <label>
+          {{ 'admin.field.roleScope' | translate:locale.locale() }} (TH)
+          <textarea formControlName="roleScope" rows="2"></textarea>
+        </label>
+        <label>
+          {{ 'admin.field.methodology' | translate:locale.locale() }} (TH)
+          <textarea formControlName="methodology" rows="3"></textarea>
+        </label>
+        <label>
+          {{ 'admin.field.lessonsLearned' | translate:locale.locale() }} (TH)
+          <textarea formControlName="lessonsLearned" rows="2"></textarea>
         </label>
       </fieldset>
 

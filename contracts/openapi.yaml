@@ -1471,6 +1471,12 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/GalleryImage"
+        i18n:
+          $ref: "#/components/schemas/ProjectI18n"
+          nullable: true
+          description: >
+            Optional locale overlays (Thai first). English CMS fields remain the
+            source of truth; empty overlays clear `projects.i18n`.
 
     AdminProject:
       allOf:

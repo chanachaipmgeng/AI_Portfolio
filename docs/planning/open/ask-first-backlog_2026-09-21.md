@@ -15,8 +15,8 @@
 | MediaPipe GestureRecognizer | [hands-expansion_2026-09-22.md](./hands-expansion_2026-09-22.md) | Shipped — `useGestureRecognizer` default on |
 | MediaPipe Hands multi-hand | [hands-expansion_2026-09-22.md](./hands-expansion_2026-09-22.md) | `handsNumHands: 2` |
 | Streaming TTS / ElevenLabs | [elevenlabs-tts_2026-09-22.md](./elevenlabs-tts_2026-09-22.md) | Shipped — stream endpoint + Redis cache + voice picker |
-| Alembic / bilingual CMS | [alembic-bilingual-cms_2026-09-22.md](./alembic-bilingual-cms_2026-09-22.md) | Partial — `projects.i18n` + seed TH |
-| pgvector / Kafka | [kafka-pgvector_2026-09-22.md](./kafka-pgvector_2026-09-22.md) | Partial — stubs behind flags |
-| Genkit-as-RAG | [genkit-rag_2026-09-22.md](./genkit-rag_2026-09-22.md) | Partial — delegate stub |
+| Alembic / bilingual CMS | [alembic-bilingual-cms_2026-09-22.md](./alembic-bilingual-cms_2026-09-22.md) | Shipped — Admin TH overlay + Alembic `0002` dual-run |
+| pgvector / Kafka | [kafka-pgvector_2026-09-22.md](./kafka-pgvector_2026-09-22.md) | Shipped (flagged) — store on sync + long-lived Kafka + playbook |
+| Genkit-as-RAG | [genkit-rag_2026-09-22.md](./genkit-rag_2026-09-22.md) | Shipped stub — delegates to raw; Node Genkit ask-first |
 
 เมื่อปิด sprint ให้อัปเดตแถวและย้ายแผนย่อยไป `planning/done/` ตาม skill `maintain-docs`

@@ -47,7 +47,12 @@ from app.schemas.auth import (
     LoginRequest,
     LoginResponse,
 )
-from app.schemas.projects import EvidenceItem, GalleryImage, QuantifiedResult
+from app.schemas.projects import (
+    EvidenceItem,
+    GalleryImage,
+    ProjectI18n,
+    QuantifiedResult,
+)
 from app.services.auth.face_match import is_face_match
 from app.services.graph.metrics import upsert_person_profile
 from app.services.media.storage import delete_stored_file, public_url, store_upload
@@ -101,6 +106,7 @@ def _to_admin_project(project: Project) -> AdminProject:
         client=project.client,
         period=project.period,
         gallery=[GalleryImage.model_validate(item) for item in (project.gallery or [])],
+        i18n=ProjectI18n.model_validate(project.i18n) if project.i18n else None,
         problemContext=project.problem_context,
         roleScope=project.role_scope,
         methodology=project.methodology,
@@ -164,6 +170,15 @@ async def _apply_write(db: AsyncSession, project: Project, body: ProjectWrite) -
     project.client = (body.client or "").strip() or None
     project.period = (body.period or "").strip() or None
     project.gallery = [item.model_dump() for item in body.gallery]
+    if body.i18n is None:
+        project.i18n = None
+    else:
+        dumped = body.i18n.model_dump(exclude_none=True)
+        th = dumped.get("th") if isinstance(dumped, dict) else None
+        if not th:
+            project.i18n = None
+        else:
+            project.i18n = dumped
     project.published = body.published
     project.featured = body.featured
     project.featured_rank = body.featuredRank if body.featured else None

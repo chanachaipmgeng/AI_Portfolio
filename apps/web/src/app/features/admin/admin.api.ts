@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { EvidenceItem, GalleryImage, QuantifiedResult } from '../../data/project.models';
+import { EvidenceItem, GalleryImage, ProjectI18n, QuantifiedResult } from '../../data/project.models';
 import { Profile } from '../../data/profile';
 
 export interface Skill {
@@ -38,6 +38,7 @@ export interface AdminProject {
   client?: string | null;
   period?: string | null;
   gallery?: GalleryImage[];
+  i18n?: ProjectI18n | null;
 }
 
 export interface ProjectWrite {
@@ -61,6 +62,7 @@ export interface ProjectWrite {
   client?: string | null;
   period?: string | null;
   gallery?: GalleryImage[];
+  i18n?: ProjectI18n | null;
 }
 
 export interface SyncLog {

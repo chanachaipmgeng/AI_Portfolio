@@ -109,7 +109,7 @@ erDiagram
 | Table | Notes |
 |---|---|
 | `users` | Admin CMS accounts; `role` initially `admin`; optional `face_embedding` JSONB for Face Login |
-| `projects` | Six-Beat fields; `quantified_results` is JSON array of `{label, value, unit?}` |
+| `projects` | Six-Beat fields; `quantified_results` is JSON array of `{label, value, unit?}`; optional `i18n` JSONB (`th.*` display overlays) |
 | `projects.cover_image_url` | Optional public path/URL for home featured + admin list thumbs; seed fills `/assets/architecture-*.svg` when empty or still an `/assets/` path |
 | `projects.preview_video_url` | Optional muted hover loop on home featured cards (`/assets/previews/*.webm` or `/media/...`) |
 | `projects.category` / `client` / `period` | Work-index browse metadata; indexed on `category` |

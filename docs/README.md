@@ -29,6 +29,7 @@
 | Document | Audience | Contents |
 |---|---|---|
 | [ops/runbook.md](./ops/runbook.md) | Ops | Bring-up, schema patches, troubleshooting |
+| [ops/pgvector-kafka-dual-run.md](./ops/pgvector-kafka-dual-run.md) | Ops | Flagged pgvector store + Kafka audit playbook |
 | [ops/testing.md](./ops/testing.md) | QA | Smoke matrix, Playwright, CI |
 | [ops/case-study-intake.md](./ops/case-study-intake.md) | You / agents | Six-Beat intake from other repos |
 
@@ -50,9 +51,9 @@
 | [planning/open/prometheus-redis-threads_2026-09-22.md](./planning/open/prometheus-redis-threads_2026-09-22.md) | 2026-09-22 | Metrics + Redis threads (shipped foundations) |
 | [planning/open/elevenlabs-tts_2026-09-22.md](./planning/open/elevenlabs-tts_2026-09-22.md) | 2026-09-22 | ElevenLabs TTS (cache + stream + voice list) |
 | [planning/open/hands-expansion_2026-09-22.md](./planning/open/hands-expansion_2026-09-22.md) | 2026-09-22 | Hands bridge → Speak + Graph (shipped) |
-| [planning/open/alembic-bilingual-cms_2026-09-22.md](./planning/open/alembic-bilingual-cms_2026-09-22.md) | 2026-09-22 | Alembic + `projects.i18n` (partial) |
-| [planning/open/kafka-pgvector_2026-09-22.md](./planning/open/kafka-pgvector_2026-09-22.md) | 2026-09-22 | Kafka profile + pgvector stub |
-| [planning/open/genkit-rag_2026-09-22.md](./planning/open/genkit-rag_2026-09-22.md) | 2026-09-22 | Genkit generator stub |
+| [planning/open/alembic-bilingual-cms_2026-09-22.md](./planning/open/alembic-bilingual-cms_2026-09-22.md) | 2026-09-22 | Alembic `0002` + Admin Thai overlay |
+| [planning/open/kafka-pgvector_2026-09-22.md](./planning/open/kafka-pgvector_2026-09-22.md) | 2026-09-22 | Kafka + pgvector dual-run (flagged) |
+| [planning/open/genkit-rag_2026-09-22.md](./planning/open/genkit-rag_2026-09-22.md) | 2026-09-22 | Genkit generator stub (delegates to raw) |
 
 ## Artifacts (generated)
 

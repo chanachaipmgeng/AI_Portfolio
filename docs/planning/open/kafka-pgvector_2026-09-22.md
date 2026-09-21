@@ -1,18 +1,19 @@
 # Kafka + pgvector dual-run (Epic 5)
 
-**Status:** Partial — flags + stubs  
+**Status:** Shipped (flagged) — store on sync + long-lived Kafka + playbook  
 **Updated:** 2026-09-22
 
 ## Shipped
 
 - Settings: `KAFKA_ENABLED`, `KAFKA_BOOTSTRAP_SERVERS`, `DENSE_BACKEND=neo4j|pgvector`
-- `kafka_bus.publish_project_upserted` after successful Neo4j sync
-- Compose `kafka` service under profile `kafka`
-- Postgres image `pgvector/pgvector:pg16`; patches for `vector` extension + `projects.embedding`
-- `pgvector_dense.py` stub with Neo4j fallback
+- Sync: when `DENSE_BACKEND=pgvector`, write 768-d `projects.embedding` after Neo4j upsert (skips local 64-d)
+- HNSW index `ix_projects_embedding_hnsw` (patches + Alembic `0003`)
+- `pgvector_dense_retrieve` with Neo4j fallback when empty/errors
+- Kafka: long-lived producer (lifespan), upsert + delete topics, audit consumer → Redis `kafka:audit:project`
+- Compose `kafka` profile; Postgres `pgvector/pgvector:pg16`
+- Playbook: [docs/ops/pgvector-kafka-dual-run.md](../../ops/pgvector-kafka-dual-run.md)
 
-## Open
+## Open (later / ask-first)
 
-- Populate `projects.embedding` on sync when `DENSE_BACKEND=pgvector`
-- Long-lived Kafka producer; consumer for audit/replay
-- Migration playbook off Neo4j ANN
+- Production cutover off Neo4j ANN (default stays Neo4j)
+- Debezium / transactional outbox

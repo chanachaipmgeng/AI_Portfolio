@@ -24,10 +24,12 @@ from app.persistence.postgres.database import Base, SessionLocal, engine
 from app.persistence.postgres import models as _models  # noqa: F401
 from app.domain.enums import Neo4jSyncStatus
 from app.persistence.postgres.models import Project
+from app.persistence.postgres.alembic_runner import run_alembic_upgrade
 from app.persistence.postgres.schema_patches import ensure_schema_patches
 from app.persistence.postgres.seed import seed_all
 from app.services.graph.metrics import recompute_graph_metrics
 from app.services.media.storage import ensure_media_root
+from app.services.sync.kafka_bus import start_kafka, stop_kafka
 from app.services.sync.project_sync import run_project_sync
 
 logger = logging.getLogger(__name__)
@@ -61,6 +63,12 @@ async def lifespan(_app: FastAPI):
         await conn.run_sync(Base.metadata.create_all)
         await ensure_schema_patches(conn)
 
+    # Dual-run: stamp/apply Alembic after patches (idempotent ADD COLUMN IF NOT EXISTS).
+    try:
+        run_alembic_upgrade()
+    except Exception:  # noqa: BLE001
+        logger.exception("Alembic startup upgrade failed")
+
     async with SessionLocal() as session:
         await seed_all(session)
         await session.execute(text("SELECT 1"))
@@ -86,8 +94,14 @@ async def lifespan(_app: FastAPI):
     except Exception:  # noqa: BLE001
         logger.exception("Failed to recompute graph metrics/layout on startup")
 
+    try:
+        await start_kafka()
+    except Exception:  # noqa: BLE001
+        logger.exception("Kafka startup failed (non-fatal)")
+
     yield
 
+    await stop_kafka()
     await close_http_client()
     await close_redis()
     await close_neo4j_driver()

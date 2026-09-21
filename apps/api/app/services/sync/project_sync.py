@@ -89,6 +89,21 @@ async def run_project_sync(project_id: UUID, triggered_by: UUID | None = None) -
             )
             await upsert_project_graph(payload)
 
+            try:
+                from app.services.rag.pgvector_dense import upsert_project_embedding
+
+                await upsert_project_embedding(
+                    session,
+                    project.id,
+                    list(payload.get("project_embedding") or []),
+                )
+            except Exception:  # noqa: BLE001
+                logger.warning(
+                    "pgvector embedding store failed after Neo4j upsert",
+                    extra={"event": "pgvector_store_failed", "project_id": str(project_id)},
+                    exc_info=True,
+                )
+
             project.neo4j_sync_status = Neo4jSyncStatus.SYNCED.value
             project.sync_error = None
             log.status = SyncLogStatus.SYNCED.value
@@ -154,3 +169,17 @@ async def enqueue_project_delete_sync(project_id: UUID) -> None:
         await delete_project_graph(str(project_id))
     except Exception:  # noqa: BLE001
         logger.exception("Failed to delete project %s from Neo4j", project_id)
+    try:
+        async with SessionLocal() as session:
+            from app.services.rag.pgvector_dense import clear_project_embedding
+
+            await clear_project_embedding(session, project_id)
+            await session.commit()
+    except Exception:  # noqa: BLE001
+        logger.debug("pgvector clear on delete failed", exc_info=True)
+    try:
+        from app.services.sync.kafka_bus import publish_project_deleted
+
+        await publish_project_deleted(project_id)
+    except Exception:  # noqa: BLE001
+        logger.debug("Kafka delete publish failed", exc_info=True)

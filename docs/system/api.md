@@ -140,8 +140,8 @@ Then: `Authorization: Bearer <access_token>`.
 | `DELETE` | `/admin/auth/face` | Clear face embedding (JWT) |
 | `GET` | `/admin/projects` | All projects + sync status |
 | `GET` | `/admin/projects/{projectId}` | Single project |
-| `POST` | `/admin/projects` | Create → enqueue Neo4j sync |
-| `PUT` | `/admin/projects/{projectId}` | Update → enqueue sync |
+| `POST` | `/admin/projects` | Create → enqueue Neo4j sync (`ProjectWrite` may include `i18n.th` overlays) |
+| `PUT` | `/admin/projects/{projectId}` | Update → enqueue sync (omit/`null` `i18n` clears overlays) |
 | `DELETE` | `/admin/projects/{projectId}` | Delete PG + graph cleanup task |
 | `GET` | `/admin/skills` | List skills |
 | `POST` | `/admin/skills` | Create skill |

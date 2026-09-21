@@ -3,7 +3,13 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.schemas.projects import EvidenceItem, GalleryImage, ProjectDetail, QuantifiedResult
+from app.schemas.projects import (
+    EvidenceItem,
+    GalleryImage,
+    ProjectDetail,
+    ProjectI18n,
+    QuantifiedResult,
+)
 
 
 class ProjectWrite(BaseModel):
@@ -27,6 +33,7 @@ class ProjectWrite(BaseModel):
     client: str | None = None
     period: str | None = None
     gallery: list[GalleryImage] = Field(default_factory=list)
+    i18n: ProjectI18n | None = None
 
 
 class AdminProject(ProjectDetail):

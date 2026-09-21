@@ -39,6 +39,7 @@ PATCH_STATEMENTS: tuple[str, ...] = (
     "CREATE EXTENSION IF NOT EXISTS vector",
     "ALTER TABLE projects ADD COLUMN IF NOT EXISTS embedding vector(768)",
     "COMMENT ON COLUMN projects.embedding IS 'Optional pgvector dual-run store when DENSE_BACKEND=pgvector; Neo4j remains default ANN.'",
+    "CREATE INDEX IF NOT EXISTS ix_projects_embedding_hnsw ON projects USING hnsw (embedding vector_cosine_ops)",
     "COMMENT ON COLUMN projects.i18n IS 'Optional locale overlays (e.g. th.title) — CMS body SoT stays English.'",
 )
 
