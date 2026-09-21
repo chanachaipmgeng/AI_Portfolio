@@ -18,6 +18,20 @@ export interface GalleryImage {
   caption?: string | null;
 }
 
+export interface ProjectLocaleOverlay {
+  title?: string | null;
+  summary?: string | null;
+  businessImpact?: string | null;
+  problemContext?: string | null;
+  roleScope?: string | null;
+  methodology?: string | null;
+  lessonsLearned?: string | null;
+}
+
+export interface ProjectI18n {
+  th?: ProjectLocaleOverlay | null;
+}
+
 export interface ProjectSummary {
   id: string;
   slug: string;
@@ -34,6 +48,7 @@ export interface ProjectSummary {
   client?: string | null;
   period?: string | null;
   gallery?: GalleryImage[];
+  i18n?: ProjectI18n | null;
 }
 
 export interface ProjectDetail extends ProjectSummary {

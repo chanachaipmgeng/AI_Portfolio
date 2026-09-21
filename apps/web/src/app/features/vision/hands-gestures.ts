@@ -11,6 +11,18 @@ export interface HandLandmark {
 
 export type HandGestureKind = 'idle' | 'pinch' | 'palm' | 'drag';
 
+/** Heuristic + optional MediaPipe GestureRecognizer canned names. */
+export type GestureLabel =
+  | HandGestureKind
+  | 'none'
+  | 'closed_fist'
+  | 'open_palm'
+  | 'pointing_up'
+  | 'thumb_up'
+  | 'thumb_down'
+  | 'victory'
+  | 'iloveyou';
+
 export interface HandPreviewTransform {
   rotX: number;
   rotY: number;
@@ -119,6 +131,10 @@ export interface GestureFrameResult {
   wasPinching: boolean;
   lastPinchDist: number | null;
   lastPalm: HandLandmark | null;
+  /** Pinch distance ratio vs previous frame (<1 = fingers closer). */
+  scaleRatio: number | null;
+  /** Palm center delta in normalized image coords. */
+  palmDelta: { dx: number; dy: number } | null;
 }
 
 /**
@@ -139,17 +155,20 @@ export function applyHandGesture(input: GestureFrameInput): GestureFrameResult {
       wasPinching: false,
       lastPinchDist: null,
       lastPalm: palm,
+      scaleRatio: null,
+      palmDelta: null,
     };
   }
 
   let next: HandPreviewTransform = { ...prev };
 
   if (pinching && pinch != null) {
+    let scaleRatio: number | null = null;
     if (wasPinching && lastPinchDist != null && lastPinchDist > 0) {
-      const ratio = pinch / lastPinchDist;
+      scaleRatio = pinch / lastPinchDist;
       next = {
         ...next,
-        scale: clamp(next.scale * (1 + (1 - ratio) * 2.2), SCALE_MIN, SCALE_MAX),
+        scale: clamp(next.scale * (1 + (1 - scaleRatio) * 2.2), SCALE_MIN, SCALE_MAX),
       };
     }
     return {
@@ -158,6 +177,8 @@ export function applyHandGesture(input: GestureFrameInput): GestureFrameResult {
       wasPinching: true,
       lastPinchDist: pinch,
       lastPalm: palm,
+      scaleRatio,
+      palmDelta: null,
     };
   }
 
@@ -175,6 +196,8 @@ export function applyHandGesture(input: GestureFrameInput): GestureFrameResult {
       wasPinching: false,
       lastPinchDist: null,
       lastPalm: palm,
+      scaleRatio: null,
+      palmDelta: { dx, dy },
     };
   }
 
@@ -184,7 +207,50 @@ export function applyHandGesture(input: GestureFrameInput): GestureFrameResult {
     wasPinching: false,
     lastPinchDist: null,
     lastPalm: palm,
+    scaleRatio: null,
+    palmDelta: null,
   };
+}
+
+/** Map MediaPipe GestureRecognizer category names onto our label union. */
+export function mapCannedGesture(categoryName: string): GestureLabel {
+  switch ((categoryName || '').trim()) {
+    case 'Open_Palm':
+      return 'open_palm';
+    case 'Closed_Fist':
+      return 'closed_fist';
+    case 'Pointing_Up':
+      return 'pointing_up';
+    case 'Thumb_Up':
+      return 'thumb_up';
+    case 'Thumb_Down':
+      return 'thumb_down';
+    case 'Victory':
+      return 'victory';
+    case 'ILoveYou':
+      return 'iloveyou';
+    case 'None':
+      return 'none';
+    default:
+      return 'none';
+  }
+}
+
+/** Bridge / chat friendly kind derived from canned + heuristic. */
+export function bridgeKindFromLabels(
+  heuristic: HandGestureKind,
+  canned: GestureLabel | null,
+): GestureLabel {
+  if (canned === 'open_palm') {
+    return 'palm';
+  }
+  if (canned === 'closed_fist' && heuristic === 'idle') {
+    return 'pinch';
+  }
+  if (canned && canned !== 'none') {
+    return canned;
+  }
+  return heuristic;
 }
 
 function clamp(v: number, lo: number, hi: number): number {

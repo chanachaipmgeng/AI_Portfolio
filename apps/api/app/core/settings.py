@@ -52,7 +52,14 @@ class Settings(BaseSettings):
     # Speech for GraphRAG answers. Not Gemini Live — text in, PCM out.
     gemini_tts_model: str = "gemini-3.1-flash-tts-preview"
     gemini_tts_voice: str = "Kore"
+    elevenlabs_api_key: str = ""
+    elevenlabs_voice_id: str = "21m00Tcm4TlvDq8ikWAM"
+    tts_provider: str = "auto"  # auto | gemini | elevenlabs
     embedding_provider: str = "auto"  # auto | google | local
+    dense_backend: str = "neo4j"  # neo4j | pgvector
+    kafka_enabled: bool = False
+    kafka_bootstrap_servers: str = "kafka:9092"
+    generator_backend: str = "raw"  # raw | genkit
     embedding_model: str = "gemini-embedding-001"
 
     # OpenAI Whisper STT fallback for chat Voice (optional; Gemini preferred when GOOGLE_API_KEY set)

@@ -338,6 +338,26 @@
         <input type="checkbox" [checked]="autoSend()" (change)="toggleAutoSend()" />
         {{ 'chat.autoSend' | translate:locale.locale() }}
       </label>
+      @if (ttsVoices().length) {
+        <label class="tts-voice">
+          <span>{{ 'chat.ttsVoice' | translate:locale.locale() }}</span>
+          <select
+            [value]="ttsVoiceId()"
+            (change)="onTtsVoiceChange($event)"
+            [attr.aria-label]="'chat.ttsVoice' | translate:locale.locale()"
+          >
+            @for (voice of ttsVoices(); track voice.id) {
+              <option [value]="voice.id" [selected]="voice.id === ttsVoiceId()">
+                {{ voice.label }}
+              </option>
+            }
+          </select>
+        </label>
+      }
     </details>
   }
+  <label class="autosend gesture-control">
+    <input type="checkbox" [checked]="gestureControl()" (change)="toggleGestureControl()" />
+    {{ 'chat.gestureControl' | translate:locale.locale() }}
+  </label>
 </form>

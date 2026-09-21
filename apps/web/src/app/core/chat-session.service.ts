@@ -82,11 +82,85 @@ export class ChatSessionService {
    * (typed Ask, Voice, hero, palette — any `ask()` path).
    */
   readonly speakNextAnswer = signal(false);
+  /** Anonymous Redis thread id (24h TTL); empty until first hydrate/create. */
+  readonly threadId = signal<string | null>(null);
   /** Element to refocus when the dock closes. */
   private dockOpener: HTMLElement | null = null;
 
   private streamAbort: AbortController | null = null;
   private activeAssistantId: string | null = null;
+  private threadHydrated = false;
+
+  private readonly THREAD_KEY = 'ai_portfolio_thread_id';
+
+  constructor() {
+    void this.hydrateThread();
+  }
+
+  private async hydrateThread(): Promise<void> {
+    if (this.threadHydrated || typeof window === 'undefined') {
+      return;
+    }
+    this.threadHydrated = true;
+    let id = localStorage.getItem(this.THREAD_KEY);
+    try {
+      if (!id) {
+        const created = await fetch('/api/v1/chat/threads', { method: 'POST' });
+        if (!created.ok) {
+          return;
+        }
+        const body = (await created.json()) as { threadId?: string };
+        id = body.threadId ?? null;
+        if (id) {
+          localStorage.setItem(this.THREAD_KEY, id);
+        }
+      }
+      if (!id) {
+        return;
+      }
+      this.threadId.set(id);
+      const res = await fetch(`/api/v1/chat/threads/${encodeURIComponent(id)}`);
+      if (!res.ok) {
+        return;
+      }
+      const data = (await res.json()) as {
+        turns?: Array<{ role: 'user' | 'assistant'; text: string }>;
+      };
+      if (!data.turns?.length || this.messages().length) {
+        return;
+      }
+      this.messages.set(
+        data.turns.map((turn) => ({
+          id: crypto.randomUUID(),
+          role: turn.role,
+          text: turn.text,
+          done: true,
+        })),
+      );
+    } catch {
+      /* Redis/API optional — keep in-memory thread */
+    }
+  }
+
+  private async persistThreadTurns(
+    turns: Array<{ role: 'user' | 'assistant'; text: string }>,
+  ): Promise<void> {
+    const id = this.threadId();
+    if (!id || !turns.length) {
+      return;
+    }
+    try {
+      await fetch(`/api/v1/chat/threads/${encodeURIComponent(id)}/append`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          turns: turns.map((t) => ({ ...t, ts: Date.now() / 1000 })),
+        }),
+      });
+    } catch {
+      /* ignore */
+    }
+  }
 
   openDock(opener?: HTMLElement | null): void {
     this.dockOpener = opener ?? (document.activeElement as HTMLElement | null);
@@ -283,6 +357,10 @@ export class ChatSessionService {
           this.dropAssistantIfEmpty(assistantId);
         } else if (last) {
           this.patchMessage(assistantId, { done: true });
+          void this.persistThreadTurns([
+            { role: 'user', text: q },
+            { role: 'assistant', text: last.text },
+          ]);
         }
       }
     } catch (err) {

@@ -13,6 +13,8 @@ import { Router, RouterLink } from '@angular/router';
 import type { ECharts } from 'echarts';
 
 import { ChatSessionService } from '../../core/chat-session.service';
+import { GestureBridgeService } from '../../core/gesture-bridge.service';
+import type { GestureLabel } from '../vision/hands-gestures';
 import { GraphApi } from '../../core/graph.api';
 import { LocaleService } from '../../core/locale.service';
 import { ThemeService } from '../../core/theme.service';
@@ -127,6 +129,7 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
   private readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
   private readonly chatSession = inject(ChatSessionService);
+  private readonly gestureBridge = inject(GestureBridgeService);
   readonly locale = inject(LocaleService);
 
   askAbout(event: Event, label: string, type: string): void {
@@ -146,6 +149,8 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
   private edges: GraphEdgeState[] = [];
   private neighborIds = new Set<string>();
   private focusNodeId: string | null = null;
+  private lastGestureKind: GestureLabel | null = null;
+  private lastGestureAppliedTs = 0;
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -253,6 +258,88 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
         this.renderOption({ animate: false });
       }
     });
+    // Pan / zoom the ECharts graph from /vision Hands when gestureBridgeEnabled.
+    effect(() => {
+      const event = this.gestureBridge.lastGesture();
+      if (event) {
+        this.applyGesture(event);
+      }
+    });
+  }
+
+  /** Camera gestures → graph roam (pinch zoom, drag pan, palm fit). */
+  applyGesture(event: {
+    kind: GestureLabel;
+    ts: number;
+    dx?: number;
+    dy?: number;
+    scaleRatio?: number;
+  }): void {
+    if (!this.chart) {
+      return;
+    }
+    const kind = event.kind;
+    if (kind === 'palm' || kind === 'open_palm') {
+      if (this.lastGestureKind === 'palm' && event.ts - this.lastGestureAppliedTs < 700) {
+        return;
+      }
+      this.lastGestureKind = 'palm';
+      this.lastGestureAppliedTs = event.ts;
+      this.fitView();
+      return;
+    }
+    if (kind === 'victory' || kind === 'thumb_down') {
+      if (this.lastGestureKind === kind && event.ts - this.lastGestureAppliedTs < 400) {
+        return;
+      }
+      this.lastGestureKind = kind;
+      this.lastGestureAppliedTs = event.ts;
+      this.zoomBy(1.5);
+      return;
+    }
+    if (kind === 'thumb_up') {
+      if (this.lastGestureKind === kind && event.ts - this.lastGestureAppliedTs < 400) {
+        return;
+      }
+      this.lastGestureKind = kind;
+      this.lastGestureAppliedTs = event.ts;
+      this.zoomBy(0.5);
+      return;
+    }
+    if (kind === 'pinch' || kind === 'closed_fist') {
+      const ratio = event.scaleRatio;
+      if (ratio != null && Number.isFinite(ratio) && ratio > 0) {
+        const opt = this.chart.getOption() as { series?: Array<{ zoom?: number }> };
+        const current = Number(opt.series?.[0]?.zoom ?? 1);
+        const next = Math.min(3.5, Math.max(0.35, current * (ratio < 1 ? 1.06 : 0.94)));
+        this.chart.setOption({ series: [{ zoom: next }] });
+        this.scheduleOverlay();
+      } else if (kind === 'closed_fist') {
+        this.zoomBy(0.5);
+      }
+      this.lastGestureKind = kind;
+      this.lastGestureAppliedTs = event.ts;
+      return;
+    }
+    if (kind === 'drag' && event.dx != null && event.dy != null) {
+      const opt = this.chart.getOption() as {
+        series?: Array<{ center?: number[] }>;
+      };
+      const center = opt.series?.[0]?.center;
+      const cx = Number(center?.[0] ?? 0);
+      const cy = Number(center?.[1] ?? 0);
+      const span = Math.max(this.bounds.spanX, this.bounds.spanY, 1);
+      this.chart.setOption({
+        series: [
+          {
+            center: [cx - event.dx * span * 1.4, cy - event.dy * span * 1.4],
+          },
+        ],
+      });
+      this.scheduleOverlay();
+      this.lastGestureKind = kind;
+      this.lastGestureAppliedTs = event.ts;
+    }
   }
 
   ngAfterViewInit(): void {

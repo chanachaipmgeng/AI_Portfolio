@@ -12,7 +12,7 @@ Zoneless Angular 19 app for AI_Portfolio. See [docs/system/frontend.md](../../do
 | `npm run sync-mediapipe` | Copy MediaPipe Tasks Vision wasm into `public/mediapipe` |
 | `npm run fetch-model` | Download `yolov8n.onnx` + pose into `public/models` |
 | `npm run fetch-face-models` | Copy face-api weights into `public/models/face-api` |
-| `npm run fetch-hand-model` | Download `hand_landmarker.task` into `public/models` |
+| `npm run fetch-hand-model` | Download `hand_landmarker.task` + `gesture_recognizer.task` into `public/models` |
 
 Silero VAD for chat Voice is fetched via `node ../../scripts/fetch-silero-vad.js` (also during Docker web build).
 

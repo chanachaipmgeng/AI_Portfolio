@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from app.core.metrics import inc_rate_limit
 from app.core.redis_client import get_redis
 from app.core.settings import get_settings
 
@@ -22,7 +23,10 @@ async def allow_rate_limited(
     if count == 1:
         await redis.expire(key, 60)
     remaining = max(cap - count, 0)
-    return count <= cap, remaining
+    allowed = count <= cap
+    if not allowed:
+        inc_rate_limit(bucket)
+    return allowed, remaining
 
 
 async def allow_chat_request(ip: str) -> tuple[bool, int]:

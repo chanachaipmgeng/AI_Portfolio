@@ -33,6 +33,11 @@ RUN mkdir -p public/ort public/models public/models/face-api public/mediapipe \
        && curl -fsSL -o public/models/hand_landmarker.task \
             https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task; \
      fi \
+  && if [ ! -f public/models/gesture_recognizer.task ]; then \
+       apk add --no-cache curl \
+       && curl -fsSL -o public/models/gesture_recognizer.task \
+            https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task; \
+     fi \
   && cp node_modules/@vladmandic/face-api/model/tiny_face_detector_model* \
         node_modules/@vladmandic/face-api/model/face_landmark_68_tiny_model* \
         node_modules/@vladmandic/face-api/model/face_recognition_model* \

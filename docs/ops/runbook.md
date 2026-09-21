@@ -134,9 +134,33 @@ Production overlay disables FastAPI `/docs` and OpenAPI HTTP routes.
 
 Back up `media_data` with Postgres dumps when migrating hosts (`docker run --rm -v ai_portfolio_media_data:/data -v ${PWD}:/backup alpine tar czf /backup/media.tgz -C /data .`).
 
-## Schema changes (no Alembic)
+## Schema changes (Alembic + patches)
 
-Startup runs `Base.metadata.create_all` then `ensure_schema_patches`. `create_all`
+Startup still runs `Base.metadata.create_all` then `ensure_schema_patches`. Alembic
+lives under `apps/api/alembic/` (baseline `0001`) for dual-run — pair `models.py`
+changes with `schema_patches.PATCH_STATEMENTS` until a full Alembic cutover.
+
+1. Add the column to the SQLAlchemy model.
+2. Add `ALTER TABLE … ADD COLUMN IF NOT EXISTS …` (and any backfill) to
+   `schema_patches.py`. `NOT NULL` needs a `DEFAULT` so existing rows backfill
+   safely.
+3. Prefer a new Alembic revision for the same DDL when evolving further.
+
+## Prometheus metrics
+
+- Scrape `GET /metrics` on the API (or via Nginx `location = /metrics`).
+- Optional Compose: `docker compose --profile observability up -d prometheus`
+  (port `${PROMETHEUS_PORT:-19090}`).
+
+## Observability / optional stacks
+
+- Kafka: `docker compose --profile kafka up -d` + `KAFKA_ENABLED=1`
+- Dense backend: `DENSE_BACKEND=pgvector` (falls back to Neo4j if empty)
+- Generator: `GENERATOR_BACKEND=genkit` (Python stub delegates to raw stream)
+
+## Schema changes (legacy note)
+
+Previously documented as “no Alembic” — superseded by dual-run above. Original patch flow:
 only creates **missing tables** — it never alters one that already exists, so a
 column added to `models.py` reaches fresh databases only. Long-lived volumes
 (`postgres_data`) keep the old shape until an explicit `ALTER TABLE` ships.

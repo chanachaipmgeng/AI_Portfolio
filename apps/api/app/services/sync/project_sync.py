@@ -96,6 +96,12 @@ async def run_project_sync(project_id: UUID, triggered_by: UUID | None = None) -
             log.finished_at = datetime.now(UTC)
             await session.commit()
             try:
+                from app.core.metrics import inc_neo4j_sync
+
+                inc_neo4j_sync("synced")
+            except Exception:  # noqa: BLE001
+                pass
+            try:
                 from app.core.semantic_cache import invalidate_semantic_cache
 
                 await invalidate_semantic_cache()
@@ -103,6 +109,15 @@ async def run_project_sync(project_id: UUID, triggered_by: UUID | None = None) -
                 logger.warning(
                     "Semantic cache invalidate failed after sync",
                     extra={"event": "semcache_invalidate_failed", "project_id": str(project_id)},
+                )
+            try:
+                from app.services.sync.kafka_bus import publish_project_upserted
+
+                await publish_project_upserted(project.id, slug=project.slug)
+            except Exception:  # noqa: BLE001
+                logger.warning(
+                    "Kafka publish failed after sync",
+                    extra={"event": "kafka_publish_failed", "project_id": str(project_id)},
                 )
         except Exception as exc:  # noqa: BLE001 — persist failure for admin retry
             logger.exception(
@@ -118,6 +133,12 @@ async def run_project_sync(project_id: UUID, triggered_by: UUID | None = None) -
             log.message = str(exc)
             log.finished_at = datetime.now(UTC)
             await session.commit()
+            try:
+                from app.core.metrics import inc_neo4j_sync
+
+                inc_neo4j_sync("failed")
+            except Exception:  # noqa: BLE001
+                pass
         else:
             logger.info(
                 "Project sync complete",

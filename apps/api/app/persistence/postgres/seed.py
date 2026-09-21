@@ -669,6 +669,7 @@ async def _ensure_project(
     client: str | None = None,
     period: str | None = None,
     gallery: list[dict[str, Any]] | None = None,
+    i18n: dict[str, Any] | None = None,
 ) -> None:
     gallery = gallery or []
     existing = await session.execute(
@@ -698,6 +699,7 @@ async def _ensure_project(
             client=client,
             period=period,
             gallery=gallery,
+            i18n=i18n,
             published=True,
             neo4j_sync_status=Neo4jSyncStatus.PENDING.value,
             published_at=datetime.now(UTC),
@@ -762,6 +764,7 @@ async def _ensure_project(
         or gallery_changed
         or old_art_sig != new_art_sig
         or skills_changed
+        or (i18n is not None and project.i18n != i18n)
     )
     project.title = title
     project.summary = summary
@@ -777,6 +780,8 @@ async def _ensure_project(
     project.category = category
     project.client = client
     project.period = period
+    if i18n is not None:
+        project.i18n = i18n
     project.skills = linked
     # Seed the slideshow only while it still holds seeded /assets images (keep admin uploads).
     if gallery and all(
@@ -1124,6 +1129,35 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "Personal knowledge architecture combining a graph database and AI embeddings "
             "for high-precision skill and project retrieval through natural-language Ask."
         ),
+        i18n={
+            "th": {
+                "title": "แพลตฟอร์มพอร์ตโฟลิโอ GraphRAG",
+                "summary": (
+                    "โมโนเรโพพอร์ตโฟลิโอส่วนตัว — แชท GraphRAG แบบ hybrid, กราฟความรู้ ECharts 2D, "
+                    "CMS แอดมิน และวิชัน on-device (Angular 19 zoneless + FastAPI + PostgreSQL SoT)"
+                ),
+                "businessImpact": (
+                    "สถาปัตยกรรมความรู้ส่วนตัวที่ผสานกราฟกับ embedding เพื่อค้นหาทักษะและโปรเจกต์ "
+                    "ผ่าน Ask ภาษธรรมชาติได้แม่นยำ"
+                ),
+                "problemContext": (
+                    "ทีมจ้างงานและผู้ร่วมงานต้องการคำตอบที่อ้างอิงได้จากเคสสตัดดีหลายโปรเจกต์ "
+                    "การค้นหาแบบ keyword อย่างเดียวไม่พอ"
+                ),
+                "roleScope": (
+                    "Lead / System Architect — ดูแล Angular, FastAPI GraphRAG, PostgreSQL CMS, "
+                    "Neo4j, Redis และ Compose/Nginx"
+                ),
+                "methodology": (
+                    "Hybrid retrieve รวม vector ANN, sparse และ multi-hop บน Neo4j ก่อน Gemini SSE; "
+                    "CMS เขียน PostgreSQL แล้ว sync Neo4j แบบ BackgroundTasks"
+                ),
+                "lessonsLearned": (
+                    "คำตอบยังอ้างอิงจากเคสที่เผยแพร่; BackgroundTasks เพียงพอในระดับพอร์ตโฟลิโอ "
+                    "และ Neo4j vectors ยังเป็นค่าเริ่มต้นสำหรับ dense retrieve"
+                ),
+            }
+        },
         skill_slugs=[
             "angular",
             "typescript",

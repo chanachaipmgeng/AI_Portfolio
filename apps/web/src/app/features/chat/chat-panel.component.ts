@@ -16,6 +16,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 import { ChatMessage, ChatSessionService, ChatSource } from '../../core/chat-session.service';
+import { GestureBridgeService } from '../../core/gesture-bridge.service';
 import { LocaleService } from '../../core/locale.service';
 import { MarkdownPipe } from '../../core/markdown.pipe';
 import { TranslatePipe } from '../../core/translate.pipe';
@@ -47,6 +48,8 @@ type SpeechRecognitionEventLike = {
 };
 
 const VOICE_AUTOSEND_KEY = 'ai_portfolio_voice_autosend';
+const TTS_VOICE_KEY = 'ai_portfolio_tts_voice';
+const GESTURE_CONTROL_KEY = 'ai_portfolio_gesture_control';
 /** Hard cap so a forgotten mic never hits the 4 MB upload limit. */
 export const MAX_RECORD_SECONDS = 45;
 /** Silence after speech that ends a recording automatically. */
@@ -67,8 +70,8 @@ const SPEECH_CHUNK_GAP_MS = 220;
 const BROWSER_SPEECH_RATE = 0.88;
 /** Server TTS for one sentence takes 1–5 s; past this the browser voice is the better wait. */
 const TTS_FETCH_TIMEOUT_MS = 10_000;
-/** One `/chat/tts` at a time — parallel clips burn free-tier quota into 503 storms. */
-const TTS_MAX_INFLIGHT = 1;
+/** One `/chat/tts` at a time was too strict for sentence overlap — allow two. */
+const TTS_MAX_INFLIGHT = 2;
 /** After a 429/503 from `/chat/tts`, speak with the browser voice for this long, no round trip. */
 const TTS_PAUSE_AFTER_FAILURE_MS = 60_000;
 /** Upload + transcription of a ≤45 s clip; the API gives up on a stuck model at 20 s each. */
@@ -115,6 +118,7 @@ export class ChatPanelComponent implements OnDestroy {
 
   readonly locale = inject(LocaleService);
   readonly session = inject(ChatSessionService);
+  private readonly gestureBridge = inject(GestureBridgeService);
   private readonly sfx = inject(AudioSfxService);
 
   readonly question = this.session.question;
@@ -129,6 +133,10 @@ export class ChatPanelComponent implements OnDestroy {
   readonly micState = signal<MicState>('idle');
   readonly sttEngine = signal<SttEngine>('none');
   readonly autoSend = signal(readStored(VOICE_AUTOSEND_KEY) !== 'off');
+  readonly ttsVoices = signal<Array<{ id: string; label: string }>>([]);
+  readonly ttsVoiceId = signal(readStored(TTS_VOICE_KEY) || '');
+  readonly ttsProviders = signal<string[]>([]);
+  readonly gestureControl = signal(readStored(GESTURE_CONTROL_KEY) === 'on');
   readonly recordSeconds = signal(0);
   /** Seconds left before a transcript is sent; null when not counting. */
   readonly reviewCountdown = signal<number | null>(null);
@@ -260,10 +268,12 @@ export class ChatPanelComponent implements OnDestroy {
   private bargeActive = false;
   /** After the first locale effect run, locale switches cancel in-flight Speak. */
   private localeSpeechBound = false;
+  private lastGestureTs = 0;
 
   constructor() {
     this.sfx.playStartup();
     void this.resolveSttEngine();
+    void this.loadTtsVoices();
     effect(() => {
       this.messages();
       this.streaming();
@@ -317,6 +327,25 @@ export class ChatPanelComponent implements OnDestroy {
         const thDefault = this.locale.tIn('th', 'chat.defaultQuestion');
         if (!current || current === enDefault || current === thDefault) {
           this.question.set(this.locale.tIn(loc, 'chat.defaultQuestion'));
+        }
+      });
+    });
+    effect(() => {
+      if (!this.gestureControl()) {
+        return;
+      }
+      const event = this.gestureBridge.lastGesture();
+      if (!event || event.ts === this.lastGestureTs) {
+        return;
+      }
+      this.lastGestureTs = event.ts;
+      untracked(() => {
+        const kind = event.kind;
+        if (kind === 'pinch' || kind === 'closed_fist') {
+          this.stopSpeaking();
+        } else if (kind === 'palm' || kind === 'open_palm') {
+          this.stopSpeaking();
+          this.session.stopStreaming();
         }
       });
     });
@@ -428,6 +457,39 @@ export class ChatPanelComponent implements OnDestroy {
     if (!next) {
       this.cancelReview();
     }
+  }
+
+  onTtsVoiceChange(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+    this.ttsVoiceId.set(value);
+    writeStored(TTS_VOICE_KEY, value);
+  }
+
+  private async loadTtsVoices(): Promise<void> {
+    try {
+      const res = await fetch('/api/v1/chat/tts');
+      if (!res.ok) {
+        return;
+      }
+      const data = (await res.json()) as {
+        providers?: string[];
+        voices?: Array<{ id: string; label: string }>;
+        defaultVoiceId?: string | null;
+      };
+      this.ttsProviders.set(data.providers ?? []);
+      this.ttsVoices.set(data.voices ?? []);
+      if (!this.ttsVoiceId() && data.defaultVoiceId) {
+        this.ttsVoiceId.set(data.defaultVoiceId);
+      }
+    } catch {
+      /* optional — Gemini-only deploys have an empty voice list */
+    }
+  }
+
+  toggleGestureControl(): void {
+    const next = !this.gestureControl();
+    this.gestureControl.set(next);
+    writeStored(GESTURE_CONTROL_KEY, next ? 'on' : 'off');
   }
 
   cancelReview(): void {
@@ -650,10 +712,15 @@ export class ChatPanelComponent implements OnDestroy {
     this.ttsFetches.add(controller);
     const timer = setTimeout(() => controller.abort(), TTS_FETCH_TIMEOUT_MS);
     try {
+      const voiceId = this.ttsVoiceId().trim();
       const response = await fetch('/api/v1/chat/tts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: trimmed, locale: this.locale.locale() }),
+        body: JSON.stringify({
+          text: trimmed,
+          locale: this.locale.locale(),
+          ...(voiceId ? { voiceId } : {}),
+        }),
         signal: controller.signal,
       });
       if (response.status === 429 || response.status === 503) {

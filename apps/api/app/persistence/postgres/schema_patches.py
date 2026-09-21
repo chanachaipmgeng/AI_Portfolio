@@ -35,6 +35,11 @@ PATCH_STATEMENTS: tuple[str, ...] = (
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS face_embedding JSONB",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS face_enrolled_at TIMESTAMPTZ",
     "ALTER TABLE projects ADD COLUMN IF NOT EXISTS business_impact TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE projects ADD COLUMN IF NOT EXISTS i18n JSONB",
+    "CREATE EXTENSION IF NOT EXISTS vector",
+    "ALTER TABLE projects ADD COLUMN IF NOT EXISTS embedding vector(768)",
+    "COMMENT ON COLUMN projects.embedding IS 'Optional pgvector dual-run store when DENSE_BACKEND=pgvector; Neo4j remains default ANN.'",
+    "COMMENT ON COLUMN projects.i18n IS 'Optional locale overlays (e.g. th.title) — CMS body SoT stays English.'",
 )
 
 

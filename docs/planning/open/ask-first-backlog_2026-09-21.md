@@ -4,17 +4,19 @@
 **Created:** 2026-09-21  
 **Source:** leftovers after Sprint 0–6 close-out ([improvement-plan_2026-09-20.md](../done/improvement-plan_2026-09-20.md))
 
-งานด้านล่าง **ยังไม่ทำ** และต้องถามผู้ใช้ก่อนลงมือ — ไม่ใช่ sprint ที่เปิดอยู่
+งานด้านล่าง **ยังไม่ทำครบ** หรืออยู่ behind flags — ดูแผนย่อยใน `open/` ก่อนขยาย scope
 
-| Item | Why deferred | Notes |
+| Item | Plan | Notes |
 |---|---|---|
-| Prometheus `/metrics` | Sprint 5 ask-first | Observability beyond SSE timings / logs |
-| Redis server-side chat threads | Sprint 5 ask-first | Persistence beyond client `ChatSessionService` |
-| Hands → chat Speak orb | Phase D scope lock | Hands stay vision-local preview orb |
-| Hands → `/graph` ECharts | Phase D scope lock | No gesture control of the knowledge graph |
-| MediaPipe GestureRecognizer canned labels | Phase D scope lock | HandLandmarker + heuristics only |
-| MediaPipe Hands worker / multi-hand | Phase D scope lock | Main-thread, `numHands: 1` |
-| Streaming TTS / ElevenLabs | Sprint 6 decision | Gemini full-clip + sentence chunking |
-| pgvector / Kafka / Genkit-as-RAG / Alembic / bilingual CMS | ADR intentional skips | See architecture ADRs |
+| Prometheus `/metrics` | [prometheus-redis-threads_2026-09-22.md](./prometheus-redis-threads_2026-09-22.md) | Shipped — `/metrics` + compose profile `observability` |
+| Redis server-side chat threads | [prometheus-redis-threads_2026-09-22.md](./prometheus-redis-threads_2026-09-22.md) | Shipped — Redis API + Ask dock hydrate |
+| Hands → chat Speak orb | [hands-expansion_2026-09-22.md](./hands-expansion_2026-09-22.md) | Shipped — pinch/palm (+ canned) via GestureBridge |
+| Hands → `/graph` ECharts | [hands-expansion_2026-09-22.md](./hands-expansion_2026-09-22.md) | Shipped — pan / zoom / fit from bridge |
+| MediaPipe GestureRecognizer | [hands-expansion_2026-09-22.md](./hands-expansion_2026-09-22.md) | Shipped — `useGestureRecognizer` default on |
+| MediaPipe Hands multi-hand | [hands-expansion_2026-09-22.md](./hands-expansion_2026-09-22.md) | `handsNumHands: 2` |
+| Streaming TTS / ElevenLabs | [elevenlabs-tts_2026-09-22.md](./elevenlabs-tts_2026-09-22.md) | Shipped — stream endpoint + Redis cache + voice picker |
+| Alembic / bilingual CMS | [alembic-bilingual-cms_2026-09-22.md](./alembic-bilingual-cms_2026-09-22.md) | Partial — `projects.i18n` + seed TH |
+| pgvector / Kafka | [kafka-pgvector_2026-09-22.md](./kafka-pgvector_2026-09-22.md) | Partial — stubs behind flags |
+| Genkit-as-RAG | [genkit-rag_2026-09-22.md](./genkit-rag_2026-09-22.md) | Partial — delegate stub |
 
-เมื่อผู้ใช้สั่งทำรายการใด ให้สร้างแผนย่อยใหม่ใน `open/` (เช่น `prometheus-metrics_YYYY-MM-DD.md`) แล้วอัปเดตแถวนี้เป็นลิงก์ไปแผนนั้น — อย่าขยายไฟล์นี้ให้เป็นสเปกยาว
+เมื่อปิด sprint ให้อัปเดตแถวและย้ายแผนย่อยไป `planning/done/` ตาม skill `maintain-docs`

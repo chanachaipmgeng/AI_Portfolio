@@ -746,6 +746,24 @@
   .autosend {
     margin-top: 0.35rem;
   }
+
+  .tts-voice {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 0.45rem;
+    color: var(--ink-muted);
+
+    select {
+      max-width: 100%;
+      padding: 0.35rem 0.5rem;
+      border-radius: 0.4rem;
+      border: 1px solid color-mix(in srgb, var(--ink-muted) 35%, transparent);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+    }
+  }
 }
 
 .error {

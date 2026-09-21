@@ -46,7 +46,13 @@
 
 | Document | Updated | Contents |
 |---|---|---|
-| [planning/open/ask-first-backlog_2026-09-21.md](./planning/open/ask-first-backlog_2026-09-21.md) | 2026-09-21 | Prometheus, Redis threads, Hands→chat/graph, … |
+| [planning/open/ask-first-backlog_2026-09-21.md](./planning/open/ask-first-backlog_2026-09-21.md) | 2026-09-22 | Index → Epics 1–6 sub-plans |
+| [planning/open/prometheus-redis-threads_2026-09-22.md](./planning/open/prometheus-redis-threads_2026-09-22.md) | 2026-09-22 | Metrics + Redis threads (shipped foundations) |
+| [planning/open/elevenlabs-tts_2026-09-22.md](./planning/open/elevenlabs-tts_2026-09-22.md) | 2026-09-22 | ElevenLabs TTS (cache + stream + voice list) |
+| [planning/open/hands-expansion_2026-09-22.md](./planning/open/hands-expansion_2026-09-22.md) | 2026-09-22 | Hands bridge → Speak + Graph (shipped) |
+| [planning/open/alembic-bilingual-cms_2026-09-22.md](./planning/open/alembic-bilingual-cms_2026-09-22.md) | 2026-09-22 | Alembic + `projects.i18n` (partial) |
+| [planning/open/kafka-pgvector_2026-09-22.md](./planning/open/kafka-pgvector_2026-09-22.md) | 2026-09-22 | Kafka profile + pgvector stub |
+| [planning/open/genkit-rag_2026-09-22.md](./planning/open/genkit-rag_2026-09-22.md) | 2026-09-22 | Genkit generator stub |
 
 ## Artifacts (generated)
 

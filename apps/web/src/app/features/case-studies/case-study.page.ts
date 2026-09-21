@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LucideCopy, LucideSparkles, LucideTrendingUp } from '@lucide/angular';
 import { switchMap } from 'rxjs';
@@ -51,6 +51,33 @@ export class CaseStudyPage implements OnInit, OnDestroy {
   readonly prevProject = signal<ProjectSummary | null>(null);
   readonly nextProject = signal<ProjectSummary | null>(null);
   readonly heroShot = signal<GalleryImage | null>(null);
+
+  /** Prefer `i18n.th` overlays when UI locale is Thai. */
+  readonly displayProject = computed((): ProjectDetail | null => {
+    const raw = this.project();
+    if (!raw || this.locale.locale() !== 'th') {
+      return raw;
+    }
+    const th = raw.i18n?.th;
+    if (!th) {
+      return raw;
+    }
+    return {
+      ...raw,
+      title: th.title ?? raw.title,
+      summary: th.summary ?? raw.summary,
+      businessImpact: th.businessImpact ?? raw.businessImpact,
+      problemContext: th.problemContext ?? raw.problemContext,
+      roleScope: th.roleScope ?? raw.roleScope,
+      methodology: th.methodology ?? raw.methodology,
+      lessonsLearned: th.lessonsLearned ?? raw.lessonsLearned,
+    };
+  });
+
+  readonly thOverlayActive = computed(() => {
+    const raw = this.project();
+    return this.locale.locale() === 'th' && !!raw?.i18n?.th?.title;
+  });
 
   readonly beats = [
     { id: 'beat-problem', key: 'sixBeat.problem' },

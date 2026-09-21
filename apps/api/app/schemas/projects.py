@@ -24,6 +24,20 @@ class GalleryImage(BaseModel):
     caption: str | None = None
 
 
+class ProjectLocaleOverlay(BaseModel):
+    title: str | None = None
+    summary: str | None = None
+    businessImpact: str | None = None
+    problemContext: str | None = None
+    roleScope: str | None = None
+    methodology: str | None = None
+    lessonsLearned: str | None = None
+
+
+class ProjectI18n(BaseModel):
+    th: ProjectLocaleOverlay | None = None
+
+
 class ProjectSummary(BaseModel):
     id: UUID
     slug: str
@@ -40,6 +54,7 @@ class ProjectSummary(BaseModel):
     client: str | None = None
     period: str | None = None
     gallery: list[GalleryImage] = Field(default_factory=list)
+    i18n: ProjectI18n | None = None
 
 
 class ProjectDetail(ProjectSummary):

@@ -4,13 +4,14 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from sqlalchemy import select, text
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.v1.router import api_router
 from app.core.http_client import close_http_client, get_http_client
 from app.core.logging import RequestContextMiddleware, configure_logging
+from app.core.metrics import metrics_payload
 from app.core.redis_client import close_redis
 from app.core.settings import get_settings
 from app.persistence.neo4j.client import close_neo4j_driver
@@ -159,6 +160,13 @@ def create_app() -> FastAPI:
         )
 
     application.include_router(api_router, prefix="/api/v1")
+
+    @application.get("/metrics", include_in_schema=False)
+    async def root_metrics() -> Response:
+        """Prometheus scrape path (also mirrored at /api/v1/metrics)."""
+        body, content_type = metrics_payload()
+        return Response(content=body, media_type=content_type)
+
     return application
 
 

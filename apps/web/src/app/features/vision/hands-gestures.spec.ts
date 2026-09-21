@@ -1,8 +1,10 @@
 import {
   applyHandGesture,
+  bridgeKindFromLabels,
   defaultHandTransform,
   isOpenPalm,
   isPinching,
+  mapCannedGesture,
   pinchDistance,
   type HandLandmark,
 } from './hands-gestures';
@@ -81,5 +83,18 @@ describe('hands-gestures', () => {
     });
     expect(pinchB.kind).toBe('pinch');
     expect(pinchB.transform.scale).toBeGreaterThan(pinchA.transform.scale);
+    expect(pinchB.scaleRatio).toBeCloseTo(0.6, 2);
+  });
+
+  it('maps GestureRecognizer canned labels', () => {
+    expect(mapCannedGesture('Open_Palm')).toBe('open_palm');
+    expect(mapCannedGesture('Victory')).toBe('victory');
+    expect(mapCannedGesture('unknown')).toBe('none');
+  });
+
+  it('prefers canned open palm on the bridge', () => {
+    expect(bridgeKindFromLabels('idle', 'open_palm')).toBe('palm');
+    expect(bridgeKindFromLabels('idle', 'closed_fist')).toBe('pinch');
+    expect(bridgeKindFromLabels('drag', 'none')).toBe('drag');
   });
 });

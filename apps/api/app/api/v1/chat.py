@@ -26,6 +26,7 @@ from app.core.rate_limit import (
     stt_rate_limit_detail,
     tts_rate_limit_detail,
 )
+from app.core.metrics import inc_chat_ask, inc_stt, inc_tts, observe_chat_phase
 from app.core.semantic_cache import (
     begin_singleflight,
     end_singleflight,
@@ -39,12 +40,18 @@ from app.core.settings import get_settings
 from app.persistence.postgres.database import get_db
 from app.persistence.postgres.models import ChatFeedback, User
 from app.services.embeddings.service import embed_text
-from app.services.rag.generator import rewrite_question, stream_answer, suggestions_from_sources
+from app.services.rag.generator import rewrite_question, suggestions_from_sources
+from app.services.rag.genkit_bridge import stream_answer_via_backend
 from app.services.rag.prompts import PROMPT_VERSION
 from app.services.rag.hybrid import hybrid_retrieve
 from app.services.stt.gemini import GeminiSttError, gemini_stt_available, transcribe_gemini
 from app.services.stt.whisper import whisper_available, transcribe_whisper
-from app.services.tts.gemini import synthesize_speech
+from app.services.tts.elevenlabs import (
+    elevenlabs_available,
+    list_curated_voices,
+    synthesize_speech_elevenlabs,
+)
+from app.services.tts.gemini import synthesize_speech as synthesize_speech_gemini
 
 router = APIRouter(tags=["chat"])
 logger = logging.getLogger(__name__)
@@ -67,6 +74,7 @@ def _log_timings(
     retrieve_ms: int,
     generate_ms: int,
     cached: bool,
+    locale: str | None = None,
 ) -> None:
     logger.info(
         "Chat phase timings",
@@ -79,6 +87,10 @@ def _log_timings(
             "cached": cached,
         },
     )
+    observe_chat_phase("embed", embed_ms / 1000.0)
+    observe_chat_phase("retrieve", retrieve_ms / 1000.0)
+    observe_chat_phase("generate", generate_ms / 1000.0)
+    inc_chat_ask(cached=cached, locale=locale or "en")
 
 SttProvider = Literal["gemini", "whisper", "none"]
 
@@ -154,6 +166,23 @@ class SttStatusOut(BaseModel):
 class TtsRequest(BaseModel):
     text: str = Field(min_length=1, max_length=500)
     locale: Literal["en", "th"] = "en"
+    voiceId: str | None = Field(
+        default=None,
+        max_length=64,
+        description="Optional ElevenLabs voice id when that provider is used.",
+    )
+
+
+class TtsVoiceOut(BaseModel):
+    id: str
+    label: str
+    locale: str = "en"
+
+
+class TtsStatusOut(BaseModel):
+    providers: list[Literal["gemini", "elevenlabs"]]
+    voices: list[TtsVoiceOut]
+    defaultVoiceId: str | None = None
 
 
 class SttTranscriptOut(BaseModel):
@@ -244,6 +273,7 @@ async def chat_transcribe(
                 content_type=file.content_type,
                 language=locale,
             )
+            inc_stt(provider="gemini", status="ok")
         else:
             text = await transcribe_whisper(
                 audio=audio,
@@ -251,6 +281,7 @@ async def chat_transcribe(
                 content_type=file.content_type,
                 language=locale,
             )
+            inc_stt(provider="whisper", status="ok")
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     except GeminiSttError as exc:
@@ -418,6 +449,7 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
                 retrieve_ms=0,
                 generate_ms=0,
                 cached=True,
+                locale=body.locale,
             )
             yield _sse(
                 {
@@ -492,7 +524,7 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
             final_answer = ""
             final_sources: list = []
             started = time.perf_counter()
-            async for event in stream_answer(question, hits, body.locale, history=history):
+            async for event in stream_answer_via_backend(question, hits, body.locale, history=history):
                 if event.get("type") == "done":
                     generate_ms = _elapsed_ms(started)
                     final_answer = str(event.get("answer") or "")
@@ -504,6 +536,7 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
                         retrieve_ms=retrieve_ms,
                         generate_ms=generate_ms,
                         cached=False,
+                        locale=body.locale,
                     )
                     if use_cache and final_answer and query_vec is not None:
                         try:
@@ -565,6 +598,64 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
     return StreamingResponse(event_generator(), media_type="text/event-stream", headers=headers)
 
 
+async def _synthesize_tts(
+    text: str,
+    locale: str,
+    *,
+    voice_id: str | None = None,
+) -> tuple[bytes | None, str, str]:
+    """Resolve TTS bytes, media type, and provider label (gemini | elevenlabs)."""
+    settings = get_settings()
+    mode = (settings.tts_provider or "auto").strip().lower()
+
+    async def _gemini() -> tuple[bytes | None, str, str]:
+        wav = await synthesize_speech_gemini(text, locale)
+        return wav, "audio/wav", "gemini"
+
+    async def _elevenlabs() -> tuple[bytes | None, str, str]:
+        result = await synthesize_speech_elevenlabs(text, locale, voice_id=voice_id)
+        if not result:
+            return None, "audio/mpeg", "elevenlabs"
+        audio, mime = result
+        return audio, mime, "elevenlabs"
+
+    order: list[str]
+    if mode == "gemini":
+        order = ["gemini"]
+    elif mode == "elevenlabs":
+        order = ["elevenlabs"]
+    else:
+        order = ["gemini", "elevenlabs"]
+
+    last_provider = order[-1]
+    for name in order:
+        last_provider = name
+        if name == "gemini":
+            audio, mime, provider = await _gemini()
+        else:
+            audio, mime, provider = await _elevenlabs()
+        if audio:
+            return audio, mime, provider
+    return None, "audio/wav", last_provider
+
+
+@router.get("/chat/tts", response_model=TtsStatusOut)
+async def chat_tts_status() -> TtsStatusOut:
+    """Which TTS providers are configured and curated ElevenLabs voices."""
+    settings = get_settings()
+    providers: list[Literal["gemini", "elevenlabs"]] = []
+    if settings.google_api_key.strip():
+        providers.append("gemini")
+    if elevenlabs_available():
+        providers.append("elevenlabs")
+    voices = [TtsVoiceOut(**v) for v in list_curated_voices()] if elevenlabs_available() else []
+    return TtsStatusOut(
+        providers=providers,
+        voices=voices,
+        defaultVoiceId=(settings.elevenlabs_voice_id.strip() or None) if elevenlabs_available() else None,
+    )
+
+
 @router.post("/chat/tts")
 async def chat_tts(body: TtsRequest, request: Request) -> Response:
     """Speak a sentence that GraphRAG already wrote. Does not answer the question."""
@@ -576,14 +667,21 @@ async def chat_tts(body: TtsRequest, request: Request) -> Response:
             detail=tts_rate_limit_detail(),
             headers={"Retry-After": "60"},
         )
-    wav = await synthesize_speech(body.text, body.locale)
-    if not wav:
+    audio, media_type, provider = await _synthesize_tts(
+        body.text,
+        body.locale,
+        voice_id=body.voiceId,
+    )
+    if not audio:
+        inc_tts(provider=provider, status="unavailable")
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Speech is unavailable")
+    inc_tts(provider=provider, status="ok")
     return Response(
-        content=wav,
-        media_type="audio/wav",
+        content=audio,
+        media_type=media_type,
         headers={
             "Cache-Control": "no-store",
             "X-RateLimit-Remaining": str(remaining),
+            "X-TTS-Provider": provider,
         },
     )

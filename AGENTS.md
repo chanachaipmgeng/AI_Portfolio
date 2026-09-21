@@ -19,13 +19,14 @@ Guidance for coding agents working in this monorepo.
 ## Hard constraints
 
 - PostgreSQL is source of truth; Neo4j/Redis are derived/ephemeral — **no** browser → Bolt.
-- Sync stays FastAPI `BackgroundTasks` + Admin Retry (ADR-003) — do not add Kafka/Debezium.
-- Dense retrieve: Neo4j vector indexes + densified Project `contextText` (`Grounding: v2`); guard with `scripts/verify_vector_index.py` (dims + ONLINE). Do **not** migrate to pgvector unless explicitly requested (ADR-008).
+- Sync default: FastAPI `BackgroundTasks` + Admin Retry (ADR-003). Optional `KAFKA_ENABLED` publish is stub-only — no Debezium unless explicitly requested.
+- Dense retrieve default: Neo4j vector indexes + densified Project `contextText` (`Grounding: v2`); guard with `scripts/verify_vector_index.py` (dims + ONLINE). `DENSE_BACKEND=pgvector` is dual-run stub with Neo4j fallback — do not cut over production ANN without explicit request (ADR-008).
 - Feedback loop is Redis soft-reweight (ADR-012), **not** model training.
 - Public UI is EN/TH (ADR-013); Admin chrome follows locale; CMS body SoT English unless a bilingual schema is requested.
 - Chat Voice = Gemini STT (preferred) or Whisper → text → GraphRAG Ask; speak the answer with Gemini TTS (`POST /chat/tts`) or `speechSynthesis`. Do not ship audio→answer that skips retrieval.
 - Chat SSE: `status` / `meta` / `token` / `done` / `suggestions` / `error`; optional multi-turn `history` (skips semantic cache). Invalidate Redis semantic cache on project sync + Admin profile save.
-- Schema: no Alembic — pair `models.py` changes with `schema_patches.PATCH_STATEMENTS`; guard with `scripts/verify_schema.py`.
+- Schema: **dual-run** Alembic (`apps/api/alembic/`) + `schema_patches.PATCH_STATEMENTS` at startup; pair `models.py` changes with patches until Alembic cutover; guard with `scripts/verify_schema.py`.
+- Optional flags (default off / safe): `TTS_PROVIDER` + ElevenLabs, `GENERATOR_BACKEND=genkit` (Python stub → raw `stream_answer`), Kafka profile, pgvector dense backend.
 - Prefer editing OpenAPI + `docs/system/api.md` / `docs/system/frontend.md` when changing public contracts or chrome; guard with `scripts/verify_contract.py`.
 - Importing experience from another local repo: follow [docs/ops/case-study-intake.md](docs/ops/case-study-intake.md) and skill `enrich-case-study` (include `category` / `client` / `period` / `gallery`). This monorepo’s own case study slug is `graph-rag-portfolio-platform`.
 - Default chat model: `GEMINI_MODEL=gemini-3.6-flash`; side calls `GEMINI_LIGHT_MODEL=gemini-3.5-flash-lite`; STT `GEMINI_STT_MODEL=gemini-3.5-transcribe`; TTS `gemini-3.1-flash-tts-preview`. All Gemini calls send `thinkingLevel: minimal` via `gemini_models.generation_config()` (saves ~2.3 s TTFB); the answer stream skips a model with no first byte in 10 s and cascades on 429 without sleeping. Free AI Studio keys have no Pro quota (`gemini-3.1-pro-preview` / `gemini-pro-latest` → 429) and `gemini-1.5-*` / `gemini-2.5-*` text models 404 — keep them out of `gemini_models.GEMINI_MODEL_FALLBACKS` / `GEMINI_LIGHT_FALLBACKS` / `GEMINI_STT_FALLBACKS`. Embeddings: `gemini-embedding-001` (768-d) when `GOOGLE_API_KEY` is set.

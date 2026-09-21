@@ -50,7 +50,7 @@ def tts_model_order(primary: str) -> list[str]:
 
 def tts_cache_key(text: str, locale: str, voice: str) -> str:
     digest = hashlib.sha256(f"{locale}|{voice}|{text.strip()}".encode("utf-8")).hexdigest()
-    return f"tts:{_CACHE_VERSION}:{digest}"
+    return f"tts:gemini:{_CACHE_VERSION}:{digest}"
 
 
 def pcm_to_wav(pcm: bytes, rate: int = _SAMPLE_RATE) -> bytes:

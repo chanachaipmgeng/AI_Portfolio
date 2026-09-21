@@ -17,7 +17,7 @@
   } @else if (error()) {
     <p class="status status--error" role="alert">{{ error() }}</p>
   } @else {
-    @if (project(); as current) {
+    @if (displayProject(); as current) {
       <header class="case-hero" appReveal itemscope itemtype="https://schema.org/CreativeWork">
         <p class="case-hero__meta">
           @if (current.category) {
@@ -31,7 +31,7 @@
           }
         </p>
         <h1 class="case-hero__title" itemprop="name">{{ current.title }}</h1>
-        @if (locale.locale() === 'th') {
+        @if (locale.locale() === 'th' && !thOverlayActive()) {
           <p class="case-hero__lang-hint">{{ 'common.contentInEnglish' | translate:locale.locale() }}</p>
         }
         @if (current.businessImpact) {

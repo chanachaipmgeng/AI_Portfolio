@@ -70,16 +70,20 @@ file=<webm/wav/mp3>, locale=th
 
 Provider priority: `GOOGLE_API_KEY` → Gemini (`GEMINI_STT_MODEL`, default `gemini-3.5-transcribe`, + audio `inline_data`; then `gemini-3.5-flash` → `gemini-3.5-flash-lite` → `gemini-flash-lite-latest` from `gemini_models.GEMINI_STT_FALLBACKS`, 20 s per model). A 404, 429, or 5xx tries the next model in the cascade instead of failing the request. Silence on the dedicated transcriber returns **200** with `text: ""` and stops there — cascading an empty result to a general model only invites it to invent a word (the UI shows "nothing heard", not retryable). If every Gemini model fails and `OPENAI_API_KEY` is set, Whisper is the fallback. Uses a **separate** STT rate limit (`STT_RATE_LIMIT_PER_MINUTE`, default 10/min/IP) so Voice does not consume Ask quota. Returns **503** when neither key is set, and **429** when Gemini's quota is exhausted after the cascade.
 
-### Chat speech (`POST /chat/tts`)
+### Chat speech (`GET` / `POST /chat/tts`)
 
 ```http
+GET /api/v1/chat/tts
+→ { "providers": ["gemini","elevenlabs"], "voices": [{ "id", "label", "locale" }], "defaultVoiceId": "…" }
+
 POST /api/v1/chat/tts
 Content-Type: application/json
-{ "text": "One sentence already written by GraphRAG.", "locale": "en" }
-→ audio/wav (16-bit mono, 24 kHz)
+{ "text": "One sentence already written by GraphRAG.", "locale": "en", "voiceId": "optional-elevenlabs-id" }
+→ audio/wav (Gemini, 16-bit mono 24 kHz) or audio/mpeg (ElevenLabs)
+X-TTS-Provider: gemini | elevenlabs
 ```
 
-Speaks text the client already has. It does not retrieve or answer. Gemini TTS (`GEMINI_TTS_MODEL`, default `gemini-3.1-flash-tts-preview`; free keys have no Pro TTS quota so `gemini-2.5-pro-preview-tts` stays out of the default cascade; `gemini-2.5-flash-preview-tts` answers 400 on new keys and is out; voice `GEMINI_TTS_VOICE` / `Kore`) when `GOOGLE_API_KEY` is set, 12 s per model (15 s cool-down after a stall). The request wraps the transcript in a calm/slightly-slower style prompt (locale-aware) so delivery is conversational rather than rushed. Redis caches the WAV by text + locale + voice for 7 days (`tts:v3:`). Third rate bucket `TTS_RATE_LIMIT_PER_MINUTE` (default 12). **503** when every speech model is unavailable or too slow. The browser `speechSynthesis` voice remains the client fallback (rate ~0.88) with a short gap between sentence chunks; the web client serializes TTS to one in-flight fetch (10 s abort) and pauses server speech for 60 s after a 429/503 so remaining chunks use the browser voice.
+Speaks text the client already has. It does not retrieve or answer. Provider order: `TTS_PROVIDER=auto` (default) tries Gemini then ElevenLabs; `gemini` / `elevenlabs` force one backend. Gemini (`GEMINI_TTS_MODEL`, default `gemini-3.1-flash-tts-preview`; free keys have no Pro TTS quota so `gemini-2.5-pro-preview-tts` stays out of the default cascade; `gemini-2.5-flash-preview-tts` answers 400 on new keys and is out; voice `GEMINI_TTS_VOICE` / `Kore`) when `GOOGLE_API_KEY` is set, 12 s per model (15 s cool-down after a stall). The Gemini path wraps the transcript in a calm/slightly-slower style prompt (locale-aware). ElevenLabs (`ELEVENLABS_API_KEY` + `ELEVENLABS_VOICE_ID`) uses the streaming TTS endpoint (`optimize_streaming_latency=3`) buffered to a full MPEG clip; optional request `voiceId` overrides the env default. Redis caches per provider for 7 days (`tts:gemini:v3:` / `tts:elevenlabs:v1:`). Third rate bucket `TTS_RATE_LIMIT_PER_MINUTE` (default 12). **503** when every speech backend is unavailable or too slow. The browser `speechSynthesis` voice remains the client fallback (rate ~0.88) with a short gap between sentence chunks; the web client allows up to two in-flight TTS fetches (10 s abort), persists the ElevenLabs voice picker (`ai_portfolio_tts_voice`), and pauses server speech for 60 s after a 429/503 so remaining chunks use the browser voice.
 
 Event payload shapes (`data: {...}`):
 

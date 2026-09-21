@@ -46,6 +46,7 @@ class Project(Base):
     client: Mapped[str | None] = mapped_column(String(160))
     period: Mapped[str | None] = mapped_column(String(64))
     gallery: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
+    i18n: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     published: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     featured: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     featured_rank: Mapped[int | None] = mapped_column(Integer)

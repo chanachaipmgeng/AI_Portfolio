@@ -11,6 +11,7 @@ from app.schemas.projects import (
     GalleryImage,
     ProjectDetail,
     ProjectFacetsResponse,
+    ProjectI18n,
     ProjectListResponse,
     ProjectSummary,
     QuantifiedResult,
@@ -32,6 +33,12 @@ def _gallery(raw: list | None) -> list[GalleryImage]:
     return [GalleryImage.model_validate(item) for item in raw]
 
 
+def _project_i18n(raw: dict | None) -> ProjectI18n | None:
+    if not raw:
+        return None
+    return ProjectI18n.model_validate(raw)
+
+
 def _to_summary(project: Project) -> ProjectSummary:
     return ProjectSummary(
         id=project.id,
@@ -49,6 +56,7 @@ def _to_summary(project: Project) -> ProjectSummary:
         client=project.client,
         period=project.period,
         gallery=_gallery(project.gallery),
+        i18n=_project_i18n(project.i18n),
     )
 
 

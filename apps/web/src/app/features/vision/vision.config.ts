@@ -41,8 +41,14 @@ export const VISION_CONFIG = {
    * keeps painting between frames.
    */
   handsMinIntervalMs: 66,
+  /** When true, prefer MediaPipe GestureRecognizer (canned labels + landmarks). */
+  useGestureRecognizer: true,
+  handsNumHands: 2,
+  /** Publish pinch/palm/drag to GestureBridgeService + BroadcastChannel. */
+  gestureBridgeEnabled: true,
   mediapipeWasmPath: '/mediapipe',
   handLandmarkerUrl: '/models/hand_landmarker.task',
+  gestureRecognizerUrl: '/models/gesture_recognizer.task',
   /** Wait for the worker to release ORT sessions before terminating it. */
   disposeTimeoutMs: 1500,
   /** WebGPU threads cap when `crossOriginIsolated`. */

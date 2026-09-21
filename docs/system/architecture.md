@@ -197,10 +197,11 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 
 ### ADR-003: Lean BackgroundTasks instead of Kafka/CDC
 
-- **Status:** Accepted
+- **Status:** Accepted (**dual-run:** optional Kafka publish)
 - **Context:** Enterprise blueprints often prescribe Transactional Outbox + Debezium/Kafka for PG→graph sync. At personal-portfolio scale that stack adds ops cost without proportional interview value.
 - **Decision:** In-process FastAPI `BackgroundTasks` after PostgreSQL commit; `neo4j_sync_status` (`PENDING` / `SYNCED` / `FAILED`) + Admin Retry + `sync_logs`. This is a **lean eventual-consistency path** — same consistency story as a minimal outbox (domain write succeeds first; Neo4j catches up asynchronously) without a broker or CDC connector.
-- **Consequences:** Sync can lag or fail until Retry; no cross-instance job queue. Kafka/Debezium remain explicitly out of v1 ([roadmap](../planning/done/roadmap_2026-09-20.md)).
+- **Dual-run (2026-09-22):** When `KAFKA_ENABLED=1`, `project_sync` may emit a non-blocking `project.upserted` event via `aiokafka` (`docker compose --profile kafka`). Default demo stays BackgroundTasks-only.
+- **Consequences:** Sync can lag or fail until Retry; no cross-instance job queue unless Kafka profile is enabled ([kafka-pgvector plan](../planning/open/kafka-pgvector_2026-09-22.md)).
 
 ### ADR-004: Admin inside the public SPA
 
@@ -220,14 +221,15 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 ### ADR-007: Edge vision stays on-device
 
 - **Status:** Accepted (updated)
-- **Decision:** YOLOv8 ONNX in Worker; detect + pose (`yolov8n-pose`) overlays; WebGPU → WASM; adaptive frame drop; COOP/COEP required. When `crossOriginIsolated`, prefer SharedArrayBuffer frame ring to the Proxy Worker (ImageBitmap fallback). **Face** uses face-api.js (TinyFaceDetector + FaceRecognitionNet) on-device with an IndexedDB gallery — frames are never uploaded. **Hands** uses MediaPipe HandLandmarker (self-hosted wasm under `/mediapipe`, model `/models/hand_landmarker.task`) on the main thread; pinch / open-palm drive an in-page preview orb only (not chat Speak or `/graph`). Admin Face Login is a separate path (client descriptor → API cosine vs Postgres JSONB); it is not the IVAP InsightFace+pgvector production path.
+- **Decision:** YOLOv8 ONNX in Worker; detect + pose (`yolov8n-pose`) overlays; WebGPU → WASM; adaptive frame drop; COOP/COEP required. When `crossOriginIsolated`, prefer SharedArrayBuffer frame ring to the Proxy Worker (ImageBitmap fallback). **Face** uses face-api.js (TinyFaceDetector + FaceRecognitionNet) on-device with an IndexedDB gallery — frames are never uploaded. **Hands** uses MediaPipe GestureRecognizer (default) or HandLandmarker (self-hosted wasm under `/mediapipe`, models `/models/gesture_recognizer.task` / `hand_landmarker.task`) on the main thread; pinch / open-palm drive an in-page preview orb and, when `gestureBridgeEnabled`, publish to Ask Speak stop + `/graph` pan/zoom. Admin Face Login is a separate path (client descriptor → API cosine vs Postgres JSONB); it is not the IVAP InsightFace+pgvector production path.
 
 ### ADR-008: Embeddings for GraphRAG
 
-- **Status:** Accepted (updated)
+- **Status:** Accepted (updated; **dual-run:** optional pgvector)
 - **Context:** Need dense retrieval and semantic cache without hard offline failures; avoid a separate vector DB in v1.
 - **Decision:** `EMBEDDING_PROVIDER=auto` uses Google `gemini-embedding-001` (768-d via `outputDimensionality`) when `GOOGLE_API_KEY` is set; otherwise deterministic local hashing (64-d). Neo4j holds native **vector indexes** (`project_embedding`, `skill_embedding`) created on API startup / sync; dense retrieve uses `db.index.vector.queryNodes` with scan+cosine fallback. Nodes store `embeddingProvider` + `embeddingDim`. On startup, indexes with wrong/unparseable dimensions are dropped/recreated; projects whose Neo4j embeddings miss the active dim (or lack densified `Grounding: v2` context) are marked `PENDING` for re-embed. Google provider failures do **not** silently write local 64-d vectors into a 768-d index.
-- **Consequences:** Mixed-dimension vectors score 0 in cosine; semantic cache entries are tagged by provider; no dedicated vector DB product in v1. Changing `EMBEDDING_PROVIDER` requires a restart (or Admin Retry) so pending sync can rebuild vectors.
+- **Dual-run (2026-09-22):** `DENSE_BACKEND=pgvector` attempts `projects.embedding` ANN when populated; empty column or errors **fall back to Neo4j** (default). Compose Postgres image includes pgvector; Neo4j remains the shipped ANN path.
+- **Consequences:** Mixed-dimension vectors score 0 in cosine; semantic cache entries are tagged by provider; no dedicated vector DB product in v1 unless pgvector flag is exercised. Changing `EMBEDDING_PROVIDER` requires a restart (or Admin Retry) so pending sync can rebuild vectors.
 
 ### ADR-009: Leiden communities for graph workspace
 
@@ -259,10 +261,11 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 
 ### ADR-013: Public UI bilingual EN/TH (chrome + chat)
 
-- **Status:** Accepted
+- **Status:** Accepted (**dual-run:** optional project `i18n.th` overlays)
 - **Context:** Portfolio owner and Thai recruiters need Thai chrome and chat replies without duplicating CMS content.
 - **Decision:** Runtime `LocaleService` + static `assets/i18n/{en,th}.json`; header EN|TH toggle; `ChatRequest.locale` steers Gemini via `systemInstruction` (professional Thai/EN policy, GraphRAG-only, keep technical terms in English) and client Voice/TTS (`en-US`/`th-TH`). When `locale=th`, hybrid WRRF biases dense retrieval (multilingual embeddings) over sparse whitespace matching. Admin CMS **chrome** follows the same locale. Profile/project body SoT stays English, with optional lite Thai overlay via `profile.i18n.th`. Reply policy lives in FastAPI `generator.py` (raw Gemini HTTP) — not Genkit. Voice prefers Gemini multimodal STT (`GOOGLE_API_KEY`) then Whisper, then Web Speech; transcript always feeds the normal GraphRAG Ask path (no audio→answer bypass). Chat SSE emits early `status` (`looking_cache` / `retrieving`) for perceived latency; default model `gemini-3.6-flash` (STT `gemini-3.5-transcribe`, TTS `gemini-3.1-flash-tts-preview`).
-- **Consequences:** No bilingual DB columns for projects; full CMS bilingual schema remains a separate wave. PyThaiNLP / Neo4j full-text not required while CMS text stays English.
+- **Dual-run (2026-09-22):** Optional `projects.i18n` JSONB (e.g. `th.title`, `th.businessImpact`) for case-study display overlays; CMS body SoT remains English. Admin editor for overlays is follow-up ([alembic-bilingual-cms plan](../planning/open/alembic-bilingual-cms_2026-09-22.md)).
+- **Consequences:** Full CMS bilingual schema remains optional; PyThaiNLP / Neo4j full-text not required while primary body stays English.
 
 ### ADR-014: Progressive enhancement and theme preference
 

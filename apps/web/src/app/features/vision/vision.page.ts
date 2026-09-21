@@ -10,6 +10,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
+import { GestureBridgeService } from '../../core/gesture-bridge.service';
 import { LocaleService } from '../../core/locale.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { VISION_ICONS } from '../../shared/icons';
@@ -30,18 +31,32 @@ import {
 } from './face-session';
 import {
   applyHandGesture,
+  bridgeKindFromLabels,
   defaultHandTransform,
   HAND_CONNECTIONS,
   HandGestureKind,
   HandLandmark,
   HandPreviewTransform,
+  type GestureLabel,
 } from './hands-gestures';
+import { GestureRecognizerSession } from './gesture-recognizer-session';
 import { HandsSession } from './hands-session';
 import { Detection, OrtBackend, POSE_EDGES, PoseDetection, inferStride, nextInputSize } from './yolo-core';
 import { VisionModelEntry, loadManifest, loadModelBytes } from './model-cache';
 import { GpuFallback, InferTune, YoloSession, YoloTask } from './yolo-session';
 import { clampScore, percentile } from './vision-metrics';
 import type { WorkerInMessage, WorkerModel, WorkerOutMessage } from './yolo.worker';
+
+const GESTURE_BRIDGE_KINDS = new Set<GestureLabel>([
+  'pinch',
+  'palm',
+  'drag',
+  'open_palm',
+  'closed_fist',
+  'victory',
+  'thumb_up',
+  'thumb_down',
+]);
 
 import { AudioSfxService } from '../../core/audio-sfx.service';
 
@@ -85,6 +100,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   @ViewChild('fpsSpark', { static: false }) fpsSparkRef?: ElementRef<HTMLCanvasElement>;
 
   readonly locale = inject(LocaleService);
+  private readonly gestureBridge = inject(GestureBridgeService);
   private readonly sfx = inject(AudioSfxService);
   readonly config = VISION_CONFIG;
   private readonly route = inject(ActivatedRoute);
@@ -122,7 +138,8 @@ export class VisionPage implements AfterViewInit, OnDestroy {
 
   private worker: Worker | null = null;
   private readonly mainSessions = new Map<YoloTask, YoloSession>();
-  private handsSession: HandsSession | null = null;
+  private handsSession: HandsSession | GestureRecognizerSession | null = null;
+  private lastBridgeKind: GestureLabel | null = null;
   /** “Both” alternates detect / pose per inference. */
   private nextTask: YoloTask = 'detect';
   private lastFaceAt = 0;
@@ -453,13 +470,20 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     }
 
     if (this.overlay() === 'hands') {
-      const session = new HandsSession();
-      await session.init();
-      this.handsSession = session;
+      if (VISION_CONFIG.useGestureRecognizer) {
+        const session = new GestureRecognizerSession();
+        await session.init();
+        this.handsSession = session;
+      } else {
+        const session = new HandsSession();
+        await session.init();
+        this.handsSession = session;
+      }
       this.backend.set('mediapipe');
       this.loadProgress.set(null);
       this.handTransform.set(defaultHandTransform());
       this.handGesture.set('idle');
+      this.lastBridgeKind = null;
       return;
     }
 
@@ -700,12 +724,26 @@ export class VisionPage implements AfterViewInit, OnDestroy {
           this.busy.set(false);
           return;
         }
-        const hands = session.detect(this.videoRef.nativeElement, started);
-        const first = hands[0];
-        if (first?.landmarks.length) {
-          this.handLandmarks = first.landmarks;
+        let landmarks: HandLandmark[] = [];
+        let canned: GestureLabel | null = null;
+        if (session instanceof GestureRecognizerSession) {
+          const hands = session.detect(this.videoRef.nativeElement, started);
+          const first = hands[0];
+          if (first?.landmarks.length) {
+            landmarks = first.landmarks;
+            canned = first.score >= 0.5 ? first.canned : null;
+          }
+        } else {
+          const hands = session.detect(this.videoRef.nativeElement, started);
+          const first = hands[0];
+          if (first?.landmarks.length) {
+            landmarks = first.landmarks;
+          }
+        }
+        if (landmarks.length) {
+          this.handLandmarks = landmarks;
           const result = applyHandGesture({
-            landmarks: first.landmarks,
+            landmarks,
             prev: this.handTransform(),
             wasPinching: this.handWasPinching,
             lastPinchDist: this.handLastPinchDist,
@@ -715,12 +753,36 @@ export class VisionPage implements AfterViewInit, OnDestroy {
           this.handLastPinchDist = result.lastPinchDist;
           this.handLastPalm = result.lastPalm;
           this.handTransform.set(result.transform);
-          this.handGesture.set(result.kind);
+          const publishedKind = bridgeKindFromLabels(result.kind, canned);
+          this.handGesture.set(
+            publishedKind === 'open_palm' || publishedKind === 'palm'
+              ? 'palm'
+              : publishedKind === 'closed_fist' || publishedKind === 'pinch'
+                ? 'pinch'
+                : result.kind,
+          );
+          if (VISION_CONFIG.gestureBridgeEnabled && GESTURE_BRIDGE_KINDS.has(publishedKind)) {
+            const edgeOnly =
+              publishedKind === 'palm' ||
+              publishedKind === 'open_palm' ||
+              publishedKind === 'victory' ||
+              publishedKind === 'thumb_up' ||
+              publishedKind === 'thumb_down';
+            if (!edgeOnly || this.lastBridgeKind !== publishedKind) {
+              this.gestureBridge.publish(publishedKind, {
+                dx: result.palmDelta?.dx,
+                dy: result.palmDelta?.dy,
+                scaleRatio: result.scaleRatio ?? undefined,
+              });
+            }
+            this.lastBridgeKind = publishedKind;
+          }
           this.detections.set(1);
         } else {
           this.handLandmarks = [];
           this.resetHandGestureState();
           this.handGesture.set('idle');
+          this.lastBridgeKind = null;
           this.detections.set(0);
         }
         this.inferMs.set(Math.round(performance.now() - started));

@@ -23,7 +23,7 @@ export class HandsSession {
         delegate: 'GPU',
       },
       runningMode: 'VIDEO',
-      numHands: 1,
+      numHands: VISION_CONFIG.handsNumHands,
     });
   }
 

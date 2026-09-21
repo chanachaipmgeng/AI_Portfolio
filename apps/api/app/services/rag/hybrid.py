@@ -115,6 +115,17 @@ async def dense_retrieve(
 ) -> list[RetrievalHit]:
     # Prefer caller-supplied query_vec (Ask embeds once). Embed only for standalone callers.
     vec = query_vec if query_vec is not None else await embed_text(question, task_type="RETRIEVAL_QUERY")
+    from app.core.settings import get_settings
+
+    backend = (get_settings().dense_backend or "neo4j").strip().lower()
+    if backend == "pgvector":
+        from app.services.rag.pgvector_dense import pgvector_dense_retrieve
+
+        pg_hits = await pgvector_dense_retrieve(vec, limit=limit)
+        if pg_hits:
+            return pg_hits
+        logger.info("pgvector dense empty or unavailable; falling back to Neo4j")
+
     try:
         hits = await _dense_retrieve_vector_index(vec, limit=limit)
         if hits:

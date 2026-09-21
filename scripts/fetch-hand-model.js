@@ -1,5 +1,5 @@
 /**
- * Fetch MediaPipe HandLandmarker .task into apps/web/public/models (gitignored).
+ * Fetch MediaPipe HandLandmarker + GestureRecognizer .task into apps/web/public/models (gitignored).
  */
 const fs = require('fs');
 const path = require('path');
@@ -8,10 +8,16 @@ const https = require('https');
 const outDir = path.join(__dirname, '..', 'apps', 'web', 'public', 'models');
 fs.mkdirSync(outDir, { recursive: true });
 
-const MODEL = {
-  file: 'hand_landmarker.task',
-  url: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
-};
+const MODELS = [
+  {
+    file: 'hand_landmarker.task',
+    url: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+  },
+  {
+    file: 'gesture_recognizer.task',
+    url: 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task',
+  },
+];
 
 function get(target, file, redirects = 0) {
   return new Promise((resolve, reject) => {
@@ -41,14 +47,16 @@ function get(target, file, redirects = 0) {
 }
 
 (async () => {
-  const outFile = path.join(outDir, MODEL.file);
-  if (fs.existsSync(outFile) && fs.statSync(outFile).size > 100_000) {
-    console.log('Hand landmarker already present:', outFile, fs.statSync(outFile).size, 'bytes');
-    return;
+  for (const model of MODELS) {
+    const outFile = path.join(outDir, model.file);
+    if (fs.existsSync(outFile) && fs.statSync(outFile).size > 100_000) {
+      console.log('Already present:', outFile, fs.statSync(outFile).size, 'bytes');
+      continue;
+    }
+    console.log('Downloading', model.url);
+    await get(model.url, outFile);
+    console.log('Saved', outFile, fs.statSync(outFile).size, 'bytes');
   }
-  console.log('Downloading', MODEL.url);
-  await get(MODEL.url, outFile);
-  console.log('Saved', outFile, fs.statSync(outFile).size, 'bytes');
 })().catch((err) => {
   console.error(err);
   process.exit(1);

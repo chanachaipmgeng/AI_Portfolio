@@ -158,6 +158,124 @@ paths:
               schema:
                 $ref: "#/components/schemas/GraphWorkspace"
 
+  /metrics:
+    get:
+      tags: [observability]
+      operationId: prometheusMetrics
+      summary: Prometheus scrape endpoint
+      description: >
+        Process metrics (chat asks, phase latency, STT/TTS, rate limits, Neo4j sync).
+        Also available at the API root `/metrics` for in-cluster scrapes.
+      responses:
+        "200":
+          description: Prometheus text exposition format
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /chat/threads:
+    post:
+      tags: [chat]
+      operationId: createChatThread
+      summary: Create anonymous Redis chat thread
+      description: Returns a UUID thread id stored in Redis with a 24h TTL.
+      responses:
+        "201":
+          description: Thread created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [threadId]
+                properties:
+                  threadId:
+                    type: string
+                    format: uuid
+
+  /chat/threads/{threadId}:
+    get:
+      tags: [chat]
+      operationId: getChatThread
+      summary: Load chat thread turns
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Thread turns
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatThread"
+    put:
+      tags: [chat]
+      operationId: replaceChatThread
+      summary: Replace chat thread turns
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                turns:
+                  type: array
+                  maxItems: 40
+                  items:
+                    $ref: "#/components/schemas/ChatThreadTurn"
+      responses:
+        "200":
+          description: Updated thread
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatThread"
+        "503":
+          description: Redis unavailable
+
+  /chat/threads/{threadId}/append:
+    post:
+      tags: [chat]
+      operationId: appendChatThread
+      summary: Append turns to a chat thread
+      parameters:
+        - name: threadId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [turns]
+              properties:
+                turns:
+                  type: array
+                  minItems: 1
+                  maxItems: 8
+                  items:
+                    $ref: "#/components/schemas/ChatThreadTurn"
+      responses:
+        "200":
+          description: Updated thread
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatThread"
+
   /chat/stream:
     post:
       tags: [chat]
@@ -219,14 +337,32 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
 
   /chat/tts:
+    get:
+      tags: [chat]
+      operationId: getChatTtsStatus
+      summary: TTS providers and curated voices
+      description: >
+        Lists configured speech providers (`gemini`, `elevenlabs`) and curated
+        ElevenLabs voice ids for the Ask dock picker. Empty `voices` when
+        ElevenLabs is not configured.
+      responses:
+        "200":
+          description: TTS capability
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TtsStatusOut"
     post:
+      tags: [chat]
       operationId: chatTts
       summary: Speak a GraphRAG sentence
       description: >
-        Returns WAV (16-bit mono, 24 kHz) for text the client already received
-        from `/chat/stream`. Does not retrieve or generate an answer.
-        Gemini TTS via `GOOGLE_API_KEY`; Redis-cached by text, locale, and voice.
-        Separate rate bucket from Ask and STT.
+        Returns WAV (Gemini) or MPEG (ElevenLabs) for text the client already
+        received from `/chat/stream`. Does not retrieve or generate an answer.
+        Provider order: `TTS_PROVIDER=auto` tries Gemini then ElevenLabs.
+        Redis-cached per provider (`tts:gemini:v3:` / `tts:elevenlabs:v1:`).
+        Optional `voiceId` selects an ElevenLabs voice. Separate rate bucket
+        from Ask and STT. Response header `X-TTS-Provider` names the backend used.
       requestBody:
         required: true
         content:
@@ -235,12 +371,24 @@ paths:
               $ref: "#/components/schemas/TtsRequest"
       responses:
         "200":
-          description: WAV audio
+          description: Speech audio (WAV or MPEG)
           content:
             audio/wav:
               schema:
                 type: string
                 format: binary
+            audio/mpeg:
+              schema:
+                type: string
+                format: binary
+          headers:
+            X-TTS-Provider:
+              schema:
+                type: string
+                enum: [gemini, elevenlabs]
+            X-RateLimit-Remaining:
+              schema:
+                type: integer
         "429":
           description: Speech rate limit exceeded
           content:
@@ -1112,6 +1260,42 @@ components:
           description: Ordered images for the slideshow on project cards
           items:
             $ref: "#/components/schemas/GalleryImage"
+        i18n:
+          $ref: "#/components/schemas/ProjectI18n"
+          nullable: true
+
+    ProjectLocaleOverlay:
+      type: object
+      description: Optional Thai (or other) overlay for case-study body fields
+      properties:
+        title:
+          type: string
+          nullable: true
+        summary:
+          type: string
+          nullable: true
+        businessImpact:
+          type: string
+          nullable: true
+        problemContext:
+          type: string
+          nullable: true
+        roleScope:
+          type: string
+          nullable: true
+        methodology:
+          type: string
+          nullable: true
+        lessonsLearned:
+          type: string
+          nullable: true
+
+    ProjectI18n:
+      type: object
+      properties:
+        th:
+          $ref: "#/components/schemas/ProjectLocaleOverlay"
+          nullable: true
 
     GalleryImage:
       type: object
@@ -1637,6 +1821,32 @@ components:
           type: string
           format: date-time
 
+    ChatThreadTurn:
+      type: object
+      required: [role, text]
+      properties:
+        role:
+          type: string
+          enum: [user, assistant]
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        ts:
+          type: number
+          nullable: true
+
+    ChatThread:
+      type: object
+      required: [threadId, turns]
+      properties:
+        threadId:
+          type: string
+        turns:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChatThreadTurn"
+
     ChatRequest:
       type: object
       required: [question]
@@ -1680,6 +1890,40 @@ components:
         locale:
           type: string
           enum: [en, th]
+        voiceId:
+          type: string
+          maxLength: 64
+          description: Optional ElevenLabs voice id when that provider is used.
+
+    TtsVoiceOut:
+      type: object
+      required: [id, label]
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        locale:
+          type: string
+          enum: [en, th]
+          default: en
+
+    TtsStatusOut:
+      type: object
+      required: [providers, voices]
+      properties:
+        providers:
+          type: array
+          items:
+            type: string
+            enum: [gemini, elevenlabs]
+        voices:
+          type: array
+          items:
+            $ref: "#/components/schemas/TtsVoiceOut"
+        defaultVoiceId:
+          type: string
+          nullable: true
 
     SttStatusOut:
       type: object
