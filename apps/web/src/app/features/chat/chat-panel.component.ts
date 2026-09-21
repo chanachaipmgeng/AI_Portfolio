@@ -99,7 +99,7 @@ function writeStored(key: string, value: string): void {
   }
 }
 
-/** Transcript + composer shared by `/chat` and the shell Ask dock. */
+/** Transcript + composer shared by the shell Ask dock. */
 @Component({
   selector: 'app-chat-panel',
   standalone: true,

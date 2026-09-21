@@ -12,6 +12,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import type { ECharts } from 'echarts';
 
+import { ChatSessionService } from '../../core/chat-session.service';
 import { GraphApi } from '../../core/graph.api';
 import { LocaleService } from '../../core/locale.service';
 import { ThemeService } from '../../core/theme.service';
@@ -125,7 +126,16 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
   private readonly graphApi = inject(GraphApi);
   private readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
+  private readonly chatSession = inject(ChatSessionService);
   readonly locale = inject(LocaleService);
+
+  askAbout(event: Event, label: string, type: string): void {
+    event.preventDefault();
+    const q = this.locale.t('graph.askAboutQ', { label, type });
+    this.chatSession.openDock(event.currentTarget as HTMLElement | null);
+    this.chatSession.question.set(q);
+    void this.chatSession.ask();
+  }
 
   private chart: ECharts | null = null;
   private echartsApi: EChartsGlobal | null = null;

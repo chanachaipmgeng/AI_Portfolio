@@ -412,59 +412,7 @@
 
 
 
-<section id="leadership" class="section leadership" aria-labelledby="leadership-heading" appReveal>
 
-  <h2 id="leadership-heading">{{ 'home.leadershipHeading' | translate:locale.locale() }}</h2>
-
-  <p class="section-lede">{{ 'home.leadershipLede' | translate:locale.locale() }}</p>
-
-  <ul class="leadership-points">
-
-    @for (key of leadershipKeys; track key; let i = $index) {
-
-      <li class="leadership-card">
-
-        <span class="leadership-card__icon" aria-hidden="true">
-
-          @switch (leadershipIcons[i]) {
-
-            @case ('award') {
-
-              <svg lucideAward [size]="16"></svg>
-
-            }
-
-            @case ('user') {
-
-              <svg lucideUser [size]="16"></svg>
-
-            }
-
-            @case ('layers') {
-
-              <svg lucideLayers [size]="16"></svg>
-
-            }
-
-            @default {
-
-              <svg lucideZap [size]="16"></svg>
-
-            }
-
-          }
-
-        </span>
-
-        <span>{{ key | translate:locale.locale() }}</span>
-
-      </li>
-
-    }
-
-  </ul>
-
-</section>
 
 
 

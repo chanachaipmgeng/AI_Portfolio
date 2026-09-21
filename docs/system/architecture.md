@@ -124,7 +124,7 @@ See [frontend.md](./frontend.md) for detail.
 | `/work/:slug` | Six-Beat case study |
 | `/profile` | Person page (sub-nav, radar, timeline) |
 | `/graph` | Knowledge graph workspace |
-| `/chat` | GraphRAG SSE client |
+| Ask dock | GraphRAG SSE client (`features/chat` + shell FAB / tab — no `/chat` route) |
 | `/vision` | On-device YOLO + face enroll/match + Hands |
 | `/admin` | CMS hub |
 | `/admin/projects/**` | Project CRUD + cover/evidence upload |

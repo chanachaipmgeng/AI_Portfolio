@@ -53,7 +53,7 @@ Open `docs/artifacts/test-report/index.html` in a browser. Vision camera inferen
 
 ## UI guide (screenshots + PDF)
 
-Interactive capture tour (public routes, theme/locale/filter/graph/Ask-dock clicks, mobile, admin) writes:
+Interactive capture tour (public routes, Appearance Look / contrast / styles, theme/locale/filter/graph/Ask-dock/Speak-stage clicks, mobile, admin) writes:
 
 - `docs/artifacts/ui-guide/index.html`
 - `docs/artifacts/ui-guide/screenshots/*.png`
@@ -107,8 +107,8 @@ cd e2e && npm ci && npx playwright install chromium && \
 - [ ] `/` EN|TH toggle sets `html[lang]` and flips nav chrome; featured hover plays muted `previewVideoUrl` when present; Look panel high-contrast sets `html[data-contrast=high]`
 - [ ] `/work/graph-rag-portfolio-platform` six beats visible; View-source has JSON-LD
 - [ ] `/graph` interactive ECharts 2D; **By type** / **Lengthen edges** / Labels controls; click Project node opens `/work/{slug}`; empty state if no nodes
-- [ ] `/chat` streams tokens; early status before first token; Stop aborts stream; safe markdown in assistant bubble; follow-up chips after `suggestions`; Project citation preview links to `/work/{slug}`; Voice (Gemini when `GOOGLE_API_KEY`, else Whisper/`OPENAI_API_KEY`, else Web Speech) auto-asks after transcript + Speak; `locale` (+ optional `history`) sent with Ask; Thai Ask yields Thai script (or readable 429); 429 message readable in bubble; SSE error readable
-- [ ] Public shell: primary Work · Profile · Chat · Graph; More holds Vision/Contact; Admin in footer only; hamburger under ~720px; skeleton loaders; Six-Beat evidence lightbox
+- [ ] Ask dock streams tokens; early status before first token; Stop aborts stream; safe markdown in assistant bubble; follow-up chips after `suggestions`; Project citation preview links to `/work/{slug}`; Voice (Gemini when `GOOGLE_API_KEY`, else Whisper/`OPENAI_API_KEY`, else Web Speech) auto-asks after transcript + Speak; `locale` (+ optional `history`) sent with Ask; Thai Ask yields Thai script (or readable 429); 429 message readable in bubble; SSE error readable
+- [ ] Public shell: primary Work · Profile · Graph; Chat via Ask FAB / mobile tab (Ask dock); More holds Vision/Contact; Admin in footer only; hamburger under ~720px; skeleton loaders; Six-Beat evidence lightbox; Ask FAB available on `/graph`
 - [ ] `/work`: filter rail + cards visible without scrolling on desktop; Clear filters scoped to filter form when active strip also shows Clear
 - [ ] `/vision` (Compose URL): camera, worker mode smooth, dropped frames rise under load; meters show GPU line (WebGPU or fallback reason) / COOP/COEP / SAB path (Details disclosure on narrow); pose/**both** (boxes and skeleton together)/**face** overlay modes available; Start → Stop ×20 keeps the worker WASM heap flat; denied camera shows the typed copy, not a DOMException string; Face gallery stays local (IndexedDB)
 - [ ] `/admin/login`: no public banner/footer; View site link; password login + Face Sign-in; hub Enroll face / Clear face after password login

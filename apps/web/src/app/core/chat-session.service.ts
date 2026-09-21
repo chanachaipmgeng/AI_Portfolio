@@ -61,8 +61,7 @@ export function sanitizeSuggestions(items: unknown): string[] {
 }
 
 /**
- * One conversation shared by `/chat` and the shell Ask dock, so a thread started
- * beside a case study continues on the full page.
+ * One conversation shared by every Ask surface (Ask dock FAB / tab / palette / hub / in-page CTAs).
  */
 @Injectable({ providedIn: 'root' })
 export class ChatSessionService {

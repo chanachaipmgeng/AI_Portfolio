@@ -143,8 +143,9 @@ export class AppComponent implements OnInit {
     this.theme.cycle();
   }
 
+  /** Ask FAB + dock on every public page; Admin keeps its own chrome. */
   private askAiVisible(path: string): boolean {
-    return !path.startsWith('/admin') && !path.startsWith('/graph');
+    return !path.startsWith('/admin');
   }
 
   /** Browser path wins on first paint, before the router URL catches up. */

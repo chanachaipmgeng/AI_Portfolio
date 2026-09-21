@@ -62,6 +62,9 @@ const RADAR_MAX_AXES = 6;
   styleUrl: './profile.page.scss',
 })
 export class ProfilePage implements OnInit {
+  readonly leadershipKeys = ['home.lead1', 'home.lead2', 'home.lead3', 'home.lead4'] as const;
+  readonly leadershipIcons = ['award', 'user', 'layers', 'zap'] as const;
+
   private readonly profileApi = inject(ProfileApi);
   private readonly projectsApi = inject(ProjectsApi);
   private readonly seo = inject(SeoService);

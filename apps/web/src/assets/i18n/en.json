@@ -184,6 +184,8 @@
     "subnavAria": "Profile sections",
     "radarTip": "{{label}} · {{value}}%",
     "experienceHeading": "Experience",
+    "showMore": "Show more",
+    "showLess": "Show less",
     "educationHeading": "Education",
     "languagesHeading": "Languages",
     "certificationsHeading": "Certifications",

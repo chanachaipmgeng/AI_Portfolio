@@ -94,14 +94,15 @@
     <h1>AI Portfolio — คู่มือหน้าจอ</h1>
     <p class="lede">
       รวมแคปหน้าจอทุกเส้นทางหลักและปุ่มควบคุมสำคัญ (Desktop / Mobile / Dark / TH / Admin)
-      รวมถึง theme, locale, work filter, graph Core/List/Lengthen, Ask dock, metric cards, competency matrix
+      รวมถึง Appearance Look (style / accent / contrast), locale, work filter, graph Core/List/Lengthen,
+      Ask dock, Speak stage, metric cards, competency matrix
     </p>
     <div class="summary">
       <span class="pill">Base: http://localhost:18080</span>
-      <span class="pill">เมื่อ: 2026-09-20T02:28:10.668Z</span>
-      <span class="pill pass">Pass 54</span>
+      <span class="pill">เมื่อ: 2026-09-21T07:48:22.100Z</span>
+      <span class="pill pass">Pass 59</span>
       <span class="pill fail">Fail 0</span>
-      <span class="pill">Total 54</span>
+      <span class="pill">Total 59</span>
     </div>
     <nav class="toc" aria-label="สารบัญ"><a href="#sec-desktop-·-public">Desktop · Public</a><a href="#sec-desktop-·-case-studies">Desktop · Case studies</a><a href="#sec-desktop-·-shell-flows">Desktop · Shell flows</a><a href="#sec-desktop-·-dark-theme">Desktop · Dark theme</a><a href="#sec-desktop-·-thai-locale">Desktop · Thai locale</a><a href="#sec-mobile-·-390px">Mobile · 390px</a><a href="#sec-admin-cms">Admin CMS</a></nav>
     <section class="section" id="sec-desktop-·-public">
@@ -159,12 +160,12 @@
 <article class="card" id="05-chat">
   <header>
     <span class="badge pass">pass</span>
-    <h3>Chat</h3>
+    <h3>Ask dock (Chat)</h3>
   </header>
-  <p class="meta"><a href="http://localhost:18080/chat" target="_blank" rel="noopener">/chat</a></p>
-  <p class="blurb">GraphRAG composer + voice chrome</p>
+  <p class="meta"><a href="http://localhost:18080/work" target="_blank" rel="noopener">/work</a></p>
+  <p class="blurb">GraphRAG Ask dock — composer + voice chrome (no /chat page)</p>
   
-  <div class="shot"><a href="screenshots/05-chat.png" target="_blank" rel="noopener"><img src="screenshots/05-chat.png" alt="Chat" loading="lazy" /></a></div>
+  <div class="shot"><a href="screenshots/05-chat.png" target="_blank" rel="noopener"><img src="screenshots/05-chat.png" alt="Ask dock (Chat)" loading="lazy" /></a></div>
 </article>
 <article class="card" id="06-vision">
   <header>
@@ -282,15 +283,55 @@
   
   <div class="shot"><a href="screenshots/flow-palette.png" target="_blank" rel="noopener"><img src="screenshots/flow-palette.png" alt="Command palette (Ctrl+K)" loading="lazy" /></a></div>
 </article>
+<article class="card" id="flow-appearance">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Appearance panel</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/" target="_blank" rel="noopener">/</a></p>
+  <p class="blurb">Look: Lighting + style (modern/simple/luxe) + accent + Contrast</p>
+  
+  <div class="shot"><a href="screenshots/flow-appearance.png" target="_blank" rel="noopener"><img src="screenshots/flow-appearance.png" alt="Appearance panel" loading="lazy" /></a></div>
+</article>
 <article class="card" id="flow-theme-dark">
   <header>
     <span class="badge pass">pass</span>
     <h3>Theme → Dark</h3>
   </header>
   <p class="meta"><a href="http://localhost:18080/" target="_blank" rel="noopener">/</a></p>
-  <p class="blurb">Header theme cycle control → data-theme=dark</p>
+  <p class="blurb">Appearance panel Lighting → Dark</p>
   
   <div class="shot"><a href="screenshots/flow-theme-dark.png" target="_blank" rel="noopener"><img src="screenshots/flow-theme-dark.png" alt="Theme → Dark" loading="lazy" /></a></div>
+</article>
+<article class="card" id="flow-style-simple">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Style → Simple</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/" target="_blank" rel="noopener">/</a></p>
+  <p class="blurb">data-style=simple</p>
+  
+  <div class="shot"><a href="screenshots/flow-style-simple.png" target="_blank" rel="noopener"><img src="screenshots/flow-style-simple.png" alt="Style → Simple" loading="lazy" /></a></div>
+</article>
+<article class="card" id="flow-style-luxe">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Style → Luxe + custom accent</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/" target="_blank" rel="noopener">/</a></p>
+  <p class="blurb">data-style=luxe (JARVIS blue default) + accent hex applied</p>
+  
+  <div class="shot"><a href="screenshots/flow-style-luxe.png" target="_blank" rel="noopener"><img src="screenshots/flow-style-luxe.png" alt="Style → Luxe + custom accent" loading="lazy" /></a></div>
+</article>
+<article class="card" id="flow-contrast">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Contrast → High</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/" target="_blank" rel="noopener">/</a></p>
+  <p class="blurb">Look panel Contrast → High (clears custom accent overrides)</p>
+  
+  <div class="shot"><a href="screenshots/flow-contrast.png" target="_blank" rel="noopener"><img src="screenshots/flow-contrast.png" alt="Contrast → High" loading="lazy" /></a></div>
 </article>
 <article class="card" id="flow-locale-th">
   <header>
@@ -331,6 +372,16 @@
   <p class="blurb">Reading: {title} chip on case study</p>
   
   <div class="shot"><a href="screenshots/flow-ask-dock-case.png" target="_blank" rel="noopener"><img src="screenshots/flow-ask-dock-case.png" alt="Ask dock — case context" loading="lazy" /></a></div>
+</article>
+<article class="card" id="flow-speak-stage">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Speak stage</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work" target="_blank" rel="noopener">/work</a></p>
+  <p class="blurb">Auto-speak overlay — orb + spoken chunk under the hologram</p>
+  
+  <div class="shot"><a href="screenshots/flow-speak-stage.png" target="_blank" rel="noopener"><img src="screenshots/flow-speak-stage.png" alt="Speak stage" loading="lazy" /></a></div>
 </article>
 <article class="card" id="flow-graph-core">
   <header>
@@ -375,12 +426,12 @@
 <article class="card" id="flow-chat-chip">
   <header>
     <span class="badge pass">pass</span>
-    <h3>Chat — suggestion chip</h3>
+    <h3>Ask dock — suggestion chip</h3>
   </header>
-  <p class="meta"><a href="http://localhost:18080/chat" target="_blank" rel="noopener">/chat</a></p>
+  <p class="meta"><a href="http://localhost:18080/work" target="_blank" rel="noopener">/work</a></p>
   <p class="blurb">Click a suggested prompt into the composer (no Ask — avoids rate limit)</p>
   
-  <div class="shot"><a href="screenshots/flow-chat-chip.png" target="_blank" rel="noopener"><img src="screenshots/flow-chat-chip.png" alt="Chat — suggestion chip" loading="lazy" /></a></div>
+  <div class="shot"><a href="screenshots/flow-chat-chip.png" target="_blank" rel="noopener"><img src="screenshots/flow-chat-chip.png" alt="Ask dock — suggestion chip" loading="lazy" /></a></div>
 </article>
 <article class="card" id="flow-profile-matrix">
   <header>
@@ -425,16 +476,6 @@
   
   <div class="shot"><a href="screenshots/dark-case.png" target="_blank" rel="noopener"><img src="screenshots/dark-case.png" alt="Case study (Dark)" loading="lazy" /></a></div>
 </article>
-<article class="card" id="dark-chat">
-  <header>
-    <span class="badge pass">pass</span>
-    <h3>Chat (Dark)</h3>
-  </header>
-  <p class="meta"><a href="http://localhost:18080/chat" target="_blank" rel="noopener">/chat</a></p>
-  <p class="blurb">data-theme=dark / JARVIS navy</p>
-  
-  <div class="shot"><a href="screenshots/dark-chat.png" target="_blank" rel="noopener"><img src="screenshots/dark-chat.png" alt="Chat (Dark)" loading="lazy" /></a></div>
-</article>
 <article class="card" id="dark-graph">
   <header>
     <span class="badge pass">pass</span>
@@ -455,6 +496,16 @@
   
   <div class="shot"><a href="screenshots/dark-resume.png" target="_blank" rel="noopener"><img src="screenshots/dark-resume.png" alt="Resume (Dark)" loading="lazy" /></a></div>
 </article>
+<article class="card" id="dark-chat">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Ask dock (Dark)</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work" target="_blank" rel="noopener">/work</a></p>
+  <p class="blurb">data-theme=dark Ask dock</p>
+  
+  <div class="shot"><a href="screenshots/dark-chat.png" target="_blank" rel="noopener"><img src="screenshots/dark-chat.png" alt="Ask dock (Dark)" loading="lazy" /></a></div>
+</article>
 </section>
 <section class="section" id="sec-desktop-·-thai-locale">
   <h2>Desktop · Thai locale</h2>
@@ -471,12 +522,12 @@
 <article class="card" id="th-chat">
   <header>
     <span class="badge pass">pass</span>
-    <h3>Chat (TH)</h3>
+    <h3>Ask dock (TH)</h3>
   </header>
-  <p class="meta"><a href="http://localhost:18080/chat" target="_blank" rel="noopener">/chat</a></p>
-  <p class="blurb">Thai chrome + suggested chips</p>
+  <p class="meta"><a href="http://localhost:18080/work" target="_blank" rel="noopener">/work</a></p>
+  <p class="blurb">Thai Ask dock chrome + suggested chips</p>
   
-  <div class="shot"><a href="screenshots/th-chat.png" target="_blank" rel="noopener"><img src="screenshots/th-chat.png" alt="Chat (TH)" loading="lazy" /></a></div>
+  <div class="shot"><a href="screenshots/th-chat.png" target="_blank" rel="noopener"><img src="screenshots/th-chat.png" alt="Ask dock (TH)" loading="lazy" /></a></div>
 </article>
 <article class="card" id="th-work">
   <header>
@@ -531,16 +582,6 @@
   
   <div class="shot"><a href="screenshots/m-profile.png" target="_blank" rel="noopener"><img src="screenshots/m-profile.png" alt="Profile" loading="lazy" /></a></div>
 </article>
-<article class="card" id="m-chat">
-  <header>
-    <span class="badge pass">pass</span>
-    <h3>Chat</h3>
-  </header>
-  <p class="meta"><a href="http://localhost:18080/chat" target="_blank" rel="noopener">/chat</a></p>
-  <p class="blurb">≤719px tab bar + page content</p>
-  
-  <div class="shot"><a href="screenshots/m-chat.png" target="_blank" rel="noopener"><img src="screenshots/m-chat.png" alt="Chat" loading="lazy" /></a></div>
-</article>
 <article class="card" id="m-graph">
   <header>
     <span class="badge pass">pass</span>
@@ -571,6 +612,16 @@
   
   <div class="shot"><a href="screenshots/m-case.png" target="_blank" rel="noopener"><img src="screenshots/m-case.png" alt="Case study" loading="lazy" /></a></div>
 </article>
+<article class="card" id="m-chat">
+  <header>
+    <span class="badge pass">pass</span>
+    <h3>Ask dock (Chat tab)</h3>
+  </header>
+  <p class="meta"><a href="http://localhost:18080/work" target="_blank" rel="noopener">/work</a></p>
+  <p class="blurb">Bottom Chat tab opens Ask dock (FAB hidden ≤719px)</p>
+  
+  <div class="shot"><a href="screenshots/m-chat.png" target="_blank" rel="noopener"><img src="screenshots/m-chat.png" alt="Ask dock (Chat tab)" loading="lazy" /></a></div>
+</article>
 <article class="card" id="m-graph-list">
   <header>
     <span class="badge pass">pass</span>
@@ -600,7 +651,7 @@
     <h3>CMS Hub</h3>
   </header>
   <p class="meta"><a href="http://localhost:18080/admin" target="_blank" rel="noopener">/admin</a></p>
-  <p class="blurb">Counts, feedback policy, face enroll</p>
+  <p class="blurb">Content board + Ops (feedback / face); CMS sidebar only</p>
   
   <div class="shot"><a href="screenshots/admin-hub.png" target="_blank" rel="noopener"><img src="screenshots/admin-hub.png" alt="CMS Hub" loading="lazy" /></a></div>
 </article>
@@ -660,7 +711,7 @@
     <h3>Project edit</h3>
   </header>
   <p class="meta"><a href="http://localhost:18080/admin/projects/:id" target="_blank" rel="noopener">/admin/projects/:id</a></p>
-  <p class="blurb">Six-Beat form + businessImpact + Save &amp; sync</p>
+  <p class="blurb">Section TOC + sticky Save &amp; sync + businessImpact</p>
   
   <div class="shot"><a href="screenshots/admin-project-edit.png" target="_blank" rel="noopener"><img src="screenshots/admin-project-edit.png" alt="Project edit" loading="lazy" /></a></div>
 </article>

@@ -48,11 +48,15 @@ DEFAULT_PROFILE = {
             "org": "myHR Corporation Limited",
             "period": "May 2024 – Present",
             "location": "Nonthaburi, Thailand",
+            "logoUrl": "/assets/employers/myhr.svg",
             "bullets": [
-                "Led Front-End R&D and team engineering quality, delivering robust enterprise web applications.",
-                "Built IVAP (Video Analytics) & Planetarium eTicket systems with Angular and FastAPI, achieving high ops SLOs and reliable payment flows.",
-                "Architected scalable Angular SPAs (mySkill-X, DGF/YNEX, ZeemePlus) across multiple business modules with strict CI/CD pipelines.",
-                "Developed AI Portfolio GraphRAG platform combining Angular 19, FastAPI, and Neo4j vectors.",
+                "Oversee Front-End R&D: analyze requirements, design systems/UX/UI prototypes, and ship web applications for enterprise customers.",
+                "Research and incubate new products while hardening existing platforms for performance and reliability.",
+                "Delivered Planetarium eTicket (Angular + FastAPI + SQL Server) with seat-hold, QR payment, and admin recover flows.",
+                "Built IVAP multi-tenant video analytics (Angular zoneless + FastAPI + GPU workers) with YOLO/InsightFace pipelines and ops SLOs.",
+                "Led DGF/YNEX enterprise Angular frontend across 7 business modules with JWT RBAC and four backend microservice APIs.",
+                "Coach the team: assign work, unblock delivery, and raise Front-End engineering quality.",
+                "Led mySkill-X (synto) HRD Angular 21 Nx SPA — zoneless/signals, Syncfusion, six HRD feature libs, and GitLab CI with Playwright/Vitest gates.",
             ],
         },
         {
@@ -60,10 +64,17 @@ DEFAULT_PROFILE = {
             "org": "myHR Corporation Limited",
             "period": "Sep 2018 – May 2024",
             "location": "Nonthaburi, Thailand",
+            "logoUrl": "/assets/employers/myhr.svg",
             "bullets": [
-                "Transformed myHR into myHR+ and spearheaded Front-End delivery across core HR modules.",
-                "Designed and developed critical enterprise systems including Myjob (recruitment), Zeeme (time-attendance), and e-procurement for CP-ALL.",
-                "Delivered specialized Front-End portals for ThaiPBS (annual evaluation) and RMUTT (E-learning).",
+                "Analyzed and designed systems (HTML/CSS/Java/JavaScript/TypeScript/Angular); researched standards and resolved production issues.",
+                "Designed UX/UI and executive prototypes; advised teammates and stakeholders on delivery techniques.",
+                "Transformed myHR into myHR+ and owned Front-End delivery across HR product modules.",
+                "Designed and built Talent Management and Shift Planning modules on the myHR platform.",
+                "Designed, developed, and maintained Myjob (personnel recruitment) for myHR.",
+                "Managed Zeeme / Zeeserver time-attendance and SHR human-resource systems; developed Zeesecurity.",
+                "Collaborated on the e-procurement system for CP-ALL.",
+                "Designed and built the annual evaluation Front-End for ThaiPBS (2021–2022).",
+                "Designed and built the E-learning Front-End for Rajamangala University of Technology Thanyaburi (2023).",
             ],
         },
         {
@@ -71,9 +82,11 @@ DEFAULT_PROFILE = {
             "org": "Freewill Solutions Company Limited",
             "period": "Sep 2017 – Aug 2018",
             "location": "Khon Kaen, Thailand",
+            "logoUrl": "/assets/employers/freewill.svg",
             "bullets": [
-                "Designed UX and implemented core Java system improvements to raise overall delivery quality.",
-                "Diagnosed and resolved complex production defects with durable solutions.",
+                "Gathered requirements and designed UX for web applications.",
+                "Implemented and improved systems in Java; researched technologies to raise delivery quality.",
+                "Diagnosed root causes of production defects and shipped durable fixes.",
             ],
         },
         {
@@ -81,6 +94,7 @@ DEFAULT_PROFILE = {
             "org": "Freewill Solutions Company Limited",
             "period": "Sep 2016 – Dec 2016",
             "location": "Khon Kaen, Thailand",
+            "logoUrl": "/assets/employers/freewill.svg",
             "bullets": ["Built an online inventory / stock web system as part of R&D delivery."],
         },
     ],
@@ -359,17 +373,45 @@ async def ensure_profile(session: AsyncSession) -> None:
                 if existing_title in title or title in existing_title:
                     match["title"] = title
                     changed = True
-            if not seed_bullets:
-                continue
             existing_bullets = [
                 str(b).strip() for b in (match.get("bullets") or []) if str(b).strip()
             ]
-            merged = list(existing_bullets)
-            for bullet in seed_bullets:
-                if bullet not in merged:
-                    merged.append(bullet)
+            legacy_experience_markers = (
+                "Led Front-End R&D and team engineering quality",
+                "Built IVAP (Video Analytics) & Planetarium eTicket",
+                "Architected scalable Angular SPAs (mySkill-X, DGF/YNEX, ZeemePlus)",
+                "Developed AI Portfolio GraphRAG platform combining",
+                "Transformed myHR into myHR+ and spearheaded",
+                "Designed and developed critical enterprise systems including Myjob",
+                "Delivered specialized Front-End portals for ThaiPBS",
+                "Designed UX and implemented core Java system improvements",
+                "Diagnosed and resolved complex production defects with durable",
+                "Designed and built Talent Management, Shift Planning, and Myjob recruitment modules.",
+                "Managed Zeeme / Zeeserver and SHR; developed Zeesecurity",
+            )
+            if seed_bullets and (
+                not existing_bullets
+                or any(
+                    any(marker in bullet for marker in legacy_experience_markers)
+                    for bullet in existing_bullets
+                )
+                or existing_bullets != seed_bullets
+                and set(existing_bullets).issubset(set(seed_bullets))
+            ):
+                if existing_bullets != seed_bullets:
+                    match["bullets"] = list(seed_bullets)
                     changed = True
-            match["bullets"] = merged
+            elif seed_bullets:
+                merged = list(existing_bullets)
+                for bullet in seed_bullets:
+                    if bullet not in merged:
+                        merged.append(bullet)
+                        changed = True
+                match["bullets"] = merged
+            seed_logo = str(seed_job.get("logoUrl") or "").strip()
+            if seed_logo and not str(match.get("logoUrl") or "").strip():
+                match["logoUrl"] = seed_logo
+                changed = True
         payload["experience"] = jobs
 
     # Soft-fill education period/detail when CMS left them blank.
@@ -983,7 +1025,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "Neo4j vectors, and Redis semantic cache."
         ),
         problem_context=(
-            "Situation: Interviewers and collaborators need grounded answers about skills and "
+            "Situation: Hiring teams and collaborators need grounded answers about skills and "
             "shipped work across many case studies; plain keyword search cannot cite multi-hop "
             "Skill→Project→Technology relationships or keep CMS edits from lagging chat answers."
         ),
@@ -1219,8 +1261,8 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         skills=skills,
         cover_image_url="/assets/architecture-dgf.svg",
         preview_video_url="/assets/previews/feature-loop.webm",
-        featured=True,
-        featured_rank=4,
+        featured=False,
+        featured_rank=None,
         category="Enterprise Platform",
         client="Installation & service enterprise (DGF)",
         period="2023 – 2024",
@@ -1408,8 +1450,8 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         ],
         skills=skills,
         cover_image_url="/assets/architecture-myskillx.svg",
-        featured=False,
-        featured_rank=None,
+        featured=True,
+        featured_rank=4,
         category="Enterprise Platform",
         client="myHR Corporation Limited",
         period="2025 – Present",

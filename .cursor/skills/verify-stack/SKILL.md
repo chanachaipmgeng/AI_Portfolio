@@ -51,7 +51,7 @@ $env:ADMIN_PASSWORD='change-me'
 npm test
 ```
 
-Smoke `beforeEach` forces `ai_portfolio_locale=en` then asserts EN|TH toggle flips `html[lang]`. Current cases also cover `/work` filters, `/profile` (scroll the radar heading into view before asserting the deferred chart), featured home, `/graph` (Lengthen edges, Labels, Jump to project), vision controls (**Hands** pill), chat composer, `/chat?q=` auto-ask, the Ask dock (FAB is a button; Escape returns focus), case-study TOC, ≤390px tab bar, Ctrl+K palette, profile sub-nav, theme cycle (`html[data-theme]`), primary nav IA (Admin in footer), and admin CMS without public chrome (scope CMS nav with `aria-label="CMS"`). `chat-flow` asserts Export after an assistant answer and a Thai Ask. Admin profile name uses `.first()` because language rows share `formcontrolname="name"`.
+Smoke `beforeEach` forces `ai_portfolio_locale=en` then asserts EN|TH toggle flips `html[lang]`. Current cases also cover `/work` filters, `/profile` (scroll the radar heading into view before asserting the deferred chart), featured home, `/graph` (Lengthen edges, Labels, Jump to project, Ask FAB opens dock), vision controls (**Hands** pill), Ask dock composer (FAB is a button; Escape returns focus), case-study TOC, ≤390px tab bar, Ctrl+K palette, profile sub-nav, theme cycle (`html[data-theme]`), primary nav IA (**Work · Profile · Graph**; Admin in footer; Chat not in header), and admin CMS without public chrome (scope CMS nav with `aria-label="CMS"`). `chat-flow` asserts Export after an assistant answer and a Thai Ask. Admin profile name uses `.first()` because language rows share `formcontrolname="name"`.
 
 ## Vision note
 

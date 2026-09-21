@@ -81,21 +81,25 @@ featuredRank: 5
 1. Add/update skills + `_ensure_project(...)` in [`apps/api/app/persistence/postgres/seed.py`](../../apps/api/app/persistence/postgres/seed.py) **or** create via Admin CMS (`/admin/projects`).  
 2. Add public diagram under `apps/web/public/assets/` when you have a non-confidential sketch (**UTF-8** SVG XML).  
 3. Rebuild API so seed refresh + Neo4j sync run (`docker compose up -d --build api` → `neo4j_sync_status` SYNCED).  
-4. Spot-check: `/work`, `/work/{slug}`, home featured, `/profile` skill chips, `/chat` about the product, graph nodes for new skills.  
+4. Spot-check: `/work`, `/work/{slug}`, home featured, `/profile` skill chips, Ask dock about the product, graph nodes for new skills.  
 5. Update this intake note / roadmap only if the wave is material.
 
 Do **not** paste production `.env`, payment keys, or customer data into seed or Neo4j.
 
 ## Example already mapped
 
-| Source | Portfolio slug |
-|---|---|
-| **This repo** `AI_Portfolio` (GraphRAG chat + Neo4j vectors + ECharts 2D graph + Admin CMS) | `graph-rag-portfolio-platform` |
-| `D:\Project\myProject\eticket` (Planetarium booking — Angular + FastAPI + SQL Server + CPW QR) | `planetarium-eticket-booking` |
-| `D:\Project\myProject\AI_VISION` (IVAP multi-tenant CCTV analytics — Angular 21 + FastAPI + GPU workers) | `ai-vision-detection-pipelines` |
-| `D:\Project\myProject\DGF` (YNEX enterprise ops SPA — Angular 17 + 7 modules + 4 microservice APIs) | `dgf-enterprise-ynex` |
-| `D:\Project\myHR\mySkill-X` (synto HRD — Angular 21 Nx + Syncfusion + 6 feature libs) | `myskill-x-hrd` |
-| `D:\Project\myHR\zeeme-plus` (ZeemePlus mobile ESS — Angular 15 + Ionic + native WebView bridge) | `zeeme-plus-mobile-ess` |
+| Source | Portfolio slug | Home featured (rank) |
+|---|---|---|
+| **This repo** `AI_Portfolio` (GraphRAG chat + Neo4j vectors + ECharts 2D graph + Admin CMS) | `graph-rag-portfolio-platform` | Yes (3) |
+| `D:\Project\myProject\eticket` (Planetarium booking — Angular + FastAPI + SQL Server + CPW QR) | `planetarium-eticket-booking` | Yes (5) |
+| `D:\Project\myProject\AI_VISION` (IVAP multi-tenant CCTV analytics — Angular 21 + FastAPI + GPU workers) | `ai-vision-detection-pipelines` | Yes (2) |
+| myHR / enterprise HR dashboard case | `enterprise-hr-dashboard` | Yes (1) |
+| `D:\Project\myHR\mySkill-X` (synto HRD — Angular 21 Nx + Syncfusion + 6 feature libs) | `myskill-x-hrd` | Yes (4) |
+| `D:\Project\myProject\DGF` (YNEX enterprise ops SPA — Angular 17 + 7 modules + 4 microservice APIs) | `dgf-enterprise-ynex` | `/work` only |
+| `D:\Project\myHR\zeeme-plus` (ZeemePlus mobile ESS — Angular 15 + Ionic + native WebView bridge) | `zeeme-plus-mobile-ess` | `/work` only |
+| Testing / CI-CD automation case | `testing-cicd-automation` | `/work` only |
+
+Home featured is capped at **5**. Profile experience SoT (bullets + `logoUrl`) lives in seed `DEFAULT_PROFILE` and must stay aligned with `apps/web/src/app/data/profile.ts` and `apps/web/public/resume.html` fallback; employer marks use `/assets/employers/*.svg` (or Admin-uploaded media).
 
 See seed entries and covers `architecture-overview.svg` / `architecture-eticket.svg` / `architecture-vision.svg` / `architecture-dgf.svg` / `architecture-myskillx.svg` / `architecture-zeemeplus.svg`. Portfolio `/vision` is the on-device YOLO + face-api companion for the IVAP story; Admin Face Login stores a face-api descriptor as JSONB (not InsightFace/pgvector).
 

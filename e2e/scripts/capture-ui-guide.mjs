@@ -1,8 +1,8 @@
 /**
  * Full-screen capture tour → docs/artifacts/ui-guide/index.html (+ PDF via export-ui-guide-pdf.mjs)
  *
- * Clicks primary chrome controls (theme, locale, work filter, graph density/list/
- * lengthen, Ask dock, etc.) and screenshots each state.
+ * Clicks primary chrome controls (theme, locale, appearance Look/contrast, work filter,
+ * graph density/list/lengthen, Ask dock, Speak stage, etc.) and screenshots each state.
  *
  * Usage (Compose up):
  *   cd e2e
@@ -319,7 +319,8 @@ function buildHtml(when = new Date().toISOString()) {
     <h1>AI Portfolio — คู่มือหน้าจอ</h1>
     <p class="lede">
       รวมแคปหน้าจอทุกเส้นทางหลักและปุ่มควบคุมสำคัญ (Desktop / Mobile / Dark / TH / Admin)
-      รวมถึง theme, locale, work filter, graph Core/List/Lengthen, Ask dock, metric cards, competency matrix
+      รวมถึง Appearance Look (style / accent / contrast), locale, work filter, graph Core/List/Lengthen,
+      Ask dock, Speak stage, metric cards, competency matrix
     </p>
     <div class="summary">
       <span class="pill">Base: ${escapeHtml(BASE)}</span>
@@ -462,13 +463,16 @@ async function main() {
     await record(page, {
       id: '05-chat',
       section: 'Desktop · Public',
-      title: 'Chat',
-      url: '/chat',
-      blurb: 'GraphRAG composer + voice chrome',
+      title: 'Ask dock (Chat)',
+      url: '/work',
+      blurb: 'GraphRAG Ask dock — composer + voice chrome (no /chat page)',
+      fullPage: false,
     }, async () => {
-      await page.goto('/chat', { waitUntil: 'networkidle' });
-      await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 15_000 });
-      await page.getByRole('textbox').first().waitFor();
+      await page.goto('/work', { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: /Ask AI/i }).click();
+      const dock = page.getByRole('dialog', { name: /Ask/i });
+      await dock.waitFor({ timeout: 8_000 });
+      await dock.getByRole('textbox').first().waitFor();
     });
 
     await record(page, {
@@ -503,8 +507,9 @@ async function main() {
       fullPage: false,
     }, async () => {
       await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.locator('.jarvis-intro').waitFor({ state: 'hidden', timeout: 8_000 }).catch(() => {});
       await page.keyboard.press('Control+K');
-      await page.getByRole('dialog').waitFor({ timeout: 5_000 });
+      await page.getByRole('dialog', { name: /command palette|คำสั่ง/i }).waitFor({ timeout: 5_000 });
     });
 
     await record(page, {
@@ -512,7 +517,7 @@ async function main() {
       section: 'Desktop · Shell flows',
       title: 'Appearance panel',
       url: '/',
-      blurb: 'Lighting + style (modern/simple/luxe) + accent color picker',
+      blurb: 'Look: Lighting + style (modern/simple/luxe) + accent + Contrast',
       fullPage: false,
     }, async () => {
       await page.goto('/', { waitUntil: 'networkidle' });
@@ -557,7 +562,7 @@ async function main() {
       section: 'Desktop · Shell flows',
       title: 'Style → Luxe + custom accent',
       url: '/',
-      blurb: 'data-style=luxe and accent hex applied',
+      blurb: 'data-style=luxe (JARVIS blue default) + accent hex applied',
       fullPage: false,
     }, async () => {
       await page.goto('/', { waitUntil: 'networkidle' });
@@ -569,6 +574,22 @@ async function main() {
       await hex.fill('#c45c26');
       await hex.dispatchEvent('change');
       await page.waitForFunction(() => document.documentElement.getAttribute('data-style') === 'luxe');
+    });
+
+    await record(page, {
+      id: 'flow-contrast',
+      section: 'Desktop · Shell flows',
+      title: 'Contrast → High',
+      url: '/',
+      blurb: 'Look panel Contrast → High (clears custom accent overrides)',
+      fullPage: false,
+    }, async () => {
+      await page.goto('/', { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: /Appearance|Look|หน้าตา/i }).click();
+      const panel = page.getByRole('dialog', { name: /Appearance|หน้าตา/i });
+      await panel.waitFor({ timeout: 5_000 });
+      await panel.getByRole('radio', { name: /^High$|^สูง$/i }).click();
+      await page.waitForFunction(() => document.documentElement.dataset.contrast === 'high');
     });
 
     await record(page, {
@@ -637,6 +658,37 @@ async function main() {
     });
 
     await record(page, {
+      id: 'flow-speak-stage',
+      section: 'Desktop · Shell flows',
+      title: 'Speak stage',
+      url: '/work',
+      blurb: 'Auto-speak overlay — orb + spoken chunk under the hologram',
+      fullPage: false,
+    }, async () => {
+      // Capture tour defaults to reduced motion (skips auto-speak) — turn it off for this shot.
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.evaluate(() => {
+        localStorage.setItem('ai_portfolio_locale', 'th');
+        localStorage.setItem('ai-portfolio-theme', 'dark');
+      });
+      await page.goto('/work', { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: /Ask AI|ถาม AI/i }).click();
+      const dock = page.getByRole('dialog', { name: /Ask|ถาม/i });
+      await dock.waitFor({ timeout: 8_000 });
+      const box = dock.getByRole('textbox').first();
+      await box.fill('GraphRAG ดึงบริบทอย่างไร?');
+      await box.press('Enter');
+      await page.locator('.speak-stage').waitFor({ timeout: 90_000 });
+      await page.locator('.speak-stage__line').waitFor({ timeout: 45_000 }).catch(() => {});
+      await page.waitForTimeout(1200);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.evaluate(() => {
+        localStorage.setItem('ai_portfolio_locale', 'en');
+        localStorage.setItem('ai-portfolio-theme', 'light');
+      });
+    });
+
+    await record(page, {
       id: 'flow-graph-core',
       section: 'Desktop · Shell flows',
       title: 'Graph — Core density',
@@ -698,14 +750,17 @@ async function main() {
     await record(page, {
       id: 'flow-chat-chip',
       section: 'Desktop · Shell flows',
-      title: 'Chat — suggestion chip',
-      url: '/chat',
+      title: 'Ask dock — suggestion chip',
+      url: '/work',
       blurb: 'Click a suggested prompt into the composer (no Ask — avoids rate limit)',
       fullPage: false,
     }, async () => {
-      await page.goto('/chat', { waitUntil: 'networkidle' });
-      await page.getByRole('textbox').first().waitFor();
-      const chip = page.locator('button.chip, .suggestions button, [class*="suggest"] button').first();
+      await page.goto('/work', { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: /Ask AI/i }).click();
+      const dock = page.getByRole('dialog', { name: /Ask/i });
+      await dock.waitFor({ timeout: 8_000 });
+      await dock.getByRole('textbox').first().waitFor();
+      const chip = dock.locator('button.chip, .suggestions button, [class*="suggest"] button').first();
       if (await chip.isVisible().catch(() => false)) {
         await chip.click();
         await page.waitForTimeout(300);
@@ -746,7 +801,6 @@ async function main() {
       ['dark-home', '/', 'Home (Dark)'],
       ['dark-work', '/work', 'Work (Dark)'],
       ['dark-case', '/work/graph-rag-portfolio-platform', 'Case study (Dark)'],
-      ['dark-chat', '/chat', 'Chat (Dark)'],
       ['dark-graph', '/graph', 'Graph (Dark)'],
       ['dark-resume', '/resume.html', 'Resume (Dark)'],
     ]) {
@@ -767,6 +821,20 @@ async function main() {
         if (theme !== 'dark') throw new Error(`expected dark, got ${theme}`);
       });
     }
+    await record(page, {
+      id: 'dark-chat',
+      section: 'Desktop · Dark theme',
+      title: 'Ask dock (Dark)',
+      url: '/work',
+      blurb: 'data-theme=dark Ask dock',
+      fullPage: false,
+    }, async () => {
+      await page.goto('/work', { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: /Ask AI/i }).click();
+      await page.getByRole('dialog', { name: /Ask/i }).waitFor({ timeout: 8_000 });
+      const theme = await page.locator('html').getAttribute('data-theme');
+      if (theme !== 'dark') throw new Error(`expected dark, got ${theme}`);
+    });
     await ctx.close();
   }
 
@@ -796,12 +864,16 @@ async function main() {
     await record(page, {
       id: 'th-chat',
       section: 'Desktop · Thai locale',
-      title: 'Chat (TH)',
-      url: '/chat',
-      blurb: 'Thai chrome + suggested chips',
+      title: 'Ask dock (TH)',
+      url: '/work',
+      blurb: 'Thai Ask dock chrome + suggested chips',
+      fullPage: false,
     }, async () => {
-      await page.goto('/chat', { waitUntil: 'networkidle' });
-      await page.getByRole('textbox').first().waitFor();
+      await page.goto('/work', { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: /ถาม AI|Ask AI/i }).click();
+      const dock = page.getByRole('dialog', { name: /ถาม|Ask/i });
+      await dock.waitFor({ timeout: 8_000 });
+      await dock.getByRole('textbox').first().waitFor();
     });
     await record(page, {
       id: 'th-work',
@@ -861,7 +933,6 @@ async function main() {
     for (const [id, url, title] of [
       ['m-work', '/work', 'Work'],
       ['m-profile', '/profile', 'Profile'],
-      ['m-chat', '/chat', 'Chat'],
       ['m-graph', '/graph', 'Graph (Core default)'],
       ['m-vision', '/vision', 'Vision'],
       ['m-case', '/work/enterprise-hr-dashboard', 'Case study'],
@@ -895,6 +966,22 @@ async function main() {
         }
       });
     }
+
+    await record(page, {
+      id: 'm-chat',
+      section: 'Mobile · 390px',
+      title: 'Ask dock (Chat tab)',
+      url: '/work',
+      blurb: 'Bottom Chat tab opens Ask dock (FAB hidden ≤719px)',
+      fullPage: false,
+    }, async () => {
+      await page.goto('/work', { waitUntil: 'networkidle' });
+      await page.getByRole('navigation', { name: /primary|หลัก/i }).getByRole('link', { name: /Chat|แชท/i }).click()
+        .catch(async () => {
+          await page.locator('nav.tab-bar a, .tab-bar a, [class*="tab"] a').filter({ hasText: /Chat|แชท/i }).first().click();
+        });
+      await page.getByRole('dialog', { name: /Ask|ถาม/i }).waitFor({ timeout: 8_000 });
+    });
 
     await record(page, {
       id: 'm-graph-list',

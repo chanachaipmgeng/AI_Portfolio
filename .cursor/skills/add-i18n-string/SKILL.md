@@ -26,7 +26,7 @@ description: Add or update EN/TH UI strings for AI_Portfolio public pages. Use w
 
 | Area | Key prefix examples |
 |---|---|
-| Shell | `nav.work`, `nav.profile`, `nav.chat`, `nav.graph`, `nav.more`, `nav.admin`, `shell.*`, `appearance.*` (Look panel: lighting / style / accent) |
+| Shell | `nav.work`, `nav.profile`, `nav.chat` (tab / hub / palette — not header), `nav.graph`, `nav.more`, `nav.admin`, `shell.*`, `appearance.*` (Look panel: lighting / style / accent) |
 | Home | `home.*` (featured + hub + profile teaser; no liveDemo Graph/Vision cards) |
 | Work index | `work.*` (filtersToggle, showMoreSkills, activeFilters, gallery a11y, empty state) |
 | Profile | `profile.*` (competency matrix lede) |

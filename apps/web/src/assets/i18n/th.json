@@ -184,6 +184,8 @@
     "subnavAria": "ส่วนของโปรไฟล์",
     "radarTip": "{{label}} · {{value}}%",
     "experienceHeading": "ประสบการณ์",
+    "showMore": "แสดงเพิ่ม",
+    "showLess": "แสดงน้อยลง",
     "educationHeading": "การศึกษา",
     "languagesHeading": "ภาษา",
     "certificationsHeading": "ใบรับรอง",

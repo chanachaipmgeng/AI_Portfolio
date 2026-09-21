@@ -17,7 +17,7 @@ description: Maintain the AI_Portfolio /graph ECharts 2D knowledge graph UI and 
 - HUD: search, type filters, **Graph ↔ List**, density **Core · All · Top 20 · Top 10**, By type / By community, Labels, Spread / Lengthen edges, zoom, Fit, Reset.
 - **Mobile (&lt;720px):** default `viewMode = 'graph'` + `densityLevel = 'core'` (Person + all Projects + high-degree Skills; Technology type chip **off** until enabled). Desktop keeps `density = all` with Technology on.
 - **Core density:** keeps Person/Project; Skills ≈ top ~45% by degree (min 8); if Technology is visible, only top ~6 by degree.
-- Inspector rail: key, selection (neighbors ≤8 + “+N”, Ask AI → `/chat?q=`), jump-to-project list.
+- Inspector rail: key, selection (neighbors ≤8 + “+N”, Ask AI opens Ask dock with prefilled `graph.askAboutQ`), jump-to-project list.
 - **Mini-map** (`.graph__minimap`, hidden &lt;720px): dots from server `x`/`y`, viewport rect via `convertFromPixel`. Update on `graphRoam` and after render/zoom/fit. `scheduleOverlay` uses rAF plus a dirty flag so a second call in the same frame is not dropped. Click centers via `setOption({ series: [{ center }] })`.
 - **Pulse** (`.graph__pulse`): `convertToPixel` on the same path; static ring under reduced motion.
 - Below 960px a selected inspector card is `.graph__card--sheet` (close = `clearSelectionPublic`).

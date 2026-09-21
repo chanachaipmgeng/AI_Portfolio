@@ -80,7 +80,8 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'th');
     const primary = page.getByRole('navigation', { name: /เมนูหลัก/i });
     await expect(primary).toBeVisible();
-    await expect(primary.getByRole('link', { name: 'แชท', exact: true })).toBeVisible();
+    await expect(primary.getByRole('link', { name: 'ผลงาน', exact: true })).toBeVisible();
+    await expect(primary.getByRole('link', { name: 'แชท', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: 'EN', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
@@ -167,16 +168,26 @@ test.describe('AI Portfolio smoke', () => {
     await expect(high).toHaveAttribute('aria-checked', 'true');
   });
 
-  test('primary nav keeps Work Profile Chat Graph; Admin lives in footer', async ({ page }) => {
+  test('primary nav keeps Work Profile Graph; Ask lives on FAB/tab; Admin in footer', async ({ page }) => {
     await page.goto('/');
     const primary = page.getByRole('navigation', { name: /Primary/i });
     await expect(primary.getByRole('link', { name: /^Work$/i })).toBeVisible();
     await expect(primary.getByRole('link', { name: /^Profile$/i })).toBeVisible();
-    await expect(primary.getByRole('link', { name: /^Chat$/i })).toBeVisible();
+    await expect(primary.getByRole('link', { name: /^Chat$/i })).toHaveCount(0);
     await expect(primary.getByRole('link', { name: /^Graph$/i })).toBeVisible();
     await expect(primary.locator('summary', { hasText: /^More$/i })).toBeVisible();
     await expect(primary.getByRole('link', { name: /^Admin$/i })).toHaveCount(0);
     await expect(page.getByRole('contentinfo').getByRole('link', { name: /^Admin$/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Ask AI about my experience/i })).toBeVisible();
+  });
+
+  test('Ask FAB opens on graph workspace', async ({ page }) => {
+    await page.goto('/graph');
+    await expect(page.getByRole('heading', { name: /Skill & project network|Skill/i })).toBeVisible({
+      timeout: 15_000,
+    });
+    await page.getByRole('button', { name: /Ask AI about my experience/i }).click();
+    await expect(page.getByRole('dialog', { name: /^Ask AI$/i })).toBeVisible();
   });
 
   test('admin routes hide public header and footer', async ({ page }) => {

@@ -293,8 +293,8 @@
             }
             <a
               class="graph__cta"
-              routerLink="/chat"
-              [queryParams]="{ q: locale.t('graph.askAboutQ', { label: node.label, type: node.type }) }"
+              href="#"
+              (click)="askAbout($event, node.label, node.type)"
             >
               {{ 'graph.askAi' | translate:locale.locale() }}
             </a>

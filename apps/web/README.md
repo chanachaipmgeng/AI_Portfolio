@@ -20,7 +20,7 @@ Silero VAD for chat Voice is fetched via `node ../../scripts/fetch-silero-vad.js
 
 - `/` home, `/work/:slug` Six-Beat case studies, JSON-LD
 - `/graph` interactive knowledge graph (ECharts 2D)
-- `/chat` GraphRAG SSE client (Silero VAD + Gemini TTS Speak stage)
+- Ask dock GraphRAG SSE client (Silero VAD + Gemini TTS Speak stage) — no `/chat` route
 - `/vision` on-device YOLO + face enroll/match + MediaPipe Hands (needs COOP/COEP — prefer Compose URL)
 - `/admin/**` CMS
 

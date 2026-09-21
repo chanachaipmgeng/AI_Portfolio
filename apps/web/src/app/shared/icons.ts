@@ -107,7 +107,8 @@ export const PROFILE_ICONS = [
   LucideSparkles,
   LucideTags,
   LucideUser,
-] as const;
+  LucideLayers,
+  LucideZap] as const;
 
 export const HOME_ICONS = [
   LucideNetwork,

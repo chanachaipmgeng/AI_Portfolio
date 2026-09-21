@@ -23,7 +23,7 @@ For a public deployment, put TLS (HTTPS) on the host load balancer or reverse pr
 | `/` | Portfolio home |
 | `/work/graph-rag-portfolio-platform` | Seeded Six-Beat case study |
 | `/graph` | Knowledge graph |
-| `/chat` | GraphRAG |
+| Ask dock (FAB / tab) | GraphRAG chat panel |
 | `/vision` | On-device YOLO |
 | `/admin/login` | CMS |
 | `/admin` | CMS hub (projects, skills, media, profile) |

@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:18080",
-  "when": "2026-09-20T02:28:10.668Z",
+  "when": "2026-09-21T07:48:22.100Z",
   "entries": [
     {
       "id": "01-home",
@@ -135,9 +135,9 @@
     {
       "id": "05-chat",
       "section": "Desktop · Public",
-      "title": "Chat",
-      "url": "/chat",
-      "blurb": "GraphRAG composer + voice chrome",
+      "title": "Ask dock (Chat)",
+      "url": "/work",
+      "blurb": "GraphRAG Ask dock — composer + voice chrome (no /chat page)",
       "status": "pass",
       "notes": "",
       "file": "05-chat.png"
@@ -173,14 +173,54 @@
       "file": "flow-palette.png"
     },
     {
+      "id": "flow-appearance",
+      "section": "Desktop · Shell flows",
+      "title": "Appearance panel",
+      "url": "/",
+      "blurb": "Look: Lighting + style (modern/simple/luxe) + accent + Contrast",
+      "status": "pass",
+      "notes": "",
+      "file": "flow-appearance.png"
+    },
+    {
       "id": "flow-theme-dark",
       "section": "Desktop · Shell flows",
       "title": "Theme → Dark",
       "url": "/",
-      "blurb": "Header theme cycle control → data-theme=dark",
+      "blurb": "Appearance panel Lighting → Dark",
       "status": "pass",
       "notes": "",
       "file": "flow-theme-dark.png"
+    },
+    {
+      "id": "flow-style-simple",
+      "section": "Desktop · Shell flows",
+      "title": "Style → Simple",
+      "url": "/",
+      "blurb": "data-style=simple",
+      "status": "pass",
+      "notes": "",
+      "file": "flow-style-simple.png"
+    },
+    {
+      "id": "flow-style-luxe",
+      "section": "Desktop · Shell flows",
+      "title": "Style → Luxe + custom accent",
+      "url": "/",
+      "blurb": "data-style=luxe (JARVIS blue default) + accent hex applied",
+      "status": "pass",
+      "notes": "",
+      "file": "flow-style-luxe.png"
+    },
+    {
+      "id": "flow-contrast",
+      "section": "Desktop · Shell flows",
+      "title": "Contrast → High",
+      "url": "/",
+      "blurb": "Look panel Contrast → High (clears custom accent overrides)",
+      "status": "pass",
+      "notes": "",
+      "file": "flow-contrast.png"
     },
     {
       "id": "flow-locale-th",
@@ -221,6 +261,16 @@
       "status": "pass",
       "notes": "",
       "file": "flow-ask-dock-case.png"
+    },
+    {
+      "id": "flow-speak-stage",
+      "section": "Desktop · Shell flows",
+      "title": "Speak stage",
+      "url": "/work",
+      "blurb": "Auto-speak overlay — orb + spoken chunk under the hologram",
+      "status": "pass",
+      "notes": "",
+      "file": "flow-speak-stage.png"
     },
     {
       "id": "flow-graph-core",
@@ -265,8 +315,8 @@
     {
       "id": "flow-chat-chip",
       "section": "Desktop · Shell flows",
-      "title": "Chat — suggestion chip",
-      "url": "/chat",
+      "title": "Ask dock — suggestion chip",
+      "url": "/work",
       "blurb": "Click a suggested prompt into the composer (no Ask — avoids rate limit)",
       "status": "pass",
       "notes": "",
@@ -313,16 +363,6 @@
       "file": "dark-case.png"
     },
     {
-      "id": "dark-chat",
-      "section": "Desktop · Dark theme",
-      "title": "Chat (Dark)",
-      "url": "/chat",
-      "blurb": "data-theme=dark / JARVIS navy",
-      "status": "pass",
-      "notes": "",
-      "file": "dark-chat.png"
-    },
-    {
       "id": "dark-graph",
       "section": "Desktop · Dark theme",
       "title": "Graph (Dark)",
@@ -343,6 +383,16 @@
       "file": "dark-resume.png"
     },
     {
+      "id": "dark-chat",
+      "section": "Desktop · Dark theme",
+      "title": "Ask dock (Dark)",
+      "url": "/work",
+      "blurb": "data-theme=dark Ask dock",
+      "status": "pass",
+      "notes": "",
+      "file": "dark-chat.png"
+    },
+    {
       "id": "th-home",
       "section": "Desktop · Thai locale",
       "title": "Home (TH)",
@@ -355,9 +405,9 @@
     {
       "id": "th-chat",
       "section": "Desktop · Thai locale",
-      "title": "Chat (TH)",
-      "url": "/chat",
-      "blurb": "Thai chrome + suggested chips",
+      "title": "Ask dock (TH)",
+      "url": "/work",
+      "blurb": "Thai Ask dock chrome + suggested chips",
       "status": "pass",
       "notes": "",
       "file": "th-chat.png"
@@ -413,16 +463,6 @@
       "file": "m-profile.png"
     },
     {
-      "id": "m-chat",
-      "section": "Mobile · 390px",
-      "title": "Chat",
-      "url": "/chat",
-      "blurb": "≤719px tab bar + page content",
-      "status": "pass",
-      "notes": "",
-      "file": "m-chat.png"
-    },
-    {
       "id": "m-graph",
       "section": "Mobile · 390px",
       "title": "Graph (Core default)",
@@ -453,6 +493,16 @@
       "file": "m-case.png"
     },
     {
+      "id": "m-chat",
+      "section": "Mobile · 390px",
+      "title": "Ask dock (Chat tab)",
+      "url": "/work",
+      "blurb": "Bottom Chat tab opens Ask dock (FAB hidden ≤719px)",
+      "status": "pass",
+      "notes": "",
+      "file": "m-chat.png"
+    },
+    {
       "id": "m-graph-list",
       "section": "Mobile · 390px",
       "title": "Graph — List view",
@@ -477,7 +527,7 @@
       "section": "Admin CMS",
       "title": "CMS Hub",
       "url": "/admin",
-      "blurb": "Counts, feedback policy, face enroll",
+      "blurb": "Content board + Ops (feedback / face); CMS sidebar only",
       "status": "pass",
       "notes": "",
       "file": "admin-hub.png"
@@ -537,7 +587,7 @@
       "section": "Admin CMS",
       "title": "Project edit",
       "url": "/admin/projects/:id",
-      "blurb": "Six-Beat form + businessImpact + Save & sync",
+      "blurb": "Section TOC + sticky Save & sync + businessImpact",
       "status": "pass",
       "notes": "",
       "file": "admin-project-edit.png"

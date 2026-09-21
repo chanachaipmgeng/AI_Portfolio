@@ -127,7 +127,7 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
     {
       titleKey: 'home.compAiTitle',
       blurbKey: 'home.compAiBlurb',
-      tags: ['YOLOv8', 'InsightFace', 'face-api.js', 'Gemini', 'GraphRAG', 'pgvector'],
+      tags: ['YOLOv8', 'InsightFace', 'face-api.js', 'Gemini', 'GraphRAG', 'Neo4j'],
       link: '/work/ai-vision-detection-pipelines',
       linkLabelKey: 'home.compAiLink',
       icon: 'scanEye',
@@ -142,8 +142,6 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
     },
   ];
 
-  readonly leadershipKeys = ['home.lead1', 'home.lead2', 'home.lead3', 'home.lead4'] as const;
-  readonly leadershipIcons = ['award', 'user', 'layers', 'zap'] as const;
 
   readonly heroDiagram = mediaUrl('/assets/architecture-overview.svg');
 
