@@ -733,6 +733,21 @@
   }
 }
 
+.voice-settings {
+  margin-top: 0.45rem;
+  font-size: 0.76rem;
+
+  summary {
+    cursor: pointer;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .autosend {
+    margin-top: 0.35rem;
+  }
+}
+
 .error {
   color: var(--danger);
   margin: 1rem 0 0;

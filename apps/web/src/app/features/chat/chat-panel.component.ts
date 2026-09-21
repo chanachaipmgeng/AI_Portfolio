@@ -203,7 +203,7 @@ export class ChatPanelComponent implements OnDestroy {
 
   readonly suggestedPrompts = computed(() => {
     this.locale.locale();
-    return this.locale.list('chat.suggestedPrompts');
+    return this.locale.list('chat.suggestedPrompts').slice(0, 3);
   });
 
   readonly contextPrompt = computed(() => {

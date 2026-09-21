@@ -18,6 +18,7 @@
         <dd>{{ stats().edges }}</dd>
       </div>
     </dl>
+    <p class="graph__click-hint">{{ 'graph.clickProjectHint' | translate:locale.locale() }}</p>
   </header>
 
   @if (error()) {
@@ -98,79 +99,85 @@
           <button type="button" class="graph__btn" [attr.aria-pressed]="densityLevel() === 'all'" (click)="setDensity('all')">
             {{ 'graph.densityAll' | translate:locale.locale() }}
           </button>
-          <button type="button" class="graph__btn" [attr.aria-pressed]="densityLevel() === 'top20'" (click)="setDensity('top20')">
-            {{ 'graph.densityTop20' | translate:locale.locale() }}
-          </button>
-          <button type="button" class="graph__btn" [attr.aria-pressed]="densityLevel() === 'top10'" (click)="setDensity('top10')">
-            {{ 'graph.densityTop10' | translate:locale.locale() }}
-          </button>
         </div>
 
-        <div class="graph__actions">
-          <button
-            type="button"
-            class="graph__btn"
-            [attr.aria-pressed]="colorMode() === 'type'"
-            (click)="toggleCluster()"
-          >
-            {{
-              colorMode() === 'type'
-                ? ('graph.clusterType' | translate:locale.locale())
-                : ('graph.clusterLeiden' | translate:locale.locale())
-            }}
-          </button>
-          <button
-            type="button"
-            class="graph__btn"
-            [attr.aria-pressed]="showLabels()"
-            (click)="toggleLabels()"
-          >
-            {{
-              showLabels()
-                ? ('graph.labelsOn' | translate:locale.locale())
-                : ('graph.labelsOff' | translate:locale.locale())
-            }}
-          </button>
-          <button
-            type="button"
-            class="graph__btn"
-            [attr.aria-pressed]="physicsOn()"
-            (click)="togglePhysics()"
-          >
-            {{
-              physicsOn()
-                ? ('graph.physicsOn' | translate:locale.locale())
-                : ('graph.physicsOff' | translate:locale.locale())
-            }}
-          </button>
-          <span class="graph__actions-sep" aria-hidden="true"></span>
-          <button
-            type="button"
-            class="graph__btn graph__btn--icon"
-            (click)="zoomBy(0.72)"
-            [attr.aria-label]="'graph.zoomIn' | translate:locale.locale()"
-          >
-            <svg lucideZoomIn [size]="15" aria-hidden="true"></svg>
-          </button>
-          <button
-            type="button"
-            class="graph__btn graph__btn--icon"
-            (click)="zoomBy(1.38)"
-            [attr.aria-label]="'graph.zoomOut' | translate:locale.locale()"
-          >
-            <svg lucideZoomOut [size]="15" aria-hidden="true"></svg>
-          </button>
-          <button type="button" class="graph__btn" (click)="fitView()">
-            {{ 'graph.fitView' | translate:locale.locale() }}
-          </button>
-          <button type="button" class="graph__btn" (click)="relayout()">
-            <svg lucideRefreshCw [size]="14" aria-hidden="true"></svg>
-            {{ 'graph.relayout' | translate:locale.locale() }}
-          </button>
-          <button type="button" class="graph__btn" (click)="resetLayout()">
-            {{ 'graph.resetLayout' | translate:locale.locale() }}
-          </button>
-        </div>
+        <button
+          type="button"
+          class="graph__btn"
+          [attr.aria-pressed]="showLabels()"
+          (click)="toggleLabels()"
+        >
+          {{
+            showLabels()
+              ? ('graph.labelsOn' | translate:locale.locale())
+              : ('graph.labelsOff' | translate:locale.locale())
+          }}
+        </button>
+
+        <details class="graph__controls">
+          <summary>{{ 'graph.moreControls' | translate:locale.locale() }}</summary>
+          <div class="graph__density" role="group" [attr.aria-label]="'graph.density' | translate:locale.locale()">
+            <button type="button" class="graph__btn" [attr.aria-pressed]="densityLevel() === 'top20'" (click)="setDensity('top20')">
+              {{ 'graph.densityTop20' | translate:locale.locale() }}
+            </button>
+            <button type="button" class="graph__btn" [attr.aria-pressed]="densityLevel() === 'top10'" (click)="setDensity('top10')">
+              {{ 'graph.densityTop10' | translate:locale.locale() }}
+            </button>
+          </div>
+          <div class="graph__actions">
+            <button
+              type="button"
+              class="graph__btn"
+              [attr.aria-pressed]="colorMode() === 'type'"
+              (click)="toggleCluster()"
+            >
+              {{
+                colorMode() === 'type'
+                  ? ('graph.clusterType' | translate:locale.locale())
+                  : ('graph.clusterLeiden' | translate:locale.locale())
+              }}
+            </button>
+            <button
+              type="button"
+              class="graph__btn"
+              [attr.aria-pressed]="physicsOn()"
+              (click)="togglePhysics()"
+            >
+              {{
+                physicsOn()
+                  ? ('graph.physicsOn' | translate:locale.locale())
+                  : ('graph.physicsOff' | translate:locale.locale())
+              }}
+            </button>
+            <span class="graph__actions-sep" aria-hidden="true"></span>
+            <button
+              type="button"
+              class="graph__btn graph__btn--icon"
+              (click)="zoomBy(0.72)"
+              [attr.aria-label]="'graph.zoomIn' | translate:locale.locale()"
+            >
+              <svg lucideZoomIn [size]="15" aria-hidden="true"></svg>
+            </button>
+            <button
+              type="button"
+              class="graph__btn graph__btn--icon"
+              (click)="zoomBy(1.38)"
+              [attr.aria-label]="'graph.zoomOut' | translate:locale.locale()"
+            >
+              <svg lucideZoomOut [size]="15" aria-hidden="true"></svg>
+            </button>
+            <button type="button" class="graph__btn" (click)="fitView()">
+              {{ 'graph.fitView' | translate:locale.locale() }}
+            </button>
+            <button type="button" class="graph__btn" (click)="relayout()">
+              <svg lucideRefreshCw [size]="14" aria-hidden="true"></svg>
+              {{ 'graph.relayout' | translate:locale.locale() }}
+            </button>
+            <button type="button" class="graph__btn" (click)="resetLayout()">
+              {{ 'graph.resetLayout' | translate:locale.locale() }}
+            </button>
+          </div>
+        </details>
       </div>
 
       <div class="graph__stage-canvas" [hidden]="viewMode() === 'list'">
@@ -313,6 +320,18 @@
           </div>
         } @else {
           <p class="graph__empty-sel">{{ 'graph.selectionEmpty' | translate:locale.locale() }}</p>
+          <p class="graph__hint">{{ 'graph.clickProjectHint' | translate:locale.locale() }}</p>
+          @if (projectNodes().length) {
+            <ul class="graph__suggested" role="list">
+              @for (project of projectNodes().slice(0, 3); track project.id) {
+                <li>
+                  <button type="button" class="graph__suggested-btn" (click)="focusNode(project.id)">
+                    {{ project.label }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
         }
       </div>
 

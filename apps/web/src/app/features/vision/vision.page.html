@@ -5,6 +5,9 @@
       <p class="vision__eyebrow">{{ 'vision.eyebrow' | translate:locale.locale() }}</p>
       <h1 id="vision-title">{{ 'vision.title' | translate:locale.locale() }}</h1>
       <p class="vision__lede">{{ 'vision.lede' | translate:locale.locale() }}</p>
+      <p class="vision__case-link">
+        <a routerLink="/work/ai-vision-detection-pipelines">{{ 'vision.openIvapCase' | translate:locale.locale() }}</a>
+      </p>
     </div>
     <dl class="vision__stats" aria-live="polite">
       <div>
@@ -218,7 +221,7 @@
     </div>
 
     <aside class="vision__rail" [attr.aria-label]="'vision.meters' | translate:locale.locale()">
-      <details class="vision__panel" open>
+      <details class="vision__panel" [open]="running()">
         <summary>{{ 'vision.details' | translate:locale.locale() }}</summary>
 
         <!-- Hero FPS -->

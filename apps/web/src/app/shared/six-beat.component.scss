@@ -61,6 +61,15 @@
   border-top: 1px solid color-mix(in srgb, var(--brand) 12%, transparent);
   animation: rise 0.7s ease-out both;
 
+  summary {
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
   h2 {
     font-family: theme('fontFamily.display');
     font-size: 1.35rem;
@@ -81,6 +90,13 @@
     margin: 0;
     line-height: 1.7;
     color: var(--ink-muted);
+  }
+
+  @media (min-width: 720px) {
+    summary {
+      cursor: default;
+      pointer-events: none;
+    }
   }
 }
 

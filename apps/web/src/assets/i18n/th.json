@@ -56,7 +56,8 @@
     "askAi": "ถาม AI",
     "loading": "กำลังโหลด…",
     "tech": "เทคโนโลยี",
-    "technologies": "เทคโนโลยี"
+    "technologies": "เทคโนโลยี",
+    "contentInEnglish": "เนื้อหากรณีศึกษาเป็นภาษาอังกฤษ"
   },
   "dock": {
     "title": "ถาม AI",
@@ -78,6 +79,8 @@
     "hubLede": "ไปยังผลงาน โปรไฟล์ แชท กราฟ หรือวิชัน",
     "askPlaceholder": "ถามเรื่องโปรเจกต์ ทักษะ หรือการตัดสินใจ…",
     "askSubmit": "ถาม",
+    "skipIntro": "ข้ามอินโทร",
+    "introSpeech": "ยินดีต้อนรับสู่ AI Portfolio ของชนะชัย สำรวจผลงานหรือถามเรื่องประสบการณ์ผ่านแชทได้เลย",
     "openGraphDiagram": "เปิดกราฟความรู้",
     "hubWorkCount": "{{count}} กรณีศึกษา",
     "hubProfile": "ประสบการณ์",
@@ -115,7 +118,7 @@
     "compFeBlurb": "นำอัปเกรด Angular องค์กร (v14–22) ด้วย Signals แพตเทิร์นพร้อม zoneless, Standalone Components, Syncfusion และ Bold Reports ที่ myHR",
     "compFeLink": "กรณีศึกษาแพลตฟอร์ม HR",
     "compBeTitle": "แบ็กเอนด์และบูรณาการข้อมูล",
-    "compBeBlurb": "ส่งมอบฟูลสแต็กกับ FastAPI, Spring Boot, Node.js, PostgreSQL/pgvector และ Oracle — ขอบเขตแหล่งความจริงชัดเจน",
+    "compBeBlurb": "ส่งมอบฟูลสแต็กกับ FastAPI, Spring Boot, Node.js, PostgreSQL และ Oracle — ใช้ Neo4j vectors สำหรับเส้นทาง GraphRAG ของพอร์ตนี้",
     "compBeLink": "สถาปัตยกรรม GraphRAG",
     "compAiTitle": "R&D AI และวิชัน",
     "compAiBlurb": "พื้นฐาน Data Science จาก DPU ใช้กับ Vision Pipeline แบบ IVAP — InsightFace, YOLOv8, face-api.js, RBAC หลายผู้เช่า และ GPU workers",
@@ -166,7 +169,10 @@
     "galleryDots": "รูปของโปรเจกต์",
     "loading": "กำลังโหลดผลงาน…",
     "empty": "ยังไม่มีโปรเจกต์ที่ตรงกับตัวกรองนี้",
-    "loadError": "โหลดโปรเจกต์ไม่สำเร็จ"
+    "loadError": "โหลดโปรเจกต์ไม่สำเร็จ",
+    "retry": "ลองอีกครั้ง",
+    "backHome": "กลับหน้าแรก",
+    "featuredStrip": "ผลงานเด่น"
   },
   "profile": {
     "eyebrow": "โปรไฟล์",
@@ -189,6 +195,7 @@
     "educationHeading": "การศึกษา",
     "languagesHeading": "ภาษา",
     "certificationsHeading": "ใบรับรอง",
+    "contentInEnglish": "เนื้อหาโปรไฟล์เป็นภาษาอังกฤษ",
     "viewEvidence": "ดูหลักฐาน",
     "contactHeading": "ติดต่อ",
     "loadError": "โหลดโปรไฟล์ไม่สำเร็จ"
@@ -242,6 +249,7 @@
     "stepSearch": "ค้นหา",
     "stepAnswer": "ตอบ",
     "autoSend": "ส่งคำถามเสียงอัตโนมัติ",
+    "voiceSettings": "ตัวเลือกเสียง",
     "contextPrompt": "เล่าเกี่ยวกับ {{title}}",
     "audioTooLarge": "อัดยาวเกินไป ลองพูดคำถามสั้นลง",
     "sttUnavailable": "ถอดเสียงฝั่งเซิร์ฟเวอร์ไม่พร้อม พิมพ์คำถามได้ หรือลองใหม่ภายหลัง",
@@ -300,6 +308,9 @@
     "inspector": "แผงตรวจสอบกราฟ",
     "selection": "รายละเอียด",
     "selectionEmpty": "คลิกทักษะหรือเทคโนโลยีเพื่อดูรายละเอียดที่นี่ — โหนดโปรเจกต์จะเปิดเคสศึกษาโดยตรง",
+    "clickProjectHint": "คลิกโหนดโปรเจกต์เพื่อเปิดกรณีศึกษา",
+    "moreControls": "ตัวควบคุม",
+    "suggestedProjects": "โปรเจกต์แนะนำ",
     "minimapAria": "ภาพรวมกราฟ",
     "neighbors": "เชื่อมต่อ",
     "askAi": "ถาม AI เกี่ยวกับโหนดนี้",
@@ -337,6 +348,7 @@
     "eyebrow": "คอมพิวเตอร์วิชัน",
     "title": "วิชันแบบเรียลไทม์ในเบราว์เซอร์",
     "lede": "การตรวจจับวัตถุ ท่าทาง การลงทะเบียน/จับคู่ใบหน้า และจุด landmark มือ ทำงานบนเครื่องนี้ทั้งหมด — เฟรมกล้องไม่ออกจากเบราว์เซอร์ สลับโหมดประมวลผลเพื่อเทียบความลื่นของหน้าจอ",
+    "openIvapCase": "เปิดกรณีศึกษา IVAP",
     "concurrency": "การประมวลผล",
     "worker": "เธรดเบื้องหลัง",
     "main": "เธรดหลัก",

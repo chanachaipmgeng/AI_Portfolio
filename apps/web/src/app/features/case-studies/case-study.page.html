@@ -31,6 +31,9 @@
           }
         </p>
         <h1 class="case-hero__title" itemprop="name">{{ current.title }}</h1>
+        @if (locale.locale() === 'th') {
+          <p class="case-hero__lang-hint">{{ 'common.contentInEnglish' | translate:locale.locale() }}</p>
+        }
         @if (current.businessImpact) {
           <p class="case-hero__impact icon-inline">
             <svg lucideTrendingUp [size]="15" aria-hidden="true"></svg>

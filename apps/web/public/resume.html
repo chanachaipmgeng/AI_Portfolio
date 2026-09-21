@@ -575,18 +575,21 @@
           <div id="summary"></div>
 
           <h2>Skills</h2>
-          <div class="stack">
+          <div class="stack" id="skills">
             <p>
-              <strong>Frontend:</strong> Angular, Signals, Nx, ECharts, Ionic, Tailwind, RxJS
+              <strong>Frontend:</strong> Angular, TypeScript, Signals, Zoneless, Syncfusion, Tailwind, Ionic, Nx
             </p>
             <p>
-              <strong>Backend:</strong> Python, FastAPI, Java, Spring Boot, Node.js, PostgreSQL, Neo4j
+              <strong>Backend:</strong> FastAPI, Spring Boot, Node.js, PostgreSQL, Neo4j, Redis, Oracle
             </p>
             <p>
-              <strong>AI & Vision:</strong> GraphRAG, OpenCV, YOLO, InsightFace, MediaPipe, Gemini
+              <strong>AI &amp; Data:</strong> GraphRAG, Gemini, YOLOv8, InsightFace, face-api.js, MediaPipe
             </p>
             <p>
-              <strong>DevOps:</strong> Docker, Nginx, Jenkins, GitHub Actions, Playwright
+              <strong>DevOps:</strong> Docker, Nginx, Jenkins, GitLab CI, GitHub Actions, Playwright
+            </p>
+            <p>
+              <strong>Security &amp; Leadership:</strong> Azure AD, RBAC, technical mentorship, solution architecture
             </p>
           </div>
 
@@ -968,13 +971,16 @@
           var list = items && items.length ? items : IMPACT_FALLBACK;
           list.forEach(function (item) {
             var title = item.title || '';
-            var impact = item.businessImpact || item.summary || '';
             var metrics = item.metrics || '';
-            var text = impact ? title + ': ' + impact : title;
+            var impact = item.businessImpact || '';
+            var line = title;
             if (metrics) {
-              text = text ? text + ' (' + metrics + ')' : metrics;
+              line = title ? title + ' — ' + metrics : metrics;
+            } else if (impact) {
+              var short = impact.length > 110 ? impact.slice(0, 107) + '…' : impact;
+              line = title ? title + ' — ' + short : short;
             }
-            if (text) appendText(root, 'li', text);
+            if (line) appendText(root, 'li', line);
           });
         }
 

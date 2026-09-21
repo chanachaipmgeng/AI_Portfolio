@@ -10,7 +10,7 @@
     </div>
     <div class="jarvis-intro__footer">
       <button type="button" class="jarvis-intro__skip" (click)="skipIntro()">
-        Skip Intro
+        {{ 'home.skipIntro' | translate:locale.locale() }}
       </button>
     </div>
   </div>
@@ -57,21 +57,6 @@
       <a class="cta" routerLink="/work" appMagnetic>{{ 'home.viewProjects' | translate:locale.locale() }}</a>
       <a class="cta" href="#" (click)="openDock($event)" appMagnetic>{{ 'home.askMyAi' | translate:locale.locale() }}</a>
     </div>
-    <form class="hero-ask" (submit)="askFromHero($event)">
-      <label class="sr-only" for="hero-ask">{{ 'home.askPlaceholder' | translate:locale.locale() }}</label>
-      <input
-        id="hero-ask"
-        type="search"
-        autocomplete="off"
-        [value]="heroQuestion()"
-        [placeholder]="heroPlaceholder()"
-        (input)="heroQuestion.set($any($event.target).value)"
-      />
-      <button type="submit" class="icon-inline">
-        <svg lucideSend [size]="15" aria-hidden="true"></svg>
-        {{ 'home.askSubmit' | translate:locale.locale() }}
-      </button>
-    </form>
   </div>
 
   <a
@@ -142,92 +127,6 @@
     </li>
   </ul>
 </nav>
-
-<section id="architecture" class="section competencies" aria-labelledby="competencies-heading" appReveal>
-
-  <h2 id="competencies-heading">{{ 'home.competenciesHeading' | translate:locale.locale() }}</h2>
-
-  <p class="section-lede">
-
-    {{ 'home.competenciesLede' | translate:locale.locale():{ company: displayProfile().company } }}
-
-  </p>
-
-
-
-  <ul class="competency-grid">
-
-    @for (item of competencies; track item.titleKey; let i = $index) {
-
-      <li appReveal [appRevealDelay]="i * 60">
-
-        <a class="competency" [routerLink]="item.link" appSpotlight>
-
-          <span class="competency__icon" aria-hidden="true">
-
-            @switch (item.icon) {
-
-              @case ('layoutDashboard') {
-
-                <svg lucideLayoutDashboard [size]="22"></svg>
-
-              }
-
-              @case ('gitBranch') {
-
-                <svg lucideGitBranch [size]="22"></svg>
-
-              }
-
-              @case ('scanEye') {
-
-                <svg lucideScanEye [size]="22"></svg>
-
-              }
-
-              @default {
-
-                <svg lucideNetwork [size]="22"></svg>
-
-              }
-
-            }
-
-          </span>
-
-          <h3>{{ item.titleKey | translate:locale.locale() }}</h3>
-
-          <p>{{ item.blurbKey | translate:locale.locale() }}</p>
-
-          <ul class="tags" [attr.aria-label]="'common.technologies' | translate:locale.locale()">
-
-            @for (tag of item.tags; track tag) {
-
-              <li>{{ tag }}</li>
-
-            }
-
-          </ul>
-
-          <span class="competency__go icon-inline">
-
-            {{ item.linkLabelKey | translate:locale.locale() }}
-
-            <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
-
-          </span>
-
-        </a>
-
-      </li>
-
-    }
-
-  </ul>
-
-</section>
-
-
 
 <section id="work" class="section work" aria-labelledby="work-heading" appReveal>
 
@@ -416,6 +315,94 @@
 
 
 
+
+
+<section id="architecture" class="section competencies" aria-labelledby="competencies-heading" appReveal>
+
+  <h2 id="competencies-heading">{{ 'home.competenciesHeading' | translate:locale.locale() }}</h2>
+
+  <p class="section-lede">
+
+    {{ 'home.competenciesLede' | translate:locale.locale():{ company: displayProfile().company } }}
+
+  </p>
+
+
+
+  <ul class="competency-grid">
+
+    @for (item of competencies; track item.titleKey; let i = $index) {
+
+      <li appReveal [appRevealDelay]="i * 60">
+
+        <a class="competency" [routerLink]="item.link" appSpotlight>
+
+          <span class="competency__icon" aria-hidden="true">
+
+            @switch (item.icon) {
+
+              @case ('layoutDashboard') {
+
+                <svg lucideLayoutDashboard [size]="22"></svg>
+
+              }
+
+              @case ('gitBranch') {
+
+                <svg lucideGitBranch [size]="22"></svg>
+
+              }
+
+              @case ('scanEye') {
+
+                <svg lucideScanEye [size]="22"></svg>
+
+              }
+
+              @default {
+
+                <svg lucideNetwork [size]="22"></svg>
+
+              }
+
+            }
+
+          </span>
+
+          <h3>{{ item.titleKey | translate:locale.locale() }}</h3>
+
+          <p>{{ item.blurbKey | translate:locale.locale() }}</p>
+
+          <ul class="tags" [attr.aria-label]="'common.technologies' | translate:locale.locale()">
+
+            @for (tag of item.tags; track tag) {
+
+              <li>{{ tag }}</li>
+
+            }
+
+          </ul>
+
+          <span class="competency__go icon-inline">
+
+            {{ item.linkLabelKey | translate:locale.locale() }}
+
+            <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
+
+          </span>
+
+        </a>
+
+      </li>
+
+    }
+
+  </ul>
+
+</section>
+
+
+
 <section id="profile" class="section profile-teaser" aria-labelledby="profile-teaser-heading" appReveal>
 
   <h2 id="profile-teaser-heading">{{ 'home.profileHeading' | translate:locale.locale() }}</h2>
@@ -504,82 +491,4 @@
 </section>
 
 
-
-<section id="contact" class="section contact" aria-labelledby="contact-heading" appReveal>
-
-  <h2 id="contact-heading">{{ 'home.contactHeading' | translate:locale.locale() }}</h2>
-
-  <p class="section-lede">{{ 'home.contactLede' | translate:locale.locale() }}</p>
-
-  <ul class="contact-links">
-
-    <li>
-
-      <a [href]="'mailto:' + displayProfile().email">
-
-        <span class="contact-links__icon" aria-hidden="true"><svg lucideMail [size]="18"></svg></span>
-
-        <span class="contact-links__label">{{ 'common.email' | translate:locale.locale() }}</span>
-
-        <span class="contact-links__value">{{ displayProfile().email }}</span>
-
-      </a>
-
-    </li>
-
-    <li>
-
-      <a href="/resume.html">
-
-        <span class="contact-links__icon" aria-hidden="true"><svg lucideFileText [size]="18"></svg></span>
-
-        <span class="contact-links__label">{{ 'common.resume' | translate:locale.locale() }}</span>
-
-        <span class="contact-links__value">{{ 'home.resumePrint' | translate:locale.locale() }}</span>
-
-      </a>
-
-    </li>
-
-    <li>
-
-      <a [href]="displayProfile().linkedIn" rel="noopener noreferrer" target="_blank">
-
-        <span class="contact-links__icon" aria-hidden="true"><svg lucideExternalLink [size]="18"></svg></span>
-
-        <span class="contact-links__value">{{ 'common.linkedin' | translate:locale.locale() }}</span>
-
-      </a>
-
-    </li>
-
-    <li>
-
-      <a [href]="displayProfile().github" rel="noopener noreferrer" target="_blank">
-
-        <span class="contact-links__icon" aria-hidden="true"><svg lucideExternalLink [size]="18"></svg></span>
-
-        <span class="contact-links__value">{{ 'home.githubPortfolio' | translate:locale.locale() }}</span>
-
-      </a>
-
-    </li>
-
-    <li>
-
-      <a href="#" (click)="openDock($event)">
-
-        <span class="contact-links__icon" aria-hidden="true"><svg lucideSparkles [size]="18"></svg></span>
-
-        <span class="contact-links__label">{{ 'common.askAi' | translate:locale.locale() }}</span>
-
-        <span class="contact-links__value">{{ 'home.askGraphRag' | translate:locale.locale() }}</span>
-
-      </a>
-
-    </li>
-
-  </ul>
-
-</section>
 

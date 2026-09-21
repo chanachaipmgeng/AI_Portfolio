@@ -69,11 +69,8 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
   private introUtterance: SpeechSynthesisUtterance | null = null;
   private introFrame = 0;
 
-  readonly heroQuestion = signal('');
   readonly promptIndex = signal(0);
   private promptTimer: ReturnType<typeof setInterval> | null = null;
-
-  /** Locale-aware public chrome fields (headline/about/location). */
   readonly displayProfile = computed(() =>
     localizeProfile(this.profile(), this.locale.locale()),
   );
@@ -86,12 +83,6 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
       .map((part) => part.trim())
       .filter(Boolean),
   );
-
-  readonly heroPlaceholder = computed(() => {
-    this.locale.locale();
-    const prompts = this.locale.list('chat.suggestedPrompts');
-    return prompts[this.promptIndex() % Math.max(prompts.length, 1)] || this.locale.t('home.askPlaceholder');
-  });
 
   readonly hubPrompt = computed(() => {
     this.locale.locale();
@@ -185,14 +176,6 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
     this.chatSession.openDock();
   }
 
-  askFromHero(event: Event): void {
-    event.preventDefault();
-    const q = this.heroQuestion().trim() || this.heroPlaceholder();
-    this.chatSession.openDock();
-    this.chatSession.question.set(q);
-    void this.chatSession.ask();
-  }
-
   ngOnInit(): void {
     if (!preferReducedMotion()) {
       this.promptTimer = setInterval(() => {
@@ -221,11 +204,19 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    if (typeof window !== 'undefined' && !localStorage.getItem('ai-portfolio-intro-seen')) {
-      this.showIntro.set(true);
-      // Let the page render, then start
-      setTimeout(() => this.startIntro(), 800);
+    // Opt-in only (?intro=1) — avoid auto-play character intro on first visit.
+    if (typeof window === 'undefined') {
+      return;
     }
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('intro') !== '1') {
+      return;
+    }
+    if (localStorage.getItem('ai-portfolio-intro-seen')) {
+      return;
+    }
+    this.showIntro.set(true);
+    setTimeout(() => this.startIntro(), 800);
   }
 
   private startIntro(): void {
@@ -233,10 +224,7 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
       this.skipIntro();
       return;
     }
-    const msg = this.locale.locale() === 'th' 
-      ? 'สวัสดีครับ ผมคือ JARVIS ยินดีต้อนรับสู่ AI Portfolio ของ ชนะชัย คุณสามารถดูผลงาน หรือสอบถามข้อมูลเพิ่มเติมผ่านระบบแชทได้เลยครับ'
-      : 'Hello, I am JARVIS. Welcome to Chanachai\'s AI Portfolio. Feel free to explore the work or ask me anything in the chat.';
-    
+    const msg = this.locale.t('home.introSpeech');
     this.introText.set(msg);
     this.introUtterance = new SpeechSynthesisUtterance(msg);
     this.introUtterance.lang = this.locale.speechLang();

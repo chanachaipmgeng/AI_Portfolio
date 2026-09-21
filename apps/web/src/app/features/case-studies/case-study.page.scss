@@ -55,6 +55,12 @@
   }
 }
 
+.case-hero__lang-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
 .case-metrics {
   list-style: none;
   margin: 0.35rem 0 var(--space-sm);

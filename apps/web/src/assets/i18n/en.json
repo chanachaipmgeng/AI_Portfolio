@@ -56,7 +56,8 @@
     "askAi": "Ask AI",
     "loading": "Loading…",
     "tech": "Tech",
-    "technologies": "Technologies"
+    "technologies": "Technologies",
+    "contentInEnglish": "Case study body is in English"
   },
   "dock": {
     "title": "Ask AI",
@@ -78,6 +79,8 @@
     "hubLede": "Jump to work, profile, chat, graph, or vision.",
     "askPlaceholder": "Ask about a project, skill, or decision…",
     "askSubmit": "Ask",
+    "skipIntro": "Skip intro",
+    "introSpeech": "Welcome to Chanachai's AI Portfolio. Explore the work or ask about experience in chat.",
     "openGraphDiagram": "Open the knowledge graph",
     "hubWorkCount": "{{count}} case studies",
     "hubProfile": "Experience",
@@ -115,7 +118,7 @@
     "compFeBlurb": "Led enterprise Angular upgrades (v14–22) with Signals, zoneless-ready patterns, Standalone Components, Syncfusion, and Bold Reports at myHR.",
     "compFeLink": "HR platform case study",
     "compBeTitle": "Backend & data integration",
-    "compBeBlurb": "Full-stack delivery across FastAPI, Spring Boot, Node.js, PostgreSQL/pgvector, and Oracle — clear source-of-truth boundaries.",
+    "compBeBlurb": "Full-stack delivery across FastAPI, Spring Boot, Node.js, PostgreSQL, and Oracle — with Neo4j vectors for this portfolio's GraphRAG retrieve path.",
     "compBeLink": "GraphRAG architecture",
     "compAiTitle": "AI & vision R&D",
     "compAiBlurb": "DPU Data Science foundations applied to IVAP-style pipelines — InsightFace, YOLOv8, face-api.js, multi-tenant RBAC, and GPU workers.",
@@ -166,7 +169,10 @@
     "galleryDots": "Project images",
     "loading": "Loading work…",
     "empty": "No projects match these filters yet.",
-    "loadError": "Could not load projects."
+    "loadError": "Could not load projects.",
+    "retry": "Retry",
+    "backHome": "Back to home",
+    "featuredStrip": "Featured"
   },
   "profile": {
     "eyebrow": "Profile",
@@ -189,6 +195,7 @@
     "educationHeading": "Education",
     "languagesHeading": "Languages",
     "certificationsHeading": "Certifications",
+    "contentInEnglish": "Profile body text is in English",
     "viewEvidence": "View evidence",
     "contactHeading": "Contact",
     "loadError": "Could not load the profile."
@@ -242,6 +249,7 @@
     "stepSearch": "Search",
     "stepAnswer": "Answer",
     "autoSend": "Send voice questions automatically",
+    "voiceSettings": "Voice options",
     "contextPrompt": "Tell me about {{title}}",
     "audioTooLarge": "Recording is too long. Try a shorter question.",
     "sttUnavailable": "Server speech-to-text is offline. You can type, or try again later.",
@@ -300,6 +308,9 @@
     "inspector": "Graph inspector",
     "selection": "Inspector",
     "selectionEmpty": "Click a skill or tech to inspect it here — project nodes open the case study directly.",
+    "clickProjectHint": "Click a project node to open its case study.",
+    "moreControls": "Controls",
+    "suggestedProjects": "Suggested projects",
     "minimapAria": "Graph overview",
     "neighbors": "Connected",
     "askAi": "Ask AI about this node",
@@ -337,6 +348,7 @@
     "eyebrow": "Computer vision",
     "title": "Real-time vision in your browser",
     "lede": "Object detection, pose estimation, face enroll/match, and hand landmarks all run on this device — camera frames never leave your browser. Switch the processing mode to compare how responsive the interface stays.",
+    "openIvapCase": "Open the IVAP case study",
     "concurrency": "Processing",
     "worker": "Background thread",
     "main": "Main thread",

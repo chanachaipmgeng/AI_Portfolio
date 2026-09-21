@@ -126,6 +126,7 @@ class ProfileLocaleOverlay(BaseModel):
     availability: str | None = None
     """Locale-specific language names and levels. Empty falls back to base `languages`."""
     languages: list[LanguageItem] | None = None
+    experience: list[ExperienceItem] | None = None
 
 
 class ProfileI18n(BaseModel):

@@ -187,11 +187,10 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
   readonly searchable = signal<{ id: string; label: string; type: string }[]>([]);
   readonly nodeKinds = NODE_KINDS;
 
-  /** Mobile starts on the graph with a core subset; desktop keeps the full graph. */
+  /** Mobile starts on the graph with a core subset; desktop opens Core for readable first paint. */
   readonly viewMode = signal<'graph' | 'list'>('graph');
-  readonly densityLevel = signal<'all' | 'top10' | 'top20' | 'core'>(
-    this.isMobileViewport ? 'core' : 'all'
-  );
+  /** Start on Core density so first paint stays readable (All is one click away). */
+  readonly densityLevel = signal<'all' | 'top10' | 'top20' | 'core'>('core');
 
   readonly filteredByDensity = computed(() => {
     const base = this.nodes.filter((n) => this.isTypeVisible(String(n.type)));

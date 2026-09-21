@@ -27,6 +27,9 @@
       </p>
       <h1 id="profile-title">{{ displayProfile().name }}</h1>
       <p class="profile__headline">{{ displayProfile().headline }}</p>
+      @if (locale.locale() === 'th') {
+        <p class="profile__lang-hint">{{ 'profile.contentInEnglish' | translate:locale.locale() }}</p>
+      }
 
       <ul class="profile__facts">
         <li class="icon-inline">
@@ -292,7 +295,7 @@
         {{ 'profile.certificationsHeading' | translate:locale.locale() }}
       </h2>
       <ul class="cert-list">
-        @for (cert of displayProfile().certifications; track cert.title) {
+        @for (cert of visibleCerts(); track cert.title) {
           <li>
             <span>{{ cert.title }}</span>
             @if (cert.evidenceUrl) {
@@ -304,6 +307,11 @@
           </li>
         }
       </ul>
+      @if (hasMoreCerts()) {
+        <button type="button" class="text-link" (click)="toggleCerts()">
+          {{ (certsExpanded() ? 'profile.showLess' : 'profile.showMore') | translate:locale.locale() }}
+        </button>
+      }
     </section>
   }
 

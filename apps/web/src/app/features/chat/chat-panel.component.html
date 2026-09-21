@@ -331,10 +331,13 @@
       </li>
     </ol>
   }
-  @if (sttEngine() !== 'none' && micState() !== 'unsupported' && micState() !== 'listening' && reviewCountdown() === null) {
-    <label class="autosend">
-      <input type="checkbox" [checked]="autoSend()" (change)="toggleAutoSend()" />
-      {{ 'chat.autoSend' | translate:locale.locale() }}
-    </label>
+  @if (sttEngine() !== 'none' && micState() !== 'unsupported') {
+    <details class="voice-settings">
+      <summary>{{ 'chat.voiceSettings' | translate:locale.locale() }}</summary>
+      <label class="autosend">
+        <input type="checkbox" [checked]="autoSend()" (change)="toggleAutoSend()" />
+        {{ 'chat.autoSend' | translate:locale.locale() }}
+      </label>
+    </details>
   }
 </form>

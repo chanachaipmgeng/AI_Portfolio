@@ -185,10 +185,38 @@
           }
         </div>
       } @else if (error()) {
-        <p class="status status--error" role="alert">{{ error() }}</p>
+        <div class="status status--error" role="alert">
+          <p>{{ error() }}</p>
+          <div class="status__actions">
+            <button type="button" class="chip" (click)="retryLoad()">
+              {{ 'work.retry' | translate:locale.locale() }}
+            </button>
+            <a class="text-link" routerLink="/">{{ 'work.backHome' | translate:locale.locale() }}</a>
+          </div>
+        </div>
       } @else if (!projects().length) {
-        <p class="status" role="status">{{ 'work.empty' | translate:locale.locale() }}</p>
+        <div class="status" role="status">
+          <p>{{ 'work.empty' | translate:locale.locale() }}</p>
+          <div class="status__actions">
+            <button type="button" class="chip" (click)="retryLoad()">
+              {{ 'work.retry' | translate:locale.locale() }}
+            </button>
+            <a class="text-link" routerLink="/">{{ 'work.backHome' | translate:locale.locale() }}</a>
+          </div>
+        </div>
       } @else {
+        @if (!hasFilters() && featuredStrip().length) {
+          <section class="featured-strip" [attr.aria-label]="'work.featuredStrip' | translate:locale.locale()">
+            <h2 class="featured-strip__title">{{ 'work.featuredStrip' | translate:locale.locale() }}</h2>
+            <ul class="featured-strip__list">
+              @for (project of featuredStrip(); track project.id) {
+                <li>
+                  <a [routerLink]="['/work', project.slug]">{{ project.title }}</a>
+                </li>
+              }
+            </ul>
+          </section>
+        }
         <div class="results-bar">
           <p class="results-bar__count" role="status">
             {{ 'work.resultCount' | translate:locale.locale():{ count: total(), total: facets().total } }}
@@ -229,7 +257,7 @@
               appSpotlight
               [style.view-transition-name]="'card-' + project.slug"
             >
-              @if (hasMedia(project)) {
+              @if (layout() === 'list' && hasMedia(project)) {
                 @defer (on viewport) {
                   <app-project-gallery
                     [images]="project.gallery"
@@ -241,7 +269,7 @@
                 } @placeholder {
                   <div class="cover-placeholder" aria-hidden="true"></div>
                 }
-              } @else {
+              } @else if (layout() === 'list') {
                 <div
                   class="cover-placeholder"
                   [attr.data-tone]="coverTone(project.category)"
@@ -260,13 +288,13 @@
                   @if (project.category) {
                     <span class="badge">{{ project.category }}</span>
                   }
-                  @if (project.period) {
+                  @if (layout() === 'list' && project.period) {
                     <span class="icon-inline">
                       <svg lucideCalendar [size]="13" aria-hidden="true"></svg>
                       {{ project.period }}
                     </span>
                   }
-                  @if (project.client) {
+                  @if (layout() === 'list' && project.client) {
                     <span class="icon-inline">
                       <svg lucideBuilding2 [size]="13" aria-hidden="true"></svg>
                       {{ project.client }}
@@ -277,7 +305,9 @@
                 <h2>
                   <a [routerLink]="['/work', project.slug]">{{ project.title }}</a>
                 </h2>
-                <p class="project-card__summary">{{ project.summary }}</p>
+                @if (layout() === 'list') {
+                  <p class="project-card__summary">{{ project.summary }}</p>
+                }
 
                 @if (project.businessImpact) {
                   <p class="project-card__impact icon-inline">
@@ -286,7 +316,7 @@
                   </p>
                 }
 
-                @if (project.quantifiedResults.length) {
+                @if (layout() === 'list' && project.quantifiedResults.length) {
                   <ul
                     class="project-card__stats"
                     [attr.aria-label]="'work.resultsAria' | translate:locale.locale()"
@@ -302,7 +332,7 @@
 
                 @if (project.skillNames.length) {
                   <ul class="tags" [attr.aria-label]="'common.tech' | translate:locale.locale()">
-                    @for (skill of project.skillNames.slice(0, 8); track skill) {
+                    @for (skill of project.skillNames.slice(0, layout() === 'grid' ? 3 : 8); track skill) {
                       <li>{{ skill }}</li>
                     }
                   </ul>

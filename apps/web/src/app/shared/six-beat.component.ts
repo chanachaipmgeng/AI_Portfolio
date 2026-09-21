@@ -44,9 +44,25 @@ export class SixBeatComponent implements AfterViewInit, OnDestroy {
   readonly evidence = input<EvidenceItem[]>([]);
 
   readonly lightbox = signal<EvidenceItem | null>(null);
+  /** Mobile ≤719px: collapse beats; first beat stays open. */
+  readonly compactBeats = signal(
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 719px)').matches : false,
+  );
   private beatObserver: IntersectionObserver | null = null;
+  private compactMq: MediaQueryList | null = null;
+  private compactListener: ((event: MediaQueryListEvent) => void) | null = null;
+
+  beatOpen(index: number): boolean {
+    return !this.compactBeats() || index === 0;
+  }
 
   ngAfterViewInit(): void {
+    if (typeof window !== 'undefined') {
+      this.compactMq = window.matchMedia('(max-width: 719px)');
+      this.compactListener = (event) => this.compactBeats.set(event.matches);
+      this.compactMq.addEventListener('change', this.compactListener);
+    }
+
     const root = this.host.nativeElement as HTMLElement;
     const beats = root.querySelectorAll('.beat');
     if (!beats.length || typeof IntersectionObserver === 'undefined') {
@@ -74,6 +90,9 @@ export class SixBeatComponent implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     this.beatObserver?.disconnect();
     this.beatObserver = null;
+    if (this.compactMq && this.compactListener) {
+      this.compactMq.removeEventListener('change', this.compactListener);
+    }
   }
 
   openLightbox(item: EvidenceItem): void {

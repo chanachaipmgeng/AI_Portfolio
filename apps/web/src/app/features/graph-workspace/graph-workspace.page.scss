@@ -63,6 +63,60 @@
   }
 }
 
+.graph__click-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  grid-column: 1 / -1;
+}
+
+.graph__controls {
+  grid-column: 1 / -1;
+
+  summary {
+    cursor: pointer;
+    font-size: 0.76rem;
+    font-weight: 650;
+    color: var(--brand);
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  &[open] summary {
+    margin-bottom: 0.45rem;
+  }
+}
+
+.graph__suggested {
+  list-style: none;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.graph__suggested-btn {
+  width: 100%;
+  text-align: left;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--brand);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+    color: var(--accent);
+  }
+}
+
 .graph__skeleton {
   height: min(68vh, 36rem);
   margin: 0 0 1rem;

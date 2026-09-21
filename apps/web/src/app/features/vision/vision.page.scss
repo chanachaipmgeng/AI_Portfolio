@@ -40,6 +40,22 @@
   line-height: 1.55;
 }
 
+.vision__case-link {
+  margin: 0.65rem 0 0;
+
+  a {
+    font-size: 0.88rem;
+    font-weight: 650;
+    color: var(--accent);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+}
+
 .vision__stats {
   display: flex;
   gap: calc(var(--space-md) + 0.35rem);

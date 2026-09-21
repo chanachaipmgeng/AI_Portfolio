@@ -284,4 +284,14 @@ export class WorkPage implements OnInit {
     this.error.set(null);
     this.reload$.next();
   }
+
+  retryLoad(): void {
+    this.refresh();
+  }
+
+  readonly featuredStrip = computed(() =>
+    this.projects()
+      .filter((p) => p.featured)
+      .slice(0, 5),
+  );
 }

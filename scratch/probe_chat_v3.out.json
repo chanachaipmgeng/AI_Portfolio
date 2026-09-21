@@ -1,0 +1,56 @@
+[
+  {
+    "locale": "en",
+    "ms": 4840,
+    "promptVersion": "v4",
+    "cached": false,
+    "len": 439,
+    "thai": 0,
+    "answer": "Based on the provided context, the AI Portfolio GraphRAG Platform integrates the GraphRAG skill by using Neo4j vectors and a hybrid chat system to power its ECharts 2D knowledge graph and semantic search (Project: AI Portfolio GraphRAG Platform, Skill: GraphRAG). This setup allows the personal portfolio monorepo to connect AI knowledge graphs with structured data stored in PostgreSQL and Redis (Project: AI Portfolio GraphRAG Platform).",
+    "has_en_cite": true,
+    "has_th_cite": false,
+    "speakable": "Based on the provided context, the AI Portfolio GraphRAG Platform integrates the GraphRAG skill by using Neo4j vectors and a hybrid chat system to power its ECharts 2D knowledge graph and semantic search . This setup allows the personal portfolio monorepo to connect AI knowledge graphs with structured data stored in PostgreSQL and Redis .",
+    "suggestions": [
+      "How are Neo4j vectors queried in this hybrid setup?",
+      "What specific data is stored in PostgreSQL versus Redis?",
+      "Can you explain how semantic search improves the knowledge graph?"
+    ],
+    "generateMs": 2964
+  },
+  {
+    "locale": "th",
+    "ms": 3796,
+    "promptVersion": "v4",
+    "cached": false,
+    "len": 379,
+    "thai": 279,
+    "answer": "ในส่วนของ GraphRAG ที่ทำอยู่ ตัวระบบจะดึงบริบทจากกราฟโดยใช้เทคโนโลยี Knowledge Graph ร่วมกับเวกเตอร์เพื่อค้นหาข้อมูลเชิงลึกที่แม่นยำขึ้น (โปรเจกต์: AI Portfolio GraphRAG Platform) ซึ่งมีการใช้งาน Neo4j ในการจัดการข้อมูล (ทักษะ: Neo4j) และดึงความรู้ด้าน AI เข้ามาช่วยประมวลผล (ทักษะ: GraphRAG) ทำให้ระบบสามารถดึงข้อมูลที่เกี่ยวข้องกับพอร์ตโฟลิโอมาตอบคำถามได้อย่างมีประสิทธิภาพครับ",
+    "has_en_cite": false,
+    "has_th_cite": true,
+    "speakable": "ในส่วนของ GraphRAG ที่ทำอยู่ ตัวระบบจะดึงบริบทจากกราฟโดยใช้เทคโนโลยี Knowledge Graph ร่วมกับเวกเตอร์เพื่อค้นหาข้อมูลเชิงลึกที่แม่นยำขึ้น ซึ่งมีการใช้งาน Neo4j ในการจัดการข้อมูล และดึงความรู้ด้าน AI เข้ามาช่วยประมวลผล ทำให้ระบบสามารถดึงข้อมูลที่เกี่ยวข้องกับพอร์ตโฟลิโอมาตอบคำถามได้อย่างมีประสิทธิภาพครับ",
+    "suggestions": [
+      "คุณใช้เทคนิคอะไรในการเชื่อมโยง Neo4j กับ Vector Embeddings ครับ",
+      "มีความท้าทายอะไรบ้างในการดึงข้อมูลด้วย GraphRAG ครับ",
+      "ระบบนี้ใช้โมเดล Gemini ส่วนไหนในการประมวลผลครับ"
+    ],
+    "generateMs": 2180
+  },
+  {
+    "locale": "th",
+    "ms": 3874,
+    "promptVersion": "v4",
+    "cached": false,
+    "len": 475,
+    "thai": 290,
+    "answer": "สำหรับตัว AI Portfolio GraphRAG Platform ที่ทำอยู่ ชนะชัยเลือกใช้ Neo4j มาช่วยจัดการเรื่องกราฟและเวกเตอร์คู่กันไปเลย เพราะมันตอบโจทย์เรื่องการทำ GraphRAG ได้ตรงจุดกว่าเวลาต้องดึงความสัมพันธ์ของข้อมูลมาเชื่อมโยงกัน (โปรเจกต์: AI Portfolio GraphRAG Platform) (ทักษะ: Neo4j) (ทักษะ: GraphRAG) ส่วน pgvector ก็เป็นอีกหนึ่งตัวเลือกด้านข้อมูลที่ดี แต่ตัวโปรเจกต์นี้เน้นโครงสร้างความรู้แบบกราฟและ semantic cache เป็นหลักครับ (ทักษะ: Vector Embeddings (pgvector)) (ทักษะ: PostgreSQL)",
+    "has_en_cite": false,
+    "has_th_cite": true,
+    "speakable": "สำหรับตัว AI Portfolio GraphRAG Platform ที่ทำอยู่ ชนะชัยเลือกใช้ Neo4j มาช่วยจัดการเรื่องกราฟและเวกเตอร์คู่กันไปเลย เพราะมันตอบโจทย์เรื่องการทำ GraphRAG ได้ตรงจุดกว่าเวลาต้องดึงความสัมพันธ์ของข้อมูลมาเชื่อมโยงกัน ส่วน pgvector ก็เป็นอีกหนึ่งตัวเลือกด้านข้อมูลที่ดี แต่ตัวโปรเจกต์นี้เน้นโครงสร้างความรู้แบบกราฟและ semantic cache เป็นหลักครับ )",
+    "suggestions": [
+      "Neo4j ช่วยจัดการความสัมพันธ์ของข้อมูลได้ดีกว่า pgvector อย่างไร",
+      "มีความท้าทายอะไรบ้างในการใช้ Neo4j ทำ GraphRAG",
+      "สถาปัตยกรรมของโปรเจกต์นี้มีขั้นตอนการทำงานอย่างไร"
+    ],
+    "generateMs": 2200
+  }
+]

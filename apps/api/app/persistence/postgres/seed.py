@@ -170,6 +170,61 @@ DEFAULT_PROFILE = {
                 {"name": "ไทย", "level": "ภาษาแม่ — พูด/อ่าน/เขียนดีเยี่ยม"},
                 {"name": "อังกฤษ", "level": "ใช้ทำงานได้ — พูดพอใช้ อ่าน/เขียนดี"},
             ],
+            "experience": [
+                {
+                    "title": "Front-End Developer Manager (R&D)",
+                    "org": "myHR Corporation Limited",
+                    "period": "พ.ค. 2024 – ปัจจุบัน",
+                    "location": "นนทบุรี, ประเทศไทย",
+                    "bullets": [
+                        "ดูแลงาน R&D ฝั่ง Front-End: วิเคราะห์ความต้องการ ออกแบบระบบและต้นแบบ UX/UI รวมถึงส่งมอบแอปพลิเคชันเว็บสำหรับลูกค้าองค์กร",
+                        "วิจัยและบ่มเพาะผลิตภัณฑ์ใหม่ พร้อมทั้งเสริมความแข็งแกร่งให้แพลตฟอร์มเดิมเพื่อประสิทธิาพและความเสถียร",
+                        "ส่งมอบระบบ eTicket ท้องฟ้าจำลอง (Angular + FastAPI + SQL Server) ที่มีระบบล็อกที่นั่ง ชำระเงินผ่าน QR และระบบจัดการสำหรับแอดมิน",
+                        "สร้างระบบวิเคราะห์วิดีโอ IVAP แบบ multi-tenant (Angular zoneless + FastAPI + GPU workers) ที่ใช้ไปป์ไลน์ YOLO/InsightFace และ ops SLOs",
+                        "นำทีมพัฒนา DGF/YNEX enterprise Angular frontend ครอบคลุม 7 โมดูลธุรกิจ ด้วย JWT RBAC และ backend microservice APIs 4 ตัว",
+                        "โค้ชทีม: มอบหมายงาน ช่วยแก้ปัญหา และยกระดับมาตรฐานวิศวกรรม Front-End",
+                        "นำทีมพัฒนา mySkill-X (synto) ระบบทรัพยากรบุคคลด้วย Angular 21 Nx SPA — ใช้ zoneless/signals, Syncfusion, ไลบรารี 6 ตัว และ GitLab CI พร้อม Playwright/Vitest"
+                    ]
+                },
+                {
+                    "title": "Senior Web Development Specialist (R&D)",
+                    "org": "myHR Corporation Limited",
+                    "period": "ก.ย. 2018 – พ.ค. 2024",
+                    "location": "นนทบุรี, ประเทศไทย",
+                    "bullets": [
+                        "วิเคราะห์และออกแบบระบบ (HTML/CSS/Java/JavaScript/TypeScript/Angular) วิจัยมาตรฐานและแก้ไขปัญหาบนโปรดักชัน",
+                        "ออกแบบ UX/UI และต้นแบบระดับผู้บริหาร ให้คำปรึกษาทีมงานและผู้มีส่วนได้ส่วนเสียเรื่องเทคนิคการส่งมอบ",
+                        "ปรับโฉม myHR เป็น myHR+ และเป็นแกนนำในการส่งมอบ Front-End ครอบคลุมหลายโมดูลผลิตภัณฑ์ HR",
+                        "ออกแบบและสร้างโมดูล Talent Management และ Shift Planning บนแพลตฟอร์ม myHR",
+                        "ออกแบบ พัฒนา และดูแลระบบ Myjob (สรรหาบุคลากร) สำหรับ myHR",
+                        "จัดการระบบลงเวลา Zeeme / Zeeserver และระบบทรัพยากรบุคคล SHR รวมถึงพัฒนาระบบ Zeesecurity",
+                        "ร่วมพัฒนาระบบ e-procurement สำหรับ CP-ALL",
+                        "ออกแบบและสร้าง Front-End ระบบประเมินประจำปีสำหรับ ThaiPBS (2021–2022)",
+                        "ออกแบบและสร้าง Front-End ระบบ E-learning สำหรับมหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี (2023)"
+                    ]
+                },
+                {
+                    "title": "Software Engineer (Research & Development)",
+                    "org": "Freewill Solutions Company Limited",
+                    "period": "ก.ย. 2017 – ส.ค. 2018",
+                    "location": "ขอนแก่น, ประเทศไทย",
+                    "bullets": [
+                        "รวบรวมความต้องการและออกแบบ UX สำหรับเว็บแอปพลิเคชัน",
+                        "พัฒนาและปรับปรุงระบบด้วย Java วิจัยเทคโนโลยีเพื่อยกระดับคุณาพการส่งมอบ",
+                        "วินิจฉัยหาสาเหตุของข้อบกพร่องบนโปรดักชันและแก้ไขอย่างยั่งยืน"
+                    ]
+                },
+                {
+                    "title": "Software Engineer Intern (Research & Development)",
+                    "org": "Freewill Solutions Company Limited",
+                    "period": "ก.ย. 2016 – ธ.ค. 2016",
+                    "location": "ขอนแก่น, ประเทศไทย",
+                    "bullets": [
+                        "สร้างระบบจัดการคลังสินค้า/สต็อกออนไลน์ เป็นส่วนหนึ่งของงานวิจัยและพัฒนา"
+                    ]
+                }
+            ],
+
         }
     },
 }
@@ -321,6 +376,16 @@ async def ensure_profile(session: AsyncSession) -> None:
             and not cur_th_languages
         ):
             th["languages"] = seed_th_languages
+            th_changed = True
+
+        seed_th_experience = seed_th.get("experience") or []
+        cur_th_experience = th.get("experience") or []
+        if (
+            isinstance(seed_th_experience, list)
+            and seed_th_experience
+            and not cur_th_experience
+        ):
+            th["experience"] = seed_th_experience
             th_changed = True
         if th_changed:
             i18n = dict(payload.get("i18n") or {})
@@ -776,7 +841,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             ("Oracle DB", "oracle-db", "Data"),
             ("Neo4j", "neo4j", "Data"),
             ("Redis", "redis", "Data"),
-            ("Vector Embeddings (pgvector)", "pgvector", "Data"),
+            
             ("GraphRAG", "graphrag", "AI"),
             ("YOLOv8", "yolov8", "AI"),
             ("InsightFace", "insightface", "AI"),
@@ -942,7 +1007,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "ngrx",
             "fastapi",
             "postgresql",
-            "pgvector",
+            
             "redis",
             "yolov8",
             "insightface",
@@ -1035,10 +1100,10 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             "Redis cache/rate limits, Compose/Nginx edge, and agent docs/skills for durable delivery."
         ),
         quantified_results=[
-            {"label": "Semantic cache hit bar", "value": "0.92", "unit": "cosine + locale/provider"},
-            {"label": "Public chat rate limit", "value": "5", "unit": "req/min/IP"},
-            {"label": "Google embedding dims", "value": "768", "unit": "gemini-embedding-001"},
-            {"label": "Graph UI", "value": "ECharts 2D", "unit": "server ForceAtlas2 layout"},
+            {"label": "Projects in knowledge graph", "value": "8", "unit": "synced from CMS"},
+            {"label": "Ask retrieval", "value": "hybrid", "unit": "ANN + sparse + multi-hop"},
+            {"label": "Public answers", "value": "cited", "unit": "grounded in case studies"},
+            {"label": "Dense retrieve", "value": "768-d", "unit": "Neo4j · gemini-embedding-001"},
         ],
         methodology=(
             "Action: Hybrid retrieve fuses Neo4j vector ANN, sparse matching, and Cypher multi-hop "
@@ -1084,16 +1149,7 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
         category="Applied AI & Knowledge Graph",
         client="Independent R&D",
         period="2025 – Present",
-        gallery=[
-            {
-                "url": "/assets/architecture-overview.svg",
-                "altText": (
-                    "Nginx reverse proxy in front of Angular SPA and FastAPI, with PostgreSQL "
-                    "source of truth, Neo4j graph and vectors, Redis cache, and Gemini."
-                ),
-                "caption": "AI Portfolio GraphRAG topology",
-            },
-        ],
+        gallery=[],
         artifacts=[
             {
                 "title": "AI Portfolio GraphRAG topology",

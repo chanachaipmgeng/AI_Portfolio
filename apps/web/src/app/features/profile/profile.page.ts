@@ -25,7 +25,7 @@ interface SkillGroup {
 /** Display buckets for the competency matrix (maps DB categories → columns). */
 const MATRIX_BUCKETS: { key: string; sources: string[] }[] = [
   { key: 'Frontend', sources: ['Frontend'] },
-  { key: 'Backend', sources: ['Backend', 'Integrations'] },
+  { key: 'Backend', sources: ['Backend'] },
   { key: 'AI/Data', sources: ['AI', 'Data'] },
   { key: 'DevOps', sources: ['DevOps', 'QA'] },
   { key: 'Security', sources: ['Security'] },
@@ -81,6 +81,7 @@ export class ProfilePage implements OnInit {
   );
 
   readonly expandedJobs = signal<Set<string>>(new Set());
+  readonly certsExpanded = signal(false);
 
   toggleJob(jobId: string): void {
     const next = new Set(this.expandedJobs());
@@ -91,6 +92,17 @@ export class ProfilePage implements OnInit {
     }
     this.expandedJobs.set(next);
   }
+
+  toggleCerts(): void {
+    this.certsExpanded.update((open) => !open);
+  }
+
+  readonly visibleCerts = computed(() => {
+    const all = this.displayProfile().certifications;
+    return this.certsExpanded() ? all : all.slice(0, 5);
+  });
+
+  readonly hasMoreCerts = computed(() => this.displayProfile().certifications.length > 5);
 
   readonly avatarUrl = computed(() => this.displayProfile().avatarUrl ?? '');
   readonly resumeUrl = computed(() => this.displayProfile().resumeUrl || '/resume.html');

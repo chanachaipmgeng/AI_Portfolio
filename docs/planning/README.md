@@ -7,6 +7,8 @@
 | [done/](./done/) | ทำครบแล้ว / เก็บเป็นประวัติ | `topic_YYYY-MM-DD.md` (วันที่ปิดงาน) |
 | [open/](./open/) | ยังไม่ทำ / ask-first / backlog | `topic_YYYY-MM-DD.md` (วันที่สร้างหรืออัปเดตล่าสุด) |
 
+Open ที่เกี่ยวข้อง: [open/ask-first-backlog_2026-09-21.md](./open/ask-first-backlog_2026-09-21.md) · ปิดแล้ว: [done/ux-ui-portfolio-critique_2026-09-22.md](./done/ux-ui-portfolio-critique_2026-09-22.md)
+
 ## กฎสั้น ๆ
 
 1. แผนใหม่ → สร้างใน `open/` ด้วยวันที่วันนี้

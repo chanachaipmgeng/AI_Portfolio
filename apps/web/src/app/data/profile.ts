@@ -40,6 +40,8 @@ export interface ProfileLocaleOverlay {
   availability?: string;
   /** Locale-specific language names and levels. Empty falls back to base `languages`. */
   languages?: ProfileLanguage[];
+  /** Locale-specific experience translations. */
+  experience?: ProfileExperience[];
 }
 
 export interface Profile {
@@ -114,6 +116,7 @@ export function localizeProfile(profile: Profile, locale: 'en' | 'th'): Profile 
     about: th.about?.length ? th.about : normalized.about,
     availability: th.availability || normalized.availability,
     languages: th.languages?.length ? th.languages : normalized.languages,
+    experience: th.experience?.length ? th.experience : normalized.experience,
   };
 }
 

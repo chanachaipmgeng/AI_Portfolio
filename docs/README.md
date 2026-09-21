@@ -36,6 +36,7 @@
 
 | Document | Closed | Contents |
 |---|---|---|
+| [planning/done/ux-ui-portfolio-critique_2026-09-22.md](./planning/done/ux-ui-portfolio-critique_2026-09-22.md) | 2026-09-22 | UX/UI critique + polish sprint (P0/P1) |
 | [planning/done/improvement-plan_2026-09-20.md](./planning/done/improvement-plan_2026-09-20.md) | 2026-09-20 | Sprints 0–6 (orb, TTS, Silero, Hands) |
 | [planning/done/roadmap_2026-09-20.md](./planning/done/roadmap_2026-09-20.md) | 2026-09-20 | Phases 1–8 + polish waves |
 | [planning/done/blueprint-alignment_2026-09-20.md](./planning/done/blueprint-alignment_2026-09-20.md) | 2026-09-20 | Vision-doc vs shipped trade-offs |

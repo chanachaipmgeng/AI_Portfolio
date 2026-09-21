@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { LocaleService } from '../../core/locale.service';
 import { TranslatePipe } from '../../core/translate.pipe';
@@ -75,7 +75,7 @@ export function cameraErrorKey(err: unknown): string {
 @Component({
   selector: 'app-vision-page',
   standalone: true,
-  imports: [FormsModule, TranslatePipe, ...VISION_ICONS],
+  imports: [FormsModule, RouterLink, TranslatePipe, ...VISION_ICONS],
   templateUrl: './vision.page.html',
   styleUrl: './vision.page.scss',
 })
@@ -89,7 +89,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   readonly config = VISION_CONFIG;
   private readonly route = inject(ActivatedRoute);
   readonly mode = signal<ConcurrencyMode>('worker');
-  readonly overlay = signal<OverlayMode>('pose');
+  readonly overlay = signal<OverlayMode>('detect');
   readonly running = signal(false);
   readonly busy = signal(false);
   readonly backend = signal<OrtBackend | 'face-api' | 'mediapipe' | 'starting' | 'idle'>('idle');

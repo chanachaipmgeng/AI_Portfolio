@@ -1531,6 +1531,12 @@ components:
           description: Locale-specific language names and levels; empty falls back to base languages
           items:
             $ref: "#/components/schemas/LanguageItem"
+        experience:
+          type: array
+          nullable: true
+          description: Locale-specific experience rows; empty falls back to base experience
+          items:
+            $ref: "#/components/schemas/ExperienceItem"
 
     ProfileI18n:
       type: object

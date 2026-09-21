@@ -6,7 +6,7 @@
   z-index: 100;
   display: flex;
   flex-direction: column;
-  width: min(34rem, 100vw);
+  width: min(28rem, 100vw);
   box-sizing: border-box;
   padding: 0.85rem 1rem calc(0.65rem + env(safe-area-inset-bottom, 0px));
   background: var(--surface);
@@ -14,6 +14,10 @@
   box-shadow: -18px 0 42px color-mix(in srgb, var(--brand) 14%, transparent);
   animation: dock-in 220ms ease-out both;
   /* Opacity only — a transform here would trap position:fixed Speak in the drawer. */
+
+  @media (max-width: 1279px) {
+    width: min(22rem, 100vw);
+  }
 
   @media (max-width: 719px) {
     top: 0;
