@@ -31,6 +31,10 @@
     "title": "หน้าตา",
     "close": "ปิดแผงหน้าตา",
     "lighting": "แสง",
+    "contrastHeading": "คอนทราสต์",
+    "contrastHint": "เพิ่มความคมชัดของข้อความและ UI — สีหลักที่เลือกเองจะหยุดใช้ชั่วคราวเมื่อเปิดสูง",
+    "contrastDefault": "ปกติ",
+    "contrastHigh": "สูง",
     "styleHeading": "สไตล์",
     "style": {
       "modern": "ทันสมัย",
@@ -42,7 +46,7 @@
     "pickColor": "เลือกสีหลัก",
     "hex": "รหัสสี hex",
     "resetAccent": "รีเซ็ตสี",
-    "resetAll": "รีเซ็ตสไตล์และสี"
+    "resetAll": "รีเซ็ตสไตล์ สี และคอนทราสต์"
   },
   "common": {
     "email": "อีเมล",

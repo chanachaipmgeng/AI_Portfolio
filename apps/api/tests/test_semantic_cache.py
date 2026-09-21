@@ -9,7 +9,7 @@ def test_locale_and_provider_gate() -> None:
         "locale": "en",
         "question": "How does retrieval work here?",
         "embedding": [1.0, 0.0],
-        "promptVersion": "v3",
+        "promptVersion": "v4",
     }
     assert (
         cache_entry_score(
@@ -41,7 +41,7 @@ def test_exact_question_beats_low_cosine() -> None:
         "locale": "en",
         "question": "How does retrieval work here?",
         "embedding": [0.0, 1.0],
-        "promptVersion": "v3",
+        "promptVersion": "v4",
     }
     score = cache_entry_score(
         entry,
@@ -60,7 +60,7 @@ def test_cosine_must_clear_threshold() -> None:
         "locale": "th",
         "question": "another question entirely",
         "embedding": [1.0, 0.0],
-        "promptVersion": "v3",
+        "promptVersion": "v4",
     }
     hit = cache_entry_score(
         entry,
@@ -118,7 +118,7 @@ def test_exact_cache_key_includes_prompt_version() -> None:
     from app.services.rag.prompts import PROMPT_VERSION
 
     key = exact_cache_key("How does retrieval work?", "en", "local")
-    assert PROMPT_VERSION == "v3"
+    assert PROMPT_VERSION == "v4"
     other = exact_cache_key("How does retrieval work?", "en", "google")
     assert key != other
 

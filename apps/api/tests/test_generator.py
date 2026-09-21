@@ -81,5 +81,5 @@ def test_thai_context_uses_thai_kind_tags() -> None:
     assert "[โปรเจกต์] GraphRAG:" in prompt
     assert "[ทักษะ] Neo4j:" in prompt
     assert "[Project]" not in prompt
-    assert "ตอบสั้นเป็นภาษาพูดธรรมชาติ" in prompt
+    assert "ตอบเป็นภาษาพูดธรรมชาติ ให้ประโยคจบครบ" in prompt
     assert "[Project] GraphRAG:" in en[0]["parts"][0]["text"]

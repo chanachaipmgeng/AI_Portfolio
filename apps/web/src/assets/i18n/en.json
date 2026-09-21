@@ -31,6 +31,10 @@
     "title": "Appearance",
     "close": "Close appearance",
     "lighting": "Lighting",
+    "contrastHeading": "Contrast",
+    "contrastHint": "Boost text and UI contrast. Custom accent is paused while high contrast is on.",
+    "contrastDefault": "Default",
+    "contrastHigh": "High",
     "styleHeading": "Style",
     "style": {
       "modern": "Modern",
@@ -42,7 +46,7 @@
     "pickColor": "Pick accent color",
     "hex": "Accent hex",
     "resetAccent": "Reset color",
-    "resetAll": "Reset style & color"
+    "resetAll": "Reset style, color & contrast"
   },
   "common": {
     "email": "Email",

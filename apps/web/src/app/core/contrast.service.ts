@@ -23,6 +23,10 @@ export class ContrastService {
     this.apply(!this.highContrast());
   }
 
+  set(on: boolean): void {
+    this.apply(on);
+  }
+
   private apply(on: boolean): void {
     this.highContrast.set(on);
     const root = this.document.documentElement;

@@ -63,6 +63,39 @@
         </div>
       </section>
 
+      <section class="appearance__section" aria-labelledby="appearance-contrast">
+        <h3 id="appearance-contrast">{{ 'appearance.contrastHeading' | translate:locale.locale() }}</h3>
+        <p class="appearance__hint">{{ 'appearance.contrastHint' | translate:locale.locale() }}</p>
+        <div
+          class="appearance__seg appearance__seg--2"
+          role="radiogroup"
+          [attr.aria-label]="'appearance.contrastHeading' | translate:locale.locale()"
+        >
+          <button
+            type="button"
+            class="appearance__seg-btn"
+            role="radio"
+            [attr.aria-checked]="!contrast.highContrast()"
+            [class.is-active]="!contrast.highContrast()"
+            (click)="setContrast(false)"
+          >
+            <svg lucideContrast [size]="14" aria-hidden="true"></svg>
+            <span>{{ 'appearance.contrastDefault' | translate:locale.locale() }}</span>
+          </button>
+          <button
+            type="button"
+            class="appearance__seg-btn"
+            role="radio"
+            [attr.aria-checked]="contrast.highContrast()"
+            [class.is-active]="contrast.highContrast()"
+            (click)="setContrast(true)"
+          >
+            <svg lucideContrast [size]="14" aria-hidden="true"></svg>
+            <span>{{ 'appearance.contrastHigh' | translate:locale.locale() }}</span>
+          </button>
+        </div>
+      </section>
+
       <section class="appearance__section" aria-labelledby="appearance-style">
         <h3 id="appearance-style">{{ 'appearance.styleHeading' | translate:locale.locale() }}</h3>
         <div class="appearance__styles" role="radiogroup" [attr.aria-label]="'appearance.styleHeading' | translate:locale.locale()">

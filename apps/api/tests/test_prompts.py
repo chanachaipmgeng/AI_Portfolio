@@ -9,12 +9,14 @@ from app.services.rag.prompts import (
 
 
 def test_prompt_version_is_stable() -> None:
-    assert PROMPT_VERSION == "v3"
+    assert PROMPT_VERSION == "v4"
     assert "live Q&A" in system_instruction("en")
     assert "พูดจริง" in system_instruction("th")
     assert "โปรเจกต์" in system_instruction("th")
-    assert "2–4" in system_instruction("en")
-    assert "2–4" in system_instruction("th")
+    assert "4–8" in system_instruction("en")
+    assert "4–8" in system_instruction("th")
+    assert "ตัดกลางคำ" in system_instruction("th")
+    assert "never truncate" in system_instruction("en")
 
 
 def test_standalone_question_keeps_first_line() -> None:

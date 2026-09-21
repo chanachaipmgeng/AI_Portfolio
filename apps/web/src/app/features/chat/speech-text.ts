@@ -4,6 +4,35 @@
 export const TTS_CHUNK_CHARS = 160;
 /** Manual Speak reads at most this much (≈6 requests of a 12/min bucket). */
 export const TTS_SPEAK_MAX_CHARS = 1200;
+/** Mid-stream soft flush for Thai / unpunctuated prose so Speak starts before `done`. */
+export const STREAM_SPEAK_SOFT_CHARS = 120;
+
+/**
+ * End index into `pending` for a mid-stream TTS flush when there is no sentence
+ * punctuation yet. Prefers Thai clause endings and spaces; returns 0 to wait.
+ */
+export function softSpeakEnd(pending: string, minChars = STREAM_SPEAK_SOFT_CHARS): number {
+  if (pending.trimEnd().length < minChars) {
+    return 0;
+  }
+  const limit = Math.min(pending.length, minChars + 48);
+  const window = pending.slice(0, limit);
+  let best = 0;
+  for (const m of window.matchAll(/(?:ครับ|ค่ะ|นะครับ|นะคะ|เลย|แล้ว|ๆ)(?:\s+|$)/g)) {
+    const end = (m.index ?? 0) + m[0].length;
+    if (end >= minChars * 0.5) {
+      best = end;
+    }
+  }
+  if (best > 0) {
+    return best;
+  }
+  const space = window.lastIndexOf(' ');
+  if (space >= minChars * 0.5) {
+    return space + 1;
+  }
+  return 0;
+}
 
 /** Markdown → what a voice should say: no heading marks, bullets, emphasis, code, or URLs. */
 export function speakableText(markdown: string): string {

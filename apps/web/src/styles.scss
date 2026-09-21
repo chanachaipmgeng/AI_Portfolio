@@ -117,20 +117,20 @@ html[data-style='simple'][data-theme='dark'] {
   --panel-border: color-mix(in srgb, #e2e8f0 12%, transparent);
 }
 
-/* Luxe — deeper surfaces, softer radii, gold-capable default accent */
+/* Luxe — deeper warm surfaces, softer radii; JARVIS blue default accent */
 html[data-style='luxe'][data-theme='light'] {
   --brand: #1c1430;
-  --accent: #9a7b2f;
-  --accent-deep: #7a6124;
-  --accent-ice: #d4b56a;
-  --accent-soft: rgba(154, 123, 47, 0.14);
+  --accent: #1a3cff;
+  --accent-deep: #1428ff;
+  --accent-ice: #5b8cff;
+  --accent-soft: rgba(26, 60, 255, 0.12);
   --surface: #f7f2ea;
   --panel: #fffdf8;
   --ink-muted: #5c5368;
   --on-brand: #f7f2ea;
   --line: color-mix(in srgb, #1c1430 12%, transparent);
   --shadow-soft: 0 24px 48px rgba(28, 20, 48, 0.12);
-  --glow: 0 0 36px rgba(154, 123, 47, 0.14);
+  --glow: 0 0 36px rgba(26, 60, 255, 0.12);
   --bg-0: #f7f2ea;
   --bg-1: #efe6d8;
   --danger: #8b2e2e;
@@ -138,22 +138,22 @@ html[data-style='luxe'][data-theme='light'] {
   --radius: 0.9rem;
   --radius-lg: 1.35rem;
   --heading-weight: 700;
-  --panel-border: color-mix(in srgb, #9a7b2f 22%, transparent);
+  --panel-border: color-mix(in srgb, #1a3cff 18%, transparent);
 }
 
 html[data-style='luxe'][data-theme='dark'] {
   --brand: #f3ebe0;
-  --accent: #d4b56a;
-  --accent-deep: #9a7b2f;
-  --accent-ice: #f0e0b8;
-  --accent-soft: rgba(212, 181, 106, 0.18);
+  --accent: #5b8cff;
+  --accent-deep: #1e3aff;
+  --accent-ice: #a8d8ff;
+  --accent-soft: rgba(91, 140, 255, 0.18);
   --surface: #120e1c;
   --panel: #1c1528;
   --ink-muted: #c4b8a8;
   --on-brand: #120e1c;
-  --line: color-mix(in srgb, #f0e0b8 14%, transparent);
+  --line: color-mix(in srgb, #a8d8ff 14%, transparent);
   --shadow-soft: 0 28px 56px rgba(0, 0, 0, 0.55);
-  --glow: 0 0 44px rgba(212, 181, 106, 0.16);
+  --glow: 0 0 44px rgba(91, 140, 255, 0.16);
   --bg-0: #120e1c;
   --bg-1: #1c1528;
   --danger: #f0a0a0;
@@ -161,7 +161,7 @@ html[data-style='luxe'][data-theme='dark'] {
   --radius: 0.9rem;
   --radius-lg: 1.35rem;
   --heading-weight: 700;
-  --panel-border: color-mix(in srgb, #d4b56a 18%, transparent);
+  --panel-border: color-mix(in srgb, #5b8cff 18%, transparent);
 }
 
 html[data-contrast='high'] {

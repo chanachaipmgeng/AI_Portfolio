@@ -29,17 +29,24 @@ def test_thai_tts_prompt_is_spoken_thai() -> None:
 def test_tts_model_order_keeps_fallbacks_after_primary() -> None:
     order = tts_model_order("gemini-3.1-flash-tts-preview")
     assert order[0] == "gemini-3.1-flash-tts-preview"
-    assert "gemini-2.5-pro-preview-tts" in order
-    # answers 400 on new keys — must stay out unless someone configures it explicitly
+    # Free keys have no Pro TTS quota; flash-preview-tts answers 400 on new keys.
+    assert "gemini-2.5-pro-preview-tts" not in order
     assert "gemini-2.5-flash-preview-tts" not in order
     assert len(order) == len(set(order))
+
+
+def test_tts_model_order_honours_explicit_pro_override() -> None:
+    order = tts_model_order("gemini-2.5-pro-preview-tts")
+    assert order[0] == "gemini-2.5-pro-preview-tts"
+    assert "gemini-3.1-flash-tts-preview" in order
+    assert order.count("gemini-2.5-pro-preview-tts") == 1
 
 
 def test_tts_model_order_honours_explicit_override() -> None:
     order = tts_model_order("gemini-2.5-flash-preview-tts")
     assert order[0] == "gemini-2.5-flash-preview-tts"
     assert order.count("gemini-2.5-flash-preview-tts") == 1
-
+    assert "gemini-3.1-flash-tts-preview" in order
 
 def test_tts_prompt_keeps_transcript_and_pace_notes() -> None:
     th = _tts_prompt("สวัสดีครับ", "th")

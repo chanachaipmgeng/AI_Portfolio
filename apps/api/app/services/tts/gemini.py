@@ -15,7 +15,6 @@ from app.core.settings import get_settings
 from app.services.gemini_models import (
     COOLDOWN_RATE_LIMITED_S,
     COOLDOWN_SERVER_ERROR_S,
-    COOLDOWN_STALLED_S,
     cooling_models,
     mark_unavailable,
 )
@@ -24,10 +23,11 @@ logger = logging.getLogger(__name__)
 
 _TTL_SECONDS = 7 * 24 * 3600
 _SAMPLE_RATE = 24000
-# Separate quotas. `gemini-2.5-flash-preview-tts` now answers 400 on new keys, so it is out.
+# Free AI Studio keys have no Pro TTS quota (`gemini-2.5-pro-preview-tts` → 429).
+# `gemini-2.5-flash-preview-tts` answers 400 on new keys. Keep both out of the default list;
+# an explicit GEMINI_TTS_MODEL override can still select either.
 _TTS_FALLBACKS = (
     "gemini-3.1-flash-tts-preview",
-    "gemini-2.5-pro-preview-tts",
 )
 # One sentence (≤500 chars) synthesises in 1-5 s. Past this the client's browser voice is
 # a better experience than a longer wait.
@@ -169,7 +169,9 @@ async def synthesize_speech(text: str, locale: str) -> bytes | None:
             )
         except httpx.TimeoutException:
             logger.warning("TTS request timed out", extra={"model": model})
-            mark_unavailable(model, COOLDOWN_STALLED_S, reason="stalled")
+            # Short cool-down: auto-speak can queue several sentences; a 60 s stall
+            # ban after one slow clip turns every follow-up into an instant 503.
+            mark_unavailable(model, 15.0, reason="stalled")
             continue
         except Exception:
             logger.warning("TTS request failed", extra={"model": model}, exc_info=True)

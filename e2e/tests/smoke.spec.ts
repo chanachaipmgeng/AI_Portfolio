@@ -158,11 +158,13 @@ test.describe('AI Portfolio smoke', () => {
 
   test('high contrast toggle updates document', async ({ page }) => {
     await page.goto('/');
-    const toggle = page.getByRole('button', { name: /Contrast/i });
-    await expect(toggle).toBeVisible();
-    await toggle.click();
+    await page.getByRole('button', { name: /Appearance settings/i }).click();
+    const panel = page.getByRole('dialog', { name: /Appearance/i });
+    await expect(panel).toBeVisible();
+    const high = panel.getByRole('radio', { name: /^High$/i });
+    await high.click();
     await expect(page.locator('html')).toHaveAttribute('data-contrast', 'high');
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(high).toHaveAttribute('aria-checked', 'true');
   });
 
   test('primary nav keeps Work Profile Chat Graph; Admin lives in footer', async ({ page }) => {

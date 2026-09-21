@@ -8,8 +8,17 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { LucideCheck, LucideMonitor, LucideMoon, LucidePalette, LucideSun, LucideX } from '@lucide/angular';
+import {
+  LucideCheck,
+  LucideContrast,
+  LucideMonitor,
+  LucideMoon,
+  LucidePalette,
+  LucideSun,
+  LucideX,
+} from '@lucide/angular';
 
+import { ContrastService } from '../core/contrast.service';
 import { LocaleService } from '../core/locale.service';
 import { AppearanceStyle } from '../core/theme-palette';
 import { ThemePreference, ThemeService } from '../core/theme.service';
@@ -19,13 +28,23 @@ import { focusableWithin, trapTab } from './focus-trap';
 @Component({
   selector: 'app-appearance-panel',
   standalone: true,
-  imports: [TranslatePipe, LucideSun, LucideMoon, LucideMonitor, LucidePalette, LucideX, LucideCheck],
+  imports: [
+    TranslatePipe,
+    LucideSun,
+    LucideMoon,
+    LucideMonitor,
+    LucidePalette,
+    LucideContrast,
+    LucideX,
+    LucideCheck,
+  ],
   templateUrl: './appearance-panel.component.html',
   styleUrl: './appearance-panel.component.scss',
 })
 export class AppearancePanelComponent {
   readonly locale = inject(LocaleService);
   readonly theme = inject(ThemeService);
+  readonly contrast = inject(ContrastService);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
 
@@ -115,7 +134,12 @@ export class AppearancePanelComponent {
     this.hexDraft.set(this.theme.defaultAccentFor());
   }
 
+  setContrast(on: boolean): void {
+    this.contrast.set(on);
+  }
+
   resetAll(): void {
+    this.contrast.set(false);
     this.theme.resetAppearance();
     this.hexDraft.set(this.theme.defaultAccentFor());
   }

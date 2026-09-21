@@ -39,8 +39,8 @@ HistoryTurn = dict[str, str]
 # Seconds to wait for a model's first byte before cascading. Flash models answer in ~2 s with
 # minimal thinking; anything past this is an upstream tail and the next model is faster.
 STREAM_FIRST_BYTE_S = 10.0
-# Conversational turn, not a case-study dump. ~2–4 short sentences with citations.
-ANSWER_MAX_OUTPUT_TOKENS = 360
+# Conversational turn, not a case-study dump. Thai needs more tokens per character.
+ANSWER_MAX_OUTPUT_TOKENS = 900
 SUGGESTION_MAX_CHARS = 72
 
 
@@ -187,9 +187,9 @@ def _build_contents(
                     "text": (
                         f"Context:\n{context}\n\nQuestion: {question}\n\n"
                         + (
-                            "ตอบสั้นเป็นภาษาพูดธรรมชาติ ตอบเฉพาะคำถามนี้"
+                            "ตอบเป็นภาษาพูดธรรมชาติ ให้ประโยคจบครบ ตอบเฉพาะคำถามนี้"
                             if locale == "th"
-                            else "Reply in a short conversational turn. Answer only this question."
+                            else "Reply in a conversational turn. Finish every sentence. Answer only this question."
                         )
                     )
                 }

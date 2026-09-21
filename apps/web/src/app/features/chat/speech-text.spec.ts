@@ -1,4 +1,4 @@
-import { speakableText, speechChunks } from './speech-text';
+import { softSpeakEnd, speakableText, speechChunks } from './speech-text';
 
 describe('speakableText', () => {
   it('drops markdown marks a voice should not read', () => {
@@ -45,5 +45,25 @@ describe('speechChunks', () => {
 
   it('returns nothing for blank input', () => {
     expect(speechChunks('   ')).toEqual([]);
+  });
+});
+
+describe('softSpeakEnd', () => {
+  it('waits until enough text arrives', () => {
+    expect(softSpeakEnd('สั้นๆ', 120)).toBe(0);
+  });
+
+  it('cuts after a Thai clause ending when long enough', () => {
+    const text = 'ระบบดึงบริบทจากกราฟด้วย Neo4j และเวกเตอร์ครับ แล้วตอบคำถามต่อจากนั้น';
+    const end = softSpeakEnd(text, 40);
+    expect(end).toBeGreaterThan(0);
+    expect(text.slice(0, end)).toContain('ครับ');
+  });
+
+  it('falls back to the last space in the window', () => {
+    const text = Array.from({ length: 30 }, (_, i) => `คำ${i}`).join(' ');
+    const end = softSpeakEnd(text, 40);
+    expect(end).toBeGreaterThan(0);
+    expect(text[end - 1]).toBe(' ');
   });
 });

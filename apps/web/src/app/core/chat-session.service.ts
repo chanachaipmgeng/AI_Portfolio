@@ -1,6 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
 
 import { LocaleService } from './locale.service';
+import { preferReducedMotion } from '../shared/motion';
+import { unlockSpeechPlayback } from '../features/chat/unlock-speech';
 import { ToastService } from '../shared/toast.service';
 
 export interface ChatSource {
@@ -76,6 +78,11 @@ export class ChatSessionService {
   readonly rateLimited = signal(false);
   readonly dockOpen = signal(false);
   readonly pageContext = signal<ChatPageContext | null>(null);
+  /**
+   * When true, the chat panel streams the next assistant answer through TTS
+   * (typed Ask, Voice, hero, palette — any `ask()` path).
+   */
+  readonly speakNextAnswer = signal(false);
   /** Element to refocus when the dock closes. */
   private dockOpener: HTMLElement | null = null;
 
@@ -132,6 +139,10 @@ export class ChatSessionService {
     }
   }
 
+  clearSpeakNext(): void {
+    this.speakNextAnswer.set(false);
+  }
+
   async ask(): Promise<void> {
     const q = this.question().trim();
     if (!q || this.streaming()) {
@@ -141,6 +152,10 @@ export class ChatSessionService {
     this.error.set(null);
     this.rateLimited.set(false);
     this.streamStage.set(null);
+    // Auto-speak for every Ask (typed, voice, hero, palette) unless reduced motion.
+    this.speakNextAnswer.set(!preferReducedMotion());
+    // Same click/Enter must unlock audio — SSE + TTS finish after the gesture expires.
+    unlockSpeechPlayback();
 
     const history = this.buildHistoryPayload();
     const userId = crypto.randomUUID();

@@ -6,7 +6,7 @@ from typing import Literal
 
 ChatLocale = Literal["en", "th"]
 
-PROMPT_VERSION = "v3"
+PROMPT_VERSION = "v4"
 # Lite model answers the rewrite in ~1.2 s (measured); 1.5 s timed out on ordinary jitter and
 # threw away a rewrite that materially improves follow-up retrieval.
 REWRITE_TIMEOUT_S = 2.5
@@ -28,9 +28,10 @@ def system_instruction(locale: str | None) -> str:
             "คุยภาษาไทยแบบพูดจริงกับเพื่อนร่วมงานไอที ไม่แปลจากอังกฤษทีละประโยค "
             "และไม่เขียนรายงาน\n\n"
             "แนวทางการตอบ:\n"
-            "1. ภาษาพูดธรรมชาติ สุภาพ กระชับ ฟังแล้วต่อบทได้ "
+            "1. ภาษาพูดธรรมชาติ สุภาพ ฟังแล้วต่อบทได้ "
             "ถ้าผู้ใช้ถามอังกฤษชัดเจน ค่อยตอบอังกฤษ\n"
-            "2. เข้าประเด็นใน 2–4 ประโยค หรือไม่เกิน 3 ข้อสั้นๆ "
+            "2. ตอบให้จบความคิดใน 1 ย่อหน้าสั้น (ประมาณ 4–8 ประโยค) "
+            "หรือไม่เกิน 5 ข้อสั้นๆ — ห้ามตัดกลางคำหรือกลางประโยค "
             "ห้ามเปิดด้วย “ระบบนี้ทำงานโดยการ…” ห้ามหัวข้อยาว ห้ามภาษาแปล\n"
             "3. ชื่อโปรเจกต์และศัพท์เทคนิค (Signals, GraphRAG, Neo4j, FastAPI) "
             "คงภาษาอังกฤษตามที่คนในวงการพูด\n"
@@ -47,7 +48,8 @@ def system_instruction(locale: str | None) -> str:
         "Reply policy:\n"
         "1. Reply in clear professional English by default. "
         "If the user clearly asks in Thai, reply in Thai instead.\n"
-        "2. Answer only what was asked in 2–4 short sentences, or at most 3 bullets. "
+        "2. Answer only what was asked in one short paragraph (about 4–8 sentences), "
+        "or at most 5 bullets. Finish every sentence — never truncate mid-word. "
         "Do not dump the whole architecture. No headings, no essays.\n"
         "3. Keep technical terms (Signals, Zoneless, WebGPU, GraphRAG, Latency, Neo4j) "
         "in their common English forms.\n"

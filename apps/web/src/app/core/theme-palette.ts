@@ -8,7 +8,7 @@ export const ACCENT_KEY = 'ai-portfolio-accent';
 export const DEFAULT_ACCENTS: Record<AppearanceStyle, { light: string; dark: string }> = {
   modern: { light: '#1a3cff', dark: '#5b8cff' },
   simple: { light: '#2563eb', dark: '#60a5fa' },
-  luxe: { light: '#9a7b2f', dark: '#d4b56a' },
+  luxe: { light: '#1a3cff', dark: '#5b8cff' },
 };
 
 export interface DerivedPalette {

@@ -22,7 +22,8 @@ import { TranslatePipe } from '../../core/translate.pipe';
 import { CHAT_ICONS } from '../../shared/icons';
 import { preferReducedMotion } from '../../shared/motion';
 import { AuraOrbComponent } from './aura-orb.component';
-import { TTS_CHUNK_CHARS, speakableText, speechChunks } from './speech-text';
+import { TTS_CHUNK_CHARS, softSpeakEnd, speakableText, speechChunks } from './speech-text';
+import { unlockSpeechPlayback } from './unlock-speech';
 import { SileroVad, isSpeechProb } from './silero-vad';
 
 type MicState = 'idle' | 'listening' | 'transcribing' | 'unsupported' | 'denied';
@@ -65,9 +66,9 @@ const SPEECH_CHUNK_GAP_MS = 220;
 /** Browser fallback: Windows Thai voices especially rush at 1.0. */
 const BROWSER_SPEECH_RATE = 0.88;
 /** Server TTS for one sentence takes 1–5 s; past this the browser voice is the better wait. */
-const TTS_FETCH_TIMEOUT_MS = 12_000;
-/** Parallel `/chat/tts` fetches. Four at once all stalled past 12 s on the preview TTS model. */
-const TTS_MAX_INFLIGHT = 2;
+const TTS_FETCH_TIMEOUT_MS = 10_000;
+/** One `/chat/tts` at a time — parallel clips burn free-tier quota into 503 storms. */
+const TTS_MAX_INFLIGHT = 1;
 /** After a 429/503 from `/chat/tts`, speak with the browser voice for this long, no round trip. */
 const TTS_PAUSE_AFTER_FAILURE_MS = 60_000;
 /** Upload + transcription of a ≤45 s clip; the API gives up on a stuck model at 20 s each. */
@@ -229,8 +230,6 @@ export class ChatPanelComponent implements OnDestroy {
   private speakChain: Promise<void> = Promise.resolve();
   private spokenMessageId: string | null = null;
   private spokenChars = 0;
-  /** When true, stream the next assistant answer through TTS as tokens arrive. */
-  private speakNextAnswer = false;
   private waveFrame = 0;
   private vadTimer: ReturnType<typeof setInterval> | null = null;
   private clockTimer: ReturnType<typeof setInterval> | null = null;
@@ -257,6 +256,8 @@ export class ChatPanelComponent implements OnDestroy {
   private bargeStartedAt = 0;
   private bargeSpeechFrames = 0;
   private bargeActive = false;
+  /** After the first locale effect run, locale switches cancel in-flight Speak. */
+  private localeSpeechBound = false;
 
   constructor() {
     this.sfx.playStartup();
@@ -282,7 +283,7 @@ export class ChatPanelComponent implements OnDestroy {
       });
     });
     effect(() => {
-      if (preferReducedMotion() || !this.speakNextAnswer) {
+      if (preferReducedMotion() || !this.session.speakNextAnswer()) {
         return;
       }
       const messages = this.messages();
@@ -290,6 +291,8 @@ export class ChatPanelComponent implements OnDestroy {
       if (!last || last.role !== 'assistant' || !last.id) {
         return;
       }
+      // Re-run when the stream ends so Thai answers without punctuation still flush.
+      this.streaming();
       untracked(() => this.consumeSentences(last));
     });
     effect(() => {
@@ -299,7 +302,13 @@ export class ChatPanelComponent implements OnDestroy {
     });
     effect(() => {
       const loc = this.locale.locale();
-      this.stopSpeaking();
+      // Skip the first run: Ask dock `@defer`s this panel, so an in-flight Ask may
+      // already have `speakNextAnswer` set before we mount — do not clear it.
+      if (this.localeSpeechBound) {
+        this.stopSpeaking();
+      } else {
+        this.localeSpeechBound = true;
+      }
       untracked(() => {
         const current = this.question().trim();
         const enDefault = this.locale.tIn('en', 'chat.defaultQuestion');
@@ -460,7 +469,8 @@ export class ChatPanelComponent implements OnDestroy {
     this.stopSpeaking();
     this.previewSourceId.set(null);
     this.voiceRetryAvailable.set(false);
-    this.speakNextAnswer = !preferReducedMotion();
+    // unlockSpeechPlayback also runs inside session.ask(); keep a local AudioContext warm.
+    this.playbackContext = unlockSpeechPlayback(this.playbackContext) ?? this.playbackContext;
     await this.session.ask();
   }
 
@@ -511,7 +521,7 @@ export class ChatPanelComponent implements OnDestroy {
   stopSpeaking(): void {
     this.speakGen += 1;
     this.speakChain = Promise.resolve();
-    this.speakNextAnswer = false;
+    this.session.clearSpeakNext();
     for (const controller of this.ttsFetches) {
       controller.abort();
     }
@@ -535,7 +545,7 @@ export class ChatPanelComponent implements OnDestroy {
   }
 
   private consumeSentences(message: ChatMessage): void {
-    if (!message.id) {
+    if (!message.id || !this.session.speakNextAnswer()) {
       return;
     }
     if (message.id !== this.spokenMessageId) {
@@ -552,17 +562,26 @@ export class ChatPanelComponent implements OnDestroy {
     } else if (marks.length) {
       const last = marks[marks.length - 1];
       end = (last.index ?? 0) + last[0].length;
+    } else {
+      // Typed Thai answers often lack `.` — soft-flush so Speak starts before SSE `done`.
+      end = softSpeakEnd(pending);
     }
     if (end <= 0) {
       return;
     }
     const raw = pending.slice(0, end);
-    this.spokenChars += end;
     const spoken = speakableText(raw);
     if (spoken.length < 8) {
+      // Skip citation-only slices but still advance so we do not stall.
+      this.spokenChars += end;
       return;
     }
+    this.spokenChars += end;
     const id = message.id;
+    // Open the stage as soon as we have speakable text (TTS may still be fetching).
+    if (!this.speakingId()) {
+      this.speakingId.set(id);
+    }
     for (const chunk of speechChunks(spoken, TTS_CHUNK_CHARS, Number.POSITIVE_INFINITY)) {
       this.enqueueSpeech(chunk, id);
     }
@@ -577,7 +596,7 @@ export class ChatPanelComponent implements OnDestroy {
         if (this.speakChain === chain && gen === this.speakGen && this.speakingId() === messageId) {
           this.speakingId.set(null);
           this.speakLevel.set(0);
-          this.speakNextAnswer = false;
+          this.session.clearSpeakNext();
         }
       });
     });

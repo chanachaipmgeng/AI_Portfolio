@@ -39,7 +39,7 @@ export class AppComponent implements OnInit {
   readonly fabNearFooter = signal(false);
   readonly locale = inject(LocaleService);
   readonly theme = inject(ThemeService);
-  readonly contrast = inject(ContrastService);
+  private readonly contrast = inject(ContrastService);
   readonly chatSession = inject(ChatSessionService);
   readonly palette = viewChild(CommandPaletteComponent);
 
@@ -141,10 +141,6 @@ export class AppComponent implements OnInit {
 
   cycleTheme(): void {
     this.theme.cycle();
-  }
-
-  toggleContrast(): void {
-    this.contrast.toggle();
   }
 
   private askAiVisible(path: string): boolean {

@@ -306,7 +306,6 @@
 
     .lang-toggle,
     .theme-toggle,
-    .contrast-toggle,
     .nav-controls {
       align-self: flex-start;
       margin-top: 0.35rem;
@@ -397,7 +396,6 @@
   }
 }
 
-.contrast-toggle,
 .theme-toggle {
   margin: 0;
   padding: 0.2rem 0.45rem;
@@ -407,6 +405,7 @@
   font: inherit;
   font-size: 0.78rem;
   font-weight: 600;
+  letter-spacing: 0.02em;
   cursor: pointer;
   transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
 
@@ -415,10 +414,6 @@
     border-color: var(--brand);
     background: var(--accent-soft);
   }
-}
-
-.theme-toggle {
-  letter-spacing: 0.02em;
 
   svg {
     transition: transform 280ms cubic-bezier(0.32, 1.15, 0.5, 1);
