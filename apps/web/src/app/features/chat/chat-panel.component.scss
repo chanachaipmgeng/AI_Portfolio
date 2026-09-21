@@ -62,6 +62,23 @@
     transform: scale(0.65);
   }
 
+  &__line {
+    margin: 0.35rem 1rem 0;
+    max-width: min(36rem, calc(100vw - 2.5rem));
+    max-height: 4.8em;
+    overflow: hidden;
+    color: var(--brand);
+    font-family: var(--font-body, inherit);
+    font-size: clamp(0.95rem, 2.4vw, 1.15rem);
+    font-weight: 500;
+    line-height: 1.45;
+    text-align: center;
+    text-wrap: balance;
+    text-shadow: 0 1px 12px color-mix(in srgb, var(--bg-0) 70%, transparent);
+    pointer-events: none;
+    animation: speak-line-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   &__footer {
     position: absolute;
     bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
@@ -139,6 +156,17 @@
   }
 }
 
+@keyframes speak-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes speak-stage-in {
   from {
     opacity: 0;
@@ -155,7 +183,8 @@
   .speak-stage__core,
   .speak-stage__footer,
   .speak-stage__glow,
-  .speak-stage__hud {
+  .speak-stage__hud,
+  .speak-stage__line {
     animation: none;
   }
 

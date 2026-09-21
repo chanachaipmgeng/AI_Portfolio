@@ -136,6 +136,8 @@ export class ChatPanelComponent implements OnDestroy {
   readonly voiceFlow = signal(false);
   readonly voiceRetryAvailable = signal(false);
   readonly speakingId = signal<string | null>(null);
+  /** Current TTS / browser-voice chunk shown under the orb. */
+  readonly speakingText = signal('');
   readonly speakingMessage = computed(() => {
     const id = this.speakingId();
     if (!id) return null;
@@ -501,6 +503,7 @@ export class ChatPanelComponent implements OnDestroy {
         if (gen !== this.speakGen) {
           return;
         }
+        this.speakingText.set(chunk);
         const decoded = await buffer;
         if (gen !== this.speakGen) {
           return;
@@ -514,6 +517,7 @@ export class ChatPanelComponent implements OnDestroy {
       if (gen === this.speakGen && this.speakingId() === id) {
         this.speakingId.set(null);
         this.speakLevel.set(0);
+        this.speakingText.set('');
       }
     });
   }
@@ -541,6 +545,7 @@ export class ChatPanelComponent implements OnDestroy {
     }
     this.speakLevel.set(0);
     this.speakingId.set(null);
+    this.speakingText.set('');
     this.stopBargeIn();
   }
 
@@ -596,6 +601,7 @@ export class ChatPanelComponent implements OnDestroy {
         if (this.speakChain === chain && gen === this.speakGen && this.speakingId() === messageId) {
           this.speakingId.set(null);
           this.speakLevel.set(0);
+          this.speakingText.set('');
           this.session.clearSpeakNext();
         }
       });
@@ -611,6 +617,7 @@ export class ChatPanelComponent implements OnDestroy {
         return;
       }
       this.speakingId.set(messageId);
+      this.speakingText.set(chunk);
       const buffer = await prefetch;
       if (gen !== this.speakGen) {
         return;

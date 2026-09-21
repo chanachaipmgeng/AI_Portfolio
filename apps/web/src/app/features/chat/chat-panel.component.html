@@ -12,6 +12,9 @@
       <div class="speak-stage__glow" [style.transform]="'scale(' + (1 + auraLevel() * 0.2) + ')'" [style.opacity]="0.4 + auraLevel() * 0.4"></div>
       <app-aura-orb class="speak-stage__orb" state="speaking" [level]="auraLevel()" [stage]="true" />
     </div>
+    @if (speakingText(); as line) {
+      <p class="speak-stage__line" aria-live="polite">{{ line }}</p>
+    }
     <div class="speak-stage__footer" (click)="$event.stopPropagation()">
       <p class="speak-stage__caption">{{ 'chat.speakingCaption' | translate:locale.locale() }}</p>
       <p class="speak-stage__hint">{{ 'chat.bargeInHint' | translate:locale.locale() }}</p>
