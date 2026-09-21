@@ -25,7 +25,7 @@ interface SkillGroup {
 /** Display buckets for the competency matrix (maps DB categories → columns). */
 const MATRIX_BUCKETS: { key: string; sources: string[] }[] = [
   { key: 'Frontend', sources: ['Frontend'] },
-  { key: 'Backend', sources: ['Backend'] },
+  { key: 'Backend', sources: ['Backend', 'Integrations'] },
   { key: 'AI/Data', sources: ['AI', 'Data'] },
   { key: 'DevOps', sources: ['DevOps', 'QA'] },
   { key: 'Security', sources: ['Security'] },
@@ -40,7 +40,6 @@ const RADAR_CATEGORY_ORDER = [
   'DevOps',
   'Security',
   'Leadership',
-  'Integrations',
 ] as const;
 
 const RADAR_MAX_AXES = 6;
@@ -132,7 +131,7 @@ export class ProfilePage implements OnInit {
         groups.push({ category: bucket.key, skills: merged });
       }
     }
-    // Leftover categories (e.g. Integrations) keep their own column.
+    // Leftover categories keep their own column.
     for (const [category, skills] of bySource) {
       if (consumed.has(category) || !skills.length) {
         continue;

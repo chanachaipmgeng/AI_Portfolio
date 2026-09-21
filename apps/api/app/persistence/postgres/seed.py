@@ -152,6 +152,10 @@ DEFAULT_PROFILE = {
                 "เข้มแข็งด้านการวิเคราะห์ระบบ ออกแบบ UX/UI และเมนเทอร์ทีมเพื่อยกระดับคุณภาพ Front-End",
             ],
             "availability": "สนใจงานประจำและฟรีแลนซ์ · กรุงเทพปริมณฑล",
+            "languages": [
+                {"name": "ไทย", "level": "ภาษาแม่ — พูด/อ่าน/เขียนดีเยี่ยม"},
+                {"name": "อังกฤษ", "level": "ใช้ทำงานได้ — พูดพอใช้ อ่าน/เขียนดี"},
+            ],
         }
     },
 }
@@ -295,6 +299,15 @@ async def ensure_profile(session: AsyncSession) -> None:
                         merged_th_about[hit] = line
                         th_changed = True
                 th["about"] = merged_th_about
+        seed_th_languages = seed_th.get("languages") or []
+        cur_th_languages = th.get("languages") or []
+        if (
+            isinstance(seed_th_languages, list)
+            and seed_th_languages
+            and not cur_th_languages
+        ):
+            th["languages"] = seed_th_languages
+            th_changed = True
         if th_changed:
             i18n = dict(payload.get("i18n") or {})
             i18n["th"] = th
@@ -739,8 +752,8 @@ async def ensure_sample_portfolio(session: AsyncSession) -> None:
             ("RLS", "rls", "Security"),
             ("JWT Token Exchange", "jwt-token-exchange", "Security"),
             ("JWT RBAC", "jwt-rbac", "Security"),
-            ("Payment Gateway", "payment-gateway", "Integrations"),
-            ("WebSocket", "websocket", "Integrations"),
+            ("Payment Gateway", "payment-gateway", "Backend"),
+            ("WebSocket", "websocket", "Backend"),
             ("Solution Architecture", "solution-architecture", "Leadership"),
             ("Technical Mentorship", "technical-mentorship", "Leadership"),
             ("Edge AI Hardware Evaluation", "edge-ai-hw", "Leadership"),

@@ -1402,6 +1402,9 @@ components:
           type: array
           items:
             type: string
+        logoUrl:
+          type: string
+          description: Optional employer mark URL (/media or /assets); empty renders a monogram
 
     EducationItem:
       type: object
@@ -1522,6 +1525,12 @@ components:
         availability:
           type: string
           nullable: true
+        languages:
+          type: array
+          nullable: true
+          description: Locale-specific language names and levels; empty falls back to base languages
+          items:
+            $ref: "#/components/schemas/LanguageItem"
 
     ProfileI18n:
       type: object

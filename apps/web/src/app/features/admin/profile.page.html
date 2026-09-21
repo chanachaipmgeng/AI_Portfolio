@@ -133,6 +133,20 @@
             <input formControlName="org" [attr.placeholder]="'admin.ph.org' | translate:locale.locale()" />
             <input formControlName="period" [attr.placeholder]="'admin.ph.period' | translate:locale.locale()" />
             <input formControlName="location" [attr.placeholder]="'admin.ph.location' | translate:locale.locale()" />
+            <input formControlName="logoUrl" [attr.placeholder]="'admin.ph.logoUrl' | translate:locale.locale()" />
+            <label>
+              {{ 'admin.field.uploadLogo' | translate:locale.locale() }}
+              <input type="file" accept="image/*" (change)="uploadLogo($event, i)" />
+            </label>
+            @if (group.get('logoUrl')?.value) {
+              <img
+                class="preview preview--mark"
+                [src]="group.get('logoUrl')?.value"
+                alt=""
+                width="28"
+                height="28"
+              />
+            }
             <textarea
               formControlName="bulletsText"
               rows="3"

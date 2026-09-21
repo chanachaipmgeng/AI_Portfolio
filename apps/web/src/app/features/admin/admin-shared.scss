@@ -602,6 +602,13 @@ table {
   border-radius: var(--radius-sm, 0.35rem);
 }
 
+.preview--mark {
+  width: 1.75rem;
+  height: 1.75rem;
+  max-width: 1.75rem;
+  object-fit: contain;
+}
+
 .feedback-preview,
 .face-enroll {
   margin: 0 0 1rem;

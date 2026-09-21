@@ -84,6 +84,7 @@ export class AdminProfilePage implements OnInit {
       org: ['', Validators.required],
       period: [''],
       location: [''],
+      logoUrl: [''],
       bulletsText: [''],
     });
   }
@@ -140,6 +141,28 @@ export class AdminProfilePage implements OnInit {
     });
   }
 
+  uploadLogo(event: Event, index: number): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) {
+      return;
+    }
+    this.uploading.set(true);
+    this.error.set(null);
+    this.adminApi.uploadMedia(file, 'Employer logo').subscribe({
+      next: (asset) => {
+        this.experience.at(index).patchValue({ logoUrl: asset.url });
+        this.uploading.set(false);
+        this.status.set(this.locale.t('admin.logoUploaded'));
+        input.value = '';
+      },
+      error: () => {
+        this.uploading.set(false);
+        this.error.set(this.locale.t('admin.logoUploadFailed'));
+      },
+    });
+  }
+
   save(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -174,6 +197,7 @@ export class AdminProfilePage implements OnInit {
         org: job.org,
         period: job.period,
         location: job.location,
+        logoUrl: job.logoUrl.trim(),
         bullets: job.bulletsText
           .split('\n')
           .map((b) => b.trim())
@@ -234,6 +258,7 @@ export class AdminProfilePage implements OnInit {
           org: job.org,
           period: job.period,
           location: job.location,
+          logoUrl: job.logoUrl ?? '',
           bulletsText: job.bullets.join('\n'),
         });
       }

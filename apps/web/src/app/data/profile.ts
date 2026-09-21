@@ -38,6 +38,8 @@ export interface ProfileLocaleOverlay {
   company?: string;
   about?: string[];
   availability?: string;
+  /** Locale-specific language names and levels. Empty falls back to base `languages`. */
+  languages?: ProfileLanguage[];
 }
 
 export interface Profile {
@@ -111,6 +113,7 @@ export function localizeProfile(profile: Profile, locale: 'en' | 'th'): Profile 
     company: th.company || normalized.company,
     about: th.about?.length ? th.about : normalized.about,
     availability: th.availability || normalized.availability,
+    languages: th.languages?.length ? th.languages : normalized.languages,
   };
 }
 
@@ -266,6 +269,10 @@ export const PROFILE_FALLBACK: Profile = {
         'เข้มแข็งด้านการวิเคราะห์ระบบ ออกแบบ UX/UI และเมนเทอร์ทีมเพื่อยกระดับคุณภาพ Front-End',
       ],
       availability: 'สนใจงานประจำและฟรีแลนซ์ · กรุงเทพปริมณฑล',
+      languages: [
+        { name: 'ไทย', level: 'ภาษาแม่ — พูด/อ่าน/เขียนดีเยี่ยม' },
+        { name: 'อังกฤษ', level: 'ใช้ทำงานได้ — พูดพอใช้ อ่าน/เขียนดี' },
+      ],
     },
   },
 };

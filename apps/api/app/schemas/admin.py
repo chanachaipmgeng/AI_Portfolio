@@ -92,6 +92,8 @@ class ExperienceItem(BaseModel):
     period: str
     location: str = ""
     bullets: list[str] = Field(default_factory=list)
+    """Optional employer mark URL (/media or /assets). Empty renders a monogram."""
+    logoUrl: str = ""
 
 
 class EducationItem(BaseModel):
@@ -122,6 +124,8 @@ class ProfileLocaleOverlay(BaseModel):
     company: str | None = None
     about: list[str] | None = None
     availability: str | None = None
+    """Locale-specific language names and levels. Empty falls back to base `languages`."""
+    languages: list[LanguageItem] | None = None
 
 
 class ProfileI18n(BaseModel):

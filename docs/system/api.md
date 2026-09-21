@@ -171,15 +171,18 @@ Allowed types: jpeg/png/webp/gif/svg+xml + **video/mp4**, **video/webm**; max si
   "company": "…",
   "about": ["…"],
   "languages": [{ "name": "Thai", "level": "Native…" }],
-  "experience": [{ "title": "…", "org": "…", "period": "…", "location": "…", "bullets": ["…"] }],
+  "experience": [{ "title": "…", "org": "…", "period": "…", "location": "…", "logoUrl": "", "bullets": ["…"] }],
   "education": [{ "school": "…", "credential": "…", "period": "…", "detail": "…", "evidenceUrl": "" }],
   "certifications": [{ "title": "…", "evidenceUrl": "/assets/credentials/…" }],
   "availability": "…",
   "yearsExperience": 8,
   "avatarUrl": "/assets/…",
-  "resumeUrl": "/resume.html"
+  "resumeUrl": "/resume.html",
+  "i18n": { "th": { "name": "…", "languages": [{ "name": "ไทย", "level": "ภาษาแม่…" }] } }
 }
 ```
+
+`experience[].logoUrl` is optional (Admin uploads an employer mark; empty shows a monogram). When `locale=th`, public profile uses `i18n.th.languages` for proficiency copy and falls back to base `languages` when that list is empty. CMS body stays English.
 
 Project list/detail include optional **`coverImageUrl`** and **`previewVideoUrl`** (home hover muted loop). Evidence `url` may be `/media/...` or any external/`/assets/...` URL.
 

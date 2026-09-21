@@ -118,7 +118,7 @@ erDiagram
 | `projects.neo4j_sync_status` | Enum: `PENDING` \| `SYNCED` \| `FAILED` |
 | `artifacts` | Evidence beat; `kind` ∈ `image`, `diagram`, `code`, `link`; `url` may be `/media/...` or external |
 | `media_assets` | Uploaded files metadata; `url_path` like `/media/{uuid}.webp`; reusable across evidence/covers/gallery/avatar |
-| `profile_settings` | Singleton CMS profile (`key=default`); JSON payload matches public `ProfilePayload` (incl. `avatarUrl`, `resumeUrl`, `availability`, `yearsExperience`, `languages`, certifications as `{title,evidenceUrl}`, education optional `evidenceUrl`, optional `i18n`) |
+| `profile_settings` | Singleton CMS profile (`key=default`); JSON payload matches public `ProfilePayload` (incl. `avatarUrl`, `resumeUrl`, `availability`, `yearsExperience`, `languages`, experience optional `logoUrl`, certifications as `{title,evidenceUrl}`, education optional `evidenceUrl`, optional `i18n` with `th.languages`) |
 | `project_skills` | Many-to-many join |
 | `sync_logs` | Audit trail for BackgroundTasks sync attempts |
 | `chat_feedback` | Thumbs; downs feed retrieval reweight (ADR-012) |
