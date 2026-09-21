@@ -66,6 +66,14 @@
 .graph__skeleton {
   height: min(68vh, 36rem);
   margin: 0 0 1rem;
+
+  &--cover {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    height: auto;
+    margin: 0;
+  }
 }
 
 .graph__status {
@@ -88,7 +96,6 @@
     gap: 1.15rem;
   }
 
-  &--busy,
   &--empty {
     .graph__viewport {
       min-height: 14rem;

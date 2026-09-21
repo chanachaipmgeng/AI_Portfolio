@@ -91,7 +91,7 @@ SEO helpers in `core/seo` emit JSON-LD (`Person`, `ProfilePage`, `SoftwareSource
 ## Knowledge graph UI
 
 - Fetches only `GET /api/v1/graph/workspace` (Project nodes may include `slug`)
-- Rendered with **ECharts 2D** (`graph`, UMD via `/vendor/echarts.min.js` — do not import `echarts-gl`): server ForceAtlas2 `x`/`y` normalized to a wide span so edges stay long and labels remain readable; optional force burst (**Lengthen edges** / Spread) with `edgeLength: [140, 280]`
+- Rendered with **ECharts 2D** (`graph`, UMD via `/vendor/echarts.min.js` — do not import `echarts-gl`): first paint is a single static `layout: 'none'` of server ForceAtlas2 `x`/`y` (wide span, no intro animation / no auto force); optional user **Lengthen edges** / Spread burst uses `edgeLength: [140, 280]`
 - Node **size** ← `degreeCentrality`; colors by type (default) or Leiden; labels on by default with overlap hiding
 - UX: HUD on the viewport (search / type chips / **Graph↔List** / density **Core · All · Top 20 · Top 10**), inspector rail for selection + project jump
 - **Mobile (&lt;720px):** starts in **graph** view with **Core** density (Person + all Projects + high-degree Skills; Technology type chip off until enabled) and Graph/List toggle for the list (table-like) mode

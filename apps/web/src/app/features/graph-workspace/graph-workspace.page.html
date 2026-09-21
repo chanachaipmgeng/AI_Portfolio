@@ -20,13 +20,7 @@
     </dl>
   </header>
 
-  @if (loading()) {
-    <div
-      class="skeleton skeleton--block graph__skeleton"
-      role="status"
-      [attr.aria-label]="'graph.loading' | translate:locale.locale()"
-    ></div>
-  } @else if (error()) {
+  @if (error()) {
     <p class="graph__status graph__status--error" role="alert">{{ error() }}</p>
   } @else if (empty()) {
     <p class="graph__status" role="status">{{ 'graph.empty' | translate:locale.locale() }}</p>
@@ -35,7 +29,6 @@
   <div
     class="graph__stage"
     [class.graph__stage--empty]="empty() && !loading() && !error()"
-    [class.graph__stage--busy]="loading()"
   >
     <div class="graph__viewport">
       <div
@@ -181,6 +174,13 @@
       </div>
 
       <div class="graph__stage-canvas" [hidden]="viewMode() === 'list'">
+      @if (loading()) {
+        <div
+          class="skeleton skeleton--block graph__skeleton graph__skeleton--cover"
+          role="status"
+          [attr.aria-label]="'graph.loading' | translate:locale.locale()"
+        ></div>
+      }
       <div
         #canvasHost
         class="graph__canvas"

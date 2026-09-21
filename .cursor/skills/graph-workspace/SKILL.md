@@ -24,9 +24,10 @@ description: Maintain the AI_Portfolio /graph ECharts 2D knowledge graph UI and 
 - Jump-to-project card is `@defer (on viewport)` with a placeholder that still shows the heading.
 - Labels **on** by default; `labelLayout.hideOverlap` / `moveOverlap: 'shiftY'`.
 - Server coords normalized to a wide span (~920) so edges stay long enough for labels.
-- **Lengthen edges** / Spread = short force burst (`repulsion` + `edgeLength: [140, 280]`), then freeze to `layout: 'none'`.
+- First paint is one static `layout: 'none'` of server coords (`animation: false`). Do **not** auto-run a force burst after mount — that looks like the graph rendering twice.
+- **Lengthen edges** / Spread = user-triggered short force burst (`repulsion` + `edgeLength: [140, 280]`), then freeze to `layout: 'none'`.
 - Click **Project** node (or rail project) with `slug` → `Router.navigate(['/work', slug])`. Other types only update inspector.
-- `prefers-reduced-motion`: skip auto force burst / layout animation.
+- `prefers-reduced-motion`: skip force / layout animation on Lengthen edges.
 - Separate errors: `graph.loadError` (API) vs `graph.chartError` (chart bootstrap).
 - i18n: keep `graph.densityCore` in both `en.json` / `th.json`.
 

@@ -240,7 +240,7 @@ Default local site: `http://localhost:18080` (`NGINX_PORT`).
 
 - **Status:** Accepted (updated)
 - **Context:** Production blueprints ask to pre-compute ForceAtlas2 physics on the backend so the browser only renders.
-- **Decision:** On sync (and API startup), NetworkX **`forceatlas2_layout`** (seed=42; optional `fa2` package fallback) writes `layoutX` / `layoutY` on Neo4j nodes (`spring_layout` / circular as last resort). `GET /graph/workspace` returns `x`/`y` (and Project `slug` when present). The Angular client renders with **ECharts 2D** `graph`: prefers server coordinates (wide normalized span for readable labels), optional short force burst to lengthen edges, and navigates Project nodes with `slug` to `/work/{slug}`.
+- **Decision:** On sync (and API startup), NetworkX **`forceatlas2_layout`** (seed=42; optional `fa2` package fallback) writes `layoutX` / `layoutY` on Neo4j nodes (`spring_layout` / circular as last resort). `GET /graph/workspace` returns `x`/`y` (and Project `slug` when present). The Angular client renders with **ECharts 2D** `graph`: first paint is a static `layout: 'none'` of server coordinates (wide normalized span for readable labels); **Lengthen edges** is a user-triggered short force burst; Project nodes with `slug` navigate to `/work/{slug}`.
 - **Consequences:** Layout is literal ForceAtlas2 (Jacomy et al.), not Fruchterman–Reingold spring; small graphs stay cheap. Do **not** reintroduce sigma.js / echarts-gl unless explicitly requested.
 
 ### ADR-011: Local media volume (no S3)

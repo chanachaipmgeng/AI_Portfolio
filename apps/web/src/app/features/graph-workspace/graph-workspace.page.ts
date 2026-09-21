@@ -241,7 +241,7 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
     effect(() => {
       this.theme.theme();
       if (this.chart && this.nodes.length) {
-        this.renderOption();
+        this.renderOption({ animate: false });
       }
     });
   }
@@ -249,7 +249,13 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     this.graphApi.workspace().subscribe({
       next: (payload) => {
-        void this.bootstrapChart(payload)
+        this.buildModel(payload);
+        this.empty.set(!this.nodes.length);
+        if (!this.nodes.length) {
+          this.loading.set(false);
+          return;
+        }
+        void this.mountChart()
           .then(() => this.error.set(null))
           .catch((err: unknown) => {
             console.error('[graph] chart bootstrap failed', err);
@@ -400,11 +406,9 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
     return Math.max(0, visible.findIndex((n) => n.id === id));
   }
 
-  private async bootstrapChart(payload: GraphWorkspaceDto): Promise<void> {
-    this.teardown();
+  private async mountChart(): Promise<void> {
+    this.disposeChart();
     const container = this.canvasHost.nativeElement;
-    this.buildModel(payload);
-    this.empty.set(!this.nodes.length);
     if (!this.nodes.length) {
       return;
     }
@@ -428,14 +432,8 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
     });
     this.chart.on('graphRoam', () => this.scheduleOverlay());
 
-    this.renderOption({ force: false });
-    requestAnimationFrame(() => {
-      this.chart?.resize();
-      // One short spread so edges open up for labels after first paint.
-      if (!prefersReducedMotion()) {
-        this.startForce(1800);
-      }
-    });
+    this.renderOption({ force: false, animate: false });
+    this.chart.resize();
 
     this.resizeObserver = new ResizeObserver(() => {
       if (this.resizeTimer) {
@@ -641,7 +639,7 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
     }
   }
 
-  private renderOption(opts?: { force?: boolean; keepForce?: boolean }): void {
+  private renderOption(opts?: { force?: boolean; keepForce?: boolean; animate?: boolean }): void {
     if (!this.chart) {
       return;
     }
@@ -656,6 +654,7 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
     const labelsOn = this.showLabels();
     const useForce =
       opts?.force === true || (opts?.keepForce === true && this.physicsOn()) || this.physicsOn();
+    const animate = opts?.animate !== false && !prefersReducedMotion();
 
     const visibleNodes = this.filteredByDensity();
     const visibleIds = new Set(visibleNodes.map((n) => n.id));
@@ -718,7 +717,7 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
       this.chart.setOption(
         {
           backgroundColor: 'transparent',
-          animation: !prefersReducedMotion(),
+          animation: animate,
           tooltip: {
             backgroundColor: 'color-mix(in srgb, var(--panel) 75%, transparent)',
             borderColor: 'var(--accent)',
@@ -777,7 +776,7 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
                     gravity: 0.06,
                     edgeLength: [140, 280],
                     friction: 0.35,
-                    layoutAnimation: !prefersReducedMotion(),
+                    layoutAnimation: animate,
                   }
                 : undefined,
             },
@@ -902,7 +901,7 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
     }
   }
 
-  private teardown(): void {
+  private disposeChart(): void {
     this.clearSettleTimer();
     if (this.resizeTimer) {
       clearTimeout(this.resizeTimer);
@@ -910,9 +909,6 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
     }
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
-    this.focusNodeId = null;
-    this.neighborIds = new Set();
-    this.selected.set(null);
     if (this.chart) {
       try {
         this.chart.off('click');
@@ -924,6 +920,13 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
     }
     this.chart = null;
     this.echartsApi = null;
+  }
+
+  private teardown(): void {
+    this.disposeChart();
+    this.focusNodeId = null;
+    this.neighborIds = new Set();
+    this.selected.set(null);
     this.nodes = [];
     this.edges = [];
   }
