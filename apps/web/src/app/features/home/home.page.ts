@@ -12,6 +12,7 @@ import { SeoService } from '../../core/seo.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { PROFILE_FALLBACK, Profile, localizeProfile } from '../../data/profile';
 import { ProjectSummary } from '../../data/project.models';
+import { SiteContentService } from '../../core/site-content.service';
 import { ConstellationComponent } from '../../shared/constellation.component';
 import { CountUpDirective } from '../../shared/count-up.directive';
 import { HOME_ICONS } from '../../shared/icons';
@@ -20,16 +21,6 @@ import { RevealDirective } from '../../shared/reveal.directive';
 import { SpotlightDirective } from '../../shared/spotlight.directive';
 import { mediaUrl } from '../../shared/media-url';
 import { preferReducedMotion } from '../../shared/motion';
-
-export interface Competency {
-  titleKey: string;
-  blurbKey: string;
-  tags: string[];
-  link: string;
-  linkLabelKey: string;
-  /** Lucide attribute name used in template (e.g. lucideLayoutDashboard). */
-  icon: 'layoutDashboard' | 'gitBranch' | 'scanEye' | 'network';
-}
 
 @Component({
   selector: 'app-home-page',
@@ -55,7 +46,13 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
   private readonly seo = inject(SeoService);
   private readonly router = inject(Router);
   private readonly chatSession = inject(ChatSessionService);
+  private readonly site = inject(SiteContentService);
   readonly locale = inject(LocaleService);
+
+  readonly brand = this.site.brand;
+  readonly competencies = this.site.competencies;
+  readonly heroDiagram = mediaUrl(this.site.heroDiagramPath);
+
 
   readonly profile = signal<Profile>(PROFILE_FALLBACK);
   readonly loading = signal(true);
@@ -98,53 +95,6 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
     return ((parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')).toUpperCase() || 'AI';
   });
 
-  readonly competencies: Competency[] = [
-    {
-      titleKey: 'home.compFeTitle',
-      blurbKey: 'home.compFeBlurb',
-      tags: ['Angular 14–22', 'Signals', 'Zoneless', 'TypeScript', 'Tailwind', 'Syncfusion'],
-      link: '/work/enterprise-hr-dashboard',
-      linkLabelKey: 'home.compFeLink',
-      icon: 'layoutDashboard',
-    },
-    {
-      titleKey: 'home.compBeTitle',
-      blurbKey: 'home.compBeBlurb',
-      tags: ['FastAPI', 'Neo4j', 'PostgreSQL', 'Redis', 'GraphRAG', 'Gemini'],
-      link: '/work/graph-rag-portfolio-platform',
-      linkLabelKey: 'home.compBeLink',
-      icon: 'gitBranch',
-    },
-    {
-      titleKey: 'home.compAiTitle',
-      blurbKey: 'home.compAiBlurb',
-      tags: ['YOLOv8', 'InsightFace', 'face-api.js', 'Gemini', 'GraphRAG', 'Neo4j'],
-      link: '/work/ai-vision-detection-pipelines',
-      linkLabelKey: 'home.compAiLink',
-      icon: 'scanEye',
-    },
-    {
-      titleKey: 'home.compOpsTitle',
-      blurbKey: 'home.compOpsBlurb',
-      tags: ['Jenkins', 'Docker', 'Azure AD', 'RBAC', 'Playwright', 'Vitest'],
-      link: '/work/testing-cicd-automation',
-      linkLabelKey: 'home.compOpsLink',
-      icon: 'network',
-    },
-  ];
-
-
-  readonly heroDiagram = mediaUrl('/assets/architecture-overview.svg');
-
-  readonly projectDiagrams: Record<string, string> = {
-    'enterprise-hr-dashboard': '/assets/architecture-hr.svg',
-    'ai-vision-detection-pipelines': '/assets/architecture-vision.svg',
-    'graph-rag-portfolio-platform': '/assets/architecture-overview.svg',
-    'testing-cicd-automation': '/assets/architecture-cicd.svg',
-    'dgf-enterprise-ynex': '/assets/architecture-dgf.svg',
-    'planetarium-eticket-booking': '/assets/architecture-eticket.svg',
-  };
-
   constructor() {
     effect(() => {
       this.locale.locale();
@@ -156,10 +106,7 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   diagramFor(project: ProjectSummary): string {
-    const raw =
-      project.coverImageUrl ||
-      this.projectDiagrams[project.slug] ||
-      '/assets/architecture-overview.svg';
+    const raw = project.coverImageUrl || this.site.diagramForSlug(project.slug);
     return mediaUrl(raw);
   }
 

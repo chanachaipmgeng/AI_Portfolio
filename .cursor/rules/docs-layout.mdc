@@ -22,7 +22,7 @@ docs/
 1. **Done vs open:** closed work → `planning/done/`; unfinished → `planning/open/`. Never put sprint status only inside `system/`.
 2. **Dated filenames** for planning only: `topic_YYYY-MM-DD.md` (ISO date). Done = close date; open = create/update date. Prefer `git mv` into `done/` when closing — do not silently rewrite a done file into a new plan.
 3. **System/ops stay undated** (`architecture.md`, `api.md`, …) so links stay stable. Update content in place when code ships.
-4. **Open backlog** starts at `planning/open/ask-first-backlog_YYYY-MM-DD.md`. Specs for a single item get their own dated file under `open/`.
+4. **Open backlog** starts at a new `planning/open/ask-first-backlog_YYYY-MM-DD.md` when needed. Specs for a single item get their own dated file under `open/`. The Epics 1–6 wave is archived at `planning/done/ask-first-backlog_2026-09-22.md`.
 5. **Artifacts** are regenerable; do not hand-edit as SoT. Scripts write under `docs/artifacts/…`.
 6. After moves, update `docs/README.md`, `AGENTS.md`, root `README.md`, and skills that cite paths. Use skill `maintain-docs`.
 
@@ -35,4 +35,4 @@ docs/
 | Architecture / ADRs | `docs/system/architecture.md` |
 | Schema patches | `docs/ops/runbook.md` |
 | Closed sprints | `docs/planning/done/improvement-plan_2026-09-20.md` |
-| Ask-first leftovers | `docs/planning/open/ask-first-backlog_2026-09-21.md` |
+| Ask-first Epics 1–6 (closed) | `docs/planning/done/ask-first-backlog_2026-09-22.md` |

@@ -26,7 +26,7 @@ Start at **[docs/README.md](docs/README.md)** (index). Layout:
 | [docs/ops/runbook.md](docs/ops/runbook.md) | Bring-up, verify, troubleshooting |
 | [docs/ops/testing.md](docs/ops/testing.md) | Smoke matrix, Playwright, CI |
 | [docs/planning/done/improvement-plan_2026-09-20.md](docs/planning/done/improvement-plan_2026-09-20.md) | Sprints 0–6 (closed) |
-| [docs/planning/open/ask-first-backlog_2026-09-21.md](docs/planning/open/ask-first-backlog_2026-09-21.md) | Not started / ask-first |
+| [docs/planning/done/ask-first-backlog_2026-09-22.md](docs/planning/done/ask-first-backlog_2026-09-22.md) | Ask-first Epics 1–6 (closed) |
 | [AGENTS.md](AGENTS.md) | Agent / Cursor conventions |
 | [contracts/openapi.yaml](contracts/openapi.yaml) | OpenAPI 3.1 contract |
 
@@ -52,11 +52,10 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
 
 | Link | Notes |
 |---|---|
-| http://localhost:18080 | Site (`NGINX_PORT`) |
+| http://localhost:18080 | Site (`NGINX_PORT`) — Ask dock via FAB / mobile Chat tab (no `/chat` route) |
 | http://localhost:18080/api/v1/health | Health |
 | http://localhost:18080/work/graph-rag-portfolio-platform | Seeded case study |
 | http://localhost:18080/graph | Knowledge graph |
-| http://localhost:18080/chat | GraphRAG (locale, history, markdown, follow-ups, Voice → Ask → Gemini TTS) |
 | http://localhost:18080/vision | Edge vision (YOLO / face / Hands) |
 | http://localhost:18080/admin/login | CMS login |
 | http://localhost:18080/admin | CMS hub (projects / skills / media / profile) |

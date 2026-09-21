@@ -107,8 +107,8 @@ cd e2e && npm ci && npx playwright install chromium && \
 - [ ] `/` EN|TH toggle sets `html[lang]` and flips nav chrome; featured hover plays muted `previewVideoUrl` when present; Look panel high-contrast sets `html[data-contrast=high]`
 - [ ] `/work/graph-rag-portfolio-platform` six beats visible; View-source has JSON-LD
 - [ ] `/graph` interactive ECharts 2D; **By type** / **Lengthen edges** / Labels controls; click Project node opens `/work/{slug}`; empty state if no nodes
-- [ ] Ask dock streams tokens; early status before first token; Stop aborts stream; safe markdown in assistant bubble; follow-up chips after `suggestions`; Project citation preview links to `/work/{slug}`; Voice (Gemini when `GOOGLE_API_KEY`, else Whisper/`OPENAI_API_KEY`, else Web Speech) auto-asks after transcript + Speak; `locale` (+ optional `history`) sent with Ask; Thai Ask yields Thai script (or readable 429); 429 message readable in bubble; SSE error readable
-- [ ] Public shell: primary Work · Profile · Graph; Chat via Ask FAB / mobile tab (Ask dock); More holds Vision/Contact; Admin in footer only; hamburger under ~720px; skeleton loaders; Six-Beat evidence lightbox; Ask FAB available on `/graph`
+- [ ] Ask dock streams tokens; early status before first token; Stop aborts stream; safe markdown in assistant bubble; follow-up chips after `suggestions`; Project citation preview links to `/work/{slug}`; Voice (Gemini when `GOOGLE_API_KEY`, else Whisper/`OPENAI_API_KEY`, else Web Speech) auto-asks after transcript + Speak; multi-chunk Speak stays on one TTS backend (`X-TTS-Provider` / `provider`) and one browser voice; `locale` (+ optional `history`) sent with Ask; Thai Ask yields Thai script (or readable 429); 429 message readable in bubble; SSE error readable
+- [ ] Public shell: primary Work · Profile · Graph; Chat via Ask FAB / mobile tab (Ask dock); More holds Vision/Contact; Admin in footer only; hamburger under ~720px; skeleton loaders; Six-Beat evidence lightbox; Ask FAB available on `/graph`; footer email/GitHub/LinkedIn come from `SiteContentService` / profile
 - [ ] `/work`: filter rail + cards visible without scrolling on desktop; Clear filters scoped to filter form when active strip also shows Clear
 - [ ] `/vision` (Compose URL): camera, worker mode smooth, dropped frames rise under load; meters show GPU line (WebGPU or fallback reason) / COOP/COEP / SAB path (Details disclosure on narrow); pose/**both** (boxes and skeleton together)/**face** overlay modes available; Start → Stop ×20 keeps the worker WASM heap flat; denied camera shows the typed copy, not a DOMException string; Face gallery stays local (IndexedDB)
 - [ ] `/admin/login`: no public banner/footer; View site link; password login + Face Sign-in; hub Enroll face / Clear face after password login
@@ -129,8 +129,8 @@ These are **not** deferred backlog — they stay out of scope (see [roadmap.md](
 - S3/CDN transforms, multi-admin roles, WYSIWYG
 - Full fine-tune / training cluster (feedback apply = Redis soft-reweight only)
 - Karma → Vitest migration (Frontend Blueprint equivalent)
-- Prometheus `/metrics` / Redis chat threads (Sprint 5 ask-first)
-- Hands wired to chat Speak or `/graph` (vision-local only)
+- Prometheus `/metrics` (optional Compose profile — not default demo)
+- Hands → chat Speak / `/graph` via GestureBridge (shipped behind preference; keep off unless demoing)
 
 ## Closed (was P2)
 

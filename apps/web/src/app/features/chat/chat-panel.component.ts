@@ -235,6 +235,13 @@ export class ChatPanelComponent implements OnDestroy {
   private readonly ttsWaiters: Array<() => void> = [];
   /** Server speech is known to be down until this time (ms epoch); 0 = try it. */
   private ttsPausedUntil = 0;
+  /** First successful `X-TTS-Provider` in this Speak turn — keep the same voice. */
+  private ttsStickyProvider: 'gemini' | 'elevenlabs' | null = null;
+  /** Serializes the first TTS fetch until a provider sticks (avoids multi-voice races). */
+  private ttsStickyLock: Promise<void> = Promise.resolve();
+  /** Stable browser voice for the current UI locale (speechSynthesis fallback). */
+  private browserVoice: SpeechSynthesisVoice | null = null;
+  private browserVoiceLang: string | null = null;
   private speakFrame = 0;
   private speakGen = 0;
   private speakChain: Promise<void> = Promise.resolve();
@@ -318,6 +325,8 @@ export class ChatPanelComponent implements OnDestroy {
       // already have `speakNextAnswer` set before we mount — do not clear it.
       if (this.localeSpeechBound) {
         this.stopSpeaking();
+        this.browserVoice = null;
+        this.browserVoiceLang = null;
       } else {
         this.localeSpeechBound = true;
       }
@@ -587,6 +596,8 @@ export class ChatPanelComponent implements OnDestroy {
   stopSpeaking(): void {
     this.speakGen += 1;
     this.speakChain = Promise.resolve();
+    this.ttsStickyProvider = null;
+    this.ttsStickyLock = Promise.resolve();
     this.session.clearSpeakNext();
     for (const controller of this.ttsFetches) {
       controller.abort();
@@ -618,6 +629,8 @@ export class ChatPanelComponent implements OnDestroy {
     if (message.id !== this.spokenMessageId) {
       this.spokenMessageId = message.id;
       this.spokenChars = 0;
+      this.ttsStickyProvider = null;
+      this.ttsStickyLock = Promise.resolve();
     }
     const pending = message.text.slice(this.spokenChars);
     // Sentence punctuation or a line break (Thai prose has no sentence punctuation; the
@@ -708,19 +721,41 @@ export class ChatPanelComponent implements OnDestroy {
       this.releaseTtsSlot();
       return null;
     }
+
+    // Until the first clip sticks a provider, only one fetch runs — later chunks reuse it.
+    let releaseSticky = (): void => undefined;
+    if (!this.ttsStickyProvider) {
+      const prior = this.ttsStickyLock;
+      this.ttsStickyLock = new Promise<void>((resolve) => {
+        releaseSticky = resolve;
+      });
+      await prior;
+      if (gen !== this.speakGen || Date.now() < this.ttsPausedUntil) {
+        releaseSticky();
+        this.releaseTtsSlot();
+        return null;
+      }
+    }
+
     const controller = new AbortController();
     this.ttsFetches.add(controller);
     const timer = setTimeout(() => controller.abort(), TTS_FETCH_TIMEOUT_MS);
     try {
       const voiceId = this.ttsVoiceId().trim();
+      const body: Record<string, string> = {
+        text: trimmed,
+        locale: this.locale.locale(),
+      };
+      if (voiceId) {
+        body['voiceId'] = voiceId;
+      }
+      if (this.ttsStickyProvider) {
+        body['provider'] = this.ttsStickyProvider;
+      }
       const response = await fetch('/api/v1/chat/tts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: trimmed,
-          locale: this.locale.locale(),
-          ...(voiceId ? { voiceId } : {}),
-        }),
+        body: JSON.stringify(body),
         signal: controller.signal,
       });
       if (response.status === 429 || response.status === 503) {
@@ -730,6 +765,10 @@ export class ChatPanelComponent implements OnDestroy {
       }
       if (!response.ok || gen !== this.speakGen) {
         return null;
+      }
+      const used = (response.headers.get('X-TTS-Provider') || '').toLowerCase();
+      if (used === 'gemini' || used === 'elevenlabs') {
+        this.ttsStickyProvider = used;
       }
       const bytes = await response.arrayBuffer();
       if (gen !== this.speakGen) {
@@ -744,6 +783,7 @@ export class ChatPanelComponent implements OnDestroy {
       clearTimeout(timer);
       this.ttsFetches.delete(controller);
       this.releaseTtsSlot();
+      releaseSticky();
     }
   }
 
@@ -824,8 +864,13 @@ export class ChatPanelComponent implements OnDestroy {
     }
     return new Promise<void>((resolve) => {
       const utter = new SpeechSynthesisUtterance(text.slice(0, 500));
-      utter.lang = this.locale.speechLang();
+      const lang = this.locale.speechLang();
+      utter.lang = lang;
       utter.rate = BROWSER_SPEECH_RATE;
+      const voice = this.pickBrowserVoice(lang);
+      if (voice) {
+        utter.voice = voice;
+      }
       utter.onboundary = () => this.speakLevel.set(0.7);
       utter.onend = () => {
         if (this.speakingId() === messageId && !this.voiceFlow() && !keepSpeaking) {
@@ -842,6 +887,36 @@ export class ChatPanelComponent implements OnDestroy {
       this.speakingId.set(messageId);
       window.speechSynthesis.speak(utter);
     });
+  }
+
+  /** Same OS voice for the whole Speak turn (and subsequent turns in the same locale). */
+  private pickBrowserVoice(lang: string): SpeechSynthesisVoice | null {
+    if (typeof window === 'undefined' || !window.speechSynthesis) {
+      return null;
+    }
+    if (this.browserVoice && this.browserVoiceLang === lang) {
+      return this.browserVoice;
+    }
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices.length) {
+      // Chromium loads voices async; warm the list for the next chunk.
+      window.speechSynthesis.onvoiceschanged = () => {
+        this.browserVoice = null;
+        this.browserVoiceLang = null;
+      };
+      return null;
+    }
+    const primary = lang.toLowerCase();
+    const prefix = primary.slice(0, 2);
+    const exact =
+      voices.find((v) => v.lang.toLowerCase() === primary && v.localService) ||
+      voices.find((v) => v.lang.toLowerCase() === primary) ||
+      voices.find((v) => v.lang.toLowerCase().startsWith(prefix) && v.localService) ||
+      voices.find((v) => v.lang.toLowerCase().startsWith(prefix)) ||
+      null;
+    this.browserVoice = exact;
+    this.browserVoiceLang = lang;
+    return exact;
   }
 
   sendFeedback(message: ChatMessage, rating: 'up' | 'down'): void {

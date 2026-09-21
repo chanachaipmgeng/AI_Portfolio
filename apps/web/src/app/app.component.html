@@ -131,12 +131,12 @@
       <p>{{ 'shell.footerBlurb' | translate:locale.locale() }}</p>
       <ul class="site-footer__links">
         <li>
-          <a href="mailto:chanachai.pmg.eng&#64;gmail.com">{{ 'common.email' | translate:locale.locale() }}</a>
+          <a [href]="'mailto:' + site.contact().email">{{ 'common.email' | translate:locale.locale() }}</a>
         </li>
         <li>
           <a
             class="icon-inline"
-            href="https://github.com/chanachaipmgeng/AI_Portfolio"
+            [href]="site.contact().githubRepo"
             rel="noopener noreferrer"
             target="_blank"
           >
@@ -147,7 +147,7 @@
         <li>
           <a
             class="icon-inline"
-            href="https://www.linkedin.com/in/chanachai-otepim-715890373"
+            [href]="site.contact().linkedIn"
             rel="noopener noreferrer"
             target="_blank"
           >
@@ -155,7 +155,7 @@
             <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
           </a>
         </li>
-        <li><a href="/resume.html">{{ 'common.resume' | translate:locale.locale() }}</a></li>
+        <li><a [href]="site.contact().resumeUrl">{{ 'common.resume' | translate:locale.locale() }}</a></li>
         <li><a routerLink="/admin/login">{{ 'nav.admin' | translate:locale.locale() }}</a></li>
       </ul>
     </div>

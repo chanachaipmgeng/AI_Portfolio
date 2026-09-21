@@ -7,6 +7,7 @@ import { filter, map, startWith } from 'rxjs';
 import { AppLocale, LocaleService } from './core/locale.service';
 import { ChatSessionService } from './core/chat-session.service';
 import { ContrastService } from './core/contrast.service';
+import { SiteContentService } from './core/site-content.service';
 import { ThemeService } from './core/theme.service';
 import { TranslatePipe } from './core/translate.pipe';
 import { AskDockComponent } from './shared/ask-dock.component';
@@ -34,7 +35,8 @@ import { ToastHostComponent } from './shared/toast-host.component';
   styleUrl: './app.component.scss',
 })
 export class AppComponent implements OnInit {
-  readonly brand = 'AI Portfolio';
+  readonly site = inject(SiteContentService);
+  readonly brand = this.site.brand;
   readonly navOpen = signal(false);
   readonly fabNearFooter = signal(false);
   readonly locale = inject(LocaleService);
@@ -89,6 +91,7 @@ export class AppComponent implements OnInit {
   ngOnInit(): void {
     this.theme.init();
     this.contrast.init();
+    this.site.ensureContact();
     this.watchFab();
   }
 

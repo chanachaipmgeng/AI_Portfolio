@@ -7,6 +7,7 @@ import { LocaleService } from '../../core/locale.service';
 import { ProfileApi } from '../../core/profile.api';
 import { ProjectsApi } from '../../core/projects.api';
 import { SeoService } from '../../core/seo.service';
+import { SiteContentService } from '../../core/site-content.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { PROFILE_FALLBACK, Profile, localizeProfile } from '../../data/profile';
 import { SkillFacet } from '../../data/project.models';
@@ -21,28 +22,6 @@ interface SkillGroup {
   category: string;
   skills: SkillFacet[];
 }
-
-/** Display buckets for the competency matrix (maps DB categories → columns). */
-const MATRIX_BUCKETS: { key: string; sources: string[] }[] = [
-  { key: 'Frontend', sources: ['Frontend'] },
-  { key: 'Backend', sources: ['Backend'] },
-  { key: 'AI/Data', sources: ['AI', 'Data'] },
-  { key: 'DevOps', sources: ['DevOps', 'QA'] },
-  { key: 'Security', sources: ['Security'] },
-  { key: 'Leadership', sources: ['Leadership'] },
-];
-
-/** Preferred axis order so the radar stays stable across refreshes. */
-const RADAR_CATEGORY_ORDER = [
-  'Frontend',
-  'Backend',
-  'AI/Data',
-  'DevOps',
-  'Security',
-  'Leadership',
-] as const;
-
-const RADAR_MAX_AXES = 6;
 
 @Component({
   selector: 'app-profile-page',
@@ -62,8 +41,9 @@ const RADAR_MAX_AXES = 6;
   styleUrl: './profile.page.scss',
 })
 export class ProfilePage implements OnInit {
-  readonly leadershipKeys = ['home.lead1', 'home.lead2', 'home.lead3', 'home.lead4'] as const;
-  readonly leadershipIcons = ['award', 'user', 'layers', 'zap'] as const;
+  private readonly site = inject(SiteContentService);
+  readonly leadershipKeys = this.site.leadershipKeys;
+  readonly leadershipIcons = this.site.leadershipIcons;
 
   private readonly profileApi = inject(ProfileApi);
   private readonly projectsApi = inject(ProjectsApi);
@@ -132,7 +112,7 @@ export class ProfilePage implements OnInit {
 
     const groups: SkillGroup[] = [];
     const consumed = new Set<string>();
-    for (const bucket of MATRIX_BUCKETS) {
+    for (const bucket of this.site.matrixBuckets) {
       const merged: SkillFacet[] = [];
       for (const source of bucket.sources) {
         const skills = bySource.get(source);
@@ -189,10 +169,10 @@ export class ProfilePage implements OnInit {
     if (scored.length < 3) {
       return [];
     }
-    const ranked = [...scored].sort((a, b) => b.raw - a.raw).slice(0, RADAR_MAX_AXES);
+    const ranked = [...scored].sort((a, b) => b.raw - a.raw).slice(0, this.site.radarMaxAxes);
     ranked.sort((a, b) => {
-      const ao = RADAR_CATEGORY_ORDER.findIndex((name) => name === a.label);
-      const bo = RADAR_CATEGORY_ORDER.findIndex((name) => name === b.label);
+      const ao = this.site.radarCategoryOrder.findIndex((name) => name === a.label);
+      const bo = this.site.radarCategoryOrder.findIndex((name) => name === b.label);
       return (ao === -1 ? 99 : ao) - (bo === -1 ? 99 : bo) || a.label.localeCompare(b.label);
     });
     const max = Math.max(...ranked.map((item) => item.raw), 1);

@@ -1900,6 +1900,10 @@ components:
           type: string
           maxLength: 64
           description: Optional ElevenLabs voice id when that provider is used.
+        provider:
+          type: string
+          enum: [gemini, elevenlabs]
+          description: Prefer one backend for Speak-session voice consistency.
 
     TtsVoiceOut:
       type: object

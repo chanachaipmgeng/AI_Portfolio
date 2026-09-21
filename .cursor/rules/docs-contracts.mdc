@@ -7,11 +7,11 @@ alwaysApply: false
 # Docs & contracts
 
 - OpenAPI (`contracts/openapi.yaml`) is the machine contract; `docs/system/api.md` is the narrative guide.
-- When adding public endpoints or request fields (`history`, project filters, facets, profile `i18n`, etc.), update OpenAPI + `docs/system/api.md`; touch `docs/system/frontend.md` for UI-facing behavior (`/work`, `/profile`, galleries, nav IA, `.page-shell` tokens, admin chrome hide).
+- When adding public endpoints or request fields (`history`, `TtsRequest.provider`, project filters, facets, profile `i18n`, etc.), update OpenAPI + `docs/system/api.md`; touch `docs/system/frontend.md` for UI-facing behavior (`/work`, `/profile`, galleries, nav IA, `.page-shell` tokens, admin chrome hide, `SiteContentService` catalogs).
 - Data shape changes → `docs/system/data-model.md`; schema patch workflow → `docs/ops/runbook.md` § Schema changes; ADRs → `docs/system/architecture.md` (incl. ADR-004 admin shell).
 - Layout/chrome-only waves: update `docs/system/frontend.md` + `docs/ops/testing.md` checklist; no OpenAPI change required. Keep `.cursor/rules/angular-web.mdc` / `AGENTS.md` aligned.
 - Chat SSE types must stay aligned: `status` / `meta` / `token` / `done` / `suggestions` / `error` — plus STT enums (`gemini`|`whisper`|`none`) and separate chat vs STT rate limits in api.md / security.md. STT default is **10/min/IP** (fixed window), not the chat bucket. Cache hits still emit `suggestions`.
-- Planning layout: closed work → `docs/planning/done/topic_YYYY-MM-DD.md`; unfinished → `docs/planning/open/…`. Current closed sprint archive: `improvement-plan_2026-09-20.md`. Ask-first leftovers: `ask-first-backlog_2026-09-21.md`. See rule `docs-layout` + skill `maintain-docs`.
+- Planning layout: closed work → `docs/planning/done/topic_YYYY-MM-DD.md`; unfinished → `docs/planning/open/…`. Current closed sprint archives: `improvement-plan_2026-09-20.md`, ask-first Epics 1–6 → `ask-first-backlog_2026-09-22.md`. See rule `docs-layout` + skill `maintain-docs`.
 - Roadmap / blueprint-alignment under `planning/done/` are historical — do not reopen intentional skips without user ask.
 - Test claims in `docs/ops/testing.md` must match real Playwright/scripts. Artifacts live under `docs/artifacts/` (not `docs/ui-guide` at root).
 - Nginx caching notes live in `docs/ops/runbook.md` § Caching & SSE.

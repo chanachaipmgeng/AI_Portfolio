@@ -5,6 +5,7 @@ import { ChatSessionService } from '../core/chat-session.service';
 import { ContrastService } from '../core/contrast.service';
 import { LocaleService } from '../core/locale.service';
 import { ProjectsApi } from '../core/projects.api';
+import { SiteContentService } from '../core/site-content.service';
 import { ThemeService } from '../core/theme.service';
 import { TranslatePipe } from '../core/translate.pipe';
 import { ProjectSummary } from '../data/project.models';
@@ -23,15 +24,6 @@ interface PaletteSection {
   label: string;
   items: PaletteItem[];
 }
-
-const PAGES: { id: string; key: string; path: string; fragment?: string }[] = [
-  { id: 'work', key: 'nav.work', path: '/work' },
-  { id: 'profile', key: 'nav.profile', path: '/profile' },
-  { id: 'chat', key: 'nav.chat', path: '/chat' },
-  { id: 'graph', key: 'nav.graph', path: '/graph' },
-  { id: 'vision', key: 'nav.vision', path: '/vision' },
-  { id: 'contact', key: 'nav.contact', path: '/', fragment: 'contact' },
-];
 
 function fuzzy(query: string, text: string): boolean {
   const needle = query.toLowerCase().replace(/\s+/g, '');
@@ -66,6 +58,7 @@ export class CommandPaletteComponent {
   private readonly theme = inject(ThemeService);
   private readonly contrast = inject(ContrastService);
   private readonly toast = inject(ToastService);
+  private readonly site = inject(SiteContentService);
 
   readonly open = signal(false);
   readonly query = signal('');
@@ -77,11 +70,13 @@ export class CommandPaletteComponent {
   readonly sections = computed<PaletteSection[]>(() => {
     this.locale.locale();
     const q = this.query().trim();
-    const pages: PaletteItem[] = PAGES.filter((page) => fuzzy(q, this.locale.t(page.key))).map((page) => ({
-      id: `page-${page.id}`,
-      label: this.locale.t(page.key),
-      run: () => this.go(page.path, page.fragment),
-    }));
+    const pages: PaletteItem[] = this.site.palettePages
+      .filter((page) => fuzzy(q, this.locale.t(page.key)))
+      .map((page) => ({
+        id: `page-${page.id}`,
+        label: this.locale.t(page.key),
+        run: () => this.go(page.path, page.fragment),
+      }));
     const cases: PaletteItem[] = this.projects()
       .filter((project) =>
         fuzzy(q, `${project.title} ${project.category ?? ''} ${(project.skillNames ?? []).join(' ')}`),

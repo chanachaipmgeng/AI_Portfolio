@@ -3,6 +3,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { DOCUMENT } from '@angular/common';
 
 import { ProjectDetail, ProjectSummary } from '../data/project.models';
+import { SITE_BRAND, SITE_CONTACT } from '../data/site-content';
 import { LocaleService } from './locale.service';
 
 const JSON_LD_ID = 'ai-portfolio-jsonld';
@@ -25,16 +26,14 @@ export class SeoService {
     github?: string;
     about?: string[];
   }): void {
-    const name = profile?.name ?? 'Chanachai Otepim';
-    const jobTitle = profile?.jobTitle || profile?.headline || 'R&D Lead Developer | Front-End R&D Lead';
-    const email = profile?.email ?? 'chanachai.pmg.eng@gmail.com';
-    const location = profile?.location ?? 'Nonthaburi, Thailand';
-    const company = profile?.company ?? 'myHR Corporation Limited';
-    const linkedIn = profile?.linkedIn ?? 'https://www.linkedin.com/in/chanachai-otepim-715890373';
-    const github = profile?.github ?? 'https://github.com/chanachaipmgeng';
-    const description =
-      profile?.about?.[0] ??
-      '8+ years enterprise software; Front-End R&D Lead at myHR with Information Technology and Data Science (DPU) applied to AI/vector pipelines.';
+    const name = profile?.name ?? SITE_CONTACT.name;
+    const jobTitle = profile?.jobTitle || profile?.headline || SITE_CONTACT.jobTitle;
+    const email = profile?.email ?? SITE_CONTACT.email;
+    const location = profile?.location ?? SITE_CONTACT.location;
+    const company = profile?.company ?? SITE_CONTACT.company;
+    const linkedIn = profile?.linkedIn ?? SITE_CONTACT.linkedIn;
+    const github = profile?.github ?? SITE_CONTACT.github;
+    const description = profile?.about?.[0] ?? SITE_CONTACT.aboutLead;
 
     this.title.setTitle(this.locale.t('seo.homeTitle', { name }));
     this.meta.updateTag({
@@ -70,7 +69,7 @@ export class SeoService {
 
     const profilePage = {
       '@type': 'ProfilePage',
-      name: 'AI Portfolio',
+      name: SITE_BRAND,
       url: this.document.location.origin,
       mainEntity: person,
     };
@@ -123,17 +122,14 @@ export class SeoService {
       '@graph': [
         {
           '@type': 'Person',
-          name: 'Chanachai Otepim',
-          jobTitle: 'Front-End R&D Lead & Full-Stack Engineer',
-          email: 'chanachai.pmg.eng@gmail.com',
-          sameAs: [
-            'https://www.linkedin.com/in/chanachai-otepim-715890373',
-            'https://github.com/chanachaipmgeng',
-          ],
+          name: SITE_CONTACT.name,
+          jobTitle: SITE_CONTACT.jobTitle,
+          email: SITE_CONTACT.email,
+          sameAs: [SITE_CONTACT.linkedIn, SITE_CONTACT.github],
         },
         {
           '@type': 'ProfilePage',
-          name: 'AI Portfolio',
+          name: SITE_BRAND,
           url: this.document.location.origin,
         },
         {

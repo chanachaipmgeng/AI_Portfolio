@@ -171,6 +171,10 @@ class TtsRequest(BaseModel):
         max_length=64,
         description="Optional ElevenLabs voice id when that provider is used.",
     )
+    provider: Literal["gemini", "elevenlabs"] | None = Field(
+        default=None,
+        description="Stick to one backend for this clip (Speak session consistency).",
+    )
 
 
 class TtsVoiceOut(BaseModel):
@@ -603,10 +607,12 @@ async def _synthesize_tts(
     locale: str,
     *,
     voice_id: str | None = None,
+    prefer: str | None = None,
 ) -> tuple[bytes | None, str, str]:
     """Resolve TTS bytes, media type, and provider label (gemini | elevenlabs)."""
     settings = get_settings()
     mode = (settings.tts_provider or "auto").strip().lower()
+    sticky = (prefer or "").strip().lower()
 
     async def _gemini() -> tuple[bytes | None, str, str]:
         wav = await synthesize_speech_gemini(text, locale)
@@ -624,6 +630,9 @@ async def _synthesize_tts(
         order = ["gemini"]
     elif mode == "elevenlabs":
         order = ["elevenlabs"]
+    elif sticky in ("gemini", "elevenlabs"):
+        # Same Speak turn: stay on the first successful backend only (no mid-answer swap).
+        order = [sticky]
     else:
         order = ["gemini", "elevenlabs"]
 
@@ -671,6 +680,7 @@ async def chat_tts(body: TtsRequest, request: Request) -> Response:
         body.text,
         body.locale,
         voice_id=body.voiceId,
+        prefer=body.provider,
     )
     if not audio:
         inc_tts(provider=provider, status="unavailable")

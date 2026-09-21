@@ -1,10 +1,11 @@
 # Ask-first backlog
 
-**Status:** Open  
+**Status:** Closed  
 **Created:** 2026-09-21  
-**Source:** leftovers after Sprint 0–6 close-out ([improvement-plan_2026-09-20.md](../done/improvement-plan_2026-09-20.md))
+**Closed:** 2026-09-22  
+**Source:** leftovers after Sprint 0–6 close-out ([improvement-plan_2026-09-20.md](./improvement-plan_2026-09-20.md))
 
-งานด้านล่าง **ยังไม่ทำครบ** หรืออยู่ behind flags — ดูแผนย่อยใน `open/` ก่อนขยาย scope
+Epics 1–6 shipped behind safe defaults / dual-run flags. Sub-plans archived under `docs/planning/done/`.
 
 | Item | Plan | Notes |
 |---|---|---|
@@ -19,4 +20,13 @@
 | pgvector / Kafka | [kafka-pgvector_2026-09-22.md](./kafka-pgvector_2026-09-22.md) | Shipped (flagged) — store on sync + long-lived Kafka + playbook |
 | Genkit-as-RAG | [genkit-rag_2026-09-22.md](./genkit-rag_2026-09-22.md) | Shipped stub — delegates to raw; Node Genkit ask-first |
 
-เมื่อปิด sprint ให้อัปเดตแถวและย้ายแผนย่อยไป `planning/done/` ตาม skill `maintain-docs`
+## Deferred / later (ask-first)
+
+Do **not** reopen this archive — open a new dated file under `planning/open/` if starting any of:
+
+- Grafana dashboards (Prometheus scrape already shipped)
+- Hands: `/vision` UI toggle to pause gesture publish
+- ElevenLabs: true byte-stream to the browser (MSE / websocket)
+- Full Alembic cutover (drop `schema_patches` after all volumes stamped)
+- Production cutover off Neo4j ANN → pgvector; Debezium / outbox
+- Node Genkit flows as RAG core (repo hard constraint until explicitly requested)

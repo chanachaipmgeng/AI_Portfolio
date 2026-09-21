@@ -35,6 +35,8 @@ description: Add or update EN/TH UI strings for AI_Portfolio public pages. Use w
 | Command palette | `palette.*` (incl. `openAppearance`, `styleModern` / `styleSimple` / `styleLuxe`, `resetAccent`) |
 | Admin / vision / graph runtime | `admin.viewSite`, `admin.loadFailed`, `admin.field.*` / `admin.section*` (CMS chrome labels), `vision.details`, `vision.hands*` (Hands pill + gesture status), `graph.*` (incl. `graph.densityCore`) |
 
+Non-i18n structural catalogs (competency tags/links, diagram fallbacks, contact defaults, matrix buckets): edit `apps/web/src/app/data/site-content.ts` — not the JSON files.
+
 ## Speech / Voice
 
 `LocaleService.speechLang()` → `en-US` | `th-TH` for recognition and TTS.
