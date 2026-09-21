@@ -38,6 +38,12 @@
         <a routerLink="/profile" routerLinkActive="is-active" (click)="closeNav()">{{
           'nav.profile' | translate:locale.locale()
         }}</a>
+        <a
+          href="#"
+          [class.is-active]="chatSession.dockOpen()"
+          (click)="openAskDock($event); $event.preventDefault(); closeNav()"
+          >{{ 'nav.chat' | translate:locale.locale() }}</a
+        >
         <a routerLink="/graph" routerLinkActive="is-active" (click)="closeNav()">{{
           'nav.graph' | translate:locale.locale()
         }}</a>

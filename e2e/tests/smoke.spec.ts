@@ -4,6 +4,7 @@ test.describe('AI Portfolio smoke', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem('ai_portfolio_locale', 'en');
+      localStorage.setItem('ai-portfolio-intro-seen', '1');
     });
   });
 
@@ -19,8 +20,8 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.getByRole('link', { name: /View full profile/i })).toBeVisible();
     await expect(page.getByRole('navigation', { name: /Quick links/i })).toBeVisible();
     await expect(page.getByRole('navigation', { name: /Quick links/i }).getByRole('link', { name: /^Graph$/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: /View profile/i }).first()).toBeVisible();
-    await expect(page.getByText(/myHR Corporation Limited/i).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: /View full profile/i })).toBeVisible();
+    await expect(page.getByRole('contentinfo')).toContainText(/myHR Corporation Limited/i);
     await expect(page.getByRole('heading', { name: /Ask my AI about my experience/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /^Contact$/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /chanachai\.pmg\.eng@gmail\.com/i })).toBeVisible();
@@ -148,9 +149,11 @@ test.describe('AI Portfolio smoke', () => {
   test('chat page composer is ready', async ({ page }) => {
     await page.goto('/');
     await page.locator('.ask-ai-launch').click();
-    await expect(page.getByRole('heading', { name: /Chat with my experience/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Ask', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Voice|Mic|voice input/i })).toBeVisible();
+    const dock = page.getByRole('dialog', { name: /^Ask AI$/i });
+    await expect(dock).toBeVisible();
+    await expect(dock.getByRole('heading', { name: /^Ask AI$/i })).toBeVisible();
+    await expect(dock.getByRole('button', { name: 'Ask', exact: true })).toBeVisible();
+    await expect(dock.getByRole('button', { name: /Voice|Mic|voice input/i })).toBeVisible();
   });
 
   test('high contrast toggle updates document', async ({ page }) => {
@@ -213,10 +216,12 @@ test.describe('AI Portfolio smoke', () => {
   test('chat query param auto-asks', async ({ page }) => {
     await page.goto('/');
     await page.locator('.ask-ai-launch').click();
-    await page.locator('#question').fill('What is the portfolio stack?');
-    await page.getByRole('button', { name: 'Ask', exact: true }).click();
-    await expect(page.getByRole('heading', { name: /Chat with my experience/i })).toBeVisible();
-    await expect(page.getByText('What is the portfolio stack?').first()).toBeVisible({ timeout: 15_000 });
+    const dock = page.getByRole('dialog', { name: /^Ask AI$/i });
+    await expect(dock).toBeVisible();
+    await dock.locator('#question').fill('What is the portfolio stack?');
+    await dock.getByRole('button', { name: 'Ask', exact: true }).click();
+    await expect(dock.getByRole('heading', { name: /^Ask AI$/i })).toBeVisible();
+    await expect(dock.getByText('What is the portfolio stack?').first()).toBeVisible({ timeout: 15_000 });
     await expect(page).not.toHaveURL(/[?&]q=/);
   });
 

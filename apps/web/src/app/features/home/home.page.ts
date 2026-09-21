@@ -254,6 +254,11 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
     this.introUtterance.onerror = () => this.skipIntro();
     
     window.speechSynthesis.speak(this.introUtterance);
+    window.setTimeout(() => {
+      if (this.showIntro()) {
+        this.skipIntro();
+      }
+    }, 2500);
   }
 
   skipIntro(): void {

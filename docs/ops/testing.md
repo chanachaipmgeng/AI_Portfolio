@@ -79,7 +79,7 @@ GitHub Actions (`.github/workflows/ci.yml`) on `push` / `pull_request` to `maste
 1. **Angular production build** (`apps/web`)
 2. **API compile + import** (`apps/api`)
 3. **Compose smoke** ? `docker compose up --build` then `python scripts/verify_all.py`
-4. **Playwright e2e** ? `e2e/` Chromium: smoke routes, chat Ask, Thai Ask, `/chat?q=` auto-ask, case-study TOC, mobile tab bar, Ctrl+K palette, profile sub-nav, theme cycle, chat export, graph Jump to project, admin hub/login, face sign-in control (no webcam required), **admin-media** upload, vision COOP/COEP, vision Start camera (running state or readable error). Assertions on `@defer` content scroll the heading into view first (`scrollIntoViewIfNeeded`).
+4. **Playwright e2e** — `e2e/` Chromium: smoke routes, Ask dock Ask, Thai Ask, dock composer auto-ask, case-study TOC, mobile tab bar, Ctrl+K palette, profile sub-nav, theme cycle, chat export, graph Jump to project, admin hub/login, face sign-in control (no webcam required), **admin-media** upload, vision COOP/COEP, vision Start camera (running state or readable error). Assertions on `@defer` content scroll the heading into view first (`scrollIntoViewIfNeeded`).
 
 Local equivalent:
 
@@ -103,7 +103,7 @@ cd e2e && npm ci && npx playwright install chromium && \
 
 ## Manual checklist (cross-cutting)
 
-- [ ] `/` hero Ask navigates to `/chat?q=`; case study shows On this page + Copy link; `/work` Grid/List; ≤390px tab bar (no Ask FAB); Ctrl+K palette; profile sub-nav; theme cycle; chat Export; graph Jump to project
+- [ ] `/` hero Ask opens the Ask dock; case study shows On this page + Copy link; `/work` Grid/List; ≤390px tab bar (no Ask FAB); Ctrl+K palette; profile sub-nav; theme cycle; chat Export; graph Jump to project
 - [ ] `/` EN|TH toggle sets `html[lang]` and flips nav chrome; featured hover plays muted `previewVideoUrl` when present; high-contrast toggle sets `html[data-contrast=high]`
 - [ ] `/work/graph-rag-portfolio-platform` six beats visible; View-source has JSON-LD
 - [ ] `/graph` interactive ECharts 2D; **By type** / **Lengthen edges** / Labels controls; click Project node opens `/work/{slug}`; empty state if no nodes

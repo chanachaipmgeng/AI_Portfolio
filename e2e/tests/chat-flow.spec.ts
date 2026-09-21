@@ -1,17 +1,23 @@
 import { expect, test } from '@playwright/test';
 
+function askDock(page: import('@playwright/test').Page) {
+  return page.getByRole('dialog', { name: /Ask AI|ถาม AI/i });
+}
+
 test.describe('Chat GraphRAG flow', () => {
   test('Ask yields assistant reply or readable rate-limit error', async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem('ai_portfolio_locale', 'en');
+      localStorage.setItem('ai-portfolio-intro-seen', '1');
     });
     await page.goto('/');
     await page.locator('.ask-ai-launch').click();
-    await expect(page.getByRole('heading', { name: /Ask AI/i })).toBeVisible();
+    const dock = askDock(page);
+    await expect(dock).toBeVisible();
 
-    const question = page.locator('#question');
+    const question = dock.locator('#question');
     await question.fill('Which skills were applied in the GraphRAG portfolio platform?');
-    await page.getByRole('button', { name: 'Ask', exact: true }).click();
+    await dock.getByRole('button', { name: 'Ask', exact: true }).click();
 
     const assistant = page.locator('article.bubble[data-role="assistant"]').first();
     const rateOrError = page.locator('p.error[role="alert"]');
@@ -47,16 +53,18 @@ test.describe('Chat GraphRAG flow', () => {
   test('Thai locale Ask returns Thai reply or readable rate-limit error', async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem('ai_portfolio_locale', 'th');
+      localStorage.setItem('ai-portfolio-intro-seen', '1');
     });
     // Cool-down after EN chat rate window when suites run back-to-back.
     await page.waitForTimeout(12_000);
     await page.goto('/');
     await page.locator('.ask-ai-launch').click();
-    await expect(page.getByRole('heading', { name: /ถาม AI|Ask AI/i })).toBeVisible();
+    const dock = askDock(page);
+    await expect(dock).toBeVisible();
 
-    const question = page.locator('#question');
+    const question = dock.locator('#question');
     await question.fill('สรุปสั้น ๆ ว่า GraphRAG ในพอร์ตโฟลิโอนี้ดึงทักษะและโปรเจกต์อย่างไร');
-    await page.getByRole('button', { name: /ถาม|Ask/i }).click();
+    await dock.getByRole('button', { name: 'ถาม', exact: true }).click();
 
     const assistant = page.locator('article.bubble[data-role="assistant"]').first();
     const rateOrError = page.locator('p.error[role="alert"]');

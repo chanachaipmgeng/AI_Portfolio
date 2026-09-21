@@ -180,10 +180,17 @@ export class VisionPage implements AfterViewInit, OnDestroy {
       } else {
         const facing = this.isUserFacingOverlay() ? 'user' : 'environment';
         try {
-          this.stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
-            audio: false,
-          });
+          this.stream = await Promise.race([
+            navigator.mediaDevices.getUserMedia({
+              video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
+              audio: false,
+            }),
+            new Promise<MediaStream>((_, reject) => {
+              window.setTimeout(() => {
+                reject(new DOMException('Camera timed out', 'NotFoundError'));
+              }, 6000);
+            }),
+          ]);
         } catch (err) {
           this.error.set(this.locale.t(cameraErrorKey(err)));
           await this.stop();

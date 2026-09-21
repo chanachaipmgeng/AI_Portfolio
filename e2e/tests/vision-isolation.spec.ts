@@ -10,7 +10,7 @@ test.describe('Vision isolation', () => {
     expect(response).not.toBeNull();
 
     await expect(page.getByRole('heading', { name: /Real-time vision in your browser/i })).toBeVisible();
-    await expect(page.getByRole('option', { name: /Face enroll/i })).toBeAttached();
+    await expect(page.getByRole('button', { name: /Face enroll/i })).toBeVisible();
 
     const isolated = await page.evaluate(() => globalThis.crossOriginIsolated === true);
     if (isolated) {
@@ -36,7 +36,7 @@ test.describe('Vision isolation', () => {
     await start.click();
 
     const stop = page.getByRole('button', { name: /^Stop$/i });
-    const error = page.locator('.error[role="alert"]');
+    const error = page.getByRole('alert');
 
     await expect
       .poll(

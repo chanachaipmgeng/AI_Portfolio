@@ -33,7 +33,9 @@ test.describe('Admin CMS media', () => {
     await page.goto('/admin/media');
     await expect(page.getByRole('heading', { name: /Media library/i })).toBeVisible();
     await page.locator('input[type="file"]').setInputFiles(fixturePng);
-    await expect(page.getByText(/Uploaded/i)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('status').filter({ hasText: /Uploaded/i }).first()).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.locator('.media-grid img').first()).toBeVisible();
   });
 });
