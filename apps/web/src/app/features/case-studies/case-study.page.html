@@ -21,13 +21,22 @@
       <header class="case-hero" appReveal itemscope itemtype="https://schema.org/CreativeWork">
         <p class="case-hero__meta">
           @if (current.category) {
-            <span class="badge">{{ current.category }}</span>
+            <span class="badge icon-inline">
+              <svg lucideLayers [size]="13" aria-hidden="true"></svg>
+              {{ current.category }}
+            </span>
           }
           @if (current.period) {
-            <span>{{ current.period }}</span>
+            <span class="icon-inline">
+              <svg lucideCalendar [size]="13" aria-hidden="true"></svg>
+              {{ current.period }}
+            </span>
           }
           @if (current.client) {
-            <span>{{ current.client }}</span>
+            <span class="icon-inline">
+              <svg lucideBuilding2 [size]="13" aria-hidden="true"></svg>
+              {{ current.client }}
+            </span>
           }
         </p>
         <h1 class="case-hero__title" itemprop="name">{{ current.title }}</h1>
@@ -112,7 +121,10 @@
             <nav class="case-nav" [attr.aria-label]="'caseStudy.moreWork' | translate:locale.locale()">
               @if (prevProject(); as prev) {
                 <a class="case-nav__card" [routerLink]="['/work', prev.slug]">
-                  <span>{{ 'caseStudy.prev' | translate:locale.locale() }}</span>
+                  <span class="icon-inline">
+                    <svg lucideChevronLeft [size]="14" aria-hidden="true"></svg>
+                    {{ 'caseStudy.prev' | translate:locale.locale() }}
+                  </span>
                   <strong>{{ prev.title }}</strong>
                   @if (prev.category) {
                     <em>{{ prev.category }}</em>
@@ -121,7 +133,10 @@
               }
               @if (nextProject(); as next) {
                 <a class="case-nav__card case-nav__card--next" [routerLink]="['/work', next.slug]">
-                  <span>{{ 'caseStudy.next' | translate:locale.locale() }}</span>
+                  <span class="icon-inline">
+                    {{ 'caseStudy.next' | translate:locale.locale() }}
+                    <svg lucideChevronRight [size]="14" aria-hidden="true"></svg>
+                  </span>
                   <strong>{{ next.title }}</strong>
                   @if (next.category) {
                     <em>{{ next.category }}</em>

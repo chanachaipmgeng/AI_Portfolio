@@ -103,7 +103,7 @@ export const RADAR_CATEGORY_ORDER = [
 export const RADAR_MAX_AXES = 6;
 
 export const LEADERSHIP_KEYS = ['home.lead1', 'home.lead2', 'home.lead3', 'home.lead4'] as const;
-export const LEADERSHIP_ICONS = ['award', 'user', 'layers', 'zap'] as const;
+export const LEADERSHIP_ICONS = ['award', 'users', 'layers', 'zap'] as const;
 
 /** Command palette destinations (labels via i18n keys). */
 export const PALETTE_PAGES: readonly {
@@ -111,11 +111,12 @@ export const PALETTE_PAGES: readonly {
   key: string;
   path: string;
   fragment?: string;
+  icon: 'folderKanban' | 'user' | 'sparkles' | 'waypoints' | 'scanEye' | 'mail';
 }[] = [
-  { id: 'work', key: 'nav.work', path: '/work' },
-  { id: 'profile', key: 'nav.profile', path: '/profile' },
-  { id: 'chat', key: 'nav.chat', path: '/chat' },
-  { id: 'graph', key: 'nav.graph', path: '/graph' },
-  { id: 'vision', key: 'nav.vision', path: '/vision' },
-  { id: 'contact', key: 'nav.contact', path: '/', fragment: 'contact' },
+  { id: 'work', key: 'nav.work', path: '/work', icon: 'folderKanban' },
+  { id: 'profile', key: 'nav.profile', path: '/profile', icon: 'user' },
+  { id: 'chat', key: 'nav.chat', path: '/chat', icon: 'sparkles' },
+  { id: 'graph', key: 'nav.graph', path: '/graph', icon: 'waypoints' },
+  { id: 'vision', key: 'nav.vision', path: '/vision', icon: 'scanEye' },
+  { id: 'contact', key: 'nav.contact', path: '/', fragment: 'contact', icon: 'mail' },
 ];

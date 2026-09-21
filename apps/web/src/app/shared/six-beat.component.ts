@@ -13,6 +13,7 @@ import { LocaleService } from '../core/locale.service';
 import { TranslatePipe } from '../core/translate.pipe';
 import { QuantifiedResult } from '../data/project.models';
 import { CountUpDirective } from './count-up.directive';
+import { SIX_BEAT_ICONS } from './icons';
 import { LightboxComponent } from './lightbox.component';
 import { RevealDirective } from './reveal.directive';
 
@@ -27,7 +28,7 @@ type EvidenceItem = {
 @Component({
   selector: 'app-six-beat',
   standalone: true,
-  imports: [TranslatePipe, RevealDirective, CountUpDirective, LightboxComponent],
+  imports: [TranslatePipe, RevealDirective, CountUpDirective, LightboxComponent, ...SIX_BEAT_ICONS],
   templateUrl: './six-beat.component.html',
   styleUrl: './six-beat.component.scss',
 })

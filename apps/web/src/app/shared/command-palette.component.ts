@@ -10,12 +10,14 @@ import { ThemeService } from '../core/theme.service';
 import { TranslatePipe } from '../core/translate.pipe';
 import { ProjectSummary } from '../data/project.models';
 import { trapTab } from './focus-trap';
+import { PALETTE_ICONS } from './icons';
 import { ToastService } from './toast.service';
 
 interface PaletteItem {
   id: string;
   label: string;
   hint?: string;
+  icon?: 'folderKanban' | 'user' | 'sparkles' | 'waypoints' | 'scanEye' | 'mail' | 'palette' | 'sun';
   run: () => void;
 }
 
@@ -46,7 +48,7 @@ function fuzzy(query: string, text: string): boolean {
 @Component({
   selector: 'app-command-palette',
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, ...PALETTE_ICONS],
   templateUrl: './command-palette.component.html',
   styleUrl: './command-palette.component.scss',
 })
@@ -75,6 +77,7 @@ export class CommandPaletteComponent {
       .map((page) => ({
         id: `page-${page.id}`,
         label: this.locale.t(page.key),
+        icon: page.icon,
         run: () => this.go(page.path, page.fragment),
       }));
     const cases: PaletteItem[] = this.projects()
@@ -86,12 +89,14 @@ export class CommandPaletteComponent {
         id: `case-${project.slug}`,
         label: project.title,
         hint: project.category ?? undefined,
+        icon: 'folderKanban' as const,
         run: () => this.go(`/work/${project.slug}`),
       }));
     const actions: PaletteItem[] = [
       {
         id: 'appearance',
         label: this.locale.t('palette.openAppearance'),
+        icon: 'palette' as const,
         run: () => {
           this.theme.openPanel();
           this.close();
@@ -100,6 +105,7 @@ export class CommandPaletteComponent {
       {
         id: 'theme',
         label: this.locale.t('palette.themeToggle'),
+        icon: 'sun' as const,
         run: () => {
           this.theme.cycle();
           this.toast.show(this.locale.t('palette.themeToggle'), { tone: 'success' });

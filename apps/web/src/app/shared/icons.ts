@@ -14,6 +14,9 @@ import {
   LucideCamera,
   LucideCameraOff,
   LucideCheck,
+  LucideChevronLeft,
+  LucideChevronRight,
+  LucideCircleAlert,
   LucideCircleX,
   LucideCopy,
   LucideDownload,
@@ -23,23 +26,30 @@ import {
   LucideGauge,
   LucideGitBranch,
   LucideGraduationCap,
+  LucideHand,
   LucideImage,
   LucideLanguages,
   LucideLayers,
   LucideLayoutDashboard,
+  LucideLightbulb,
+  LucideLink,
   LucideLogIn,
   LucideLogOut,
   LucideMail,
   LucideMapPin,
   LucideMenu,
+  LucideMessageCircle,
   LucideMic,
   LucideMicOff,
   LucideMonitor,
   LucideMoon,
   LucideNetwork,
+  LucidePalette,
   LucidePencil,
+  LucidePersonStanding,
   LucidePlus,
   LucideRefreshCw,
+  LucideRoute,
   LucideScanEye,
   LucideScanFace,
   LucideSearch,
@@ -58,6 +68,7 @@ import {
   LucideUser,
   LucideUserCog,
   LucideUserPlus,
+  LucideUsers,
   LucideVolume2,
   LucideWaypoints,
   LucideWrench,
@@ -79,6 +90,23 @@ export const SHELL_ICONS = [
   LucideFolderKanban,
   LucideUser,
   LucideWaypoints,
+  LucideMail,
+  LucideFileText,
+  LucideCamera,
+  LucideScanEye,
+] as const;
+
+export const PALETTE_ICONS = [
+  LucideFolderKanban,
+  LucideUser,
+  LucideSparkles,
+  LucideWaypoints,
+  LucideScanEye,
+  LucideMail,
+  LucidePalette,
+  LucideSun,
+  LucideMoon,
+  LucideMonitor,
 ] as const;
 
 export const WORK_ICONS = [
@@ -87,8 +115,10 @@ export const WORK_ICONS = [
   LucideCalendar,
   LucideCircleX,
   LucideFolderKanban,
+  LucideImage,
   LucideLayers,
   LucideSearch,
+  LucideSlidersHorizontal,
   LucideTags,
   LucideTrendingUp,
   LucideWrench,
@@ -107,8 +137,10 @@ export const PROFILE_ICONS = [
   LucideSparkles,
   LucideTags,
   LucideUser,
+  LucideUsers,
   LucideLayers,
-  LucideZap] as const;
+  LucideZap,
+] as const;
 
 export const HOME_ICONS = [
   LucideNetwork,
@@ -131,6 +163,7 @@ export const HOME_ICONS = [
   LucideExternalLink,
   LucideBuilding2,
   LucideGraduationCap,
+  LucideBriefcase,
 ] as const;
 
 export const CHAT_ICONS = [
@@ -146,6 +179,9 @@ export const CHAT_ICONS = [
   LucideFileText,
   LucideZap,
   LucideDownload,
+  LucideMessageCircle,
+  LucideRefreshCw,
+  LucideCircleAlert,
 ] as const;
 
 export const VISION_ICONS = [
@@ -153,9 +189,13 @@ export const VISION_ICONS = [
   LucideCameraOff,
   LucideDownload,
   LucideImage,
+  LucideScanEye,
   LucideScanFace,
   LucideUserPlus,
   LucideTrash,
+  LucidePersonStanding,
+  LucideLayers,
+  LucideHand,
 ] as const;
 
 export const GRAPH_ICONS = [
@@ -166,6 +206,29 @@ export const GRAPH_ICONS = [
   LucideSearch,
   LucideArrowUpRight,
   LucideList,
+  LucideSparkles,
+  LucideX,
+] as const;
+
+export const SIX_BEAT_ICONS = [
+  LucideCircleAlert,
+  LucideUserCog,
+  LucideTrendingUp,
+  LucideRoute,
+  LucideImage,
+  LucideLink,
+  LucideLightbulb,
+] as const;
+
+export const CASE_STUDY_ICONS = [
+  LucideCopy,
+  LucideSparkles,
+  LucideTrendingUp,
+  LucideCalendar,
+  LucideBuilding2,
+  LucideLayers,
+  LucideChevronLeft,
+  LucideChevronRight,
 ] as const;
 
 export const ADMIN_NAV_ICONS = [
@@ -189,3 +252,6 @@ export const ADMIN_CRUD_ICONS = [
   LucideScanFace,
   LucideExternalLink,
 ] as const;
+
+/** Keep Activity available for meters / status rows that opt in. */
+export const METER_ICONS = [LucideActivity] as const;

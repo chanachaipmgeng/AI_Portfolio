@@ -28,30 +28,35 @@
         [attr.aria-pressed]="overlay() === 'detect'"
         (click)="onOverlayChange('detect')"
         [disabled]="backend() === 'starting'">
+        <svg lucideScanEye [size]="14" aria-hidden="true"></svg>
         {{ 'vision.detect' | translate:locale.locale() }}
       </button>
       <button type="button" class="vision__pill"
         [attr.aria-pressed]="overlay() === 'pose'"
         (click)="onOverlayChange('pose')"
         [disabled]="backend() === 'starting'">
+        <svg lucidePersonStanding [size]="14" aria-hidden="true"></svg>
         {{ 'vision.pose' | translate:locale.locale() }}
       </button>
       <button type="button" class="vision__pill"
         [attr.aria-pressed]="overlay() === 'both'"
         (click)="onOverlayChange('both')"
         [disabled]="backend() === 'starting'">
+        <svg lucideLayers [size]="14" aria-hidden="true"></svg>
         {{ 'vision.both' | translate:locale.locale() }}
       </button>
       <button type="button" class="vision__pill"
         [attr.aria-pressed]="overlay() === 'face'"
         (click)="onOverlayChange('face')"
         [disabled]="backend() === 'starting'">
+        <svg lucideScanFace [size]="14" aria-hidden="true"></svg>
         {{ 'vision.face' | translate:locale.locale() }}
       </button>
       <button type="button" class="vision__pill"
         [attr.aria-pressed]="overlay() === 'hands'"
         (click)="onOverlayChange('hands')"
         [disabled]="backend() === 'starting'">
+        <svg lucideHand [size]="14" aria-hidden="true"></svg>
         {{ 'vision.hands' | translate:locale.locale() }}
       </button>
     </div>

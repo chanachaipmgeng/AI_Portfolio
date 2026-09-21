@@ -437,7 +437,13 @@
 
         <div>
 
-          <dt>{{ 'home.profileCurrentRole' | translate:locale.locale() }}</dt>
+          <dt class="icon-inline">
+
+            <svg lucideBriefcase [size]="13" aria-hidden="true"></svg>
+
+            {{ 'home.profileCurrentRole' | translate:locale.locale() }}
+
+          </dt>
 
           <dd>{{ displayProfile().jobTitle }}</dd>
 
@@ -445,7 +451,13 @@
 
         <div>
 
-          <dt>{{ 'home.profileCompany' | translate:locale.locale() }}</dt>
+          <dt class="icon-inline">
+
+            <svg lucideBuilding2 [size]="13" aria-hidden="true"></svg>
+
+            {{ 'home.profileCompany' | translate:locale.locale() }}
+
+          </dt>
 
           <dd>{{ displayProfile().company }}</dd>
 
@@ -453,7 +465,13 @@
 
         <div>
 
-          <dt>{{ 'home.profileEducation' | translate:locale.locale() }}</dt>
+          <dt class="icon-inline">
+
+            <svg lucideGraduationCap [size]="13" aria-hidden="true"></svg>
+
+            {{ 'home.profileEducation' | translate:locale.locale() }}
+
+          </dt>
 
           <dd>{{ topEducation() }}</dd>
 

@@ -1,6 +1,5 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { LucideCopy, LucideSparkles, LucideTrendingUp } from '@lucide/angular';
 import { switchMap } from 'rxjs';
 
 import { ChatSessionService } from '../../core/chat-session.service';
@@ -9,6 +8,7 @@ import { ProjectsApi } from '../../core/projects.api';
 import { SeoService } from '../../core/seo.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { GalleryImage, ProjectDetail, ProjectSummary } from '../../data/project.models';
+import { CASE_STUDY_ICONS } from '../../shared/icons';
 import { CountUpDirective } from '../../shared/count-up.directive';
 import { LightboxComponent } from '../../shared/lightbox.component';
 import { ProjectGalleryComponent } from '../../shared/project-gallery.component';
@@ -27,9 +27,7 @@ import { ToastService } from '../../shared/toast.service';
     TranslatePipe,
     LightboxComponent,
     CountUpDirective,
-    LucideCopy,
-    LucideSparkles,
-    LucideTrendingUp,
+    ...CASE_STUDY_ICONS,
   ],
   templateUrl: './case-study.page.html',
   styleUrl: './case-study.page.scss',

@@ -75,6 +75,17 @@
     font-size: 1.35rem;
     margin: 0 0 calc(var(--space-sm) + 0.1rem);
 
+    &.beat__title {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+
+      svg {
+        flex-shrink: 0;
+        color: var(--accent);
+      }
+    }
+
     &.sda-grow::after {
       content: '';
       display: block;

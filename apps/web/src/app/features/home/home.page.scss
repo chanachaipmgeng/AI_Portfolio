@@ -951,10 +951,17 @@ html[data-contrast='high'] .profile-teaser__card {
   }
 
   dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--ink-muted);
+
+    svg {
+      color: var(--accent);
+    }
   }
 
   dd {

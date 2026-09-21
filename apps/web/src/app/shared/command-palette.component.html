@@ -32,7 +32,39 @@
               (click)="item.run()"
               (mouseenter)="highlight(item.id)"
             >
-              <span>{{ item.label }}</span>
+              <span class="palette__label">
+                @if (item.icon) {
+                  <span class="palette__icon" aria-hidden="true">
+                    @switch (item.icon) {
+                      @case ('folderKanban') {
+                        <svg lucideFolderKanban [size]="15"></svg>
+                      }
+                      @case ('user') {
+                        <svg lucideUser [size]="15"></svg>
+                      }
+                      @case ('sparkles') {
+                        <svg lucideSparkles [size]="15"></svg>
+                      }
+                      @case ('waypoints') {
+                        <svg lucideWaypoints [size]="15"></svg>
+                      }
+                      @case ('scanEye') {
+                        <svg lucideScanEye [size]="15"></svg>
+                      }
+                      @case ('mail') {
+                        <svg lucideMail [size]="15"></svg>
+                      }
+                      @case ('palette') {
+                        <svg lucidePalette [size]="15"></svg>
+                      }
+                      @case ('sun') {
+                        <svg lucideSun [size]="15"></svg>
+                      }
+                    }
+                  </span>
+                }
+                <span>{{ item.label }}</span>
+              </span>
               @if (item.hint) {
                 <em>{{ item.hint }}</em>
               }

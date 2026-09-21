@@ -299,19 +299,21 @@
               </ul>
             }
             <a
-              class="graph__cta"
+              class="graph__cta icon-inline"
               href="#"
               (click)="askAbout($event, node.label, node.type)"
             >
+              <svg lucideSparkles [size]="14" aria-hidden="true"></svg>
               {{ 'graph.askAi' | translate:locale.locale() }}
             </a>
             @if (node.slug) {
-              <a class="graph__cta" [routerLink]="['/work', node.slug]">
+              <a class="graph__cta icon-inline" [routerLink]="['/work', node.slug]">
                 {{ 'graph.openCaseStudy' | translate:locale.locale() }}
                 <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
               </a>
             }
-            <button type="button" class="graph__sheet-close" (click)="clearSelectionPublic()">
+            <button type="button" class="graph__sheet-close icon-inline" (click)="clearSelectionPublic()">
+              <svg lucideX [size]="14" aria-hidden="true"></svg>
               {{ 'graph.closeSheet' | translate:locale.locale() }}
             </button>
             <button type="button" class="graph__clear-sel" (click)="clearSelectionPublic()">

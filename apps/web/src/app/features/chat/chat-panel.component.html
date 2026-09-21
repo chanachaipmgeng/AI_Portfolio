@@ -40,15 +40,16 @@
         <ul class="suggestions" [attr.aria-label]="'chat.suggestedAria' | translate:locale.locale()">
           @if (contextPrompt(); as prompt) {
             <li>
-              <button type="button" class="suggestion suggestion--context" (click)="useSuggestedPrompt(prompt)">
-                <svg lucideFileText [size]="13" aria-hidden="true"></svg>
+              <button type="button" class="suggestion suggestion--context icon-inline" (click)="useSuggestedPrompt(prompt)">
+                <svg lucideSparkles [size]="13" aria-hidden="true"></svg>
                 {{ prompt }}
               </button>
             </li>
           }
           @for (prompt of suggestedPrompts(); track prompt) {
             <li>
-              <button type="button" class="suggestion" (click)="useSuggestedPrompt(prompt)">
+              <button type="button" class="suggestion icon-inline" (click)="useSuggestedPrompt(prompt)">
+                <svg lucideMessageCircle [size]="13" aria-hidden="true"></svg>
                 {{ prompt }}
               </button>
             </li>
@@ -154,7 +155,8 @@
               <ul class="suggestions suggestions--followup" [attr.aria-label]="'chat.followUpsAria' | translate:locale.locale()">
                 @for (prompt of message.suggestions; track prompt) {
                   <li>
-                    <button type="button" class="suggestion" (click)="useSuggestedPrompt(prompt)" [disabled]="streaming()">
+                    <button type="button" class="suggestion icon-inline" (click)="useSuggestedPrompt(prompt)" [disabled]="streaming()">
+                      <svg lucideMessageCircle [size]="13" aria-hidden="true"></svg>
                       {{ prompt }}
                     </button>
                   </li>
@@ -234,7 +236,8 @@
   <p class="error" [class.rate]="rateLimited()" role="alert">
     {{ error() }}
     @if (voiceRetryAvailable()) {
-      <button type="button" class="error__retry" (click)="retryVoice()">
+      <button type="button" class="error__retry icon-inline" (click)="retryVoice()">
+        <svg lucideRefreshCw [size]="13" aria-hidden="true"></svg>
         {{ 'chat.voiceRetry' | translate:locale.locale() }}
       </button>
     }

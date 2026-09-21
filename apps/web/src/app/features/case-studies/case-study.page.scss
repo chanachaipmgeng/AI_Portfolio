@@ -33,6 +33,16 @@
   margin: 0;
   font-size: 0.82rem;
   color: var(--ink-muted);
+
+  .icon-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  svg {
+    color: var(--accent);
+  }
 }
 
 .case-hero__impact {

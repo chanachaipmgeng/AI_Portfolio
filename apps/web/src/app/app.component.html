@@ -131,7 +131,10 @@
       <p>{{ 'shell.footerBlurb' | translate:locale.locale() }}</p>
       <ul class="site-footer__links">
         <li>
-          <a [href]="'mailto:' + site.contact().email">{{ 'common.email' | translate:locale.locale() }}</a>
+          <a class="icon-inline" [href]="'mailto:' + site.contact().email">
+            <svg lucideMail [size]="14" aria-hidden="true"></svg>
+            {{ 'common.email' | translate:locale.locale() }}
+          </a>
         </li>
         <li>
           <a
@@ -155,7 +158,12 @@
             <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
           </a>
         </li>
-        <li><a [href]="site.contact().resumeUrl">{{ 'common.resume' | translate:locale.locale() }}</a></li>
+        <li>
+          <a class="icon-inline" [href]="site.contact().resumeUrl">
+            <svg lucideFileText [size]="14" aria-hidden="true"></svg>
+            {{ 'common.resume' | translate:locale.locale() }}
+          </a>
+        </li>
         <li><a routerLink="/admin/login">{{ 'nav.admin' | translate:locale.locale() }}</a></li>
       </ul>
     </div>

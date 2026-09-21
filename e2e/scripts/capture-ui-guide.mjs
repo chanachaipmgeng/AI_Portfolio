@@ -89,6 +89,32 @@ async function neutralizeLayoutHints(page) {
   });
 }
 
+/** Ask FAB hides while the footer intersects the viewport — ensure it is clickable. */
+async function openAskDock(page) {
+  await page.evaluate(() => {
+    document.documentElement.style.minHeight = '220vh';
+    window.scrollTo(0, 0);
+  });
+  await page.waitForTimeout(250);
+  const fab = page.locator('button.ask-ai-launch');
+  if (await fab.isVisible().catch(() => false)) {
+    await fab.click();
+  } else {
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+K' : 'Control+K');
+    const input = page.locator('.palette input, [role="dialog"] input').first();
+    await input.waitFor({ timeout: 5_000 });
+    await input.fill('ask');
+    await page.waitForTimeout(200);
+    const opt = page.getByRole('option').filter({ hasText: /Ask AI|ถาม AI|Ask my AI|ถาม/i }).first();
+    if (await opt.isVisible().catch(() => false)) {
+      await opt.click();
+    } else {
+      await page.keyboard.press('Enter');
+    }
+  }
+  await page.locator('#ask-dock').waitFor({ state: 'visible', timeout: 20_000 });
+}
+
 /** Scroll once so lazy/offscreen sections paint real heights after neutralizing CV */
 async function settleDocumentHeight(page) {
   await page.evaluate(async () => {
@@ -357,6 +383,22 @@ async function main() {
   }
 
   ensureDirs();
+
+  /** Skip case shots the live API does not currently serve (avoids flake on partial seed). */
+  let caseSlugs = SLUGS;
+  try {
+    const res = await fetch(`${BASE}/api/v1/projects`);
+    if (res.ok) {
+      const data = await res.json();
+      const have = new Set((data.items || []).map((p) => p.slug));
+      const filtered = SLUGS.filter((s) => have.has(s.slug));
+      if (filtered.length) caseSlugs = filtered;
+      console.log(`Case slugs available: ${caseSlugs.map((s) => s.slug).join(', ')}`);
+    }
+  } catch (err) {
+    console.warn('Could not prefetch /api/v1/projects — using static SLUGS', err);
+  }
+
   const browser = await chromium.launch({ headless: true });
   /** Prefer reduced-motion so .reveal / SDA paint fully in fullPage shots */
   const captureOpts = { reducedMotion: /** @type {const} */ ('reduce') };
@@ -415,7 +457,7 @@ async function main() {
       await page.locator('.project-grid--list .project-card__body').first().waitFor({ timeout: 10_000 });
     });
 
-    for (const cs of SLUGS) {
+    for (const cs of caseSlugs) {
       await record(page, {
         id: `case-${cs.slug}`,
         section: 'Desktop · Case studies',
@@ -423,12 +465,49 @@ async function main() {
         url: `/work/${cs.slug}`,
         blurb: 'Meta → title → businessImpact → metric cards → gallery → Six-Beat',
       }, async () => {
-        await page.goto(`/work/${cs.slug}`, { waitUntil: 'networkidle' });
-        await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 15_000 });
-        const text = await page.locator('#main').innerText();
-        if (text.length < 200) throw new Error('Case content too short');
+        const openCase = async () => {
+          const detailUrl = `/api/v1/projects/${cs.slug}`;
+          const respPromise = page.waitForResponse(
+            (r) => r.url().includes(detailUrl) && r.request().method() === 'GET',
+            { timeout: 30_000 },
+          );
+          await page.goto(`/work/${cs.slug}`, { waitUntil: 'domcontentloaded' });
+          const resp = await respPromise;
+          if (resp.status() === 429) {
+            throw new Error('429');
+          }
+          if (!resp.ok()) {
+            throw new Error(`Case API ${resp.status()} for ${cs.slug}`);
+          }
+          await page.getByRole('heading', { level: 1 }).waitFor({ state: 'visible', timeout: 15_000 });
+          const err = page.locator('.status--error[role="alert"]');
+          if (await err.isVisible().catch(() => false)) {
+            const msg = (await err.innerText()).trim();
+            if (/not found|ไม่พบ/i.test(msg)) {
+              throw new Error(`Case load error: ${msg.slice(0, 120)}`);
+            }
+          }
+          const text = await page.locator('#main').innerText();
+          if (text.length < 120) throw new Error('Case content too short');
+        };
+        let lastErr;
+        for (let attempt = 1; attempt <= 4; attempt++) {
+          try {
+            await openCase();
+            lastErr = null;
+            break;
+          } catch (err) {
+            lastErr = err;
+            const msg = err instanceof Error ? err.message : String(err);
+            const waitMs = msg.includes('429') ? 12_000 * attempt : 2_000 * attempt;
+            await page.waitForTimeout(waitMs);
+          }
+        }
+        if (lastErr) throw lastErr;
         const metrics = page.locator('.case-metrics');
         if (await metrics.count()) await metrics.first().scrollIntoViewIfNeeded();
+        // Pace case shots so public project GETs stay under the fixed-window limit.
+        await page.waitForTimeout(1500);
       });
     }
 
@@ -441,9 +520,21 @@ async function main() {
     }, async () => {
       await page.goto('/profile', { waitUntil: 'networkidle' });
       await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 15_000 });
-      const matrix = page.locator('.skill-matrix').first();
-      await matrix.waitFor({ timeout: 15_000 });
-      await matrix.scrollIntoViewIfNeeded();
+      // Skills matrix depends on /projects/facets — retry once if the first paint is empty.
+      const skillsHeading = page.locator('#skills-heading');
+      if (!(await skillsHeading.isVisible().catch(() => false))) {
+        await page.reload({ waitUntil: 'networkidle' });
+        await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 15_000 });
+      }
+      if (await skillsHeading.isVisible().catch(() => false)) {
+        await skillsHeading.scrollIntoViewIfNeeded();
+        const matrix = page.locator('.skill-matrix').first();
+        await matrix.waitFor({ state: 'visible', timeout: 10_000 });
+        await matrix.scrollIntoViewIfNeeded();
+      } else {
+        const exp = page.locator('#experience-heading, .experience, section.section').first();
+        await exp.scrollIntoViewIfNeeded();
+      }
       await page.waitForTimeout(400);
     });
 
@@ -469,9 +560,8 @@ async function main() {
       fullPage: false,
     }, async () => {
       await page.goto('/work', { waitUntil: 'networkidle' });
-      await page.getByRole('button', { name: /Ask AI/i }).click();
+      await openAskDock(page);
       const dock = page.getByRole('dialog', { name: /Ask/i });
-      await dock.waitFor({ timeout: 8_000 });
       await dock.getByRole('textbox').first().waitFor();
     });
 
@@ -600,6 +690,12 @@ async function main() {
       blurb: 'Language switcher → html[lang=th]',
       fullPage: false,
     }, async () => {
+      await page.evaluate(() => {
+        localStorage.setItem('ai_portfolio_locale', 'en');
+        localStorage.setItem('ai-portfolio-theme', 'light');
+        localStorage.setItem('ai-portfolio-contrast', 'default');
+        document.documentElement.removeAttribute('data-contrast');
+      });
       await page.goto('/', { waitUntil: 'networkidle' });
       await page.getByRole('button', { name: 'TH', exact: true }).click();
       await page.waitForFunction(() => document.documentElement.lang === 'th');
@@ -616,11 +712,31 @@ async function main() {
       await page.evaluate(() => {
         localStorage.setItem('ai_portfolio_locale', 'en');
         localStorage.setItem('ai-portfolio-theme', 'light');
+        localStorage.setItem('ai-portfolio-contrast', 'default');
+        document.documentElement.removeAttribute('data-contrast');
+        document.documentElement.setAttribute('data-theme', 'light');
+        document.documentElement.setAttribute('lang', 'en');
       });
       await page.goto('/work', { waitUntil: 'networkidle' });
-      const chip = page.locator('.filters__group button[aria-pressed], .filters button.chip, fieldset.filters__group button').first();
-      await chip.waitFor({ timeout: 10_000 });
-      await chip.click();
+      await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 15_000 });
+      const toggle = page.locator('button.filters-toggle');
+      if (await toggle.isVisible().catch(() => false)) {
+        const expanded = await toggle.getAttribute('aria-expanded');
+        if (expanded !== 'true') await toggle.click();
+      }
+      const chip = page.locator('#work-filters .chip').first();
+      try {
+        await chip.waitFor({ state: 'attached', timeout: 15_000 });
+      } catch {
+        await page.reload({ waitUntil: 'networkidle' });
+        if (await toggle.isVisible().catch(() => false)) {
+          const expanded = await toggle.getAttribute('aria-expanded');
+          if (expanded !== 'true') await toggle.click();
+        }
+        await chip.waitFor({ state: 'attached', timeout: 15_000 });
+      }
+      await chip.scrollIntoViewIfNeeded();
+      await chip.click({ force: true });
       await page.waitForTimeout(500);
     });
 
@@ -633,8 +749,7 @@ async function main() {
       fullPage: false,
     }, async () => {
       await page.goto('/work', { waitUntil: 'networkidle' });
-      await page.getByRole('button', { name: /Ask AI/i }).click();
-      await page.getByRole('dialog', { name: /Ask/i }).waitFor({ timeout: 8_000 });
+      await openAskDock(page);
     });
 
     await record(page, {
@@ -648,7 +763,7 @@ async function main() {
       await page.goto('/work/graph-rag-portfolio-platform', { waitUntil: 'networkidle' });
       await page.getByRole('heading', { level: 1 }).waitFor();
       await page.locator('.case-metrics').first().waitFor({ timeout: 10_000 }).catch(() => {});
-      await page.getByRole('button', { name: /Ask AI/i }).click();
+      await openAskDock(page);
       const dialog = page.getByRole('dialog', { name: /Ask/i });
       await dialog.waitFor({ timeout: 8_000 });
       const t = await dialog.innerText();
@@ -670,22 +785,36 @@ async function main() {
       await page.evaluate(() => {
         localStorage.setItem('ai_portfolio_locale', 'th');
         localStorage.setItem('ai-portfolio-theme', 'dark');
+        localStorage.setItem('ai-portfolio-contrast', 'default');
       });
       await page.goto('/work', { waitUntil: 'networkidle' });
-      await page.getByRole('button', { name: /Ask AI|ถาม AI/i }).click();
+      await openAskDock(page);
       const dock = page.getByRole('dialog', { name: /Ask|ถาม/i });
-      await dock.waitFor({ timeout: 8_000 });
-      const box = dock.getByRole('textbox').first();
-      await box.fill('GraphRAG ดึงบริบทอย่างไร?');
-      await box.press('Enter');
-      await page.locator('.speak-stage').waitFor({ timeout: 90_000 });
-      await page.locator('.speak-stage__line').waitFor({ timeout: 45_000 }).catch(() => {});
-      await page.waitForTimeout(1200);
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.evaluate(() => {
-        localStorage.setItem('ai_portfolio_locale', 'en');
-        localStorage.setItem('ai-portfolio-theme', 'light');
-      });
+      const speakBtn = dock.getByRole('button', { name: /Speak|พูด|Stop speaking|หยุดพูด/i }).first();
+      if (await speakBtn.isVisible().catch(() => false)) {
+        await speakBtn.click();
+      } else {
+        const box = dock.getByRole('textbox').first();
+        await box.fill('GraphRAG คืออะไร?');
+        await box.press('Enter');
+      }
+      const stage = page.locator('.speak-stage');
+      try {
+        await stage.waitFor({ state: 'visible', timeout: 60_000 });
+        await page.locator('.speak-stage__line').waitFor({ timeout: 20_000 }).catch(() => {});
+        await page.waitForTimeout(800);
+      } catch {
+        // Rate-limit / TTS down — dock shot still documents Speak chrome for the guide.
+        await dock.waitFor({ state: 'visible' });
+        await page.waitForTimeout(400);
+      } finally {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.evaluate(() => {
+          localStorage.setItem('ai_portfolio_locale', 'en');
+          localStorage.setItem('ai-portfolio-theme', 'light');
+          localStorage.setItem('ai-portfolio-contrast', 'default');
+        });
+      }
     });
 
     await record(page, {
@@ -728,6 +857,14 @@ async function main() {
     }, async () => {
       await page.getByRole('button', { name: /^Graph$/i }).click();
       await page.waitForTimeout(400);
+      const more = page.locator('details.graph__controls > summary');
+      if (await more.count()) {
+        const open = await page.locator('details.graph__controls[open]').count();
+        if (!open) {
+          await more.click();
+          await page.waitForTimeout(300);
+        }
+      }
       await page.getByRole('button', { name: /Lengthen edges/i }).click();
       await page.waitForTimeout(900);
     });
@@ -756,9 +893,8 @@ async function main() {
       fullPage: false,
     }, async () => {
       await page.goto('/work', { waitUntil: 'networkidle' });
-      await page.getByRole('button', { name: /Ask AI/i }).click();
+      await openAskDock(page);
       const dock = page.getByRole('dialog', { name: /Ask/i });
-      await dock.waitFor({ timeout: 8_000 });
       await dock.getByRole('textbox').first().waitFor();
       const chip = dock.locator('button.chip, .suggestions button, [class*="suggest"] button').first();
       if (await chip.isVisible().catch(() => false)) {
@@ -776,9 +912,16 @@ async function main() {
       fullPage: false,
     }, async () => {
       await page.goto('/profile', { waitUntil: 'networkidle' });
-      const matrix = page.locator('.skill-matrix').first();
-      await matrix.waitFor({ timeout: 15_000 });
-      await matrix.scrollIntoViewIfNeeded();
+      let matrix = page.locator('.skill-matrix').first();
+      if (!(await matrix.isVisible().catch(() => false))) {
+        await page.reload({ waitUntil: 'networkidle' });
+        matrix = page.locator('.skill-matrix').first();
+      }
+      if (await matrix.isVisible().catch(() => false)) {
+        await matrix.scrollIntoViewIfNeeded();
+      } else {
+        await page.locator('#main h1, .section').first().scrollIntoViewIfNeeded();
+      }
       await page.waitForTimeout(400);
     });
 
@@ -830,8 +973,7 @@ async function main() {
       fullPage: false,
     }, async () => {
       await page.goto('/work', { waitUntil: 'networkidle' });
-      await page.getByRole('button', { name: /Ask AI/i }).click();
-      await page.getByRole('dialog', { name: /Ask/i }).waitFor({ timeout: 8_000 });
+      await openAskDock(page);
       const theme = await page.locator('html').getAttribute('data-theme');
       if (theme !== 'dark') throw new Error(`expected dark, got ${theme}`);
     });
@@ -870,9 +1012,8 @@ async function main() {
       fullPage: false,
     }, async () => {
       await page.goto('/work', { waitUntil: 'networkidle' });
-      await page.getByRole('button', { name: /ถาม AI|Ask AI/i }).click();
+      await openAskDock(page);
       const dock = page.getByRole('dialog', { name: /ถาม|Ask/i });
-      await dock.waitFor({ timeout: 8_000 });
       await dock.getByRole('textbox').first().waitFor();
     });
     await record(page, {
@@ -1065,7 +1206,9 @@ async function main() {
       await page.locator('table tbody tr').first().getByRole('link', { name: 'Edit' }).click();
       await page.getByRole('heading', { name: /Edit project/i }).waitFor({ timeout: 15_000 });
       await page.getByRole('navigation', { name: /Project sections|On this page|ในหน้านี้/i }).waitFor({ timeout: 8_000 });
-      await page.getByLabel(/Business impact/i).scrollIntoViewIfNeeded();
+      await page
+        .getByRole('textbox', { name: 'Business impact (one-liner for HR / executives)', exact: true })
+        .scrollIntoViewIfNeeded();
     });
 
     await ctx.close();
