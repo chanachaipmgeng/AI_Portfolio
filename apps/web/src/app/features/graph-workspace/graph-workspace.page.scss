@@ -701,7 +701,8 @@
   transition: background 0.15s, border-color 0.15s;
 
   &:hover,
-  &:focus-visible {
+  &:focus-visible,
+  &.is-active {
     background: var(--accent-soft);
     border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
     color: var(--accent);

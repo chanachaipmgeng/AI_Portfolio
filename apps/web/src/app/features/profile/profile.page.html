@@ -50,6 +50,12 @@
             {{ displayProfile().availability }}
           </li>
         }
+        @if (languageLine()) {
+          <li class="icon-inline" [attr.aria-label]="'profile.languagesHeading' | translate:locale.locale()">
+            <svg lucideLanguages [size]="14" aria-hidden="true"></svg>
+            {{ languageLine() }}
+          </li>
+        }
       </ul>
 
       <div class="cta-row">
@@ -86,48 +92,22 @@
     <p class="status status--error" role="alert">{{ error() }}</p>
   }
 
-  <dl class="profile__stats" appReveal>
+  <div class="profile__stats" appReveal>
     @if (yearsExperience()) {
-      <div>
-        <dt>{{ 'profile.statYears' | translate:locale.locale() }}</dt>
-        <dd><data appCountUp>{{ yearsExperience() }}+</data></dd>
+      <div class="profile__stat">
+        <span class="profile__stat-value"><data appCountUp>{{ yearsExperience() }}+</data></span>
+        <span class="profile__stat-label">{{ 'profile.statYears' | translate:locale.locale() }}</span>
       </div>
     }
-    <div>
-      <dt>{{ 'profile.statProjects' | translate:locale.locale() }}</dt>
-      <dd><data appCountUp>{{ projectCount() }}</data></dd>
-    </div>
-    <div>
-      <dt>{{ 'profile.statSkills' | translate:locale.locale() }}</dt>
-      <dd><data appCountUp>{{ skills().length }}</data></dd>
-    </div>
-  </dl>
-
-  <section class="section" aria-labelledby="about-heading" appReveal>
-    <h2 id="about-heading">{{ 'profile.aboutHeading' | translate:locale.locale() }}</h2>
-    @for (paragraph of displayProfile().about; track paragraph) {
-      <p class="body-text">{{ paragraph }}</p>
-    }
-  </section>
-
-  @if ((displayProfile().languages ?? []).length) {
-    <section class="section" aria-labelledby="languages-heading" appReveal>
-      <h2 id="languages-heading" class="icon-inline">
-        <svg lucideLanguages [size]="18" aria-hidden="true"></svg>
-        {{ 'profile.languagesHeading' | translate:locale.locale() }}
-      </h2>
-      <ul class="lang-list">
-        @for (lang of displayProfile().languages; track lang.name) {
-          <li>
-            <strong>{{ lang.name }}</strong>
-            @if (lang.level) {
-              <span> — {{ lang.level }}</span>
-            }
-          </li>
-        }
-      </ul>
-    </section>
-  }
+    <a class="profile__stat" routerLink="/work">
+      <span class="profile__stat-value"><data appCountUp>{{ projectCount() }}</data></span>
+      <span class="profile__stat-label">{{ 'profile.statProjects' | translate:locale.locale() }}</span>
+    </a>
+    <a class="profile__stat" href="#skills-heading">
+      <span class="profile__stat-value"><data appCountUp>{{ skills().length }}</data></span>
+      <span class="profile__stat-label">{{ 'profile.statSkills' | translate:locale.locale() }}</span>
+    </a>
+  </div>
 
   @if (skillGroups().length) {
     <section class="section" aria-labelledby="skills-heading" appReveal>
@@ -171,92 +151,95 @@
     </section>
   }
 
-  <section id="leadership" class="section leadership" aria-labelledby="leadership-heading" appReveal>
-
-  <h2 id="leadership-heading">{{ 'home.leadershipHeading' | translate:locale.locale() }}</h2>
-
-  <p class="section-lede">{{ 'home.leadershipLede' | translate:locale.locale() }}</p>
-
-  <ul class="leadership-points">
-
-    @for (key of leadershipKeys; track key; let i = $index) {
-
-      <li class="leadership-card">
-
-        <span class="leadership-card__icon" aria-hidden="true">
-
-          @switch (leadershipIcons[i]) {
-
-            @case ('award') {
-
-              <svg lucideAward [size]="16"></svg>
-
-            }
-
-            @case ('users') {
-
-              <svg lucideUsers [size]="16"></svg>
-
-            }
-
-            @case ('layers') {
-
-              <svg lucideLayers [size]="16"></svg>
-
-            }
-
-            @default {
-
-              <svg lucideZap [size]="16"></svg>
-
-            }
-
-          }
-
-        </span>
-
-        <span>{{ key | translate:locale.locale() }}</span>
-
-      </li>
-
-    }
-
-  </ul>
-
-</section>
-
   <section class="section" aria-labelledby="experience-heading" appReveal>
     <h2 id="experience-heading" class="icon-inline">
       <svg lucideBriefcase [size]="18" aria-hidden="true"></svg>
       {{ 'profile.experienceHeading' | translate:locale.locale() }}
     </h2>
     <ol class="timeline sda-grow">
-      @for (job of displayProfile().experience; track job.title + job.period) {
+      @for (group of experienceGroups(); track group.org) {
         <li appReveal>
           <span class="timeline__badge" aria-hidden="true">
-            @if (job.logoUrl) {
-              <img [src]="job.logoUrl" alt="" width="28" height="28" />
+            @if (group.logoUrl) {
+              <img [src]="group.logoUrl" alt="" width="28" height="28" />
             } @else {
-              {{ orgMark(job.org) }}
+              {{ orgMark(group.org) }}
             }
           </span>
-          <h3>{{ job.title }}</h3>
-          <p class="timeline__meta">{{ job.org }} · {{ job.period }} · {{ job.location }}</p>
-          <ul>
-            @for (bullet of job.bullets; track bullet; let i = $index) {
-              @if (i < 2 || expandedJobs().has(job.title + job.period)) {
-                <li>{{ bullet }}</li>
-              }
-            }
-          </ul>
-          @if (job.bullets.length > 2) {
-            <button class="text-link" (click)="toggleJob(job.title + job.period)">
-              {{ (expandedJobs().has(job.title + job.period) ? 'profile.showLess' : 'profile.showMore') | translate:locale.locale() }}
-            </button>
+          <h3>{{ group.org }}</h3>
+          @if (group.location) {
+            <p class="timeline__meta">{{ group.location }}</p>
           }
+          @if (group.related.length) {
+            <ul class="timeline__work" [attr.aria-label]="'profile.relatedWork' | translate:locale.locale()">
+              @for (project of group.related; track project.slug) {
+                <li>
+                  <a [routerLink]="['/work', project.slug]">{{ project.title }}</a>
+                </li>
+              }
+            </ul>
+          }
+          <ol class="timeline__roles">
+            @for (job of group.roles; track job.title + job.period) {
+              <li>
+                <h4>{{ job.title }}</h4>
+                <p class="timeline__meta">
+                  {{ job.period }}
+                  @if (!group.location) {
+                    · {{ job.location }}
+                  }
+                </p>
+                <ul>
+                  @for (bullet of job.bullets; track bullet; let i = $index) {
+                    @if (i < 2 || expandedJobs().has(job.title + job.period)) {
+                      <li>{{ bullet }}</li>
+                    }
+                  }
+                </ul>
+                @if (job.bullets.length > 2) {
+                  <button class="text-link" type="button" (click)="toggleJob(job.title + job.period)">
+                    {{ (expandedJobs().has(job.title + job.period) ? 'profile.showLess' : 'profile.showMore') | translate:locale.locale() }}
+                  </button>
+                }
+                @if (job.title + job.period === currentRoleId()) {
+                  <p class="timeline__kicker">{{ 'home.leadershipHeading' | translate:locale.locale() }}</p>
+                  <ul class="leadership-points">
+                    @for (key of leadershipKeys; track key; let i = $index) {
+                      <li class="leadership-card">
+                        <span class="leadership-card__icon" aria-hidden="true">
+                          @switch (leadershipIcons[i]) {
+                            @case ('award') {
+                              <svg lucideAward [size]="16"></svg>
+                            }
+                            @case ('users') {
+                              <svg lucideUsers [size]="16"></svg>
+                            }
+                            @case ('layers') {
+                              <svg lucideLayers [size]="16"></svg>
+                            }
+                            @default {
+                              <svg lucideZap [size]="16"></svg>
+                            }
+                          }
+                        </span>
+                        <span>{{ key | translate:locale.locale() }}</span>
+                      </li>
+                    }
+                  </ul>
+                }
+              </li>
+            }
+          </ol>
         </li>
       }
     </ol>
+  </section>
+
+  <section class="section" aria-labelledby="about-heading" appReveal>
+    <h2 id="about-heading">{{ 'profile.aboutHeading' | translate:locale.locale() }}</h2>
+    @for (paragraph of displayProfile().about; track paragraph) {
+      <p class="body-text">{{ paragraph }}</p>
+    }
   </section>
 
   <section class="section" aria-labelledby="education-heading" appReveal>
@@ -314,25 +297,4 @@
       }
     </section>
   }
-
-  <section class="section contact" aria-labelledby="profile-contact-heading" appReveal>
-    <h2 id="profile-contact-heading">{{ 'profile.contactHeading' | translate:locale.locale() }}</h2>
-    <ul class="contact-links">
-      <li>
-        <a [href]="'mailto:' + displayProfile().email">{{ displayProfile().email }}</a>
-      </li>
-      <li>
-        <a class="icon-inline" [href]="displayProfile().linkedIn" rel="noopener noreferrer" target="_blank">
-          {{ 'common.linkedin' | translate:locale.locale() }}
-          <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
-        </a>
-      </li>
-      <li>
-        <a class="icon-inline" [href]="displayProfile().github" rel="noopener noreferrer" target="_blank">
-          {{ 'common.github' | translate:locale.locale() }}
-          <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
-        </a>
-      </li>
-    </ul>
-  </section>
 </section>

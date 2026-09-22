@@ -235,7 +235,13 @@
               <ul class="graph__list-items">
                 @for (node of group.nodes; track node.id) {
                   <li>
-                    <button type="button" class="graph__list-node" (click)="onListNodeClick(node)">
+                    <button
+                      type="button"
+                      class="graph__list-node"
+                      [class.is-active]="selected()?.id === node.id"
+                      [attr.aria-pressed]="selected()?.id === node.id"
+                      (click)="onListNodeClick(node)"
+                    >
                       {{ node.label }}
                       @if (node.slug) {
                         <svg lucideArrowUpRight [size]="12" aria-hidden="true"></svg>
@@ -251,6 +257,7 @@
     </div>
 
     <aside class="graph__rail" [attr.aria-label]="'graph.inspector' | translate:locale.locale()">
+      @if (viewMode() !== 'list') {
       <div class="graph__card">
         <h2>{{ 'graph.legend' | translate:locale.locale() }}</h2>
         @if (colorMode() === 'type') {
@@ -270,6 +277,7 @@
         }
         <p class="graph__hint">{{ 'graph.hint' | translate:locale.locale() }}</p>
       </div>
+      }
 
       <div class="graph__card" [class.graph__card--accent]="!!selected()" [class.graph__card--sheet]="!!selected()">
         <h2>{{ 'graph.selection' | translate:locale.locale() }}</h2>
@@ -320,6 +328,8 @@
               {{ 'graph.clearSelection' | translate:locale.locale() }}
             </button>
           </div>
+        } @else if (viewMode() === 'list') {
+          <p class="graph__empty-sel">{{ 'graph.listSelectionEmpty' | translate:locale.locale() }}</p>
         } @else {
           <p class="graph__empty-sel">{{ 'graph.selectionEmpty' | translate:locale.locale() }}</p>
           <p class="graph__hint">{{ 'graph.clickProjectHint' | translate:locale.locale() }}</p>
@@ -337,7 +347,7 @@
         }
       </div>
 
-      @if (projectNodes().length) {
+      @if (projectNodes().length && viewMode() !== 'list') {
         @defer (on viewport) {
         <div class="graph__card graph__card--projects">
           <h2>{{ 'graph.projects' | translate:locale.locale() }}</h2>

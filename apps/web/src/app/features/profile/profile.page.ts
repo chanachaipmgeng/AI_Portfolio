@@ -9,8 +9,8 @@ import { ProjectsApi } from '../../core/projects.api';
 import { SeoService } from '../../core/seo.service';
 import { SiteContentService } from '../../core/site-content.service';
 import { TranslatePipe } from '../../core/translate.pipe';
-import { PROFILE_FALLBACK, Profile, localizeProfile } from '../../data/profile';
-import { SkillFacet } from '../../data/project.models';
+import { PROFILE_FALLBACK, Profile, ProfileExperience, localizeProfile } from '../../data/profile';
+import { ProjectSummary, SkillFacet } from '../../data/project.models';
 import { CountUpDirective } from '../../shared/count-up.directive';
 import { PROFILE_ICONS } from '../../shared/icons';
 import { MagneticDirective } from '../../shared/magnetic.directive';
@@ -21,6 +21,14 @@ import { SkillRadarAxis, SkillRadarComponent } from '../../shared/skill-radar.co
 interface SkillGroup {
   category: string;
   skills: SkillFacet[];
+}
+
+interface EmployerGroup {
+  org: string;
+  location: string | null;
+  logoUrl?: string;
+  roles: ProfileExperience[];
+  related: { slug: string; title: string }[];
 }
 
 @Component({
@@ -55,6 +63,7 @@ export class ProfilePage implements OnInit {
   readonly profile = signal<Profile>(PROFILE_FALLBACK);
   readonly skills = signal<SkillFacet[]>([]);
   readonly projectCount = signal(0);
+  readonly catalog = signal<ProjectSummary[]>([]);
 
   readonly displayProfile = computed(() =>
     localizeProfile(this.profile(), this.locale.locale()),
@@ -87,6 +96,49 @@ export class ProfilePage implements OnInit {
   readonly avatarUrl = computed(() => this.displayProfile().avatarUrl ?? '');
   readonly resumeUrl = computed(() => this.displayProfile().resumeUrl || '/resume.html');
   readonly yearsExperience = computed(() => this.displayProfile().yearsExperience ?? 0);
+
+  readonly languageLine = computed(() =>
+    (this.displayProfile().languages ?? [])
+      .map((lang) => (lang.level ? `${lang.name} (${lang.level})` : lang.name))
+      .join(' · '),
+  );
+
+  /** Experience collapsed by employer. Logos stay on the English record when a locale overlay omits them. */
+  readonly experienceGroups = computed((): EmployerGroup[] => {
+    const jobs = this.displayProfile().experience;
+    const logos = this.profile().experience;
+    const groups: EmployerGroup[] = [];
+    for (const job of jobs) {
+      const last = groups.at(-1);
+      const logoUrl =
+        job.logoUrl ||
+        logos.find((item) => sameEmployer(item.org, job.org) && item.logoUrl)?.logoUrl;
+      if (last && sameEmployer(last.org, job.org)) {
+        last.roles.push(job);
+        if (!last.logoUrl && logoUrl) {
+          last.logoUrl = logoUrl;
+        }
+        if (last.location && last.location !== job.location) {
+          last.location = null;
+        }
+        continue;
+      }
+      groups.push({
+        org: job.org,
+        location: job.location,
+        logoUrl,
+        roles: [job],
+        related: this.relatedStudies(job.org),
+      });
+    }
+    return groups;
+  });
+
+  readonly currentRoleId = computed(() => {
+    const jobs = this.displayProfile().experience;
+    const current = jobs.find((job) => /present|ปัจจุบัน/i.test(job.period)) ?? jobs[0];
+    return current ? current.title + current.period : '';
+  });
 
   /** Two-letter monogram used until a headshot is uploaded in Admin. */
   readonly monogram = computed(() =>
@@ -137,14 +189,14 @@ export class ProfilePage implements OnInit {
     return groups;
   });
 
-  readonly activeSection = signal('about-heading');
+  readonly activeSection = signal('skills-heading');
 
   readonly sections = computed(() => {
     this.locale.locale();
     const items = [
-      { id: 'about-heading', key: 'profile.aboutHeading', show: true },
       { id: 'skills-heading', key: 'profile.skillsHeading', show: this.skillGroups().length > 0 },
       { id: 'experience-heading', key: 'profile.experienceHeading', show: true },
+      { id: 'about-heading', key: 'profile.aboutHeading', show: true },
       { id: 'education-heading', key: 'profile.educationHeading', show: true },
       {
         id: 'certs-heading',
@@ -154,6 +206,17 @@ export class ProfilePage implements OnInit {
     ];
     return items.filter((item) => item.show).map((item) => ({ id: item.id, label: this.locale.t(item.key) }));
   });
+
+  private relatedStudies(org: string): { slug: string; title: string }[] {
+    const thai = this.locale.locale() === 'th';
+    return this.catalog()
+      .filter((project) => sameEmployer(org, project.client))
+      .slice(0, 6)
+      .map((project) => ({
+        slug: project.slug,
+        title: (thai && project.i18n?.th?.title) || project.title,
+      }));
+  }
 
   orgMark(org: string): string {
     const parts = org.split(/\s+/).filter(Boolean);
@@ -195,10 +258,12 @@ export class ProfilePage implements OnInit {
     forkJoin({
       profile: this.profileApi.get(),
       facets: this.projectsApi.facets(),
+      projects: this.projectsApi.list(100),
     }).subscribe({
-      next: ({ profile, facets }) => {
+      next: ({ profile, facets, projects }) => {
         this.profile.set(profile);
         this.skills.set(facets.skills);
+        this.catalog.set(projects.items);
         this.projectCount.set(facets.total);
         this.loading.set(false);
         this.seo.setProfilePage(localizeProfile(profile, this.locale.locale()));
@@ -209,4 +274,17 @@ export class ProfilePage implements OnInit {
       },
     });
   }
+}
+
+function sameEmployer(org: string, client: string | null | undefined): boolean {
+  const left = normalizeOrg(org);
+  const right = normalizeOrg(client ?? '');
+  if (left.length < 3 || right.length < 3) {
+    return false;
+  }
+  return left === right || left.includes(right) || right.includes(left);
+}
+
+function normalizeOrg(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }

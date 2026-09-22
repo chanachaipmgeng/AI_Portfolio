@@ -10,8 +10,41 @@ export class ScrollSpyDirective implements AfterViewInit, OnDestroy {
   readonly activeId = output<string>();
   private readonly host = inject(ElementRef<HTMLElement>);
   private observer: IntersectionObserver | null = null;
+  private mutations: MutationObserver | null = null;
+  private scanFrame = 0;
 
   ngAfterViewInit(): void {
+    this.scan();
+    if (typeof MutationObserver === 'undefined') {
+      return;
+    }
+    this.mutations = new MutationObserver(() => this.scheduleScan());
+    this.mutations.observe(this.host.nativeElement, { childList: true, subtree: true });
+  }
+
+  ngOnDestroy(): void {
+    if (typeof cancelAnimationFrame !== 'undefined') {
+      cancelAnimationFrame(this.scanFrame);
+    }
+    this.mutations?.disconnect();
+    this.mutations = null;
+    this.observer?.disconnect();
+    this.observer = null;
+  }
+
+  /** Sections such as Skills mount after the profile API returns. */
+  private scheduleScan(): void {
+    if (typeof requestAnimationFrame === 'undefined') {
+      this.scan();
+      return;
+    }
+    cancelAnimationFrame(this.scanFrame);
+    this.scanFrame = requestAnimationFrame(() => this.scan());
+  }
+
+  private scan(): void {
+    this.observer?.disconnect();
+    this.observer = null;
     const raw = this.host.nativeElement.querySelectorAll(this.selector()) as NodeListOf<Element>;
     const nodes = Array.from(raw);
     if (!nodes.length || typeof IntersectionObserver === 'undefined') {
@@ -32,10 +65,5 @@ export class ScrollSpyDirective implements AfterViewInit, OnDestroy {
     for (const node of nodes) {
       this.observer.observe(node);
     }
-  }
-
-  ngOnDestroy(): void {
-    this.observer?.disconnect();
-    this.observer = null;
   }
 }

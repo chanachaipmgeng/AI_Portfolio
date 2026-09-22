@@ -991,10 +991,9 @@ export class GraphWorkspacePage implements AfterViewInit, OnDestroy {
   onListNodeClick(node: GraphNodeState): void {
     if (node.slug) {
       void this.router.navigate(['/work', node.slug]);
-    } else {
-      this.setViewMode('graph');
-      setTimeout(() => this.focusNode(node.id), 50);
+      return;
     }
+    this.selectNode(node.id);
   }
 
   private disposeChart(): void {
