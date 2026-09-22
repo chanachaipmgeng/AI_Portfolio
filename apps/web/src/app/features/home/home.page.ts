@@ -1,9 +1,9 @@
 import { NgOptimizedImage } from '@angular/common';
 import { AuraOrbComponent } from '../chat/aura-orb.component';
-import { Component, OnDestroy, OnInit, AfterViewInit, computed, effect, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, OnInit, AfterViewInit, computed, effect, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ChatSessionService } from '../../core/chat-session.service';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, of } from 'rxjs';
 
 import { LocaleService } from '../../core/locale.service';
 import { ProfileApi } from '../../core/profile.api';
@@ -11,7 +11,7 @@ import { ProjectsApi } from '../../core/projects.api';
 import { SeoService } from '../../core/seo.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { PROFILE_FALLBACK, Profile, localizeProfile } from '../../data/profile';
-import { ProjectSummary } from '../../data/project.models';
+import { ProjectFacets, ProjectSummary } from '../../data/project.models';
 import { SiteContentService } from '../../core/site-content.service';
 import { ConstellationComponent } from '../../shared/constellation.component';
 import { CountUpDirective } from '../../shared/count-up.directive';
@@ -20,8 +20,6 @@ import { MagneticDirective } from '../../shared/magnetic.directive';
 import { RevealDirective } from '../../shared/reveal.directive';
 import { SpotlightDirective } from '../../shared/spotlight.directive';
 import { mediaUrl } from '../../shared/media-url';
-import { preferReducedMotion } from '../../shared/motion';
-
 @Component({
   selector: 'app-home-page',
   standalone: true,
@@ -40,11 +38,10 @@ import { preferReducedMotion } from '../../shared/motion';
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss',
 })
-export class HomePage implements OnInit, AfterViewInit, OnDestroy {
+export class HomePage implements OnInit, AfterViewInit {
   private readonly projectsApi = inject(ProjectsApi);
   private readonly profileApi = inject(ProfileApi);
   private readonly seo = inject(SeoService);
-  private readonly router = inject(Router);
   private readonly chatSession = inject(ChatSessionService);
   private readonly site = inject(SiteContentService);
   readonly locale = inject(LocaleService);
@@ -59,6 +56,7 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
   readonly error = signal<string | null>(null);
   readonly projects = signal<ProjectSummary[]>([]);
   readonly projectTotal = signal(0);
+  readonly skillCount = signal(0);
   readonly showIntro = signal(false);
   readonly isShrinking = signal(false);
   readonly introLevel = signal(0);
@@ -66,13 +64,11 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
   private introUtterance: SpeechSynthesisUtterance | null = null;
   private introFrame = 0;
 
-  readonly promptIndex = signal(0);
-  private promptTimer: ReturnType<typeof setInterval> | null = null;
   readonly displayProfile = computed(() =>
     localizeProfile(this.profile(), this.locale.locale()),
   );
 
-  readonly topEducation = computed(() => this.displayProfile().education[0]?.school ?? '');
+  readonly proofYears = computed(() => this.displayProfile().yearsExperience ?? 0);
 
   readonly headlineParts = computed(() =>
     this.displayProfile()
@@ -80,15 +76,6 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
       .map((part) => part.trim())
       .filter(Boolean),
   );
-
-  readonly hubPrompt = computed(() => {
-    this.locale.locale();
-    const prompts = this.locale.list('chat.suggestedPrompts');
-    if (!prompts.length) {
-      return this.locale.t('home.hubChat');
-    }
-    return prompts[(this.promptIndex() + 1) % prompts.length];
-  });
 
   readonly monogram = computed(() => {
     const parts = this.displayProfile().name.split(/\s+/).filter(Boolean);
@@ -105,9 +92,15 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  diagramFor(project: ProjectSummary): string {
-    const raw = project.coverImageUrl || this.site.diagramForSlug(project.slug);
-    return mediaUrl(raw);
+  /** Product still when one exists. Architecture SVGs stay on the case study. */
+  productCover(project: ProjectSummary): string | null {
+    const urls = [project.coverImageUrl, ...(project.gallery ?? []).map((item) => item.url)];
+    const hit = urls.find((url): url is string => !!url && !this.isArchitectureAsset(url));
+    return hit ? mediaUrl(hit) : null;
+  }
+
+  private isArchitectureAsset(url: string): boolean {
+    return /\/architecture-[^/?#]+\.svg(?:[?#]|$)/i.test(url);
   }
 
   onDiagramError(event: Event): void {
@@ -124,22 +117,19 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    if (!preferReducedMotion()) {
-      this.promptTimer = setInterval(() => {
-        const count = this.locale.list('chat.suggestedPrompts').length || 1;
-        this.promptIndex.update((index) => (index + 1) % count);
-      }, 4000);
-    }
+    const emptyFacets: ProjectFacets = { categories: [], skills: [], skillCategories: [], total: 0 };
     forkJoin({
-      projects: this.projectsApi.list(5, 0, true),
+      projects: this.projectsApi.list(3, 0, true),
       catalog: this.projectsApi.list(1),
       profile: this.profileApi.get(),
+      facets: this.projectsApi.facets().pipe(catchError(() => of(emptyFacets))),
     }).subscribe({
-      next: ({ projects, catalog, profile }) => {
-        this.projects.set(projects.items);
+      next: ({ projects, catalog, profile, facets }) => {
+        this.projects.set(projects.items.slice(0, 3));
         this.projectTotal.set(catalog.total);
+        this.skillCount.set(facets.skills.length);
         this.profile.set(profile);
-        this.seo.setHome(projects.items, localizeProfile(profile, this.locale.locale()));
+        this.seo.setHome(projects.items.slice(0, 3), localizeProfile(profile, this.locale.locale()));
         this.loading.set(false);
         queueMicrotask(() => this.bindPreviewVideos());
       },
@@ -208,9 +198,11 @@ export class HomePage implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  ngOnDestroy(): void {
-    if (this.promptTimer) {
-      clearInterval(this.promptTimer);
+  onPreviewError(event: Event): void {
+    const video = event.target;
+    if (video instanceof HTMLVideoElement) {
+      video.parentElement?.querySelector('.feature__preview-badge')?.remove();
+      video.remove();
     }
   }
 

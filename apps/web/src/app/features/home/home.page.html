@@ -28,30 +28,36 @@
       }
     </h1>
 
-    @if (displayProfile().availability) {
-      <p class="availability">
-        <span class="availability__dot" aria-hidden="true"></span>
-        {{ displayProfile().availability }}
-      </p>
-    }
-
-    <p class="lede animate-rise-late">
-
-      {{ displayProfile().about[0] }}
-
-      {{
-
-        'home.basedIn'
-
-          | translate
-
-            : locale.locale()
-
-            : { location: displayProfile().location, company: displayProfile().company }
-
-      }}
-
-    </p>
+    <div class="hero__identity animate-rise-late">
+      @if (displayProfile().avatarUrl) {
+        <img
+          class="hero__avatar"
+          [ngSrc]="displayProfile().avatarUrl!"
+          alt=""
+          width="72"
+          height="72"
+        />
+      } @else {
+        <div class="hero__avatar hero__avatar--mono" aria-hidden="true">{{ monogram() }}</div>
+      }
+      <div>
+        <p class="hero__role">{{ displayProfile().jobTitle }}</p>
+        <p class="hero__meta">
+          {{
+            'home.basedIn'
+              | translate
+                : locale.locale()
+                : { location: displayProfile().location, company: displayProfile().company }
+          }}
+        </p>
+        @if (displayProfile().availability) {
+          <p class="availability">
+            <span class="availability__dot" aria-hidden="true"></span>
+            {{ displayProfile().availability }}
+          </p>
+        }
+      </div>
+    </div>
 
     <div class="cta-row animate-rise-late">
       <a class="cta" routerLink="/work" appMagnetic>{{ 'home.viewProjects' | translate:locale.locale() }}</a>
@@ -82,47 +88,64 @@
   </a>
 </section>
 
+@if (!loading()) {
+<section class="proof" [attr.aria-label]="'home.proofAria' | translate:locale.locale()">
+  <dl class="proof__list">
+    @if (proofYears()) {
+      <div>
+        <dt>{{ 'home.proofYears' | translate:locale.locale() }}</dt>
+        <dd><data appCountUp>{{ proofYears() }}+</data></dd>
+      </div>
+    }
+    <div>
+      <dt>{{ 'home.proofProjects' | translate:locale.locale() }}</dt>
+      <dd><data appCountUp>{{ projectTotal() }}</data></dd>
+    </div>
+    @if (skillCount()) {
+      <div>
+        <dt>{{ 'home.proofSkills' | translate:locale.locale() }}</dt>
+        <dd><data appCountUp>{{ skillCount() }}</data></dd>
+      </div>
+    }
+  </dl>
+  <a class="text-link icon-inline" routerLink="/profile">
+    {{ 'home.proofRadar' | translate:locale.locale() }}
+    <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
+  </a>
+</section>
+}
+
 <nav class="home-hub" [attr.aria-label]="'home.hubAria' | translate:locale.locale()">
   <ul class="home-hub__list">
-    <li appReveal [appRevealDelay]="0" appRevealVariant="scale">
-      <a class="hub-tile" routerLink="/work" appSpotlight>
-        <span class="hub-tile__icon" aria-hidden="true"><svg lucideFolderKanban [size]="18"></svg></span>
-        <span class="hub-tile__title">{{ 'nav.work' | translate:locale.locale() }}</span>
-        <span class="hub-tile__meta" aria-hidden="true">{{
-          'home.hubWorkCount' | translate:locale.locale():{ count: projectTotal() || projects().length }
-        }}</span>
+    <li>
+      <a class="hub-link" routerLink="/work">
+        <svg lucideFolderKanban [size]="16" aria-hidden="true"></svg>
+        <span>{{ 'nav.work' | translate:locale.locale() }}</span>
+        <span class="hub-link__meta">{{ projectTotal() || projects().length }}</span>
       </a>
     </li>
-    <li appReveal [appRevealDelay]="60" appRevealVariant="scale">
-      <a class="hub-tile" routerLink="/profile" appSpotlight>
-        @if (displayProfile().avatarUrl) {
-          <img class="hub-tile__avatar" [ngSrc]="displayProfile().avatarUrl!" alt="" width="36" height="36" />
-        } @else {
-          <span class="hub-tile__icon" aria-hidden="true">{{ monogram() }}</span>
-        }
-        <span class="hub-tile__title">{{ 'nav.profile' | translate:locale.locale() }}</span>
-        <span class="hub-tile__meta" aria-hidden="true">{{ 'home.hubProfile' | translate:locale.locale() }}</span>
+    <li>
+      <a class="hub-link" routerLink="/profile">
+        <svg lucideUser [size]="16" aria-hidden="true"></svg>
+        <span>{{ 'nav.profile' | translate:locale.locale() }}</span>
       </a>
     </li>
-    <li appReveal [appRevealDelay]="120" appRevealVariant="scale">
-      <a class="hub-tile" href="#" (click)="openDock($event)" appSpotlight>
-        <span class="hub-tile__icon" aria-hidden="true"><svg lucideSparkles [size]="18"></svg></span>
-        <span class="hub-tile__title">{{ 'nav.chat' | translate:locale.locale() }}</span>
-        <span class="hub-tile__meta" aria-hidden="true">{{ hubPrompt() }}</span>
+    <li>
+      <a class="hub-link" href="#" (click)="openDock($event)">
+        <svg lucideSparkles [size]="16" aria-hidden="true"></svg>
+        <span>{{ 'nav.chat' | translate:locale.locale() }}</span>
       </a>
     </li>
-    <li appReveal [appRevealDelay]="180" appRevealVariant="scale">
-      <a class="hub-tile" routerLink="/graph" appSpotlight>
-        <span class="hub-tile__icon" aria-hidden="true"><svg lucideWaypoints [size]="18"></svg></span>
-        <span class="hub-tile__title">{{ 'nav.graph' | translate:locale.locale() }}</span>
-        <span class="hub-tile__meta" aria-hidden="true">{{ 'home.hubGraph' | translate:locale.locale() }}</span>
+    <li>
+      <a class="hub-link" routerLink="/graph">
+        <svg lucideWaypoints [size]="16" aria-hidden="true"></svg>
+        <span>{{ 'nav.graph' | translate:locale.locale() }}</span>
       </a>
     </li>
-    <li appReveal [appRevealDelay]="240" appRevealVariant="scale">
-      <a class="hub-tile" routerLink="/vision" appSpotlight>
-        <span class="hub-tile__icon" aria-hidden="true"><svg lucideCamera [size]="18"></svg></span>
-        <span class="hub-tile__title">{{ 'nav.vision' | translate:locale.locale() }}</span>
-        <span class="hub-tile__meta" aria-hidden="true">{{ 'home.hubVision' | translate:locale.locale() }}</span>
+    <li>
+      <a class="hub-link" routerLink="/vision">
+        <svg lucideCamera [size]="16" aria-hidden="true"></svg>
+        <span>{{ 'nav.vision' | translate:locale.locale() }}</span>
       </a>
     </li>
   </ul>
@@ -152,9 +175,9 @@
 
     <div class="skeleton-stack" role="status" [attr.aria-label]="'home.loadingProjects' | translate:locale.locale()">
 
-      @for (_ of [1, 2]; track $index) {
+      @for (_ of [1, 2, 3]; track $index) {
 
-        <div class="skeleton-feature">
+        <div class="skeleton-feature" [class.skeleton-feature--lead]="$index === 0">
 
           <div class="skeleton skeleton--media" aria-hidden="true"></div>
 
@@ -163,8 +186,6 @@
             <div class="skeleton skeleton--title" aria-hidden="true"></div>
 
             <div class="skeleton skeleton--line" style="width: 92%" aria-hidden="true"></div>
-
-            <div class="skeleton skeleton--line" style="width: 78%" aria-hidden="true"></div>
 
             <div class="skeleton skeleton--line" style="width: 64%" aria-hidden="true"></div>
 
@@ -188,27 +209,32 @@
 
         <article
           class="feature"
-          [class.feature--flip]="i % 2 === 1"
+          [class.feature--lead]="i === 0"
           appReveal
-          [appRevealDelay]="40"
-          [appRevealVariant]="i % 2 === 1 ? 'slide-left' : 'slide-right'"
+          [appRevealDelay]="i * 40"
+          [appRevealVariant]="i === 0 ? 'up' : i % 2 === 1 ? 'slide-right' : 'slide-left'"
         >
 
           <div class="feature__visual" aria-hidden="true" appSpotlight>
 
-            <p class="feature__kicker">{{ 'home.featureKicker' | translate:locale.locale() }}</p>
-
             <div class="feature__media">
 
-              <img
-                class="feature__diagram diagram-frame"
-                [ngSrc]="diagramFor(project)"
-                alt=""
-                width="960"
-                height="640"
-                decoding="async"
-                (error)="onDiagramError($event)"
-              />
+              @if (productCover(project); as cover) {
+                <img
+                  class="feature__cover"
+                  [ngSrc]="cover"
+                  alt=""
+                  width="960"
+                  height="640"
+                  decoding="async"
+                  (error)="onDiagramError($event)"
+                />
+              } @else {
+                <div class="feature__plate">
+                  <p class="feature__plate-kicker">{{ project.category || project.period }}</p>
+                  <p class="feature__plate-client">{{ project.client || project.title }}</p>
+                </div>
+              }
 
               @if (project.previewVideoUrl) {
 
@@ -218,7 +244,7 @@
 
                   [src]="project.previewVideoUrl"
 
-                  [poster]="diagramFor(project)"
+                  [poster]="productCover(project) || ''"
 
                   muted
 
@@ -228,6 +254,8 @@
 
                   preload="metadata"
 
+                  (error)="onPreviewError($event)"
+
                 ></video>
 
                 <span class="feature__preview-badge" aria-hidden="true">Preview</span>
@@ -236,9 +264,34 @@
 
             </div>
 
+          </div>
+
+          <div class="feature__body">
+
+            @if (project.category || project.period) {
+              <p class="feature__kicker">
+                {{ project.category }}{{ project.category && project.period ? ' · ' : '' }}{{ project.period }}
+              </p>
+            }
+
+            <h3>
+
+              <a [routerLink]="['/work', project.slug]">{{ project.title }}</a>
+
+            </h3>
+
+            @if (project.businessImpact) {
+              <p class="feature__impact icon-inline">
+                <svg lucideTrendingUp [size]="14" aria-hidden="true"></svg>
+                <span>{{ project.businessImpact }}</span>
+              </p>
+            } @else if (project.summary) {
+              <p class="feature__summary">{{ project.summary }}</p>
+            }
+
             @if (project.quantifiedResults.length) {
 
-              <ul class="stats">
+              <ul class="stats" [attr.aria-label]="'work.resultsAria' | translate:locale.locale()">
 
                 @for (result of project.quantifiedResults.slice(0, 3); track result.label) {
 
@@ -256,30 +309,11 @@
 
             }
 
-          </div>
-
-          <div class="feature__body">
-
-            <h3>
-
-              <a [routerLink]="['/work', project.slug]">{{ project.title }}</a>
-
-            </h3>
-
-            <p>{{ project.summary }}</p>
-
-            @if (project.businessImpact) {
-              <p class="feature__impact icon-inline">
-                <svg lucideTrendingUp [size]="14" aria-hidden="true"></svg>
-                <span><strong>{{ 'work.businessImpact' | translate:locale.locale() }}:</strong> {{ project.businessImpact }}</span>
-              </p>
-            }
-
             @if (project.skillNames.length) {
 
               <ul class="tags" [attr.aria-label]="'common.tech' | translate:locale.locale()">
 
-                @for (skill of project.skillNames.slice(0, 6); track skill) {
+                @for (skill of project.skillNames.slice(0, 4); track skill) {
 
                   <li>{{ skill }}</li>
 
@@ -371,18 +405,6 @@
 
           <h3>{{ item.titleKey | translate:locale.locale() }}</h3>
 
-          <p>{{ item.blurbKey | translate:locale.locale() }}</p>
-
-          <ul class="tags" [attr.aria-label]="'common.technologies' | translate:locale.locale()">
-
-            @for (tag of item.tags; track tag) {
-
-              <li>{{ tag }}</li>
-
-            }
-
-          </ul>
-
           <span class="competency__go icon-inline">
 
             {{ item.linkLabelKey | translate:locale.locale() }}
@@ -413,83 +435,12 @@
 
   </p>
 
-  <div class="profile-teaser__card">
-
-    @if (displayProfile().avatarUrl) {
-
-      <img
-        class="profile-teaser__avatar"
-        [ngSrc]="displayProfile().avatarUrl!"
-        alt=""
-        width="88"
-        height="88"
-      />
-
-    } @else {
-
-      <div class="profile-teaser__avatar profile-teaser__avatar--mono" aria-hidden="true">{{ monogram() }}</div>
-
-    }
-
-    <div>
-
-      <dl class="profile-teaser__stats">
-
-        <div>
-
-          <dt class="icon-inline">
-
-            <svg lucideBriefcase [size]="13" aria-hidden="true"></svg>
-
-            {{ 'home.profileCurrentRole' | translate:locale.locale() }}
-
-          </dt>
-
-          <dd>{{ displayProfile().jobTitle }}</dd>
-
-        </div>
-
-        <div>
-
-          <dt class="icon-inline">
-
-            <svg lucideBuilding2 [size]="13" aria-hidden="true"></svg>
-
-            {{ 'home.profileCompany' | translate:locale.locale() }}
-
-          </dt>
-
-          <dd>{{ displayProfile().company }}</dd>
-
-        </div>
-
-        <div>
-
-          <dt class="icon-inline">
-
-            <svg lucideGraduationCap [size]="13" aria-hidden="true"></svg>
-
-            {{ 'home.profileEducation' | translate:locale.locale() }}
-
-          </dt>
-
-          <dd>{{ topEducation() }}</dd>
-
-        </div>
-
-      </dl>
-
-      <a class="text-link icon-inline" routerLink="/profile">
-
-        {{ 'home.openProfile' | translate:locale.locale() }}
-
-        <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
-
-      </a>
-
-    </div>
-
-  </div>
+  <p class="profile-teaser__action">
+    <a class="text-link icon-inline" routerLink="/profile">
+      {{ 'home.openProfile' | translate:locale.locale() }}
+      <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>
+    </a>
+  </p>
 
 </section>
 
