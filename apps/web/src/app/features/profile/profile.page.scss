@@ -332,10 +332,13 @@ a.profile__stat:focus-visible {
 }
 
 .timeline {
+  --timeline-rail: 2.85rem;
+  --timeline-badge: 1.9rem;
   list-style: none;
-  margin: 0;
-  padding: 0 0 0 calc(var(--space-xl) - 0.1rem);
-  border-left: 2px solid var(--line);
+  /* Keep rail + badges inside the page shell with clear gutter. */
+  margin: 0 0 0 calc(var(--timeline-badge) / 2 + 0.85rem);
+  padding: 0 0 0 var(--timeline-rail);
+  border-left: 2px solid color-mix(in srgb, var(--accent) 42%, var(--line));
   display: grid;
   gap: var(--card-gap);
 
@@ -352,23 +355,27 @@ a.profile__stat:focus-visible {
 
 .timeline__badge {
   position: absolute;
-  left: -3.15rem;
-  top: 0;
-  width: 1.75rem;
-  height: 1.75rem;
+  left: calc(-1 * var(--timeline-rail) - 1px);
+  top: 0.05rem;
+  width: var(--timeline-badge);
+  height: var(--timeline-badge);
+  transform: translateX(-50%);
   display: grid;
   place-items: center;
   border-radius: 999px;
-  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  background: var(--panel);
   color: var(--accent);
   font-size: 0.62rem;
   font-weight: 750;
   overflow: hidden;
+  box-shadow: 0 0 0 3px var(--surface);
 
   img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    display: block;
   }
 }
 

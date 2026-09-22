@@ -196,7 +196,14 @@
       .meta {
         color: var(--ink-muted);
         font-size: 0.9rem;
-        margin: 0 0 1.25rem;
+        margin: 0 0 0.35rem;
+      }
+      .meta--langs {
+        margin-bottom: 1.25rem;
+        font-size: 0.85rem;
+      }
+      .meta--langs[hidden] {
+        display: none;
       }
       @media (max-width: 520px) {
         .header {
@@ -248,14 +255,68 @@
         text-transform: uppercase;
         letter-spacing: 0.08em;
         color: var(--accent);
-        margin: 1.75rem 0 0.65rem;
-        padding-bottom: 0.35rem;
+        margin: 1.25rem 0 0.5rem;
+        padding-bottom: 0.3rem;
         border-bottom: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
       }
       h3 {
-        margin: 0.85rem 0 0.2rem;
-        font-size: 1.05rem;
+        margin: 0.65rem 0 0.15rem;
+        font-size: 1.02rem;
         color: var(--brand);
+      }
+      .employer {
+        margin: 0.55rem 0 0.85rem;
+      }
+      .employer__head {
+        display: flex;
+        gap: 0.65rem;
+        align-items: center;
+        margin-bottom: 0.35rem;
+      }
+      .employer__logo {
+        flex: none;
+        width: 2rem;
+        height: 2rem;
+        object-fit: contain;
+        object-position: center;
+        border-radius: 0.4rem;
+        border: 1px solid var(--line);
+        background: color-mix(in srgb, var(--panel) 80%, transparent);
+        padding: 0.1rem;
+      }
+      .employer__org {
+        margin: 0;
+        font-size: 1.02rem;
+        font-weight: 650;
+        color: var(--brand);
+      }
+      .employer__loc {
+        margin: 0.1rem 0 0;
+        font-size: 0.82rem;
+        color: var(--ink-muted);
+      }
+      .role-block {
+        margin: 0.55rem 0 0.75rem;
+      }
+      .role-block h3 {
+        margin: 0 0 0.15rem;
+        font-size: 0.98rem;
+      }
+      .intern-note {
+        margin: 0.35rem 0 0;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+      }
+      .certs-more {
+        margin: 0.45rem 0 0;
+        font-size: 0.82rem;
+        color: var(--ink-muted);
+      }
+      .certs-more a {
+        color: var(--accent);
+        font-weight: 600;
+        text-decoration: none;
+        border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
       }
       p,
       li {
@@ -294,12 +355,6 @@
       #impact li {
         margin-bottom: 0.45rem;
       }
-      #contact a {
-        color: var(--accent);
-        font-weight: 600;
-        text-decoration: none;
-        border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-      }
       @media print {
         /* Keep themed colors + photo; Chrome needs this for backgrounds. */
         html {
@@ -315,8 +370,8 @@
           background: var(--bg-0) !important;
           color: var(--brand) !important;
           font-family: Sora, system-ui, sans-serif !important;
-          font-size: 10pt;
-          line-height: 1.45;
+          font-size: 9.25pt;
+          line-height: 1.35;
           min-height: 0;
         }
         main {
@@ -328,7 +383,7 @@
           background: var(--panel) !important;
           border: 1px solid var(--line) !important;
           border-radius: 0 !important;
-          padding: 0.75rem !important;
+          padding: 0.45rem !important;
           box-shadow: none !important;
         }
         .actions,
@@ -337,9 +392,9 @@
         }
         .avatar {
           display: block !important;
-          width: 5.5rem;
-          height: 5.5rem;
-          border-radius: 0.65rem;
+          width: 4.25rem;
+          height: 4.25rem;
+          border-radius: 0.5rem;
           overflow: hidden;
           border: 1px solid var(--line);
           background: var(--accent-soft) !important;
@@ -370,19 +425,41 @@
         }
         h1 {
           font-family: Fraunces, Georgia, serif !important;
-          font-size: 18pt;
+          font-size: 16pt;
           color: var(--brand) !important;
-          margin: 0 0 4pt;
+          margin: 0 0 3pt;
         }
         h2 {
           font-family: Sora, system-ui, sans-serif !important;
-          font-size: 10pt;
+          font-size: 9pt;
           text-transform: uppercase;
           letter-spacing: 0.06em;
           color: var(--accent) !important;
           border-bottom: 1px solid var(--line);
-          padding-bottom: 2pt;
-          margin: 10pt 0 5pt;
+          padding-bottom: 1pt;
+          margin: 7pt 0 3pt;
+        }
+        h3 {
+          font-size: 10pt !important;
+          margin: 4pt 0 1pt !important;
+        }
+        .role-block {
+          margin: 3pt 0 4pt !important;
+        }
+        .employer {
+          margin: 4pt 0 6pt !important;
+        }
+        ul {
+          margin: 2pt 0 0 !important;
+        }
+        li {
+          margin-bottom: 1pt !important;
+        }
+        .stack {
+          gap: 3pt !important;
+        }
+        .stack p {
+          padding: 3pt 5pt !important;
         }
         h3,
         .role,
@@ -413,28 +490,28 @@
           color: var(--accent) !important;
           text-decoration: none;
         }
-        #contact a::after {
-          content: ' (' attr(href) ')';
-          font-size: 8pt;
-          word-break: break-all;
-          color: var(--ink-muted);
+        .employer__logo {
+          width: 1.5rem;
+          height: 1.5rem;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
         }
         .resume-grid {
           display: grid !important;
-          grid-template-columns: 32% 1fr;
-          gap: 1.25rem;
+          grid-template-columns: 30% 1fr;
+          gap: 0.75rem;
         }
       }
 
       .resume-grid {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 2rem;
+        gap: 1.5rem;
       }
       @media (min-width: 768px) {
         .resume-grid {
           grid-template-columns: 240px 1fr;
-          gap: 3rem;
+          gap: 2rem;
         }
       }
       .resume-sidebar h2 { margin-top: 0; }
@@ -539,6 +616,7 @@
             R&amp;D Lead Developer | Full-Stack (Angular, FastAPI, Spring Boot) | AI Integration
           </p>
           <p id="meta" class="meta">Nonthaburi, Thailand · myHR Corporation Limited</p>
+          <p id="langs" class="meta meta--langs" hidden></p>
         </div>
         <div id="avatar" class="avatar">
           <img
@@ -593,17 +671,12 @@
             </p>
           </div>
 
-          <h2>Languages</h2>
-          <ul id="languages"></ul>
-
           <h2>Education</h2>
           <div id="education"></div>
 
           <h2>Certifications</h2>
           <ul id="certifications"></ul>
-
-          <h2>Contact</h2>
-          <p id="contact"></p>
+          <p id="certs-more" class="certs-more" hidden></p>
         </div>
         
         <div class="resume-main">
@@ -630,14 +703,12 @@
           company: 'myHR Corporation Limited',
           avatarUrl: '/assets/avatar-chanachai.jpg',
           about: [
-            'Programmer with eight years of experience leading and developing product teams — delivering scalable systems for large enterprises and improving application performance.',
-            'Currently Front-End Developer Manager (R&D) at myHR Thailand; full-stack focus on Angular, Python FastAPI, and Java Spring Boot with CI/CD (Jenkins), Docker, and GitHub.',
-            'Hands-on AI/ML for computer vision and facial recognition — InsightFace, YOLOv8, and face-api.js in enterprise platforms.',
-            'Strong in system analysis, UX/UI prototyping, and mentoring: technical guidance, Git standards, and raising Front-End engineering quality.',
+            'Programmer with eight years of experience leading product teams — delivering scalable enterprise systems and raising application performance.',
+            'Front-End Developer Manager (R&D) at myHR Thailand; full-stack Angular, FastAPI, and Spring Boot with CI/CD, Docker, and hands-on vision AI (YOLOv8, InsightFace).',
           ],
           languages: [
-            { name: 'Thai', level: 'Native — excellent speak / read / write' },
-            { name: 'English', level: 'Working proficiency — fair speak; good read / write' },
+            { name: 'Thai', level: 'Native' },
+            { name: 'English', level: 'Working proficiency' },
           ],
           experience: [
             {
@@ -647,13 +718,11 @@
               location: 'Nonthaburi, Thailand',
               logoUrl: '/assets/employers/myhr.svg',
               bullets: [
-                'Oversee Front-End R&D: analyze requirements, design systems/UX/UI prototypes, and ship web applications for enterprise customers.',
-                'Research and incubate new products while hardening existing platforms for performance and reliability.',
-                'Delivered Planetarium eTicket (Angular + FastAPI + SQL Server) with seat-hold, QR payment, and admin recover flows.',
-                'Built IVAP multi-tenant video analytics (Angular zoneless + FastAPI + GPU workers) with YOLO/InsightFace pipelines and ops SLOs.',
-                'Led DGF/YNEX enterprise Angular frontend across 7 business modules with JWT RBAC and four backend microservice APIs.',
-                'Coach the team: assign work, unblock delivery, and raise Front-End engineering quality.',
-                'Led mySkill-X (synto) HRD Angular 21 Nx SPA — zoneless/signals, Syncfusion, six HRD feature libs, and GitLab CI with Playwright/Vitest gates.',
+                'Oversee Front-End R&D: requirements, UX/UI prototypes, and enterprise web delivery.',
+                'Delivered Planetarium eTicket (Angular + FastAPI) with seat-hold, QR payment, and admin recover flows.',
+                'Built IVAP multi-tenant video analytics with YOLO/InsightFace pipelines and ops SLOs.',
+                'Led DGF/YNEX Angular frontend across 7 modules with JWT RBAC and four microservice APIs.',
+                'Led mySkill-X HRD Angular Nx SPA — zoneless/signals, Syncfusion, and GitLab CI quality gates.',
               ],
             },
             {
@@ -663,15 +732,11 @@
               location: 'Nonthaburi, Thailand',
               logoUrl: '/assets/employers/myhr.svg',
               bullets: [
-                'Analyzed and designed systems (HTML/CSS/Java/JavaScript/TypeScript/Angular); researched standards and resolved production issues.',
-                'Designed UX/UI and executive prototypes; advised teammates and stakeholders on delivery techniques.',
                 'Transformed myHR into myHR+ and owned Front-End delivery across HR product modules.',
-                'Designed and built Talent Management and Shift Planning modules on the myHR platform.',
+                'Designed and built Talent Management and Shift Planning on the myHR platform.',
                 'Designed, developed, and maintained Myjob (personnel recruitment) for myHR.',
-                'Managed Zeeme / Zeeserver time-attendance and SHR human-resource systems; developed Zeesecurity.',
-                'Collaborated on the e-procurement system for CP-ALL.',
-                'Designed and built the annual evaluation Front-End for ThaiPBS (2021–2022).',
-                'Designed and built the E-learning Front-End for Rajamangala University of Technology Thanyaburi (2023).',
+                'Managed Zeeme / Zeeserver time-attendance and SHR systems; developed Zeesecurity.',
+                'Shipped evaluation Front-End for ThaiPBS and e-learning for RMUTT.',
               ],
             },
             {
@@ -683,7 +748,7 @@
               bullets: [
                 'Gathered requirements and designed UX for web applications.',
                 'Implemented and improved systems in Java; researched technologies to raise delivery quality.',
-                'Diagnosed root causes of production defects and shipped durable fixes.',
+                'Diagnosed production defects and shipped durable fixes.',
               ],
             },
             {
@@ -712,8 +777,9 @@
           ],
           certifications: [
             {
-              title: 'OIC InsurTech Award 2025 — Top 80 Finalist (team myTrustInsurTech)',
-              evidenceUrl: '/assets/credentials/oic-insurtech-award-2025-finalist.jpg',
+              title:
+                'Information Technology Professionals Examination (ITPE / IP) — THIP23A0023 (22 Oct 2023)',
+              evidenceUrl: '/assets/credentials/itpe-ip-thip23a0023.pdf',
             },
             {
               title: 'Gemini Certified Educator — Google for Education (15 Sep 2025 – 14 Sep 2028)',
@@ -724,65 +790,158 @@
               evidenceUrl: '/assets/credentials/nvidia-ai-for-all-2025-09.pdf',
             },
             {
-              title:
-                'Introduction to Artificial Intelligence in the Workplace — Samsung Innovation Campus (19 Dec 2024)',
-              evidenceUrl: '/assets/credentials/samsung-ai-workplace-2024-12.jpg',
-            },
-            {
               title: 'Introduction to Programming with Python — Samsung Innovation Campus (16 Dec 2024)',
               evidenceUrl: '/assets/credentials/samsung-python-2024-12.jpg',
             },
             {
-              title:
-                'Information Technology Professionals Examination (ITPE / IP) — THIP23A0023 (22 Oct 2023 / Future Academy of Thailand & IPA Japan)',
-              evidenceUrl: '/assets/credentials/itpe-ip-thip23a0023.pdf',
+              title: 'OIC InsurTech Award 2025 — Top 80 Finalist (team myTrustInsurTech)',
+              evidenceUrl: '/assets/credentials/oic-insurtech-award-2025-finalist.jpg',
             },
           ],
         };
 
         var IMPACT_FALLBACK = [
           {
-            title: 'Enterprise HR (myHRPLUS)',
-            summary:
-              'Angular architecture, Azure AD SSO, RBAC, Syncfusion dashboards, Bold Reports.',
-            businessImpact:
-              'Handles HR workflows for 500+ concurrent users, reducing manual HR processing time by ~40%.',
-            metrics: 'Angular upgrade path 14→22 · Identity stack Azure AD · myHR delivery span 6+ years',
-          },
-          {
             title: 'Intelligent Video Analytics Platform (IVAP)',
-            summary:
-              'Multi-tenant SaaS with RBAC, cascading YOLOv8/InsightFace pipelines, Zoneless Angular, RTSP/HLS streaming, GPU workers, Prometheus/Grafana.',
-            businessImpact:
-              'Processes real-time multi-camera video feeds with 95%+ detection accuracy, cutting incident response time from minutes to seconds.',
-            metrics: 'Cascading models 2+ · Camera protocols 4 · Worker observability Prom+Grafana',
+            metrics: 'API latency SLO 95% ≤ 500ms · Event e2e p95 < 5s',
+            slug: 'ai-vision-detection-pipelines',
           },
           {
-            title: 'GraphRAG portfolio platform',
-            summary:
-              'GraphRAG assistants (Gemini/Genkit + Neo4j) for multi-hop grounded Q&A over skills and case studies.',
-            businessImpact:
-              'Powers an interactive AI portfolio that lets recruiters explore 45+ skills and 8+ projects through natural language chat.',
-            metrics: 'Chat cost control >=0.92 · Public chat rate limit 5/min · Graph render target 60 FPS',
+            title: 'Enterprise HR & Dashboard Platform (myHRPLUS)',
+            metrics: 'Angular 14→22 · Azure AD SSO + RBAC · 6+ years on platform',
+            slug: 'enterprise-hr-dashboard',
           },
           {
-            title: 'Testing & CI/CD automation',
-            summary:
-              'CI/CD standards: Jenkins pipeline cloning in enterprise; Playwright + GitHub Actions on this portfolio.',
-            businessImpact:
-              'Cut production-breaking releases by 80% through automated quality gates, saving 10+ hours per sprint.',
-            metrics: 'Playwright suites 5+ · API smoke scripts 8+ · CI gate every push',
+            title: 'AI Portfolio GraphRAG Platform',
+            metrics: '8 projects in graph · Hybrid ANN + sparse retrieve · Cited answers',
+            slug: 'graph-rag-portfolio-platform',
+          },
+          {
+            title: 'eTicket — Planetarium Booking',
+            metrics: 'Seat-hold / QR TTL 10 min · DEV/UAT/PRD environments',
+            slug: 'planetarium-eticket-booking',
+          },
+          {
+            title: 'Testing & CI/CD Automation Standards',
+            metrics: 'Playwright 5+ suites · 8+ API smoke scripts · CI on every push',
+            slug: 'testing-cicd-automation',
           },
         ];
 
+        var IMPACT_PRIORITY = [
+          'ai-vision-detection-pipelines',
+          'enterprise-hr-dashboard',
+          'graph-rag-portfolio-platform',
+          'planetarium-eticket-booking',
+          'testing-cicd-automation',
+        ];
+
+        var CERT_PRIORITY = [/ITPE/i, /Gemini Certified/i, /NVIDIA/i, /Samsung.*Python/i, /OIC InsurTech/i];
+        var MAX_ABOUT = 2;
+        var MAX_BULLETS = 4;
+        var MAX_CERTS = 5;
+        var MAX_IMPACT = 5;
+
+        function shortenDetail(text, maxLen) {
+          var raw = String(text || '').trim();
+          if (!raw) return '';
+          var limit = maxLen || 110;
+          if (raw.length <= limit) return raw;
+          var cut = raw.slice(0, limit);
+          var at = Math.max(cut.lastIndexOf(' · '), cut.lastIndexOf('. '), cut.lastIndexOf(' '));
+          return (at > 40 ? cut.slice(0, at) : cut).replace(/[·.\s]+$/, '') + '…';
+        }
+
         function formatMetrics(results) {
           if (!results || !results.length) return '';
-          return results
-            .map(function (r) {
-              var parts = [r.label, r.value, r.unit].filter(Boolean);
-              return parts.join(' ');
-            })
-            .join(' · ');
+          var r = results[0];
+          return [r.label, r.value, r.unit].filter(Boolean).join(' ');
+        }
+
+        function normalizeOrg(value) {
+          return String(value || '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '');
+        }
+
+        function isIntern(job) {
+          return /intern/i.test(job && job.title ? job.title : '');
+        }
+
+        function groupExperience(jobs) {
+          var groups = [];
+          var logoByOrg = {};
+          (PROFILE_FALLBACK.experience || []).forEach(function (job) {
+            var key = normalizeOrg(job.org);
+            if (key && job.logoUrl && !logoByOrg[key]) logoByOrg[key] = job.logoUrl;
+          });
+          (jobs || []).forEach(function (job) {
+            var last = groups[groups.length - 1];
+            var org = job.org || '';
+            var key = normalizeOrg(org);
+            var logo = job.logoUrl || logoByOrg[key] || '';
+            if (last && normalizeOrg(last.org) === key && key.length >= 3) {
+              last.roles.push(job);
+              if (!last.logoUrl && logo) last.logoUrl = logo;
+              if (!last.location && job.location) last.location = job.location;
+              return;
+            }
+            groups.push({
+              org: org,
+              location: job.location || '',
+              logoUrl: logo,
+              roles: [job],
+            });
+          });
+          return groups;
+        }
+
+        function pickCerts(certs) {
+          var list = (certs || []).map(function (cert) {
+            if (typeof cert === 'string') return { title: cert, evidenceUrl: '' };
+            return {
+              title: cert && cert.title ? cert.title : '',
+              evidenceUrl: cert && cert.evidenceUrl ? cert.evidenceUrl : '',
+            };
+          }).filter(function (c) {
+            return !!c.title;
+          });
+          var picked = [];
+          var used = {};
+          CERT_PRIORITY.forEach(function (re) {
+            if (picked.length >= MAX_CERTS) return;
+            for (var i = 0; i < list.length; i++) {
+              if (used[i]) continue;
+              if (re.test(list[i].title)) {
+                picked.push(list[i]);
+                used[i] = true;
+                break;
+              }
+            }
+          });
+          for (var j = 0; j < list.length && picked.length < MAX_CERTS; j++) {
+            if (!used[j]) {
+              picked.push(list[j]);
+              used[j] = true;
+            }
+          }
+          return { shown: picked, extra: Math.max(0, list.length - picked.length) };
+        }
+
+        function pickImpact(items) {
+          var list = items && items.length ? items.slice() : IMPACT_FALLBACK.slice();
+          var bySlug = {};
+          list.forEach(function (item) {
+            if (item.slug) bySlug[item.slug] = item;
+          });
+          var ordered = [];
+          IMPACT_PRIORITY.forEach(function (slug) {
+            if (bySlug[slug]) ordered.push(bySlug[slug]);
+          });
+          list.forEach(function (item) {
+            if (ordered.indexOf(item) === -1) ordered.push(item);
+          });
+          return ordered.slice(0, MAX_IMPACT);
         }
 
         function el(id) {
@@ -834,6 +993,97 @@
           };
         }
 
+        function renderLanguages(profile) {
+          var langsEl = el('langs');
+          if (!langsEl) return;
+          var languages =
+            profile.languages && profile.languages.length
+              ? profile.languages
+              : PROFILE_FALLBACK.languages;
+          var names = languages
+            .map(function (lang) {
+              return lang.name || '';
+            })
+            .filter(Boolean);
+          if (!names.length) {
+            langsEl.hidden = true;
+            langsEl.textContent = '';
+            return;
+          }
+          langsEl.hidden = false;
+          langsEl.textContent = names.join(' · ');
+        }
+
+        function renderExperience(jobs) {
+          var experienceRoot = el('experience');
+          clear(experienceRoot);
+          var list = jobs && jobs.length ? jobs : PROFILE_FALLBACK.experience;
+          groupExperience(list).forEach(function (group) {
+            var block = document.createElement('div');
+            block.className = 'employer';
+
+            var head = document.createElement('div');
+            head.className = 'employer__head';
+            if (group.logoUrl) {
+              var logo = document.createElement('img');
+              logo.className = 'employer__logo';
+              logo.src = group.logoUrl;
+              logo.alt = '';
+              logo.width = 32;
+              logo.height = 32;
+              logo.decoding = 'async';
+              head.appendChild(logo);
+            }
+            var titleWrap = document.createElement('div');
+            appendText(titleWrap, 'p', group.org || 'Experience').className = 'employer__org';
+            if (group.location) {
+              appendText(titleWrap, 'p', group.location).className = 'employer__loc';
+            }
+            head.appendChild(titleWrap);
+            block.appendChild(head);
+
+            var roles = group.roles || [];
+            var interns = roles.filter(isIntern);
+            var primary = roles.filter(function (job) {
+              return !isIntern(job);
+            });
+            if (!primary.length) primary = roles;
+
+            primary.forEach(function (job) {
+              var role = document.createElement('div');
+              role.className = 'role-block';
+              appendText(role, 'h3', job.title || '');
+              var metaLine = [job.period, job.location && job.location !== group.location ? job.location : '']
+                .filter(Boolean)
+                .join(' · ');
+              if (metaLine) {
+                var metaEl = appendText(role, 'p', metaLine);
+                metaEl.className = 'job-meta';
+              }
+              var bullets = (job.bullets || []).filter(Boolean).slice(0, MAX_BULLETS);
+              if (bullets.length) {
+                var ul = document.createElement('ul');
+                bullets.forEach(function (bullet) {
+                  appendText(ul, 'li', bullet);
+                });
+                role.appendChild(ul);
+              }
+              block.appendChild(role);
+            });
+
+            interns.forEach(function (job) {
+              var note =
+                'Earlier internship' +
+                (job.period ? ' (' + job.period + ')' : '') +
+                ': ' +
+                ((job.bullets && job.bullets[0]) || job.title || 'R&D internship');
+              appendText(block, 'p', note).className = 'intern-note';
+            });
+
+            experienceRoot.appendChild(block);
+          });
+        }
+
         function renderProfile(profile) {
           el('name').textContent = profile.name || PROFILE_FALLBACK.name;
           el('role').textContent = profile.headline || profile.jobTitle || PROFILE_FALLBACK.headline;
@@ -844,6 +1094,7 @@
           el('meta').textContent = metaParts.join(' · ') || PROFILE_FALLBACK.location;
 
           setAvatar(profile);
+          renderLanguages(profile);
 
           var email = profile.email || PROFILE_FALLBACK.email;
           var linkedIn = profile.linkedIn || PROFILE_FALLBACK.linkedIn;
@@ -855,44 +1106,18 @@
           var summary = el('summary');
           clear(summary);
           var about = profile.about && profile.about.length ? profile.about : PROFILE_FALLBACK.about;
-          about.forEach(function (line) {
-            if (line) appendText(summary, 'p', line);
-          });
+          about
+            .filter(Boolean)
+            .slice(0, MAX_ABOUT)
+            .forEach(function (line) {
+              appendText(summary, 'p', line);
+            });
 
-          var languagesRoot = el('languages');
-          clear(languagesRoot);
-          var languages =
-            profile.languages && profile.languages.length
-              ? profile.languages
-              : PROFILE_FALLBACK.languages;
-          languages.forEach(function (lang) {
-            var label = lang.name || '';
-            if (lang.level) label += ' — ' + lang.level;
-            if (label) appendText(languagesRoot, 'li', label);
-          });
-
-          var experienceRoot = el('experience');
-          clear(experienceRoot);
-          var jobs =
+          renderExperience(
             profile.experience && profile.experience.length
               ? profile.experience
-              : PROFILE_FALLBACK.experience;
-          jobs.forEach(function (job) {
-            var heading = (job.title || '') + (job.org ? ' — ' + job.org : '');
-            appendText(experienceRoot, 'h3', heading);
-            var metaLine = [job.period, job.location].filter(Boolean).join(' · ');
-            if (metaLine) {
-              var metaEl = appendText(experienceRoot, 'p', metaLine);
-              metaEl.className = 'job-meta';
-            }
-            if (job.bullets && job.bullets.length) {
-              var ul = document.createElement('ul');
-              job.bullets.forEach(function (bullet) {
-                if (bullet) appendText(ul, 'li', bullet);
-              });
-              experienceRoot.appendChild(ul);
-            }
-          });
+              : PROFILE_FALLBACK.experience,
+          );
 
           var educationRoot = el('education');
           clear(educationRoot);
@@ -907,25 +1132,23 @@
               var credEl = appendText(educationRoot, 'p', credLine);
               credEl.className = 'job-meta';
             }
-            if (ed.detail) appendText(educationRoot, 'p', ed.detail);
+            if (ed.detail) appendText(educationRoot, 'p', shortenDetail(ed.detail, 100));
           });
 
           var certsRoot = el('certifications');
           clear(certsRoot);
-          var certs =
+          var certPick = pickCerts(
             profile.certifications && profile.certifications.length
               ? profile.certifications
-              : PROFILE_FALLBACK.certifications;
-          certs.forEach(function (cert) {
-            var title = typeof cert === 'string' ? cert : cert && cert.title;
-            var evidenceUrl = typeof cert === 'object' && cert ? cert.evidenceUrl : '';
-            if (!title) return;
+              : PROFILE_FALLBACK.certifications,
+          );
+          certPick.shown.forEach(function (cert) {
             var li = document.createElement('li');
-            li.textContent = title;
-            if (evidenceUrl) {
+            li.textContent = cert.title;
+            if (cert.evidenceUrl) {
               li.appendChild(document.createTextNode(' · '));
               var a = document.createElement('a');
-              a.href = evidenceUrl;
+              a.href = cert.evidenceUrl;
               a.target = '_blank';
               a.rel = 'noopener noreferrer';
               a.textContent = 'Evidence';
@@ -933,25 +1156,21 @@
             }
             certsRoot.appendChild(li);
           });
-
-          var contact = el('contact');
-          clear(contact);
-          var mailLink = document.createElement('a');
-          mailLink.href = 'mailto:' + email;
-          mailLink.textContent = email;
-          contact.appendChild(mailLink);
-          contact.appendChild(document.createTextNode(' · '));
-          var liLink = document.createElement('a');
-          liLink.href = linkedIn;
-          liLink.rel = 'noopener noreferrer';
-          liLink.textContent = 'LinkedIn';
-          contact.appendChild(liLink);
-          contact.appendChild(document.createTextNode(' · '));
-          var ghLink = document.createElement('a');
-          ghLink.href = github;
-          ghLink.rel = 'noopener noreferrer';
-          ghLink.textContent = 'GitHub';
-          contact.appendChild(ghLink);
+          var more = el('certs-more');
+          if (more) {
+            if (certPick.extra > 0) {
+              more.hidden = false;
+              clear(more);
+              more.appendChild(document.createTextNode('Additional credentials on request · '));
+              var profileLink = document.createElement('a');
+              profileLink.href = '/profile';
+              profileLink.textContent = 'View profile';
+              more.appendChild(profileLink);
+            } else {
+              more.hidden = true;
+              clear(more);
+            }
+          }
 
           document.title = (profile.name || PROFILE_FALLBACK.name) + ' — Resume';
           var metaDesc = el('meta-description');
@@ -968,8 +1187,7 @@
         function renderImpact(items) {
           var root = el('impact');
           clear(root);
-          var list = items && items.length ? items : IMPACT_FALLBACK;
-          list.forEach(function (item) {
+          pickImpact(items).forEach(function (item) {
             var title = item.title || '';
             var metrics = item.metrics || '';
             var impact = item.businessImpact || '';
@@ -977,7 +1195,7 @@
             if (metrics) {
               line = title ? title + ' — ' + metrics : metrics;
             } else if (impact) {
-              var short = impact.length > 110 ? impact.slice(0, 107) + '…' : impact;
+              var short = impact.length > 90 ? impact.slice(0, 87) + '…' : impact;
               line = title ? title + ' — ' + short : short;
             }
             if (line) appendText(root, 'li', line);
@@ -1006,6 +1224,7 @@
                   summary: p.summary || '',
                   businessImpact: p.businessImpact || '',
                   metrics: formatMetrics(p.quantifiedResults),
+                  slug: p.slug || '',
                 };
               });
             })
