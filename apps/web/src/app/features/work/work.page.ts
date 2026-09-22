@@ -1,3 +1,4 @@
+import { NgOptimizedImage } from '@angular/common';
 import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subject, debounceTime, switchMap } from 'rxjs';
@@ -9,7 +10,6 @@ import { TranslatePipe } from '../../core/translate.pipe';
 import { ProjectFacets, ProjectSummary, SkillFacet } from '../../data/project.models';
 import { WORK_ICONS } from '../../shared/icons';
 import { mediaUrl } from '../../shared/media-url';
-import { ProjectGalleryComponent } from '../../shared/project-gallery.component';
 import { RevealDirective } from '../../shared/reveal.directive';
 import { SpotlightDirective } from '../../shared/spotlight.directive';
 import { withViewTransition } from '../../shared/view-transition';
@@ -43,9 +43,9 @@ function impactScore(project: ProjectSummary): number {
   selector: 'app-work-page',
   standalone: true,
   imports: [
+    NgOptimizedImage,
     RouterLink,
     TranslatePipe,
-    ProjectGalleryComponent,
     RevealDirective,
     SpotlightDirective,
     ...WORK_ICONS,
@@ -254,8 +254,15 @@ export class WorkPage implements OnInit {
     }
   }
 
-  hasMedia(project: ProjectSummary): boolean {
-    return !!(project.coverImageUrl || project.gallery?.some((item) => !!item?.url));
+  /** Product still when one exists. Architecture SVGs stay on the case study. */
+  productCover(project: ProjectSummary): string | null {
+    const urls = [project.coverImageUrl, ...(project.gallery ?? []).map((item) => item.url)];
+    const hit = urls.find((url): url is string => !!url && !this.isArchitectureAsset(url));
+    return hit ? mediaUrl(hit) : null;
+  }
+
+  private isArchitectureAsset(url: string): boolean {
+    return /\/architecture-[^/?#]+\.svg(?:[?#]|$)/i.test(url);
   }
 
   coverTone(category: string | null | undefined): string {
@@ -269,16 +276,6 @@ export class WorkPage implements OnInit {
     return 'enterprise';
   }
 
-  initials(title: string): string {
-    const parts = title.split(/\s+/).filter((part) => /[A-Za-z0-9]/.test(part[0] ?? ''));
-    const letters = (parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '');
-    return letters.toUpperCase() || title.slice(0, 2).toUpperCase();
-  }
-
-  coverFor(project: ProjectSummary): string {
-    return mediaUrl(project.coverImageUrl || '');
-  }
-
   private refresh(): void {
     this.loading.set(true);
     this.error.set(null);
@@ -288,10 +285,4 @@ export class WorkPage implements OnInit {
   retryLoad(): void {
     this.refresh();
   }
-
-  readonly featuredStrip = computed(() =>
-    this.projects()
-      .filter((p) => p.featured)
-      .slice(0, 5),
-  );
 }

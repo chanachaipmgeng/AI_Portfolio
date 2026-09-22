@@ -20,7 +20,7 @@ UI chrome strings stay in `assets/i18n/{en,th}.json`. Profile / project narrativ
 | Route | Feature folder | Notes |
 |---|---|---|
 | `/` | `features/home` | Three featured studies (`featured=true`, one lead + two supporting); product cover when set, otherwise a client plate — architecture SVGs stay on the case study; proof strip + slim hub; profile link to `/profile` |
-| `/work` | `features/work` | Full work index — sticky filter rail (desktop) / collapsible Filters (mobile); search + category / skill / tool-group chips (skills preview + show more); active filter strip; deep links via `?skill=&category=` |
+| `/work` | `features/work` | Full work index — sticky filter rail (desktop) / collapsible Filters (mobile); search + category / skill / tool-group chips; result count on the results bar; grid cards show a product cover or client plate, a two-line impact, one metric, and three tags (list keeps summary, period, client, and three metrics). Architecture diagrams stay on the case study. Deep links via `?skill=&category=` |
 | `/work/:slug` | `features/case-studies` | Meta + **title** + `businessImpact` one-liner + metric cards (top 3 `quantifiedResults`) then gallery/skills + Six-Beat beats + JSON-LD |
 | `/profile` | `features/profile` | Seeded headshot (`/assets/avatar-chanachai.jpg`) or CMS avatar; stats; about; languages (Thai levels from `i18n.th.languages` when set); SVG skill radar + **competency matrix** (Frontend · Backend · AI/Data · DevOps · Security · Leadership; leftover Integrations fold into Backend); experience / education / certs (optional `evidenceUrl` proof links). Sticky section sub-nav (`appScrollSpy` → `.profile-subnav`), timeline monogram badges (optional `logoUrl` from Admin experience upload), radar tooltip (`radar__tip`) |
 | `/graph` | `features/graph-workspace` | ECharts 2D `graph`; server `x`/`y`; default **Core** density (all viewports); Lengthen-edges force; search / filters / inspector; Graph↔List toggle; mini-map, selected-node pulse, neighbor list, Ask AI → Ask dock |
@@ -199,7 +199,7 @@ Shipped mitigations:
 - `prefers-reduced-motion` disables decorative animations / view transitions
 - Hashed static assets cached 7 days at Nginx
 - Vision ORT/models stay on `/vision` lazy routes (not initial bundle)
-- `@defer`: home `app-constellation` on idle; profile `app-skill-radar`, work `app-project-gallery`, and the graph Jump-to-project card on viewport (placeholders keep the previous empty state / heading)
+- `@defer`: home `app-constellation` on idle; profile `app-skill-radar`, case-study `app-project-gallery`, and the graph Jump-to-project card on viewport (placeholders keep the previous empty state / heading)
 - `NgOptimizedImage` (`ngSrc`, `priority` on the hero diagram, `sizes` on gallery) with a same-origin `IMAGE_LOADER` passthrough in `app.config.ts` (`config.src`)
 - `content-visibility: auto; contain-intrinsic-size: auto 40rem` on home `.section` (not the hero/hub) and profile sections
 - Home and graph page SCSS may exceed the 8 kB style budget; those warnings are accepted

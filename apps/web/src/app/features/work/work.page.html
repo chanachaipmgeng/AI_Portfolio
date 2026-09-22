@@ -128,17 +128,14 @@
           </fieldset>
         }
 
-        <div class="filters__footer">
-          <p class="filters__count" role="status">
-            {{ 'work.resultCount' | translate:locale.locale():{ count: total(), total: facets().total } }}
-          </p>
-          @if (hasFilters()) {
+        @if (hasFilters()) {
+          <div class="filters__footer">
             <button type="button" class="chip chip--reset icon-inline" (click)="clearFilters()">
               <svg lucideCircleX [size]="14" aria-hidden="true"></svg>
               {{ 'work.clearFilters' | translate:locale.locale() }}
             </button>
-          }
-        </div>
+          </div>
+        }
       </form>
     </aside>
 
@@ -205,18 +202,6 @@
           </div>
         </div>
       } @else {
-        @if (!hasFilters() && featuredStrip().length) {
-          <section class="featured-strip" [attr.aria-label]="'work.featuredStrip' | translate:locale.locale()">
-            <h2 class="featured-strip__title">{{ 'work.featuredStrip' | translate:locale.locale() }}</h2>
-            <ul class="featured-strip__list">
-              @for (project of featuredStrip(); track project.id) {
-                <li>
-                  <a [routerLink]="['/work', project.slug]">{{ project.title }}</a>
-                </li>
-              }
-            </ul>
-          </section>
-        }
         <div class="results-bar">
           <p class="results-bar__count" role="status">
             {{ 'work.resultCount' | translate:locale.locale():{ count: total(), total: facets().total } }}
@@ -257,31 +242,22 @@
               appSpotlight
               [style.view-transition-name]="'card-' + project.slug"
             >
-              @if (layout() === 'list' && hasMedia(project)) {
-                @defer (on viewport) {
-                  <app-project-gallery
-                    [images]="project.gallery"
-                    [fallbackUrl]="coverFor(project)"
-                    [previousLabel]="'work.galleryPrev' | translate:locale.locale()"
-                    [nextLabel]="'work.galleryNext' | translate:locale.locale()"
-                    [dotsLabel]="'work.galleryDots' | translate:locale.locale()"
+              <div class="project-card__media" aria-hidden="true">
+                @if (productCover(project); as cover) {
+                  <img
+                    class="project-card__cover"
+                    [ngSrc]="cover"
+                    alt=""
+                    width="960"
+                    height="640"
                   />
-                } @placeholder {
-                  <div class="cover-placeholder" aria-hidden="true"></div>
+                } @else {
+                  <div class="project-card__plate" [attr.data-tone]="coverTone(project.category)">
+                    <p class="project-card__plate-kicker">{{ project.category || project.period }}</p>
+                    <p class="project-card__plate-client">{{ project.client || project.title }}</p>
+                  </div>
                 }
-              } @else if (layout() === 'list') {
-                <div
-                  class="cover-placeholder"
-                  [attr.data-tone]="coverTone(project.category)"
-                  aria-hidden="true"
-                >
-                  <svg lucideFolderKanban [size]="22"></svg>
-                  <span class="cover-placeholder__mark">{{ initials(project.title) }}</span>
-                  @if (project.category) {
-                    <span class="cover-placeholder__cat">{{ project.category }}</span>
-                  }
-                </div>
-              }
+              </div>
 
               <div class="project-card__body">
                 <p class="project-card__meta">
@@ -310,9 +286,20 @@
                 }
 
                 @if (project.businessImpact) {
-                  <p class="project-card__impact icon-inline">
-                    <svg lucideTrendingUp [size]="14" aria-hidden="true"></svg>
-                    <span><strong>{{ 'work.businessImpact' | translate:locale.locale() }}:</strong> {{ project.businessImpact }}</span>
+                  @if (layout() === 'grid') {
+                    <p class="project-card__impact project-card__impact--clamp">{{ project.businessImpact }}</p>
+                  } @else {
+                    <p class="project-card__impact icon-inline">
+                      <svg lucideTrendingUp [size]="14" aria-hidden="true"></svg>
+                      <span><strong>{{ 'work.businessImpact' | translate:locale.locale() }}:</strong> {{ project.businessImpact }}</span>
+                    </p>
+                  }
+                }
+
+                @if (layout() === 'grid' && project.quantifiedResults.length) {
+                  <p class="project-card__metric">
+                    <data [value]="project.quantifiedResults[0].value">{{ project.quantifiedResults[0].value }}</data>
+                    <span>{{ project.quantifiedResults[0].label }}</span>
                   </p>
                 }
 
