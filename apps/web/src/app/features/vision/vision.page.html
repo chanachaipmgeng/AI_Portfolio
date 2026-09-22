@@ -9,16 +9,6 @@
         <a routerLink="/work/ai-vision-detection-pipelines">{{ 'vision.openIvapCase' | translate:locale.locale() }}</a>
       </p>
     </div>
-    <dl class="vision__stats" aria-live="polite">
-      <div>
-        <dt>{{ 'vision.backend' | translate:locale.locale() }}</dt>
-        <dd>{{ backend() }}</dd>
-      </div>
-      <div>
-        <dt>{{ 'vision.detections' | translate:locale.locale() }}</dt>
-        <dd>{{ detections() }}</dd>
-      </div>
-    </dl>
   </header>
 
   <!-- ──── HUD Toolbar ──── -->
@@ -61,6 +51,7 @@
       </button>
     </div>
 
+    <div class="vision__hud-bar">
     <div class="vision__hud-controls">
       <label class="vision__select-wrap">
         {{ 'vision.concurrency' | translate:locale.locale() }}
@@ -117,89 +108,8 @@
         />
       </label>
     </div>
+    </div>
   </div>
-
-  <!-- ──── Face Panel ──── -->
-  @if (overlay() === 'face') {
-    <div class="vision__face" aria-label="Face gallery">
-      <label class="vision__face-input">
-        {{ 'vision.faceEnrollName' | translate:locale.locale() }}
-        <input
-          type="text"
-          [ngModel]="enrollName()"
-          (ngModelChange)="enrollName.set($event)"
-          [disabled]="!running() || faceBusy()"
-        />
-      </label>
-      <button
-        type="button"
-        class="vision__btn vision__btn--accent"
-        (click)="enrollCurrentFace()"
-        [disabled]="!running() || faceBusy() || !enrollName().trim()"
-      >
-        <svg lucideUserPlus [size]="15" aria-hidden="true"></svg>
-        {{ 'vision.faceEnroll' | translate:locale.locale() }}
-      </button>
-      <button type="button" class="vision__btn" (click)="clearGallery()" [disabled]="!gallery().length">
-        <svg lucideTrash [size]="15" aria-hidden="true"></svg>
-        {{ 'vision.faceClear' | translate:locale.locale() }}
-      </button>
-      <p class="vision__hint icon-inline">
-        <svg lucideScanFace [size]="14" aria-hidden="true"></svg>
-        {{ 'vision.faceHint' | translate:locale.locale() }}
-      </p>
-      @if (gallery().length) {
-        <ul class="vision__gallery">
-          @for (entry of gallery(); track entry.id) {
-            <li>
-              <span>{{ entry.name }}</span>
-              <button type="button" class="vision__gallery-rm" (click)="removeGalleryEntry(entry.id)">
-                <svg lucideTrash [size]="14" aria-hidden="true"></svg>
-                <span class="sr-only">{{ 'vision.faceRemove' | translate:locale.locale() }}</span>
-              </button>
-            </li>
-          }
-        </ul>
-      }
-    </div>
-  }
-
-  <!-- ──── Hands Panel ──── -->
-  @if (overlay() === 'hands') {
-    <div class="vision__hands" [attr.aria-label]="'vision.handsPanel' | translate:locale.locale()">
-      <div class="vision__hands-preview" aria-hidden="true">
-        <div
-          class="vision__orb"
-          [style.transform]="
-            'rotateX(' + handTransform().rotX + 'deg) rotateY(' + handTransform().rotY + 'deg) scale(' + handTransform().scale + ')'
-          "
-        ></div>
-      </div>
-      <div class="vision__hands-meta">
-        <p class="vision__hands-status">
-          <span class="vision__hands-label">{{ 'vision.handsGesture' | translate:locale.locale() }}</span>
-          @switch (handGesture()) {
-            @case ('pinch') {
-              {{ 'vision.handsPinch' | translate:locale.locale() }}
-            }
-            @case ('palm') {
-              {{ 'vision.handsPalm' | translate:locale.locale() }}
-            }
-            @case ('drag') {
-              {{ 'vision.handsDrag' | translate:locale.locale() }}
-            }
-            @default {
-              {{ 'vision.handsIdle' | translate:locale.locale() }}
-            }
-          }
-        </p>
-        <button type="button" class="vision__btn" (click)="resetHandPreview()">
-          {{ 'vision.handsReset' | translate:locale.locale() }}
-        </button>
-        <p class="vision__hint">{{ 'vision.handsHint' | translate:locale.locale() }}</p>
-      </div>
-    </div>
-  }
 
   <!-- ──── Progress / Status ──── -->
   @if (loadProgress() !== null) {
@@ -213,7 +123,9 @@
   @if (error()) {
     <p class="vision__alert vision__alert--error" role="alert">{{ error() }}</p>
   }
-  <p class="vision__status">{{ status() }}</p>
+  @if (statusVisible()) {
+    <p class="vision__status">{{ status() }}</p>
+  }
 
   <!-- ──── Stage: Canvas + Metrics ──── -->
   <div class="vision__stage">
@@ -223,10 +135,91 @@
         #canvasEl
         [attr.aria-label]="'vision.canvasAria' | translate:locale.locale()"
       ></canvas>
+      @if (!running()) {
+        <p class="vision__empty">{{ 'vision.privacy' | translate:locale.locale() }}</p>
+      }
     </div>
 
     <aside class="vision__rail" [attr.aria-label]="'vision.meters' | translate:locale.locale()">
-      <details class="vision__panel" [open]="running()">
+      @if (overlay() === 'face') {
+        <div class="vision__face" [attr.aria-label]="'vision.face' | translate:locale.locale()">
+          <label class="vision__face-input">
+            {{ 'vision.faceEnrollName' | translate:locale.locale() }}
+            <input
+              type="text"
+              [ngModel]="enrollName()"
+              (ngModelChange)="enrollName.set($event)"
+              [disabled]="!running() || faceBusy()"
+            />
+          </label>
+          <button
+            type="button"
+            class="vision__btn vision__btn--accent"
+            (click)="enrollCurrentFace()"
+            [disabled]="!running() || faceBusy() || !enrollName().trim()"
+          >
+            <svg lucideUserPlus [size]="15" aria-hidden="true"></svg>
+            {{ 'vision.faceEnroll' | translate:locale.locale() }}
+          </button>
+          <button type="button" class="vision__btn" (click)="clearGallery()" [disabled]="!gallery().length">
+            <svg lucideTrash [size]="15" aria-hidden="true"></svg>
+            {{ 'vision.faceClear' | translate:locale.locale() }}
+          </button>
+          <p class="vision__hint icon-inline">
+            <svg lucideScanFace [size]="14" aria-hidden="true"></svg>
+            {{ 'vision.faceHint' | translate:locale.locale() }}
+          </p>
+          @if (gallery().length) {
+            <ul class="vision__gallery">
+              @for (entry of gallery(); track entry.id) {
+                <li>
+                  <span>{{ entry.name }}</span>
+                  <button type="button" class="vision__gallery-rm" (click)="removeGalleryEntry(entry.id)">
+                    <svg lucideTrash [size]="14" aria-hidden="true"></svg>
+                    <span class="sr-only">{{ 'vision.faceRemove' | translate:locale.locale() }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
+      @if (overlay() === 'hands') {
+        <div class="vision__hands" [attr.aria-label]="'vision.handsPanel' | translate:locale.locale()">
+          <div class="vision__hands-preview" aria-hidden="true">
+            <div
+              class="vision__orb"
+              [style.transform]="
+                'rotateX(' + handTransform().rotX + 'deg) rotateY(' + handTransform().rotY + 'deg) scale(' + handTransform().scale + ')'
+              "
+            ></div>
+          </div>
+          <div class="vision__hands-meta">
+            <p class="vision__hands-status">
+              <span class="vision__hands-label">{{ 'vision.handsGesture' | translate:locale.locale() }}</span>
+              @switch (handGesture()) {
+                @case ('pinch') {
+                  {{ 'vision.handsPinch' | translate:locale.locale() }}
+                }
+                @case ('palm') {
+                  {{ 'vision.handsPalm' | translate:locale.locale() }}
+                }
+                @case ('drag') {
+                  {{ 'vision.handsDrag' | translate:locale.locale() }}
+                }
+                @default {
+                  {{ 'vision.handsIdle' | translate:locale.locale() }}
+                }
+              }
+            </p>
+            <button type="button" class="vision__btn" (click)="resetHandPreview()">
+              {{ 'vision.handsReset' | translate:locale.locale() }}
+            </button>
+            <p class="vision__hint">{{ 'vision.handsHint' | translate:locale.locale() }}</p>
+          </div>
+        </div>
+      }
+      <details class="vision__panel" [open]="detailsOpen()" (toggle)="onDetailsToggle($event)">
         <summary>{{ 'vision.details' | translate:locale.locale() }}</summary>
 
         <!-- Hero FPS -->
@@ -251,6 +244,16 @@
 
         <!-- Performance Metrics -->
         <dl class="vision__meters">
+          @if (running()) {
+            <div>
+              <dt>{{ 'vision.backend' | translate:locale.locale() }}</dt>
+              <dd>{{ backend() }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'vision.detections' | translate:locale.locale() }}</dt>
+              <dd>{{ detections() }}</dd>
+            </div>
+          }
           <div>
             <dt>{{ 'vision.infer' | translate:locale.locale() }}</dt>
             <dd>{{ inferMs() }} ms</dd>

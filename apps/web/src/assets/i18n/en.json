@@ -356,7 +356,7 @@
   "vision": {
     "eyebrow": "Computer vision",
     "title": "Real-time vision in your browser",
-    "lede": "Object detection, pose estimation, face enroll/match, and hand landmarks all run on this device — camera frames never leave your browser. Switch the processing mode to compare how responsive the interface stays.",
+    "lede": "Switch detection, pose, face, and hands to compare how responsive the page stays.",
     "openIvapCase": "Open the IVAP case study",
     "concurrency": "Processing",
     "worker": "Background thread",

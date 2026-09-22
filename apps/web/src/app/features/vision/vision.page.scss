@@ -56,54 +56,35 @@
   }
 }
 
-.vision__stats {
-  display: flex;
-  gap: calc(var(--space-md) + 0.35rem);
-  margin: 0;
-
-  dt {
-    margin: 0;
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-  }
-
-  dd {
-    margin: 0.15rem 0 0;
-    font-family: "Fraunces", Georgia, serif;
-    font-size: 1.55rem;
-    font-weight: 700;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
 /* ── HUD Toolbar ── */
 .vision__hud {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.65rem;
+  min-width: 0;
   padding: 0.75rem;
   margin-bottom: var(--stack-gap);
   background: color-mix(in srgb, var(--panel) 88%, transparent);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   backdrop-filter: blur(10px);
-
-  @media (min-width: 720px) {
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-  }
 }
 
-/* Mode Pills — segmented control */
+.vision__hud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.55rem 1rem;
+  min-width: 0;
+}
+
+/* Mode pills wrap onto a second row when the row is narrower than the labels. */
 .vision__pills {
   display: flex;
-  gap: 0;
-  border-radius: var(--radius);
-  overflow: hidden;
-  border: 1px solid var(--line);
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .vision__pill {
@@ -111,8 +92,8 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.45rem 0.85rem;
-  border: 0;
-  border-right: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--ink-muted);
   font: inherit;
@@ -124,10 +105,6 @@
 
   svg {
     flex-shrink: 0;
-  }
-
-  &:last-child {
-    border-right: 0;
   }
 
   &[aria-pressed='true'] {
@@ -149,20 +126,26 @@
 /* Select dropdowns */
 .vision__hud-controls {
   display: flex;
+  flex: 1 1 auto;
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: end;
+  min-width: min(100%, 16rem);
 }
 
 .vision__select-wrap {
   display: grid;
+  flex: 1 1 12.5rem;
+  max-width: 18rem;
+  min-width: min(100%, 12.5rem);
   gap: 0.25rem;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--ink-muted);
 
   select {
-    min-width: 9rem;
+    min-width: min(100%, 12.5rem);
+    width: 100%;
     padding: 0.42rem 0.6rem;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
@@ -178,6 +161,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
+  margin-left: auto;
 }
 
 .vision__btn {
@@ -229,7 +213,7 @@
 
 /* ── Face Panel ── */
 .vision__face {
-  margin-bottom: var(--stack-gap);
+  margin: 0;
   padding: 0.75rem;
   display: flex;
   flex-wrap: wrap;
@@ -262,7 +246,7 @@
 
 /* ── Hands Panel ── */
 .vision__hands {
-  margin-bottom: var(--stack-gap);
+  margin: 0;
   padding: 0.75rem;
   display: flex;
   flex-wrap: wrap;
@@ -485,6 +469,25 @@
   }
 }
 
+.vision__empty {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(20rem, calc(100% - 2.5rem));
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
 /* ── Metrics Rail ── */
 .vision__rail {
   display: grid;
@@ -497,6 +500,21 @@
     max-height: calc(100vh - 6rem);
     overflow-y: auto;
     overflow-x: hidden;
+  }
+
+  .vision__face,
+  .vision__hands {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .vision__face-input input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .vision__hands-preview {
+    width: 100%;
   }
 }
 
@@ -711,17 +729,24 @@ html[data-theme='dark'] .vision__warn {
 
 /* ── Responsive: Mobile ── */
 @media (max-width: 719px) {
+  .vision__pills {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .vision__pill {
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+    padding: 0.4rem 0.55rem;
+  }
+
   .vision__viewport > canvas {
     min-height: 200px;
   }
 
   .vision__hud {
     gap: 0.5rem;
-  }
-
-  .vision__pills {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
   }
 
   .vision__hero-metric dd {

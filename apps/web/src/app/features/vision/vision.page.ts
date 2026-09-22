@@ -129,6 +129,17 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   );
   readonly sabPath = signal(false);
   readonly status = signal('');
+  /** Hide the idle “ready” line — privacy copy lives on the empty canvas. */
+  readonly statusVisible = signal(false);
+  private readonly detailsQuery: MediaQueryList | undefined =
+    typeof matchMedia === 'undefined' ? undefined : matchMedia('(min-width: 960px)');
+  /** Desktop rail stays open. Narrow viewports stay a disclosure until Start or a tap. */
+  readonly detailsOpen = signal(this.detailsQuery?.matches ?? false);
+  private readonly onDetailsQuery = (): void => {
+    if (this.detailsQuery?.matches) {
+      this.detailsOpen.set(true);
+    }
+  };
   readonly error = signal<string | null>(null);
   readonly enrollName = signal('');
   readonly gallery = signal<FaceGalleryEntry[]>([]);
@@ -174,13 +185,24 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     this.isolated.set(!!crossOriginIsolated);
     this.scoreThreshold.set(clampScore(this.route.snapshot.queryParamMap.get('score')));
     this.status.set(this.locale.t('vision.statusReady'));
+    this.detailsQuery?.addEventListener('change', this.onDetailsQuery);
     void this.refreshGallery();
     void this.loadModelChoices();
   }
 
   ngOnDestroy(): void {
+    this.detailsQuery?.removeEventListener('change', this.onDetailsQuery);
     this.destroyed = true;
     void this.stop();
+  }
+
+  onDetailsToggle(event: Event): void {
+    const open = (event.target as HTMLDetailsElement).open;
+    if (this.detailsQuery?.matches) {
+      this.detailsOpen.set(true);
+      return;
+    }
+    this.detailsOpen.set(open);
   }
 
   async start(videoUrl?: string): Promise<void> {
@@ -227,11 +249,13 @@ export class VisionPage implements AfterViewInit, OnDestroy {
         return;
       }
       this.running.set(true);
+      this.detailsOpen.set(true);
       this.fpsWindowStart = performance.now();
       this.frames = 0;
       this.fpsHistory.length = 0;
       this.dropped.set(0);
       this.loop();
+      this.statusVisible.set(true);
       this.status.set(
         this.locale.t('vision.statusRunning', {
           mode: this.isMainThreadOverlay()
@@ -284,7 +308,10 @@ export class VisionPage implements AfterViewInit, OnDestroy {
     this.revokeVideo();
 
     await this.releaseEngine();
-    this.status.set(this.locale.t('vision.statusStopped'));
+    if (!this.destroyed) {
+      this.status.set(this.locale.t('vision.statusStopped'));
+      this.statusVisible.set(true);
+    }
   }
 
   /**
@@ -390,6 +417,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
       this.enrollName.set('');
       await this.refreshGallery();
       this.status.set(this.locale.t('vision.faceEnrolled', { name }));
+      this.statusVisible.set(true);
     } catch (err) {
       this.error.set(err instanceof Error ? err.message : String(err));
     } finally {
@@ -937,6 +965,7 @@ export class VisionPage implements AfterViewInit, OnDestroy {
   private onLoadProgress(ratio: number, cached: boolean): void {
     this.loadProgress.set(ratio);
     this.loadCached.set(cached);
+    this.statusVisible.set(true);
     this.status.set(
       cached
         ? this.locale.t('vision.loadCached')

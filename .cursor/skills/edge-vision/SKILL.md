@@ -31,7 +31,7 @@ Model binaries are gitignored. Nginx caches `.onnx` / `.task` / `.wasm` for 7 da
 - Face: `face-session.ts` + `face-gallery.ts` (IndexedDB `ai-portfolio-face-gallery`).
 - Hands: `hands-session.ts` (`@mediapipe/tasks-vision` HandLandmarker, VIDEO mode) + `hands-gestures.ts` (pinch / open-palm / drag → in-page preview orb only — not chat Speak or `/graph`). Self-host wasm under `/mediapipe` because COEP is `credentialless`.
 - “Both” = detect + pose sessions alternating per inference; `onInferResult(task, …)` refreshes only that task’s layer so boxes and skeletons stay on screen together.
-- Meters: Details shows score / overlap sliders, input size, infer p50/p95, and a **GPU** row (`vision.gpuWebgpu` / `gpuNoApi` / `gpuFailed` / `gpuNotRequested`) whenever a YOLO engine is loaded. A privacy line is on screen before Start. Snapshot downloads the canvas PNG. A video file skips `getUserMedia`. `?score=` is read once from the query string.
+- Meters: Details shows score / overlap sliders, input size, infer p50/p95, and a **GPU** row (`vision.gpuWebgpu` / `gpuNoApi` / `gpuFailed` / `gpuNotRequested`) whenever a YOLO engine is loaded. The privacy line sits in the empty canvas before Start. Details stays open beside the stage at ≥960px; narrower viewports use a disclosure that opens on Start. Face enroll and the Hands preview live in that rail. Snapshot downloads the canvas PNG. A video file skips `getUserMedia`. `?score=` is read once from the query string.
 - COOP `same-origin` + COEP `credentialless` live in `infra/nginx/security-headers.conf`. Bare `ng serve` is not isolated.
 
 ## When editing
