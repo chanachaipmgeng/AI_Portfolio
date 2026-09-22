@@ -78,7 +78,7 @@ featuredRank: 5
 
 ## How to land it in this repo
 
-1. Add/update skills + `_ensure_project(...)` in [`apps/api/app/persistence/postgres/seed.py`](../../apps/api/app/persistence/postgres/seed.py) **or** create via Admin CMS (`/admin/projects`).  
+1. Add/update skills in [`seed_catalog/skills.py`](../../apps/api/app/persistence/postgres/seed_catalog/skills.py) and a project dict in [`seed_catalog/projects.py`](../../apps/api/app/persistence/postgres/seed_catalog/projects.py) (wired by `ensure_sample_portfolio` in [`seed.py`](../../apps/api/app/persistence/postgres/seed.py)) **or** create via Admin CMS (`/admin/projects`).  
 2. Add public diagram under `apps/web/public/assets/` when you have a non-confidential sketch (**UTF-8** SVG XML).  
 3. Rebuild API so seed refresh + Neo4j sync run (`docker compose up -d --build api` → `neo4j_sync_status` SYNCED).  
 4. Spot-check: `/work`, `/work/{slug}`, home featured, `/profile` skill chips, Ask dock about the product, graph nodes for new skills.  
@@ -99,7 +99,7 @@ Do **not** paste production `.env`, payment keys, or customer data into seed or 
 | `D:\Project\myHR\zeeme-plus` (ZeemePlus mobile ESS — Angular 15 + Ionic + native WebView bridge) | `zeeme-plus-mobile-ess` | `/work` only |
 | Testing / CI-CD automation case | `testing-cicd-automation` | `/work` only |
 
-Home featured is capped at **5**. Profile experience SoT (bullets + `logoUrl`) lives in seed `DEFAULT_PROFILE` and must stay aligned with `apps/web/src/app/data/profile.ts` and `apps/web/public/resume.html` fallback; employer marks use `/assets/employers/*.svg` (or Admin-uploaded media).
+Home featured is capped at **5**. Profile experience SoT (bullets + `logoUrl`) lives in seed catalog `PROFILE_PAYLOAD` and must stay aligned with `apps/web/src/app/data/profile.ts` and `apps/web/public/resume.html` fallback; employer marks use `/assets/employers/*.svg` (or Admin-uploaded media).
 
 See seed entries and covers `architecture-overview.svg` / `architecture-eticket.svg` / `architecture-vision.svg` / `architecture-dgf.svg` / `architecture-myskillx.svg` / `architecture-zeemeplus.svg`. Portfolio `/vision` is the on-device YOLO + face-api companion for the IVAP story; Admin Face Login stores a face-api descriptor as JSONB (not InsightFace/pgvector).
 

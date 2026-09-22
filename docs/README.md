@@ -37,6 +37,7 @@
 
 | Document | Closed | Contents |
 |---|---|---|
+| [planning/done/module-split_2026-09-22.md](./planning/done/module-split_2026-09-22.md) | 2026-09-22 | Split chat voice, SSE stream, admin package, seed catalog |
 | [planning/done/ask-first-backlog_2026-09-22.md](./planning/done/ask-first-backlog_2026-09-22.md) | 2026-09-22 | Ask-first Epics 1–6 index (closed) |
 | [planning/done/prometheus-redis-threads_2026-09-22.md](./planning/done/prometheus-redis-threads_2026-09-22.md) | 2026-09-22 | Metrics + Redis threads |
 | [planning/done/elevenlabs-tts_2026-09-22.md](./planning/done/elevenlabs-tts_2026-09-22.md) | 2026-09-22 | ElevenLabs TTS (cache + stream + voice list) |

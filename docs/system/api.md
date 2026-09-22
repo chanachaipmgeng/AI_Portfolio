@@ -50,6 +50,8 @@ Request body:
 { "question": "How do you sync PostgreSQL to Neo4j?", "locale": "en", "history": [] }
 ```
 
+Implementation: `services/chat/stream.iter_chat_events` yields event dicts; `api/v1/chat.py` applies the chat rate limit and wraps them as SSE. Request/response models live in `schemas/chat.py`.
+
 Optional `locale`: `en` (default) or `th` — steers Gemini `systemInstruction` (versioned in `services/rag/prompts.py`, echoed as SSE `meta.promptVersion`) + grounded fallback, and biases WRRF toward dense retrieval when `th`. Optional `history` (up to 6 prior `{role,text}` turns) enables multi-turn context; **semantic cache is skipped** when history is non-empty, and the latest question is rewritten into a standalone retrieval query (lite Gemini model, 2.5s timeout, otherwise the raw question). The answer still uses the original question plus history. `RAG_RERANK=1` listwise-reranks the top 8 fused hits (2s timeout, else WRRF order); default is off. Speak TTS uses matching BCP-47 tags. Voice prefers **Gemini STT** (`GOOGLE_API_KEY`) via `POST /chat/transcribe`, else **OpenAI Whisper** (`OPENAI_API_KEY`), else browser Web Speech. After a successful transcript the UI auto-asks GraphRAG (does not skip retrieval).
 
 Generation model: `GEMINI_MODEL` (default `gemini-3.6-flash`) streams first with `thinkingConfig.thinkingLevel = minimal` (grounded QA gains nothing from deliberation; measured TTFB 4.0 s → 1.7 s). Any non-200 (404 retired, 429 empty bucket, 5xx overloaded) or no first byte within 10 s moves straight to the next id in `gemini_models.GEMINI_MODEL_FALLBACKS` (`gemini-3.6-flash` → `gemini-3-flash-preview` → `gemini-3.5-flash-lite` → `gemini-flash-lite-latest` → `gemini-3.5-flash`) — no sleep on 429, because each model has its own per-minute bucket. A 400 retries that one model once without `thinkingConfig` (for a user-supplied id that rejects it). If a stream stalls after tokens were already sent, the answer finishes with what arrived. Emits SSE `status: generating` between retrieval and the first token. Side calls — query rewrite, `RAG_RERANK`, follow-up chips — use `GEMINI_LIGHT_MODEL` (default `gemini-3.5-flash-lite`, ~1 s) through `gemini_light_cascade` so they never spend the answer model's quota.
@@ -109,6 +111,8 @@ Retrieval context includes Project Six-Beat fields (`contextText` / methodology 
 ---
 
 ## Admin (JWT bearer)
+
+Routers live under `app/api/v1/admin/` (auth, projects, skills, media, profile). Project create/update apply fields via `services/cms/project_write.apply_project_write` then enqueue Neo4j sync.
 
 Obtain token:
 
@@ -244,7 +248,7 @@ Master index: [testing.md](../ops/testing.md)
 | Schema drift | `verify_schema.py` | every mapped column exists in Postgres — see [runbook › Schema changes](runbook.md#schema-changes-no-alembic) |
 | Projects list + seed | `verify_projects.py` | seed slug present; Six-Beat fields non-empty; facets + `category`/`skill` filters; every cover/slide URL serves and SVGs parse as UTF-8 XML |
 | Graph workspace | `verify_graph.py` | nodes/edges; centrality + community + layout `x`/`y` |
-| Chat SSE | `verify_chat.py` | `meta`/`token`/`done`; near-dup may cache; 429 within burst |
+| Chat SSE | `verify_chat.py` + `tests/test_chat_stream.py` | `meta`/`token`/`done`; near-dup may cache; 429 within burst; unit event order |
 | Admin + sync | `verify_admin_sync.py` | JWT login; projects list; sync status in PENDING/SYNCED/FAILED |
 | Profile | Manual / e2e | `GET /profile` returns seeded CMS payload |
 | Media upload | Playwright `admin-media` | Login → upload fixture → listed; URL reachable |

@@ -7,7 +7,7 @@
 | [done/](./done/) | ทำครบแล้ว / เก็บเป็นประวัติ | `topic_YYYY-MM-DD.md` (วันที่ปิดงาน) |
 | [open/](./open/) | ยังไม่ทำ / ask-first / backlog | `topic_YYYY-MM-DD.md` (วันที่สร้างหรืออัปเดตล่าสุด) |
 
-Ask-first Epics 1–6 ปิดแล้ว: [done/ask-first-backlog_2026-09-22.md](./done/ask-first-backlog_2026-09-22.md) · อื่นๆ: [done/ux-ui-portfolio-critique_2026-09-22.md](./done/ux-ui-portfolio-critique_2026-09-22.md). โฟลเดอร์ `open/` ว่างได้เมื่อไม่มีงานค้าง
+Ask-first Epics 1–6 ปิดแล้ว: [done/ask-first-backlog_2026-09-22.md](./done/ask-first-backlog_2026-09-22.md) · module split: [done/module-split_2026-09-22.md](./done/module-split_2026-09-22.md) · อื่นๆ: [done/ux-ui-portfolio-critique_2026-09-22.md](./done/ux-ui-portfolio-critique_2026-09-22.md). โฟลเดอร์ `open/` ว่างได้เมื่อไม่มีงานค้าง
 
 ## กฎสั้น ๆ
 

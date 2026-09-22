@@ -12,7 +12,7 @@ description: >-
 ## Read first
 
 1. [docs/ops/case-study-intake.md](../../docs/ops/case-study-intake.md) — required fields + YAML template  
-2. Existing seeds in `apps/api/app/persistence/postgres/seed.py` — match tone (Situation / Task / Action / Result)  
+2. Existing seeds in `apps/api/app/persistence/postgres/seed_catalog/` (profile / skills / projects) — match tone (Situation / Task / Action / Result); `seed.py` only has ensure helpers.  
 3. Source project: prefer `docs/SYSTEM.md`, `AGENTS.md`, `.cursor/skills/*/SKILL.md`
 
 ## Steps
@@ -21,7 +21,7 @@ description: >-
 2. **Draft** — fill the intake YAML (English CMS body). Mark confidentiality gaps. Avoid “demo / playground / interview story” wording in titles, captions, and lessons.  
 3. **Skills** — reuse slugs from `_ensure_skills` when possible; add new `(name, slug, category)` only when needed. Categories in use: Frontend · Backend · Data · AI · DevOps · QA · Security · **Leadership**. Do not add an Integrations bucket — payment and realtime skills use **Backend**. Profile UI merges Data+AI → **AI/Data**, QA → **DevOps**, and any leftover Integrations → **Backend** for the competency matrix; skills must be linked to a published project or they will not appear in facets/graph.  
 4. **Browse metadata** — set `category`, `client`, `period`, `gallery`, and a strong English **`businessImpact`** one-liner (HR/executive). Case study page shows: meta → **title** → `businessImpact` → top-3 metric cards → gallery → Six-Beat beats (no duplicate H1/metrics strip in `app-six-beat`). Keep `featured` / `featuredRank` for home only — do **not** add Graph/Vision promo cards into home featured (hub already covers them).  
-5. **Seed or CMS** — prefer `_ensure_project` in `seed.py` for durable content; Admin CMS for one-off edits (includes `businessImpact` field). Rebuild API after seed edits (`compose up -d --build api`).  
+5. **Seed or CMS** — prefer a new/updated dict in `seed_catalog/projects.py` (and skill tuples in `skills.py`) then `_ensure_project` via `ensure_sample_portfolio`; Admin CMS for one-off edits (includes `businessImpact` field). Rebuild API after seed edits (`compose up -d --build api`).  
 6. **Artifacts** — titles/captions matter for GraphRAG even without images; add SVG under `apps/web/public/assets/` if safe (UTF-8 XML only — no cp1252).  
 7. **Profile** — add at most one experience/about bullet if the role story is new; keep ADR-013 (EN body, optional `i18n.th`). Avatar via Admin media → `avatarUrl`.  
 8. **Sync** — API rebuild or Admin Retry until `SYNCED`; confirm `/work/{slug}`, `/work` filters, and a chat ask cite the project.  

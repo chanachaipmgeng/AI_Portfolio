@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 
+import { buildChatHistoryPayload } from './chat-history';
 import { LocaleService } from './locale.service';
 import { preferReducedMotion } from '../shared/motion';
 import { unlockSpeechPlayback } from '../features/chat/unlock-speech';
@@ -230,7 +231,7 @@ export class ChatSessionService {
     // Same click/Enter must unlock audio — SSE + TTS finish after the gesture expires.
     unlockSpeechPlayback();
 
-    const history = this.buildHistoryPayload();
+    const history = buildChatHistoryPayload(this.messages());
     const userId = crypto.randomUUID();
     const assistantId = crypto.randomUUID();
     this.activeAssistantId = assistantId;
@@ -435,16 +436,6 @@ export class ChatSessionService {
 
   patchMessage(id: string, patch: Partial<ChatMessage>): void {
     this.messages.update((items) => items.map((m) => (m.id === id ? { ...m, ...patch } : m)));
-  }
-
-  private buildHistoryPayload(): { role: 'user' | 'assistant'; text: string }[] {
-    const done = this.messages().filter(
-      (m) => (m.role === 'user' && m.text.trim()) || (m.role === 'assistant' && m.done && m.text.trim()),
-    );
-    return done.slice(-6).map((m) => ({
-      role: m.role,
-      text: m.text.slice(0, 1500),
-    }));
   }
 
   private friendlyHttpError(response: Response): string {

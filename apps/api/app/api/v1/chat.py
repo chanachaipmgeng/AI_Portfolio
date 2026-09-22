@@ -1,19 +1,12 @@
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import json
 import logging
-import time
 from collections.abc import AsyncIterator
-from datetime import datetime
-from uuid import UUID
-
-from typing import Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.responses import Response, StreamingResponse
-from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -26,24 +19,26 @@ from app.core.rate_limit import (
     stt_rate_limit_detail,
     tts_rate_limit_detail,
 )
-from app.core.metrics import inc_chat_ask, inc_stt, inc_tts, observe_chat_phase
-from app.core.semantic_cache import (
-    begin_singleflight,
-    end_singleflight,
-    exact_cache_key,
-    flight_wait_seconds,
-    lookup_exact_cache,
-    lookup_semantic_cache,
-    store_semantic_cache,
-)
+from app.core.metrics import inc_stt, inc_tts
 from app.core.settings import get_settings
 from app.persistence.postgres.database import get_db
 from app.persistence.postgres.models import ChatFeedback, User
-from app.services.embeddings.service import embed_text
-from app.services.rag.generator import rewrite_question, suggestions_from_sources
-from app.services.rag.genkit_bridge import stream_answer_via_backend
-from app.services.rag.prompts import PROMPT_VERSION
-from app.services.rag.hybrid import hybrid_retrieve
+from app.schemas.chat import (
+    ChatFeedbackAck,
+    ChatFeedbackListResponse,
+    ChatFeedbackOut,
+    ChatFeedbackRequest,
+    ChatRequest,
+    FeedbackApplyResult,
+    FeedbackPenaltyList,
+    SttProvider,
+    SttStatusOut,
+    SttTranscriptOut,
+    TtsRequest,
+    TtsStatusOut,
+    TtsVoiceOut,
+)
+from app.services.chat.stream import iter_chat_events
 from app.services.stt.gemini import GeminiSttError, gemini_stt_available, transcribe_gemini
 from app.services.stt.whisper import whisper_available, transcribe_whisper
 from app.services.tts.elevenlabs import (
@@ -55,144 +50,6 @@ from app.services.tts.gemini import synthesize_speech as synthesize_speech_gemin
 
 router = APIRouter(tags=["chat"])
 logger = logging.getLogger(__name__)
-
-SttProvider = Literal["gemini", "whisper", "none"]
-
-
-def _elapsed_ms(started: float) -> int:
-    return max(0, int((time.perf_counter() - started) * 1000))
-
-
-def _timing_fields(embed_ms: int, retrieve_ms: int, generate_ms: int) -> dict[str, int]:
-    return {"embedMs": embed_ms, "retrieveMs": retrieve_ms, "generateMs": generate_ms}
-
-
-def _log_timings(
-    *,
-    request_id: str | None,
-    embed_ms: int,
-    retrieve_ms: int,
-    generate_ms: int,
-    cached: bool,
-    locale: str | None = None,
-) -> None:
-    logger.info(
-        "Chat phase timings",
-        extra={
-            "event": "chat_timings",
-            "request_id": request_id,
-            "embed_ms": embed_ms,
-            "retrieve_ms": retrieve_ms,
-            "generate_ms": generate_ms,
-            "cached": cached,
-        },
-    )
-    observe_chat_phase("embed", embed_ms / 1000.0)
-    observe_chat_phase("retrieve", retrieve_ms / 1000.0)
-    observe_chat_phase("generate", generate_ms / 1000.0)
-    inc_chat_ask(cached=cached, locale=locale or "en")
-
-SttProvider = Literal["gemini", "whisper", "none"]
-
-
-class ChatHistoryTurn(BaseModel):
-    role: Literal["user", "assistant"]
-    text: str = Field(min_length=1, max_length=2000)
-
-
-class ChatRequest(BaseModel):
-    question: str = Field(min_length=1, max_length=2000)
-    locale: Literal["en", "th"] | None = Field(
-        default=None,
-        description="UI locale — guides reply language (en|th). Defaults to English.",
-    )
-    history: list[ChatHistoryTurn] = Field(
-        default_factory=list,
-        max_length=6,
-        description="Prior turns (newest last). Skips semantic cache when non-empty.",
-    )
-
-
-class ChatFeedbackRequest(BaseModel):
-    messageId: str = Field(min_length=8, max_length=64)
-    rating: str = Field(pattern="^(up|down)$")
-    question: str = Field(default="", max_length=2000)
-    answerSnippet: str = Field(default="", max_length=4000)
-    sources: list = Field(default_factory=list)
-    comment: str | None = Field(default=None, max_length=1000)
-
-
-class ChatFeedbackOut(BaseModel):
-    id: UUID
-    messageId: str
-    rating: str
-    question: str
-    answerSnippet: str
-    createdAt: datetime
-
-
-class ChatFeedbackListResponse(BaseModel):
-    items: list[ChatFeedbackOut]
-    total: int
-
-
-class ChatFeedbackAck(BaseModel):
-    ok: bool
-    id: str
-
-
-class PenalizedSource(BaseModel):
-    id: str
-    downs: int
-
-
-class FeedbackPenaltyList(BaseModel):
-    items: list[PenalizedSource]
-
-
-class FeedbackApplyResult(BaseModel):
-    ok: bool
-    downVotes: int
-    penalizedSources: int
-    top: list[PenalizedSource]
-
-
-class SttStatusOut(BaseModel):
-    available: bool
-    provider: SttProvider
-    maxBytes: int
-
-
-class TtsRequest(BaseModel):
-    text: str = Field(min_length=1, max_length=500)
-    locale: Literal["en", "th"] = "en"
-    voiceId: str | None = Field(
-        default=None,
-        max_length=64,
-        description="Optional ElevenLabs voice id when that provider is used.",
-    )
-    provider: Literal["gemini", "elevenlabs"] | None = Field(
-        default=None,
-        description="Stick to one backend for this clip (Speak session consistency).",
-    )
-
-
-class TtsVoiceOut(BaseModel):
-    id: str
-    label: str
-    locale: str = "en"
-
-
-class TtsStatusOut(BaseModel):
-    providers: list[Literal["gemini", "elevenlabs"]]
-    voices: list[TtsVoiceOut]
-    defaultVoiceId: str | None = None
-
-
-class SttTranscriptOut(BaseModel):
-    text: str
-    provider: Literal["gemini", "whisper"]
-    language: Literal["en", "th"] | None = None
 
 
 def _client_ip(request: Request) -> str:
@@ -434,162 +291,16 @@ async def chat_stream(body: ChatRequest, request: Request) -> StreamingResponse:
 
     question = body.question.strip()
     history = [{"role": turn.role, "text": turn.text.strip()} for turn in body.history]
-    use_cache = len(history) == 0
 
     async def event_generator() -> AsyncIterator[str]:
-        embed_ms = 0
-        retrieve_ms = 0
-        generate_ms = 0
-        flight_key: str | None = None
-        flight_leader = False
-        query_vec: list[float] | None = None
-
-        async def replay(cached: dict) -> AsyncIterator[str]:
-            answer = str(cached.get("answer") or "")
-            sources = cached.get("sources") or []
-            _log_timings(
-                request_id=request_id,
-                embed_ms=embed_ms,
-                retrieve_ms=0,
-                generate_ms=0,
-                cached=True,
-                locale=body.locale,
-            )
-            yield _sse(
-                {
-                    "type": "meta",
-                    "cached": True,
-                    "score": cached.get("score"),
-                    "sources": sources,
-                    "promptVersion": PROMPT_VERSION,
-                }
-            )
-            for i in range(0, len(answer), 28):
-                yield _sse({"type": "token", "text": answer[i : i + 28]})
-                await asyncio.sleep(0.012)
-            yield _sse(
-                {
-                    "type": "done",
-                    "answer": answer,
-                    "cached": True,
-                    "sources": sources,
-                    **_timing_fields(embed_ms, 0, 0),
-                }
-            )
-            chips = suggestions_from_sources(
-                sources if isinstance(sources, list) else [],
-                body.locale,
-            )
-            if chips:
-                yield _sse({"type": "suggestions", "items": chips})
-
-        try:
-            retrieve_question = question
-            cached: dict | None = None
-            if not use_cache:
-                yield _sse({"type": "status", "stage": "retrieving"})
-                retrieve_question = await rewrite_question(question, history, body.locale)
-
-            if use_cache:
-                yield _sse({"type": "status", "stage": "looking_cache"})
-                cached = await lookup_exact_cache(question, body.locale)
-                if cached is None:
-                    flight_key = exact_cache_key(question, body.locale)
-                    flight_leader, fut = await begin_singleflight(flight_key)
-                    if not flight_leader:
-                        waited = await asyncio.wait_for(asyncio.shield(fut), flight_wait_seconds())
-                        if isinstance(waited, dict) and "answer" in waited:
-                            cached = waited
-                        else:
-                            raise RuntimeError("coalesced chat produced no answer")
-
-            if cached is None:
-                started = time.perf_counter()
-                query_vec = await embed_text(retrieve_question, task_type="RETRIEVAL_QUERY")
-                embed_ms = _elapsed_ms(started)
-                if use_cache:
-                    cached = await lookup_semantic_cache(question, body.locale, query_vec=query_vec)
-
-            if cached is not None:
-                if flight_leader and flight_key:
-                    end_singleflight(flight_key, cached)
-                    flight_leader = False
-                async for chunk in replay(cached):
-                    yield chunk
-                return
-
-            if use_cache:
-                yield _sse({"type": "status", "stage": "retrieving"})
-            started = time.perf_counter()
-            hits = await hybrid_retrieve(retrieve_question, locale=body.locale, query_vec=query_vec)
-            retrieve_ms = _elapsed_ms(started)
-            # Retrieval is ~100 ms; the next ~2 s is Gemini's first byte. Say so.
-            yield _sse({"type": "status", "stage": "generating"})
-            final_answer = ""
-            final_sources: list = []
-            started = time.perf_counter()
-            async for event in stream_answer_via_backend(question, hits, body.locale, history=history):
-                if event.get("type") == "done":
-                    generate_ms = _elapsed_ms(started)
-                    final_answer = str(event.get("answer") or "")
-                    final_sources = list(event.get("sources") or [])
-                    event = {**event, **_timing_fields(embed_ms, retrieve_ms, generate_ms)}
-                    _log_timings(
-                        request_id=request_id,
-                        embed_ms=embed_ms,
-                        retrieve_ms=retrieve_ms,
-                        generate_ms=generate_ms,
-                        cached=False,
-                        locale=body.locale,
-                    )
-                    if use_cache and final_answer and query_vec is not None:
-                        try:
-                            await store_semantic_cache(
-                                question,
-                                final_answer,
-                                final_sources,
-                                body.locale,
-                                embedding=query_vec,
-                            )
-                        except Exception:  # noqa: BLE001
-                            logger.exception("Semantic cache store failed")
-                    if flight_leader and flight_key:
-                        end_singleflight(
-                            flight_key,
-                            {
-                                "answer": final_answer,
-                                "sources": final_sources,
-                                "score": 1.0,
-                            },
-                        )
-                        flight_leader = False
-                yield _sse(event)
-            if flight_leader and flight_key:
-                end_singleflight(
-                    flight_key,
-                    {"answer": final_answer, "sources": final_sources, "score": 1.0},
-                )
-                flight_leader = False
-        except Exception as exc:  # noqa: BLE001
-            if flight_leader and flight_key:
-                end_singleflight(flight_key, error=exc)
-                flight_leader = False
-            logger.exception(
-                "Chat stream failed",
-                extra={
-                    "request_id": request_id,
-                    "client_ip": ip,
-                    "event": "chat_stream_error",
-                },
-            )
-            yield _sse(
-                {
-                    "type": "error",
-                    "message": "Chat failed",
-                    "detail": "An unexpected error occurred. Please try again.",
-                    "requestId": request_id,
-                }
-            )
+        async for event in iter_chat_events(
+            question=question,
+            history=history,
+            locale=body.locale,
+            request_id=str(request_id) if request_id else None,
+            client_ip=ip,
+        ):
+            yield _sse(event)
 
     headers = {
         "Cache-Control": "no-cache",

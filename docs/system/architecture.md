@@ -76,7 +76,7 @@ AI_Portfolio/
           home/
           case-studies/
           graph-workspace/
-          chat/
+          chat/                   # chat-panel + voice-capture + speak-controller
           vision/                 # YOLO worker + face + MediaPipe Hands
           admin/                  # hub, projects, skills, media, profile
       public/
@@ -86,16 +86,20 @@ AI_Portfolio/
     api/                          # FastAPI
       app/
         main.py                   # lifespan, middleware, exception handlers
-        api/v1/                   # health, projects, profile, graph, chat, admin
+        api/v1/                   # health, projects, profile, graph, chat, admin/
+                                  # admin/ = auth · projects · skills · media · profile
         core/                     # settings (incl. MEDIA_*), security, redis, …
+        schemas/                  # incl. chat.py (request/STT/TTS/feedback)
         services/
+          chat/                   # stream.iter_chat_events, threads
+          cms/                    # project_write (Admin apply)
           media/                  # disk store + MIME sniff
           rag/                    # hybrid retrieve + generator
           graph/                  # workspace + metrics/sync writes
           sync/                   # BackgroundTasks project sync
           embeddings/             # local hashing embeddings
         persistence/
-          postgres/
+          postgres/               # models, seed.py, seed_catalog/
           neo4j/
   contracts/openapi.yaml
   infra/

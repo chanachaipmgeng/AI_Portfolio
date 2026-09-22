@@ -6,7 +6,9 @@ alwaysApply: false
 
 # FastAPI API (`apps/api`)
 
-- Routes under `app/api/v1/`; Pydantic schemas camelCase in JSON where OpenAPI already uses camelCase.
+- Routes under `app/api/v1/`; Pydantic schemas camelCase in JSON where OpenAPI already uses camelCase. Chat request/STT/TTS/feedback models live in `app/schemas/chat.py`.
+- Admin routes are the package `app/api/v1/admin/` (auth, projects, skills, media, profile) assembled in `__init__.py` — URLs stay `/admin/...`. Project create/update apply writes via `services/cms/project_write.apply_project_write` (sets `PENDING`, queues sync).
+- Chat SSE event loop is `services/chat/stream.iter_chat_events` (route wraps `_sse` + rate limit). Cover it with `tests/test_chat_stream.py`; CMS write rules with `tests/test_project_write.py`.
 - Admin auth: `get_current_admin` requires `User.role == admin` (403 otherwise).
 - Public projects: `GET /projects` supports `featured`, `category`, `skill` (repeatable), `skillCategory`, `q`; `GET /projects/facets` powers the work index chips. Summaries include `category` / `client` / `period` / `gallery`.
 - Schema: new columns on existing tables need both `models.py` and `schema_patches.PATCH_STATEMENTS` (dual-run with Alembic until cutover). Prefer typed `response_model=` over bare `dict` so `/openapi.json` stays complete. After changes: `verify_schema.py` + `verify_contract.py`.
@@ -20,9 +22,9 @@ alwaysApply: false
 - Embeddings: Google `gemini-embedding-001` (768-d) when keyed; never silent-fallback to local 64-d under provider=`google`. Densified Project `contextText` includes Browse/Skills/Gallery + `Grounding: v2`.
 - STT: separate `allow_stt_request` bucket (`STT_RATE_LIMIT_PER_MINUTE`, default 10); Gemini → Whisper → none; never skip GraphRAG for voice.
 - TTS: `POST /chat/tts` speaks text GraphRAG already wrote (`allow_tts_request`, default 12/min). `TTS_PROVIDER=auto` tries Gemini then ElevenLabs; optional body `provider` (`gemini`|`elevenlabs`) sticks a Speak turn to one backend (no mid-answer swap). Gemini default `gemini-3.1-flash-tts-preview` (Pro / retired flash TTS ids stay out of the free-key cascade). Not Gemini Live.
-- RAG changes need unit tests in `apps/api/tests/` (hybrid, cache, generator, rate limit) — do not leave retrieve/prompt behavior covered only by `verify_chat.py`.
+- RAG changes need unit tests in `apps/api/tests/` (hybrid, cache, generator, rate limit, chat stream) — do not leave retrieve/prompt/stream orchestration covered only by `verify_chat.py`.
 - Sync success **and** Admin profile save: call `invalidate_semantic_cache()` so answers cannot lag CMS 24h. Log `semcache_hit` / `semcache_miss`.
 - Startup: `ensure_vector_indexes` (drop on dim None/mismatch) + `mark_stale_embedding_projects_pending` then `_sync_pending_projects`.
 - Feedback: Redis soft-reweight after WRRF — never claim model fine-tuning. Typed ack/apply/penalties responses (`ChatFeedbackAck`, etc.).
-- Seed: `_ensure_project` may set category/client/period/gallery; widen `graph_dirty` for quantified/artifacts/browse; preserve admin `/media/` uploads when refreshing seed. Rebuild API image after seed edits (`compose up -d --build api`), not bare `restart`.
+- Seed: narrative specs live in `persistence/postgres/seed_catalog/` (profile, skills, per-project dicts); `seed.py` keeps `ensure_*` / `_ensure_project` / dirty-graph + `/media/` preservation. Rebuild API image after seed edits (`compose up -d --build api`), not bare `restart`.
 - After contract changes, update `contracts/openapi.yaml` and `docs/system/api.md` in the same change set.
