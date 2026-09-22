@@ -7,7 +7,7 @@
     [appRevealDelay]="40"
   >
     <summary>
-      <h2 id="beat-problem" class="sda-grow">{{ 'sixBeat.problem' | translate:locale.locale() }}</h2>
+      <h2 id="beat-problem" class="sda-grow">{{ beatNo('problem') }}. {{ 'sixBeat.problem' | translate:locale.locale() }}</h2>
     </summary>
     <p itemprop="abstract" class="p-summary">{{ problemContext() }}</p>
   </details>
@@ -20,35 +20,37 @@
     [appRevealDelay]="80"
   >
     <summary>
-      <h2 id="beat-role" class="sda-grow">{{ 'sixBeat.role' | translate:locale.locale() }}</h2>
+      <h2 id="beat-role" class="sda-grow">{{ beatNo('role') }}. {{ 'sixBeat.role' | translate:locale.locale() }}</h2>
     </summary>
     <p class="p-role">{{ roleScope() }}</p>
   </details>
 
-  <details
-    class="beat"
-    [attr.open]="beatOpen(2) ? '' : null"
-    aria-labelledby="beat-results"
-    appReveal
-    [appRevealDelay]="120"
-  >
-    <summary>
-      <h2 id="beat-results" class="sda-grow">{{ 'sixBeat.results' | translate:locale.locale() }}</h2>
-    </summary>
-    <dl class="result-dl">
-      @for (result of quantifiedResults(); track result.label) {
-        <div>
-          <dt>{{ result.label }}</dt>
-          <dd>
-            <data [value]="result.value" appCountUp>{{ result.value }}</data>
-            @if (result.unit) {
-              <span> {{ result.unit }}</span>
-            }
-          </dd>
-        </div>
-      }
-    </dl>
-  </details>
+  @if (quantifiedResults().length) {
+    <details
+      class="beat"
+      [attr.open]="beatOpen(2) ? '' : null"
+      aria-labelledby="beat-results"
+      appReveal
+      [appRevealDelay]="120"
+    >
+      <summary>
+        <h2 id="beat-results" class="sda-grow">{{ beatNo('results') }}. {{ 'sixBeat.results' | translate:locale.locale() }}</h2>
+      </summary>
+      <dl class="result-dl">
+        @for (result of quantifiedResults(); track result.label) {
+          <div>
+            <dt>{{ result.label }}</dt>
+            <dd>
+              <data [value]="result.value" appCountUp>{{ result.value }}</data>
+              @if (result.unit) {
+                <span> {{ result.unit }}</span>
+              }
+            </dd>
+          </div>
+        }
+      </dl>
+    </details>
+  }
 
   <details
     class="beat"
@@ -58,7 +60,7 @@
     [appRevealDelay]="160"
   >
     <summary>
-      <h2 id="beat-method" class="sda-grow">{{ 'sixBeat.method' | translate:locale.locale() }}</h2>
+      <h2 id="beat-method" class="sda-grow">{{ beatNo('method') }}. {{ 'sixBeat.method' | translate:locale.locale() }}</h2>
     </summary>
     <p class="p-methodology">{{ methodology() }}</p>
   </details>
@@ -71,7 +73,7 @@
     [appRevealDelay]="200"
   >
     <summary>
-      <h2 id="beat-evidence" class="sda-grow">{{ 'sixBeat.evidence' | translate:locale.locale() }}</h2>
+      <h2 id="beat-evidence" class="sda-grow">{{ beatNo('evidence') }}. {{ 'sixBeat.evidence' | translate:locale.locale() }}</h2>
     </summary>
     <ul class="evidence">
       @for (item of evidence(); track item.title) {
@@ -85,6 +87,7 @@
                 [attr.aria-label]="'sixBeat.openEvidence' | translate:locale.locale():{ title: item.title }"
               >
                 <img
+                  [class.diagram-frame]="diagramFrame(item)"
                   [src]="item.url || '/assets/architecture-overview.svg'"
                   [alt]="item.altText || item.title"
                   loading="lazy"
@@ -113,7 +116,7 @@
     [appRevealDelay]="240"
   >
     <summary>
-      <h2 id="beat-lessons" class="sda-grow">{{ 'sixBeat.lessons' | translate:locale.locale() }}</h2>
+      <h2 id="beat-lessons" class="sda-grow">{{ beatNo('lessons') }}. {{ 'sixBeat.lessons' | translate:locale.locale() }}</h2>
     </summary>
     <p>{{ lessonsLearned() }}</p>
   </details>

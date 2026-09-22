@@ -57,6 +57,20 @@ export class SixBeatComponent implements AfterViewInit, OnDestroy {
     return !this.compactBeats() || index === 0;
   }
 
+  /** Visible-order number so a hidden Results beat does not leave a gap. */
+  beatNo(id: 'problem' | 'role' | 'results' | 'method' | 'evidence' | 'lessons'): number {
+    const order = ['problem', 'role', 'results', 'method', 'evidence', 'lessons'] as const;
+    const visible = order.filter((item) => item !== 'results' || this.quantifiedResults().length > 0);
+    return visible.indexOf(id) + 1;
+  }
+
+  diagramFrame(item: EvidenceItem): boolean {
+    if (item.kind === 'diagram') {
+      return true;
+    }
+    return /\/architecture-[^/?#]+\.svg(?:[?#]|$)/i.test(item.url ?? '');
+  }
+
   ngAfterViewInit(): void {
     if (typeof window !== 'undefined') {
       this.compactMq = window.matchMedia('(max-width: 719px)');

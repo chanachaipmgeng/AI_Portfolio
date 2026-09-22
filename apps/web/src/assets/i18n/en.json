@@ -434,12 +434,12 @@
   "sixBeat": {
     "eyebrow": "Case study",
     "resultsAria": "Quantified results",
-    "problem": "1. Problem context",
-    "role": "2. Role & scope",
-    "results": "3. Quantified results",
-    "method": "4. Methodology",
-    "evidence": "5. Evidence",
-    "lessons": "6. Lessons learned",
+    "problem": "Problem context",
+    "role": "Role & scope",
+    "results": "Quantified results",
+    "method": "Methodology",
+    "evidence": "Evidence",
+    "lessons": "Lessons learned",
     "openEvidence": "Enlarge evidence: {{title}}",
     "lightboxAria": "Evidence preview",
     "closeLightbox": "Close"

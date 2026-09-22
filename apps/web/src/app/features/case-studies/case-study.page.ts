@@ -77,7 +77,36 @@ export class CaseStudyPage implements OnInit, OnDestroy {
     return this.locale.locale() === 'th' && !!raw?.i18n?.th?.title;
   });
 
-  readonly beats = [
+  /** Hero shot: a real product image only. Architecture SVGs stay in Evidence. */
+  readonly productGallery = computed((): GalleryImage[] => {
+    const project = this.displayProject();
+    if (!project) {
+      return [];
+    }
+    const slides = (project.gallery ?? []).filter(
+      (item) => !!item.url && !this.isArchitectureAsset(item.url),
+    );
+    if (slides.length) {
+      return slides;
+    }
+    const cover = project.coverImageUrl;
+    if (cover && !this.isArchitectureAsset(cover)) {
+      return [{ url: cover, altText: project.title, caption: null }];
+    }
+    return [];
+  });
+
+  /** Results beat lists only metrics beyond the three hero cards. */
+  readonly extraResults = computed(
+    () => this.displayProject()?.quantifiedResults.slice(3) ?? [],
+  );
+
+  readonly beats = computed(() => {
+    const extra = this.extraResults();
+    return CaseStudyPage.beatNav.filter((beat) => beat.id !== 'beat-results' || extra.length > 0);
+  });
+
+  private static readonly beatNav = [
     { id: 'beat-problem', key: 'sixBeat.problem' },
     { id: 'beat-role', key: 'sixBeat.role' },
     { id: 'beat-results', key: 'sixBeat.results' },
@@ -146,6 +175,10 @@ export class CaseStudyPage implements OnInit, OnDestroy {
     } catch {
       this.toast.show(this.locale.t('caseStudy.copyLink'));
     }
+  }
+
+  private isArchitectureAsset(url: string): boolean {
+    return /\/architecture-[^/?#]+\.svg(?:[?#]|$)/i.test(url);
   }
 
   private syncNeighbors(): void {

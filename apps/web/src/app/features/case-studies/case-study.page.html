@@ -65,22 +65,6 @@
             }
           </ul>
         }
-        <app-project-gallery
-          [images]="current.gallery"
-          [fallbackUrl]="current.coverImageUrl"
-          [clickable]="true"
-          [previousLabel]="'work.galleryPrev' | translate:locale.locale()"
-          [nextLabel]="'work.galleryNext' | translate:locale.locale()"
-          [dotsLabel]="'work.galleryDots' | translate:locale.locale()"
-          (openImage)="openHero($event)"
-        />
-        @if (current.skillNames.length) {
-          <ul class="case-hero__skills" [attr.aria-label]="'common.tech' | translate:locale.locale()">
-            @for (skill of current.skillNames.slice(0, 10); track skill) {
-              <li>{{ skill }}</li>
-            }
-          </ul>
-        }
         <div class="case-actions">
           <button type="button" class="icon-inline" (click)="copyLink()">
             <svg lucideCopy [size]="15" aria-hidden="true"></svg>
@@ -95,13 +79,30 @@
             {{ 'caseStudy.askAi' | translate:locale.locale() }}
           </a>
         </div>
+        @if (productGallery().length) {
+          <app-project-gallery
+            [images]="productGallery()"
+            [clickable]="true"
+            [previousLabel]="'work.galleryPrev' | translate:locale.locale()"
+            [nextLabel]="'work.galleryNext' | translate:locale.locale()"
+            [dotsLabel]="'work.galleryDots' | translate:locale.locale()"
+            (openImage)="openHero($event)"
+          />
+        }
+        @if (current.skillNames.length) {
+          <ul class="case-hero__skills" [attr.aria-label]="'common.tech' | translate:locale.locale()">
+            @for (skill of current.skillNames.slice(0, 10); track skill) {
+              <li>{{ skill }}</li>
+            }
+          </ul>
+        }
       </header>
 
       <nav class="case-toc case-toc--mobile" [attr.aria-label]="'caseStudy.onThisPage' | translate:locale.locale()">
-        @for (beat of beats; track beat.id) {
+        @for (beat of beats(); track beat.id; let i = $index) {
           <a [href]="'#' + beat.id" [class.is-active]="activeBeat() === beat.id">{{
-            beat.key | translate:locale.locale()
-          }}</a>
+            i + 1
+          }}. {{ beat.key | translate:locale.locale() }}</a>
         }
       </nav>
 
@@ -110,7 +111,7 @@
           <app-six-beat
             [problemContext]="current.problemContext"
             [roleScope]="current.roleScope"
-            [quantifiedResults]="current.quantifiedResults"
+            [quantifiedResults]="extraResults()"
             [methodology]="current.methodology"
             [evidence]="current.evidence"
             [lessonsLearned]="current.lessonsLearned"
@@ -149,10 +150,10 @@
 
         <nav class="case-toc" [attr.aria-label]="'caseStudy.onThisPage' | translate:locale.locale()">
           <p>{{ 'caseStudy.onThisPage' | translate:locale.locale() }}</p>
-          @for (beat of beats; track beat.id) {
+          @for (beat of beats(); track beat.id; let i = $index) {
             <a [href]="'#' + beat.id" [class.is-active]="activeBeat() === beat.id">{{
-              beat.key | translate:locale.locale()
-            }}</a>
+              i + 1
+            }}. {{ beat.key | translate:locale.locale() }}</a>
           }
         </nav>
       </div>
