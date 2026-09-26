@@ -96,6 +96,14 @@ export class CaseStudyPage implements OnInit, OnDestroy {
     return [];
   });
 
+  /** First public http(s) evidence link, shown as Open site. */
+  readonly liveUrl = computed(() => {
+    const hit = this.displayProject()?.evidence.find(
+      (item) => item.kind === 'link' && /^https?:\/\//i.test(item.url ?? ''),
+    );
+    return hit?.url ?? null;
+  });
+
   /** Results beat lists only metrics beyond the three hero cards. */
   readonly extraResults = computed(
     () => this.displayProject()?.quantifiedResults.slice(3) ?? [],

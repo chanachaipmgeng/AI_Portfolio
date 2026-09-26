@@ -69,6 +69,7 @@ async def run_project_sync(project_id: UUID, triggered_by: UUID | None = None) -
                         "caption": art.caption,
                         "kind": art.kind,
                         "alt_text": art.alt_text,
+                        "url": art.url,
                     }
                     for art in (project.artifacts or [])
                 ],

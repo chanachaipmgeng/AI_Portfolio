@@ -518,6 +518,7 @@ async def _ensure_project(
             a.kind or "",
             a.caption or "",
             a.alt_text or "",
+            a.url or "",
         )
         for a in existing_arts
     ]
@@ -527,6 +528,7 @@ async def _ensure_project(
             str(a.get("kind") or ""),
             str(a.get("caption") or ""),
             str(a.get("alt_text") or ""),
+            str(a.get("url") or ""),
         )
         for a in artifacts
     ]

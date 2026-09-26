@@ -70,6 +70,12 @@
             <svg lucideCopy [size]="15" aria-hidden="true"></svg>
             {{ 'caseStudy.copyLink' | translate:locale.locale() }}
           </button>
+          @if (liveUrl(); as site) {
+            <a class="icon-inline" [href]="site" target="_blank" rel="noopener noreferrer">
+              <svg lucideExternalLink [size]="15" aria-hidden="true"></svg>
+              {{ 'caseStudy.openSite' | translate:locale.locale() }}
+            </a>
+          }
           <a
             class="icon-inline"
             href="#"

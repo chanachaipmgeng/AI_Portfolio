@@ -64,6 +64,10 @@ export class SixBeatComponent implements AfterViewInit, OnDestroy {
     return visible.indexOf(id) + 1;
   }
 
+  externalLink(item: EvidenceItem): boolean {
+    return /^https?:\/\//i.test(item.url ?? '');
+  }
+
   diagramFrame(item: EvidenceItem): boolean {
     if (item.kind === 'diagram') {
       return true;

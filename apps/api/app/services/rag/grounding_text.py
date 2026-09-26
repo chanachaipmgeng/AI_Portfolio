@@ -44,9 +44,11 @@ def format_evidence(artifacts: list | None) -> str:
         caption = str(item.get("caption") or "").strip()
         alt_text = str(item.get("alt_text") or item.get("altText") or "").strip()
         kind = str(item.get("kind") or "").strip()
-        if not title and not caption and not alt_text:
+        url = str(item.get("url") or "").strip()
+        link_url = url if kind == "link" and url.startswith(("http://", "https://")) else ""
+        if not title and not caption and not alt_text and not link_url:
             continue
-        chunks = [p for p in (title, caption, alt_text) if p]
+        chunks = [p for p in (title, caption, alt_text, link_url) if p]
         # Dedupe case-insensitive while preserving order.
         seen: set[str] = set()
         uniq: list[str] = []

@@ -98,7 +98,12 @@
               <figcaption>{{ item.caption || item.title }}</figcaption>
             </figure>
           } @else {
-            <a [href]="item.url || '#'" rel="noopener" class="u-url">{{ item.title }}</a>
+            <a
+              [href]="item.url || '#'"
+              class="u-url"
+              [attr.target]="externalLink(item) ? '_blank' : null"
+              [attr.rel]="externalLink(item) ? 'noopener noreferrer' : null"
+            >{{ item.title }}</a>
             @if (item.caption) {
               <p>{{ item.caption }}</p>
             }

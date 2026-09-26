@@ -222,6 +222,7 @@ export const SIX_BEAT_ICONS = [
 
 export const CASE_STUDY_ICONS = [
   LucideCopy,
+  LucideExternalLink,
   LucideSparkles,
   LucideTrendingUp,
   LucideCalendar,
