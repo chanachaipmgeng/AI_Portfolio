@@ -164,14 +164,39 @@ async def ensure_profile(session: AsyncSession) -> None:
             th_changed = True
 
         seed_th_experience = seed_th.get("experience") or []
-        cur_th_experience = th.get("experience") or []
-        if (
-            isinstance(seed_th_experience, list)
-            and seed_th_experience
-            and not cur_th_experience
-        ):
+        cur_th_experience = list(th.get("experience") or [])
+        if isinstance(seed_th_experience, list) and seed_th_experience and not cur_th_experience:
             th["experience"] = seed_th_experience
             th_changed = True
+        elif isinstance(seed_th_experience, list) and isinstance(cur_th_experience, list):
+            # Append new seed bullets onto an existing Thai overlay (keep CMS edits).
+            for seed_job in seed_th_experience:
+                if not isinstance(seed_job, dict):
+                    continue
+                title = str(seed_job.get("title") or "")
+                match = next(
+                    (
+                        job
+                        for job in cur_th_experience
+                        if isinstance(job, dict) and str(job.get("title") or "") == title
+                    ),
+                    None,
+                )
+                if match is None:
+                    continue
+                existing_bullets = [
+                    str(b).strip() for b in (match.get("bullets") or []) if str(b).strip()
+                ]
+                merged_bullets = list(existing_bullets)
+                for bullet in seed_job.get("bullets") or []:
+                    text = str(bullet).strip()
+                    if text and text not in merged_bullets:
+                        merged_bullets.append(text)
+                        th_changed = True
+                if merged_bullets != existing_bullets:
+                    match["bullets"] = merged_bullets
+            if th_changed:
+                th["experience"] = cur_th_experience
         if th_changed:
             i18n = dict(payload.get("i18n") or {})
             i18n["th"] = th

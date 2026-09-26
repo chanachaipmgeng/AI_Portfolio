@@ -165,6 +165,7 @@ export const PROFILE_FALLBACK: Profile = {
         'Led DGF/YNEX enterprise Angular frontend across 7 business modules with JWT RBAC and four backend microservice APIs.',
         'Coach the team: assign work, unblock delivery, and raise Front-End engineering quality.',
         'Led mySkill-X (synto) HRD Angular 21 Nx SPA — zoneless/signals, Syncfusion, six HRD feature libs, and GitLab CI with Playwright/Vitest gates.',
+        'Supported a third-round gray-box penetration test of the Khon Kaen University HR web application (August 2026), with remediation checked on revisit under OWASP web-application testing.',
       ],
     },
     {

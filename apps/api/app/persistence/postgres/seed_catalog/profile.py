@@ -50,6 +50,7 @@ PROFILE_PAYLOAD: dict[str, Any] = {
                 "Led DGF/YNEX enterprise Angular frontend across 7 business modules with JWT RBAC and four backend microservice APIs.",
                 "Coach the team: assign work, unblock delivery, and raise Front-End engineering quality.",
                 "Led mySkill-X (synto) HRD Angular 21 Nx SPA — zoneless/signals, Syncfusion, six HRD feature libs, and GitLab CI with Playwright/Vitest gates.",
+                "Supported a third-round gray-box penetration test of the Khon Kaen University HR web application (August 2026), with remediation checked on revisit under OWASP web-application testing.",
             ],
         },
         {
@@ -176,7 +177,8 @@ PROFILE_PAYLOAD: dict[str, Any] = {
                         "สร้างระบบวิเคราะห์วิดีโอ IVAP แบบ multi-tenant (Angular zoneless + FastAPI + GPU workers) ที่ใช้ไปป์ไลน์ YOLO/InsightFace และ ops SLOs",
                         "นำทีมพัฒนา DGF/YNEX enterprise Angular frontend ครอบคลุม 7 โมดูลธุรกิจ ด้วย JWT RBAC และ backend microservice APIs 4 ตัว",
                         "โค้ชทีม: มอบหมายงาน ช่วยแก้ปัญหา และยกระดับมาตรฐานวิศวกรรม Front-End",
-                        "นำทีมพัฒนา mySkill-X (synto) ระบบทรัพยากรบุคคลด้วย Angular 21 Nx SPA — ใช้ zoneless/signals, Syncfusion, ไลบรารี 6 ตัว และ GitLab CI พร้อม Playwright/Vitest"
+                        "นำทีมพัฒนา mySkill-X (synto) ระบบทรัพยากรบุคคลด้วย Angular 21 Nx SPA — ใช้ zoneless/signals, Syncfusion, ไลบรารี 6 ตัว และ GitLab CI พร้อม Playwright/Vitest",
+                        "ร่วมการทดสอบเจาะระบบเว็บแบบกล่องเทา รอบที่ 3 ของระบบ HR มหาวิทยาลัยขอนแก่น (สิงหาคม 2026) โดยตรวจซ้ำหลังแก้ไขตามแนวทาง OWASP"
                     ]
                 },
                 {
