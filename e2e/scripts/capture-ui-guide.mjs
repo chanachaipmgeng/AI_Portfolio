@@ -421,7 +421,7 @@ async function main() {
       section: 'Desktop · Public',
       title: 'Home',
       url: '/',
-      blurb: '60/40 hero (View projects + Ask my AI), hub bento, featured case studies only',
+      blurb: '60/40 hero with identity, three-stat proof, slim hub, one lead study and two supporting cards',
     }, async () => {
       await page.goto('/', { waitUntil: 'networkidle' });
       await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 15_000 });
@@ -435,7 +435,7 @@ async function main() {
       section: 'Desktop · Public',
       title: 'Work index (Grid)',
       url: '/work',
-      blurb: 'Filter rail + project cards with body padding',
+      blurb: 'Sticky filter rail; each card is a product cover or client plate, one metric, three tags',
     }, async () => {
       await page.addInitScript(() => localStorage.setItem('ai-portfolio-work-layout', 'grid'));
       await page.goto('/work', { waitUntil: 'networkidle' });
@@ -448,7 +448,7 @@ async function main() {
       section: 'Desktop · Public',
       title: 'Work index (List)',
       url: '/work',
-      blurb: 'List layout — card body inset from cover image',
+      blurb: 'Same cover rule as the grid, with period, client, and more metrics',
     }, async () => {
       await page.evaluate(() => localStorage.setItem('ai-portfolio-work-layout', 'list'));
       await page.goto('/work', { waitUntil: 'networkidle' });
@@ -463,7 +463,7 @@ async function main() {
         section: 'Desktop · Case studies',
         title: cs.title,
         url: `/work/${cs.slug}`,
-        blurb: 'Meta → title → businessImpact → metric cards → gallery → Six-Beat',
+        blurb: 'Meta → title → impact → metric cards → Copy/Ask → product image when one exists → Six-Beat; diagram only in Evidence',
       }, async () => {
         const openCase = async () => {
           const detailUrl = `/api/v1/projects/${cs.slug}`;
@@ -516,7 +516,7 @@ async function main() {
       section: 'Desktop · Public',
       title: 'Profile',
       url: '/profile',
-      blurb: 'Hero, skill radar, competency matrix, experience timeline',
+      blurb: 'Identity, stat cards, skill radar and matrix, experience grouped by employer',
     }, async () => {
       await page.goto('/profile', { waitUntil: 'networkidle' });
       await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 15_000 });
@@ -543,7 +543,7 @@ async function main() {
       section: 'Desktop · Public',
       title: 'Knowledge graph',
       url: '/graph',
-      blurb: 'ECharts 2D workspace — density + Lengthen edges / Labels',
+      blurb: 'ECharts 2D; Core density; Lengthen edges is user-triggered',
     }, async () => {
       await page.goto('/graph', { waitUntil: 'networkidle' });
       await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 15_000 });
@@ -556,9 +556,10 @@ async function main() {
       section: 'Desktop · Public',
       title: 'Ask dock (Chat)',
       url: '/work',
-      blurb: 'GraphRAG Ask dock — composer + voice chrome (no /chat page)',
+      blurb: 'Empty composer and suggestion chips; Gesture control sits in Voice options',
       fullPage: false,
     }, async () => {
+      await page.evaluate(() => localStorage.removeItem('ai_portfolio_thread_id'));
       await page.goto('/work', { waitUntil: 'networkidle' });
       await openAskDock(page);
       const dock = page.getByRole('dialog', { name: /Ask/i });
@@ -570,7 +571,7 @@ async function main() {
       section: 'Desktop · Public',
       title: 'Vision',
       url: '/vision',
-      blurb: 'On-device YOLO UI + meters (camera not started)',
+      blurb: 'Mode pills, Start, and an open Runtime details rail; privacy line in the empty canvas',
     }, async () => {
       await page.goto('/vision', { waitUntil: 'networkidle' });
       await page.getByRole('heading', { level: 1 }).waitFor({ timeout: 15_000 });
@@ -838,7 +839,7 @@ async function main() {
       section: 'Desktop · Shell flows',
       title: 'Graph — List view',
       url: '/graph',
-      blurb: 'View mode → List',
+      blurb: 'List hides Key, suggested projects, and Jump to project; a skill row selects in place',
       fullPage: false,
     }, async () => {
       await page.getByRole('button', { name: /^List$/i }).click();
@@ -889,18 +890,17 @@ async function main() {
       section: 'Desktop · Shell flows',
       title: 'Ask dock — suggestion chip',
       url: '/work',
-      blurb: 'Click a suggested prompt into the composer (no Ask — avoids rate limit)',
+      blurb: 'Empty thread: the stock question is a chip and the composer stays on the placeholder',
       fullPage: false,
     }, async () => {
+      // Prior Ask/Speak shots share ChatSessionService + Redis thread — start a blank
+      // thread so the empty-state suggestion chips (incl. stock question) are visible.
+      await page.evaluate(() => localStorage.removeItem('ai_portfolio_thread_id'));
       await page.goto('/work', { waitUntil: 'networkidle' });
       await openAskDock(page);
       const dock = page.getByRole('dialog', { name: /Ask/i });
       await dock.getByRole('textbox').first().waitFor();
-      const chip = dock.locator('button.chip, .suggestions button, [class*="suggest"] button').first();
-      if (await chip.isVisible().catch(() => false)) {
-        await chip.click();
-        await page.waitForTimeout(300);
-      }
+      await dock.locator('.suggestions button').first().waitFor({ state: 'visible', timeout: 8_000 });
     });
 
     await record(page, {

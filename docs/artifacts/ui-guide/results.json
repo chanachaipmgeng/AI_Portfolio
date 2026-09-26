@@ -1,13 +1,13 @@
 {
   "base": "http://localhost:18080",
-  "when": "2026-09-21T20:55:51.532Z",
+  "when": "2026-09-22T13:05:09.500Z",
   "entries": [
     {
       "id": "01-home",
       "section": "Desktop · Public",
       "title": "Home",
       "url": "/",
-      "blurb": "60/40 hero (View projects + Ask my AI), hub bento, featured case studies only",
+      "blurb": "60/40 hero with identity, three-stat proof, slim hub, one lead study and two supporting cards",
       "status": "pass",
       "notes": "",
       "file": "01-home.png"
@@ -17,7 +17,7 @@
       "section": "Desktop · Public",
       "title": "Work index (Grid)",
       "url": "/work",
-      "blurb": "Filter rail + project cards with body padding",
+      "blurb": "Sticky filter rail; each card is a product cover or client plate, one metric, three tags",
       "status": "pass",
       "notes": "",
       "file": "02-work-grid.png"
@@ -27,7 +27,7 @@
       "section": "Desktop · Public",
       "title": "Work index (List)",
       "url": "/work",
-      "blurb": "List layout — card body inset from cover image",
+      "blurb": "Same cover rule as the grid, with period, client, and more metrics",
       "status": "pass",
       "notes": "",
       "file": "02b-work-list.png"
@@ -37,7 +37,7 @@
       "section": "Desktop · Case studies",
       "title": "Case — myHRPLUS / HR Dashboard",
       "url": "/work/enterprise-hr-dashboard",
-      "blurb": "Meta → title → businessImpact → metric cards → gallery → Six-Beat",
+      "blurb": "Meta → title → impact → metric cards → Copy/Ask → product image when one exists → Six-Beat; diagram only in Evidence",
       "status": "pass",
       "notes": "",
       "file": "case-enterprise-hr-dashboard.png"
@@ -47,7 +47,7 @@
       "section": "Desktop · Case studies",
       "title": "Case — IVAP",
       "url": "/work/ai-vision-detection-pipelines",
-      "blurb": "Meta → title → businessImpact → metric cards → gallery → Six-Beat",
+      "blurb": "Meta → title → impact → metric cards → Copy/Ask → product image when one exists → Six-Beat; diagram only in Evidence",
       "status": "pass",
       "notes": "",
       "file": "case-ai-vision-detection-pipelines.png"
@@ -57,7 +57,7 @@
       "section": "Desktop · Case studies",
       "title": "Case — GraphRAG Portfolio",
       "url": "/work/graph-rag-portfolio-platform",
-      "blurb": "Meta → title → businessImpact → metric cards → gallery → Six-Beat",
+      "blurb": "Meta → title → impact → metric cards → Copy/Ask → product image when one exists → Six-Beat; diagram only in Evidence",
       "status": "pass",
       "notes": "",
       "file": "case-graph-rag-portfolio-platform.png"
@@ -67,7 +67,7 @@
       "section": "Desktop · Case studies",
       "title": "Case — DGF / YNEX",
       "url": "/work/dgf-enterprise-ynex",
-      "blurb": "Meta → title → businessImpact → metric cards → gallery → Six-Beat",
+      "blurb": "Meta → title → impact → metric cards → Copy/Ask → product image when one exists → Six-Beat; diagram only in Evidence",
       "status": "pass",
       "notes": "",
       "file": "case-dgf-enterprise-ynex.png"
@@ -77,7 +77,7 @@
       "section": "Desktop · Case studies",
       "title": "Case — eTicket Planetarium",
       "url": "/work/planetarium-eticket-booking",
-      "blurb": "Meta → title → businessImpact → metric cards → gallery → Six-Beat",
+      "blurb": "Meta → title → impact → metric cards → Copy/Ask → product image when one exists → Six-Beat; diagram only in Evidence",
       "status": "pass",
       "notes": "",
       "file": "case-planetarium-eticket-booking.png"
@@ -87,7 +87,7 @@
       "section": "Desktop · Case studies",
       "title": "Case — CI/CD Automation",
       "url": "/work/testing-cicd-automation",
-      "blurb": "Meta → title → businessImpact → metric cards → gallery → Six-Beat",
+      "blurb": "Meta → title → impact → metric cards → Copy/Ask → product image when one exists → Six-Beat; diagram only in Evidence",
       "status": "pass",
       "notes": "",
       "file": "case-testing-cicd-automation.png"
@@ -97,7 +97,7 @@
       "section": "Desktop · Case studies",
       "title": "Case — mySkill-X HRD",
       "url": "/work/myskill-x-hrd",
-      "blurb": "Meta → title → businessImpact → metric cards → gallery → Six-Beat",
+      "blurb": "Meta → title → impact → metric cards → Copy/Ask → product image when one exists → Six-Beat; diagram only in Evidence",
       "status": "pass",
       "notes": "",
       "file": "case-myskill-x-hrd.png"
@@ -107,7 +107,7 @@
       "section": "Desktop · Case studies",
       "title": "Case — ZeemePlus Mobile ESS",
       "url": "/work/zeeme-plus-mobile-ess",
-      "blurb": "Meta → title → businessImpact → metric cards → gallery → Six-Beat",
+      "blurb": "Meta → title → impact → metric cards → Copy/Ask → product image when one exists → Six-Beat; diagram only in Evidence",
       "status": "pass",
       "notes": "",
       "file": "case-zeeme-plus-mobile-ess.png"
@@ -117,7 +117,7 @@
       "section": "Desktop · Public",
       "title": "Profile",
       "url": "/profile",
-      "blurb": "Hero, skill radar, competency matrix, experience timeline",
+      "blurb": "Identity, stat cards, skill radar and matrix, experience grouped by employer",
       "status": "pass",
       "notes": "",
       "file": "03-profile.png"
@@ -127,7 +127,7 @@
       "section": "Desktop · Public",
       "title": "Knowledge graph",
       "url": "/graph",
-      "blurb": "ECharts 2D workspace — density + Lengthen edges / Labels",
+      "blurb": "ECharts 2D; Core density; Lengthen edges is user-triggered",
       "status": "pass",
       "notes": "",
       "file": "04-graph.png"
@@ -137,7 +137,7 @@
       "section": "Desktop · Public",
       "title": "Ask dock (Chat)",
       "url": "/work",
-      "blurb": "GraphRAG Ask dock — composer + voice chrome (no /chat page)",
+      "blurb": "Empty composer and suggestion chips; Gesture control sits in Voice options",
       "status": "pass",
       "notes": "",
       "file": "05-chat.png"
@@ -147,7 +147,7 @@
       "section": "Desktop · Public",
       "title": "Vision",
       "url": "/vision",
-      "blurb": "On-device YOLO UI + meters (camera not started)",
+      "blurb": "Mode pills, Start, and an open Runtime details rail; privacy line in the empty canvas",
       "status": "pass",
       "notes": "",
       "file": "06-vision.png"
@@ -287,7 +287,7 @@
       "section": "Desktop · Shell flows",
       "title": "Graph — List view",
       "url": "/graph",
-      "blurb": "View mode → List",
+      "blurb": "List hides Key, suggested projects, and Jump to project; a skill row selects in place",
       "status": "pass",
       "notes": "",
       "file": "flow-graph-list.png"
@@ -317,7 +317,7 @@
       "section": "Desktop · Shell flows",
       "title": "Ask dock — suggestion chip",
       "url": "/work",
-      "blurb": "Click a suggested prompt into the composer (no Ask — avoids rate limit)",
+      "blurb": "Empty thread: the stock question is a chip and the composer stays on the placeholder",
       "status": "pass",
       "notes": "",
       "file": "flow-chat-chip.png"

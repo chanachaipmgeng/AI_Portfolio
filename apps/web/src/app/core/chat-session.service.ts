@@ -69,7 +69,7 @@ export class ChatSessionService {
   private readonly locale = inject(LocaleService);
   private readonly toast = inject(ToastService);
 
-  readonly question = signal(this.locale.t('chat.defaultQuestion'));
+  readonly question = signal('');
   readonly messages = signal<ChatMessage[]>([]);
   readonly streaming = signal(false);
   /** SSE status before first token: looking_cache | retrieving | generating */
@@ -235,6 +235,7 @@ export class ChatSessionService {
     const userId = crypto.randomUUID();
     const assistantId = crypto.randomUUID();
     this.activeAssistantId = assistantId;
+    this.question.set('');
     this.messages.update((items) => [
       ...items,
       { id: userId, role: 'user', text: q },

@@ -388,12 +388,11 @@
 }
 
 .jump-latest {
-  position: absolute;
-  left: 50%;
-  bottom: 0.55rem;
-  transform: translateX(-50%);
-  z-index: 3;
-  margin: 0;
+  position: static;
+  align-self: center;
+  flex: 0 0 auto;
+  z-index: 1;
+  margin: 0.4rem auto 0.15rem;
   padding: 0.35rem 0.75rem;
   border: 1px solid color-mix(in srgb, var(--brand) 18%, transparent);
   border-radius: 999px;
@@ -745,6 +744,10 @@
   margin-top: 0.45rem;
   font-size: 0.76rem;
 
+  &:not([open]) > :not(summary) {
+    display: none;
+  }
+
   summary {
     cursor: pointer;
     color: var(--ink-muted);
@@ -962,10 +965,11 @@
   margin-top: 0.75rem;
 }
 
-.feedback__label {
-  font-size: 0.8rem;
-  color: var(--ink-muted);
-  margin-right: 0.25rem;
+.feedback__row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .feedback__btn {

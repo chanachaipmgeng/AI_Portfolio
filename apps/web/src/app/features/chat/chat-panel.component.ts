@@ -130,7 +130,9 @@ export class ChatPanelComponent implements OnDestroy {
 
   readonly suggestedPrompts = computed(() => {
     this.locale.locale();
-    return this.locale.list('chat.suggestedPrompts').slice(0, 3);
+    const stock = this.locale.t('chat.defaultQuestion');
+    const rest = this.locale.list('chat.suggestedPrompts').filter((prompt) => prompt !== stock);
+    return [stock, ...rest].slice(0, 3);
   });
 
   readonly contextPrompt = computed(() => {
@@ -161,17 +163,6 @@ export class ChatPanelComponent implements OnDestroy {
         return;
       }
       untracked(() => queueMicrotask(() => this.questionBox()?.nativeElement.focus()));
-    });
-    effect(() => {
-      const loc = this.locale.locale();
-      untracked(() => {
-        const current = this.question().trim();
-        const enDefault = this.locale.tIn('en', 'chat.defaultQuestion');
-        const thDefault = this.locale.tIn('th', 'chat.defaultQuestion');
-        if (!current || current === enDefault || current === thDefault) {
-          this.question.set(this.locale.tIn(loc, 'chat.defaultQuestion'));
-        }
-      });
     });
   }
 

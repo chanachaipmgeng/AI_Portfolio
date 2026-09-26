@@ -167,52 +167,69 @@
               <div
                 class="feedback"
                 role="group"
-                [attr.aria-label]="'chat.feedbackGroup' | translate:locale.locale()"
+                [attr.aria-label]="'chat.feedbackLabel' | translate:locale.locale()"
               >
-                <span class="feedback__label">{{ 'chat.feedbackLabel' | translate:locale.locale() }}</span>
-                <button
-                  type="button"
-                  class="feedback__btn icon-btn"
-                  [disabled]="!!message.feedback"
-                  [attr.aria-pressed]="message.feedback === 'up'"
-                  (click)="sendFeedback(message, 'up')"
-                >
-                  <svg lucideThumbsUp [size]="14" aria-hidden="true"></svg>
-                  {{ 'chat.helpful' | translate:locale.locale() }}
-                </button>
-                <button
-                  type="button"
-                  class="feedback__btn icon-btn"
-                  [disabled]="!!message.feedback"
-                  [attr.aria-pressed]="message.feedback === 'down'"
-                  (click)="sendFeedback(message, 'down')"
-                >
-                  <svg lucideThumbsDown [size]="14" aria-hidden="true"></svg>
-                  {{ 'chat.notHelpful' | translate:locale.locale() }}
-                </button>
-                <button type="button" class="feedback__btn icon-btn" (click)="copyAnswer(message)">
-                  <svg lucideCopy [size]="14" aria-hidden="true"></svg>
-                  {{
-                    copiedId() === message.id
-                      ? ('chat.copied' | translate:locale.locale())
-                      : ('chat.copyAnswer' | translate:locale.locale())
-                  }}
-                </button>
-                @if (ttsSupported) {
+                <div class="feedback__row">
                   <button
                     type="button"
                     class="feedback__btn icon-btn"
-                    [attr.aria-pressed]="speakingId() === message.id"
-                    (click)="toggleSpeak(message)"
+                    [disabled]="!!message.feedback"
+                    [attr.aria-pressed]="message.feedback === 'up'"
+                    [attr.aria-label]="'chat.helpful' | translate:locale.locale()"
+                    [title]="'chat.helpful' | translate:locale.locale()"
+                    (click)="sendFeedback(message, 'up')"
                   >
-                    <svg lucideVolume2 [size]="14" aria-hidden="true"></svg>
+                    <svg lucideThumbsUp [size]="14" aria-hidden="true"></svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="feedback__btn icon-btn"
+                    [disabled]="!!message.feedback"
+                    [attr.aria-pressed]="message.feedback === 'down'"
+                    [attr.aria-label]="'chat.notHelpful' | translate:locale.locale()"
+                    [title]="'chat.notHelpful' | translate:locale.locale()"
+                    (click)="sendFeedback(message, 'down')"
+                  >
+                    <svg lucideThumbsDown [size]="14" aria-hidden="true"></svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="feedback__btn icon-btn"
+                    [attr.aria-label]="
+                      copiedId() === message.id
+                        ? ('chat.copied' | translate:locale.locale())
+                        : ('chat.copyAnswer' | translate:locale.locale())
+                    "
+                    (click)="copyAnswer(message)"
+                  >
+                    <svg lucideCopy [size]="14" aria-hidden="true"></svg>
                     {{
-                      speakingId() === message.id
-                        ? ('chat.stop' | translate:locale.locale())
-                        : ('chat.speak' | translate:locale.locale())
+                      copiedId() === message.id
+                        ? ('chat.copied' | translate:locale.locale())
+                        : ('chat.copyAnswer' | translate:locale.locale())
                     }}
                   </button>
-                }
+                  @if (ttsSupported) {
+                    <button
+                      type="button"
+                      class="feedback__btn icon-btn"
+                      [attr.aria-pressed]="speakingId() === message.id"
+                      [attr.aria-label]="
+                        speakingId() === message.id
+                          ? ('chat.stop' | translate:locale.locale())
+                          : ('chat.speak' | translate:locale.locale())
+                      "
+                      (click)="toggleSpeak(message)"
+                    >
+                      <svg lucideVolume2 [size]="14" aria-hidden="true"></svg>
+                      {{
+                        speakingId() === message.id
+                          ? ('chat.stop' | translate:locale.locale())
+                          : ('chat.speak' | translate:locale.locale())
+                      }}
+                    </button>
+                  }
+                </div>
                 @if (message.feedback) {
                   <span class="feedback__thanks">{{ 'chat.thanks' | translate:locale.locale() }}</span>
                 }
@@ -334,9 +351,9 @@
       </li>
     </ol>
   }
-  @if (sttEngine() !== 'none' && micState() !== 'unsupported') {
-    <details class="voice-settings">
-      <summary>{{ 'chat.voiceSettings' | translate:locale.locale() }}</summary>
+  <details class="voice-settings">
+    <summary>{{ 'chat.voiceSettings' | translate:locale.locale() }}</summary>
+    @if (sttEngine() !== 'none' && micState() !== 'unsupported') {
       <label class="autosend">
         <input type="checkbox" [checked]="autoSend()" (change)="toggleAutoSend()" />
         {{ 'chat.autoSend' | translate:locale.locale() }}
@@ -357,10 +374,10 @@
           </select>
         </label>
       }
-    </details>
-  }
-  <label class="autosend gesture-control">
-    <input type="checkbox" [checked]="gestureControl()" (change)="toggleGestureControl()" />
-    {{ 'chat.gestureControl' | translate:locale.locale() }}
-  </label>
+    }
+    <label class="autosend gesture-control">
+      <input type="checkbox" [checked]="gestureControl()" (change)="toggleGestureControl()" />
+      {{ 'chat.gestureControl' | translate:locale.locale() }}
+    </label>
+  </details>
 </form>
