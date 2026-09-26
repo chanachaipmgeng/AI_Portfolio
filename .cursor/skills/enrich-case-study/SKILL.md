@@ -79,3 +79,19 @@ Portfolio slug: **`graph-rag-portfolio-platform`** · cover `architecture-overvi
 **Do not seed:** Maps/Syncfusion license keys, GitLab tokens, company UUID allowlists, partner static tokens, internal API auth internals, PII redirect patterns.
 
 Portfolio slug: `zeeme-plus-mobile-ess` · cover `architecture-zeemeplus.svg`.
+
+## myHRPLUS v4 quick map
+
+Source: team-training manual (September 2026), not a second home feature. Slug **`myhrplus-v4-migration`** (`featured: false`). `enterprise-hr-dashboard` stays the featured myHRPLUS card.
+
+| Source signal | Portfolio field |
+|---|---|
+| ESS Angular 14→22, API PLUS, JBoss backoffice, one domain | title / summary |
+| Train the programmer team on MR gates and which repo deploys which runtime | roleScope / lessons |
+| 3 repos; 26 NgModules → 13 route files; screen catalog ~160 | quantifiedResults |
+| Signals, zoneless, esbuild, ngx-translate, ng-bootstrap, Syncfusion, Spring Boot 2.7, Maven, Tailwind, GitLab CI, Kaniko, Playwright, Vitest, gitleaks | skillSlugs |
+| myHR Corporation Limited | client |
+| Enterprise Platform | category |
+| `architecture-myhrplus-v4.svg` | cover |
+
+**Do not seed:** lab hostnames, IP addresses, `/opt` paths, GitLab CI variable names, JDBC / `*service.xml`, or secrets.

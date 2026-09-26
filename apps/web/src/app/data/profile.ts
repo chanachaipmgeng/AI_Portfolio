@@ -166,6 +166,7 @@ export const PROFILE_FALLBACK: Profile = {
         'Coach the team: assign work, unblock delivery, and raise Front-End engineering quality.',
         'Led mySkill-X (synto) HRD Angular 21 Nx SPA — zoneless/signals, Syncfusion, six HRD feature libs, and GitLab CI with Playwright/Vitest gates.',
         'Supported a third-round gray-box penetration test of the Khon Kaen University HR web application (August 2026), with remediation checked on revisit under OWASP web-application testing.',
+        'Trained the programmer team and led the myHRPLUS v4 migration from Angular 14 to 22 across the ESS SPA, Spring API, and JBoss backoffice, with GitLab merge-request gates.',
       ],
     },
     {

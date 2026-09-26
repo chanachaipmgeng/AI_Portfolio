@@ -79,6 +79,7 @@ export const PROJECT_DIAGRAMS: Readonly<Record<string, string>> = {
   'testing-cicd-automation': '/assets/architecture-cicd.svg',
   'dgf-enterprise-ynex': '/assets/architecture-dgf.svg',
   'planetarium-eticket-booking': '/assets/architecture-eticket.svg',
+  'myhrplus-v4-migration': '/assets/architecture-myhrplus-v4.svg',
 };
 
 /** Profile competency matrix columns (DB category → display bucket). */

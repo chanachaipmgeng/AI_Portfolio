@@ -10,7 +10,7 @@ Structural public content that is not CMS body and not i18n chrome lives in one 
 
 | Path | Role |
 |---|---|
-| `data/site-content.ts` | Brand, contact defaults, home competencies, diagram fallbacks, profile matrix buckets, command-palette destinations |
+| `data/site-content.ts` | Brand, contact defaults, home competencies, diagram fallbacks (`PROJECT_DIAGRAMS`, including `myhrplus-v4-migration` → `architecture-myhrplus-v4.svg`), profile matrix buckets, command-palette destinations |
 | `core/site-content.service.ts` | Injectable accessors + `contact` signal (refreshed from `GET /profile` for the shell footer) |
 
 UI chrome strings stay in `assets/i18n/{en,th}.json`. Profile / project narrative SoT stays on the API (Admin CMS). Prefer editing `site-content.ts` when changing tags, case-study deep links, cover SVG fallbacks, or footer contact defaults.
@@ -20,7 +20,7 @@ UI chrome strings stay in `assets/i18n/{en,th}.json`. Profile / project narrativ
 | Route | Feature folder | Notes |
 |---|---|---|
 | `/` | `features/home` | Three featured studies (`featured=true`, one lead + two supporting); product cover when set, otherwise a client plate — architecture SVGs stay on the case study; proof strip + slim hub; profile link to `/profile` |
-| `/work` | `features/work` | Full work index — sticky filter rail (desktop) / collapsible Filters (mobile); search + category / skill / tool-group chips; result count on the results bar; grid cards show a product cover or client plate, a two-line impact, one metric, and three tags (list keeps summary, period, client, and three metrics). Architecture diagrams stay on the case study. Deep links via `?skill=&category=` |
+| `/work` | `features/work` | Full work index — sticky filter rail (desktop) / collapsible Filters (mobile); search + category / skill / tool-group chips; result count on the results bar; grid cards show a product cover or client plate, a two-line impact, one metric, and three tags (list keeps summary, period, client, and three metrics). Architecture diagrams stay on the case study. `myhrplus-v4-migration` is indexed here and is not a home featured card. Deep links via `?skill=&category=` |
 | `/work/:slug` | `features/case-studies` | Meta + **title** + `businessImpact` + metric cards (top 3) + Copy/Ask, plus **Open site** when Evidence has an `http(s)` link, then a product image only when one exists, skill chips, and Six-Beat. Architecture diagrams stay in Evidence. Results beat lists only metrics beyond the top 3 and is omitted when there are none. JSON-LD |
 | `/profile` | `features/profile` | Seeded headshot or CMS avatar; hero facts include languages; three-cell stat strip (case-study count → `/work`, skill count → the radar); sticky sub-nav Skills · Experience · About · Education · Certifications. SVG skill radar + competency matrix. Experience is grouped by employer (one `logoUrl` badge) with links to case studies whose `client` matches that employer; leadership points sit on the current role. About follows experience. Optional education/cert `evidenceUrl`. |
 | `/graph` | `features/graph-workspace` | ECharts 2D `graph`; server `x`/`y`; default **Core** density (all viewports); Lengthen-edges force; search / filters / inspector; Graph↔List toggle; mini-map, selected-node pulse, neighbor list, Ask AI → Ask dock |

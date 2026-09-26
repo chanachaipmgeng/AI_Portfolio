@@ -98,13 +98,22 @@ Do **not** paste production `.env`, payment keys, or customer data into seed or 
 | `D:\Project\myProject\DGF` (YNEX enterprise ops SPA — Angular 17 + 7 modules + 4 microservice APIs) | `dgf-enterprise-ynex` | `/work` only |
 | `D:\Project\myHR\zeeme-plus` (ZeemePlus mobile ESS — Angular 15 + Ionic + native WebView bridge) | `zeeme-plus-mobile-ess` | `/work` only |
 | Testing / CI-CD automation case | `testing-cicd-automation` | `/work` only |
+| myHRPLUS v4 team-training manual (ESS Angular 22 + Spring API PLUS + JBoss backoffice) | `myhrplus-v4-migration` | `/work` only |
 
 Home featured is capped at **5**. Profile experience SoT (bullets + `logoUrl`) lives in seed catalog `PROFILE_PAYLOAD` and must stay aligned with `apps/web/src/app/data/profile.ts` and `apps/web/public/resume.html` fallback; employer marks use `/assets/employers/*.svg` (or Admin-uploaded media).
 
-See seed entries and covers `architecture-overview.svg` / `architecture-eticket.svg` / `architecture-vision.svg` / `architecture-dgf.svg` / `architecture-myskillx.svg` / `architecture-zeemeplus.svg`. Portfolio `/vision` is the on-device YOLO + face-api companion for the IVAP story; Admin Face Login stores a face-api descriptor as JSONB (not InsightFace/pgvector).
+See seed entries and covers `architecture-overview.svg` / `architecture-eticket.svg` / `architecture-vision.svg` / `architecture-dgf.svg` / `architecture-myskillx.svg` / `architecture-zeemeplus.svg` / `architecture-myhrplus-v4.svg`. Portfolio `/vision` is the on-device YOLO + face-api companion for the IVAP story; Admin Face Login stores a face-api descriptor as JSONB (not InsightFace/pgvector).
 
 ## IVAP / AI_VISION notes
 
 - Prefer public numbers from `docs/slo.md` and architecture docs only — never invent metrics.
 - Do **not** copy `.env`, customer InsightFace weights, tenant media, or proprietary pipeline code (`PORTFOLIO_HANDOFF.md`).
 - Skill slugs often include `yolov8`, `insightface`, `face-api-js`, `triton`, `pgvector`, `redis` — pgvector is narrative of IVAP, not a GraphRAG migration in this monorepo.
+
+## myHRPLUS v4 migration notes
+
+Source is the September 2026 team-training manual (ESS Angular 22, API PLUS, JBoss backoffice). Seed slug `myhrplus-v4-migration` stays **off** the home featured set; `enterprise-hr-dashboard` remains the featured myHRPLUS card.
+
+Public numbers already in the seed: Angular 14→22, 3 repositories, 26 NgModules → 13 route files, screen catalog ~160. New skill slugs linked only on this project: `ng-bootstrap`, `maven`, `kaniko`, `gitleaks`.
+
+Do **not** copy lab hostnames, IP addresses, `/opt` deploy paths, GitLab variable names, JDBC files, or secrets into the seed, diagrams, or profile bullets. Cover fallback: `apps/web/public/assets/architecture-myhrplus-v4.svg` and `PROJECT_DIAGRAMS` in `site-content.ts`.

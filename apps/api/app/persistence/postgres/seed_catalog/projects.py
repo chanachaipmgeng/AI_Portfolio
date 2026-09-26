@@ -78,6 +78,86 @@ PROJECT_SPECS: list[dict[str, Any]] = [
         ],
     },
     {
+        "slug": "myhrplus-v4-migration",
+        "title": "myHRPLUS v4 App Migration",
+        "summary": "Led the myHRPLUS v4 modernization and trained the programmer team to migrate it: "
+            "Angular 14 to 22 on the ESS SPA, Spring Boot API PLUS, and a rethemed JBoss backoffice "
+            "behind one domain, with GitLab merge-request gates.",
+        "problem_context": "Situation: myHR needed a modern employee portal without rewriting back-office "
+            "business logic. Programmers had to change three repositories under one domain and know "
+            "which merge updates which runtime.",
+        "role_scope": "Task: Front-End Developer Manager (R&D) — owned the migration standards and "
+            "trained the programmer team on Angular 22, the Spring API, the JBoss backoffice, and "
+            "the merge-request workflow.",
+        "quantified_results": [
+            {"label": "Angular upgrade", "value": "14→22", "unit": "standalone zoneless SPA"},
+            {"label": "Repositories", "value": "3", "unit": "ESS, API PLUS, Backoffice"},
+            {"label": "Route conversion", "value": "26→13", "unit": "NgModules to route files"},
+            {"label": "Screen catalog", "value": "~160", "unit": "pages in the page suite"},
+        ],
+        "methodology": "Action: Rebuilt the ESS front end on Angular 22 with standalone components, "
+            "signals, zoneless change detection, OnPush, the esbuild application builder, "
+            "ngx-translate, ng-bootstrap, and Syncfusion. Kept API PLUS on Spring Boot 2.7 "
+            "(JDK 17, Maven, Spring Security with JWT). Left Backoffice JSP in place and rethemed "
+            "it with shared design tokens and Tailwind. Taught the team GitLab CI on three pipelines: "
+            "Vitest and Playwright gates, gitleaks, Kaniko image builds, and a JBoss restart rule "
+            "that hot-deploys static files and fully restarts only when the deployment descriptor changes.",
+        "lessons_learned": "Result: The team can open a merge request against the right repository "
+            "and predict which runtime updates. Merging the SPA does not deploy the API or the "
+            "backoffice. Confidential hostnames, deploy paths, and secrets stay off this page.",
+        "business_impact": "One employee domain after the v4 migration, with the Angular portal, "
+            "Spring API, and JBoss backoffice updated independently under shared team standards.",
+        "skill_slugs": [
+            "angular",
+            "typescript",
+            "angular-signals",
+            "zoneless",
+            "esbuild",
+            "syncfusion",
+            "rxjs",
+            "tailwind",
+            "ngx-translate",
+            "ng-bootstrap",
+            "spring-boot",
+            "java-enterprise",
+            "jboss",
+            "maven",
+            "docker",
+            "gitlab-ci",
+            "kaniko",
+            "playwright",
+            "vitest",
+            "gitleaks",
+            "solution-architecture",
+            "technical-mentorship",
+        ],
+        "cover_image_url": "/assets/architecture-myhrplus-v4.svg",
+        "featured": False,
+        "featured_rank": None,
+        "category": "Enterprise Platform",
+        "client": "myHR Corporation Limited",
+        "period": "2026",
+        "gallery": [
+            {
+                "url": "/assets/architecture-myhrplus-v4.svg",
+                "altText": "One domain fronting an Angular ESS SPA, a Spring API, and a JBoss backoffice.",
+                "caption": "myHRPLUS v4 runtime split",
+            },
+        ],
+        "artifacts": [
+            {
+                "title": "myHRPLUS v4 runtime split",
+                "kind": ArtifactKind.DIAGRAM.value,
+                "url": "/assets/architecture-myhrplus-v4.svg",
+                "alt_text": (
+                    "Public diagram of one domain routing to an Angular 22 ESS app, "
+                    "a Spring Boot API, and a JBoss backoffice."
+                ),
+                "caption": "Public architecture only — lab hostnames and deploy paths stay private.",
+            },
+        ],
+    },
+    {
         "slug": "ai-vision-detection-pipelines",
         "title": "Intelligent Video Analytics Platform (IVAP)",
         "summary": "Multi-tenant CCTV analytics SaaS (AI_VISION) - Angular 21 zoneless ops UI, FastAPI "
