@@ -80,6 +80,7 @@ export const PROJECT_DIAGRAMS: Readonly<Record<string, string>> = {
   'dgf-enterprise-ynex': '/assets/architecture-dgf.svg',
   'planetarium-eticket-booking': '/assets/architecture-eticket.svg',
   'myhrplus-v4-migration': '/assets/architecture-myhrplus-v4.svg',
+  'smartasset-analytics': '/assets/architecture-smartasset.svg',
 };
 
 /** Profile competency matrix columns (DB category → display bucket). */

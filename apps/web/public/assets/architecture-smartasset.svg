@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-labelledby="title desc">
+  <title id="title">SmartAsset Analytics architecture</title>
+  <desc id="desc">Nginx fronts an Angular SPA and FastAPI. PostgreSQL 16 with PostGIS stores devices, installations, and row-level security per customer group.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e4eef5"/>
+      <stop offset="100%" stop-color="#d5e8df"/>
+    </linearGradient>
+    <filter id="soft" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#15202b" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="960" height="640" fill="url(#bg)"/>
+  <g filter="url(#soft)">
+    <rect x="280" y="36" width="400" height="88" rx="6" fill="#f7faf8" stroke="#15202b" stroke-width="2.5"/>
+    <rect x="60" y="190" width="400" height="130" rx="6" fill="#f7faf8" stroke="#15202b" stroke-width="2.5"/>
+    <rect x="500" y="190" width="400" height="130" rx="6" fill="#f7faf8" stroke="#1f6b5c" stroke-width="2.5"/>
+    <rect x="180" y="390" width="600" height="88" rx="6" fill="#f7faf8" stroke="#b35c2a" stroke-width="2.5"/>
+    <rect x="80" y="520" width="250" height="88" rx="6" fill="#f7faf8" stroke="#3a6ea5" stroke-width="2.5"/>
+    <rect x="355" y="520" width="250" height="88" rx="6" fill="#f7faf8" stroke="#3a6ea5" stroke-width="2.5"/>
+    <rect x="630" y="520" width="250" height="88" rx="6" fill="#f7faf8" stroke="#15202b" stroke-width="2.5"/>
+  </g>
+  <g fill="none" stroke="#15202b" stroke-width="2.5" stroke-linecap="round">
+    <path d="M480 124v66"/>
+    <path d="M260 254h240"/>
+    <path d="M700 320v70"/>
+    <path d="M260 320v200"/>
+    <path d="M480 478v42"/>
+  </g>
+  <g font-family="Sora, system-ui, sans-serif" fill="#15202b">
+    <text x="480" y="72" font-size="22" font-weight="700" text-anchor="middle">nginx</text>
+    <text x="480" y="100" font-size="14" fill="#243447" text-anchor="middle">single entry · /api · static web</text>
+    <text x="84" y="232" font-size="22" font-weight="700">Angular 22</text>
+    <text x="84" y="262" font-size="14" fill="#243447">zoneless · signals · Syncfusion</text>
+    <text x="84" y="286" font-size="14" fill="#243447">grids · map · scan station</text>
+    <text x="524" y="232" font-size="22" font-weight="700">FastAPI</text>
+    <text x="524" y="262" font-size="14" fill="#243447">lifecycle · imports · repairs</text>
+    <text x="524" y="286" font-size="14" fill="#243447">JWT roles · same-transaction ledger</text>
+    <text x="204" y="428" font-size="20" font-weight="700">Device lifecycle</text>
+    <text x="204" y="456" font-size="14" fill="#243447">in stock · transferred · checked out · installed · in repair · QC fail · retired</text>
+    <text x="100" y="558" font-size="17" font-weight="700">PostgreSQL 16</text>
+    <text x="100" y="584" font-size="13" fill="#243447">devices · transactions · RLS</text>
+    <text x="375" y="558" font-size="17" font-weight="700">PostGIS</text>
+    <text x="375" y="584" font-size="13" fill="#243447">install points · radius search</text>
+    <text x="650" y="558" font-size="17" font-weight="700">Repair orders</text>
+    <text x="650" y="584" font-size="13" fill="#243447">opened on send / QC fail</text>
+  </g>
+</svg>

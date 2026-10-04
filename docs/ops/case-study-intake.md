@@ -99,10 +99,11 @@ Do **not** paste production `.env`, payment keys, or customer data into seed or 
 | `D:\Project\myHR\zeeme-plus` (ZeemePlus mobile ESS — Angular 15 + Ionic + native WebView bridge) | `zeeme-plus-mobile-ess` | `/work` only |
 | Testing / CI-CD automation case | `testing-cicd-automation` | `/work` only |
 | myHRPLUS v4 team-training manual (ESS Angular 22 + Spring API PLUS + JBoss backoffice) | `myhrplus-v4-migration` | `/work` only |
+| `D:\Project\myProject\myAssets-office` (SmartAsset — Angular 22 + FastAPI + PostGIS RLS) | `smartasset-analytics` | `/work` only |
 
 Home featured is capped at **5**. Profile experience SoT (bullets + `logoUrl`) lives in seed catalog `PROFILE_PAYLOAD` and must stay aligned with `apps/web/src/app/data/profile.ts` and `apps/web/public/resume.html` fallback; employer marks use `/assets/employers/*.svg` (or Admin-uploaded media).
 
-See seed entries and covers `architecture-overview.svg` / `architecture-eticket.svg` / `architecture-vision.svg` / `architecture-dgf.svg` / `architecture-myskillx.svg` / `architecture-zeemeplus.svg` / `architecture-myhrplus-v4.svg`. Portfolio `/vision` is the on-device YOLO + face-api companion for the IVAP story; Admin Face Login stores a face-api descriptor as JSONB (not InsightFace/pgvector).
+See seed entries and covers `architecture-overview.svg` / `architecture-eticket.svg` / `architecture-vision.svg` / `architecture-dgf.svg` / `architecture-myskillx.svg` / `architecture-zeemeplus.svg` / `architecture-myhrplus-v4.svg` / `architecture-smartasset.svg`. Portfolio `/vision` is the on-device YOLO + face-api companion for the IVAP story; Admin Face Login stores a face-api descriptor as JSONB (not InsightFace/pgvector).
 
 ## IVAP / AI_VISION notes
 
@@ -117,3 +118,13 @@ Source is the September 2026 team-training manual (ESS Angular 22, API PLUS, JBo
 Public numbers already in the seed: Angular 14→22, 3 repositories, 26 NgModules → 13 route files, screen catalog ~160. New skill slugs linked only on this project: `ng-bootstrap`, `maven`, `kaniko`, `gitleaks`.
 
 Do **not** copy lab hostnames, IP addresses, `/opt` deploy paths, GitLab variable names, JDBC files, or secrets into the seed, diagrams, or profile bullets. Cover fallback: `apps/web/public/assets/architecture-myhrplus-v4.svg` and `PROJECT_DIAGRAMS` in `site-content.ts`.
+
+## SmartAsset Analytics notes
+
+Source is `D:\Project\myProject\myAssets-office` (`docs/architecture.md`, `docs/user-guide/`). Seed slug `smartasset-analytics` stays **off** the home featured set (cap is 5).
+
+Public numbers already in the seed: 7 device statuses, 4 roles, 4 Compose services, spreadsheet import up to 1,000 rows / 2 MB. New skill slug linked on this project: `postgis`.
+
+Gallery screens under `apps/web/public/assets/smartasset/` are sample-data captures from the operator guide. The full 58-screen set stays in the product repo.
+
+Do **not** copy hostnames, IP addresses, `/opt` deploy paths, `.env`, live customer counts, or production screenshots into the seed, diagrams, or profile bullets. Cover fallback: `apps/web/public/assets/architecture-smartasset.svg` and `PROJECT_DIAGRAMS` in `site-content.ts`.

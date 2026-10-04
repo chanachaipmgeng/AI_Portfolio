@@ -24,6 +24,7 @@ SKILL_SPECS: list[tuple[str, str, str]] = [
             ("JBoss", "jboss", "Backend"),
             ("Maven", "maven", "Backend"),
             ("PostgreSQL", "postgresql", "Data"),
+            ("PostGIS", "postgis", "Data"),
             ("SQL Server", "sql-server", "Data"),
             ("Oracle DB", "oracle-db", "Data"),
             ("Neo4j", "neo4j", "Data"),

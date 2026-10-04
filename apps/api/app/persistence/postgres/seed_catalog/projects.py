@@ -766,4 +766,121 @@ PROJECT_SPECS: list[dict[str, Any]] = [
             },
         ],
     },
+    {
+        "slug": "smartasset-analytics",
+        "title": "SmartAsset Analytics (Device Stock & Field Lifecycle)",
+        "summary": "Full-stack inventory platform that tracks time-clock devices from warehouse "
+            "check-in through customer transfer, field install, repair, and retirement, with "
+            "PostgreSQL row-level security per customer group.",
+        "problem_context": "Situation: Field teams needed one stock record per serial — where the "
+            "device is, which customer group owns it, and every move — without letting one group "
+            "read another group's rows. Spreadsheets and ad-hoc status notes could not enforce "
+            "the lifecycle or keep install coordinates.",
+        "role_scope": "Task: Full-stack owner — Angular 22 SPA, FastAPI application layer, "
+            "PostgreSQL/PostGIS with row-level security, Docker Compose delivery, and the "
+            "illustrated operator guide.",
+        "quantified_results": [
+            {"label": "Device lifecycle", "value": "7", "unit": "statuses"},
+            {"label": "Access roles", "value": "4", "unit": "viewer to superadmin"},
+            {"label": "Runtime services", "value": "4", "unit": "nginx, web, API, database"},
+            {"label": "Spreadsheet import", "value": "1,000", "unit": "rows per file, 2 MB cap"},
+        ],
+        "methodology": "Action: Modeled the device lifecycle as one state machine kept in sync "
+            "in Python and TypeScript. Every status change writes an inventory transaction in "
+            "the same database transaction; send-to-repair and QC fail open a repair order, and "
+            "repair-done closes it. Tenant isolation is Row-Level Security on the application "
+            "role, not a filter only in the API. Installations store PostGIS points and support "
+            "radius search. Operators import devices, customers, and installations from Excel or "
+            "CSV with a validate-then-commit step. The SPA is Angular 22 (zoneless, signals, "
+            "OnPush) with Syncfusion grids and Tailwind. Delivery is Docker Compose: nginx, "
+            "static frontend, FastAPI, and PostgreSQL 16 with PostGIS. Analytics on the request "
+            "path stay deterministic (stock forecast, repair rate, keyword issue summary) with "
+            "no external model call.",
+        "lessons_learned": "Result: Operators can follow one serial from the warehouse to the "
+            "site and back, and a customer group cannot read another group's devices. The hard "
+            "parts were keeping the frontend and backend state machines identical, writing the "
+            "history row in the same transaction as the status change, and deactivating customers "
+            "and users instead of deleting them so the ledger stays intact. Hostnames, deploy "
+            "paths, and live customer rows stay off this page.",
+        "business_impact": "One serial-level stock ledger for field devices, from warehouse "
+            "receipt through install and repair, with customer groups isolated in the database.",
+        "skill_slugs": [
+            "angular",
+            "typescript",
+            "angular-signals",
+            "zoneless",
+            "syncfusion",
+            "tailwind",
+            "fastapi",
+            "postgresql",
+            "postgis",
+            "rls",
+            "jwt-rbac",
+            "docker",
+        ],
+        "cover_image_url": "/assets/architecture-smartasset.svg",
+        "featured": False,
+        "featured_rank": None,
+        "category": "Field Operations",
+        "client": "myHR Corporation Limited",
+        "period": "2026",
+        "gallery": [
+            {
+                "url": "/assets/architecture-smartasset.svg",
+                "altText": "Nginx in front of an Angular SPA and FastAPI, with PostgreSQL and PostGIS row-level security.",
+                "caption": "SmartAsset runtime",
+            },
+            {
+                "url": "/assets/smartasset/dashboard.png",
+                "altText": "Operations dashboard with device status counts and a seven-day trend.",
+                "caption": "Status dashboard",
+            },
+            {
+                "url": "/assets/smartasset/devices.png",
+                "altText": "Device list with lifecycle status chips and row actions.",
+                "caption": "Serial inventory",
+            },
+            {
+                "url": "/assets/smartasset/installations.png",
+                "altText": "Installation map with site markers for devices in the field.",
+                "caption": "Field installations",
+            },
+            {
+                "url": "/assets/smartasset/repairs.png",
+                "altText": "Open repair orders with cost, parts, and due dates.",
+                "caption": "Repair work orders",
+            },
+            {
+                "url": "/assets/smartasset/reports.png",
+                "altText": "Risk report ranking device models by repair rate and stock pressure.",
+                "caption": "Risk and stock reports",
+            },
+        ],
+        "artifacts": [
+            {
+                "title": "SmartAsset runtime",
+                "kind": ArtifactKind.DIAGRAM.value,
+                "url": "/assets/architecture-smartasset.svg",
+                "alt_text": (
+                    "Public diagram of nginx, the Angular SPA, FastAPI, and PostgreSQL 16 "
+                    "with PostGIS and row-level security per customer group."
+                ),
+                "caption": "Public architecture only — hostnames, deploy paths, and customer data stay private.",
+            },
+            {
+                "title": "Operator guide screens",
+                "kind": ArtifactKind.IMAGE.value,
+                "url": "/assets/smartasset/dashboard.png",
+                "alt_text": "Dashboard captured from sample data for the operator guide.",
+                "caption": "Sample-data screens from the operator guide. Live customer rows are not published.",
+            },
+            {
+                "title": "Case study page",
+                "kind": ArtifactKind.LINK.value,
+                "url": "/work/smartasset-analytics",
+                "alt_text": "Six-Beat case study for SmartAsset Analytics.",
+                "caption": "Narrative distilled from the product architecture and operator guide.",
+            },
+        ],
+    },
 ]
