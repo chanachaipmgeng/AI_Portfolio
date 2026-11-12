@@ -27,7 +27,7 @@
       animation-range: entry 0% cover 40%;
     }
 
-    .hero__visual {
+    .hero__stage {
       animation: hero-parallax-visual linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 40%;
@@ -248,26 +248,18 @@
   margin: 0 0 0.75rem;
   font-family: theme('fontFamily.display');
   font-size: clamp(2.4rem, 6vw, 4rem);
-  font-weight: 700;
+  font-weight: var(--heading-weight);
   letter-spacing: -0.04em;
   line-height: 0.95;
   text-wrap: balance;
   color: var(--brand);
-  background: linear-gradient(
-    135deg,
-    var(--brand) 0%,
-    var(--accent) 42%,
-    var(--brand) 78%,
-    var(--accent) 100%
-  );
-  background-size: 220% auto;
+  background: linear-gradient(180deg, var(--brand) 0%, color-mix(in srgb, var(--brand) 35%, var(--ink-muted)) 100%);
+  background-size: 100% auto;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: brand-gradient-shift 4.5s ease-in-out infinite;
 
   @media (prefers-reduced-motion: reduce) {
-    animation: none;
     background: none;
     -webkit-text-fill-color: var(--brand);
     color: var(--brand);
@@ -318,15 +310,17 @@ html[data-contrast='high'] .brand-signal {
 .cta {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 2.85rem;
-  padding: 0.85rem 1.4rem;
+  padding: 0.85rem 1.55rem;
   background: var(--brand);
   color: var(--on-brand);
   text-decoration: none;
-  font-weight: 650;
-  font-size: 1rem;
+  font-family: theme('fontFamily.display');
+  font-weight: 500;
+  font-size: 0.95rem;
   letter-spacing: 0.01em;
-  border-radius: 4px;
+  border-radius: 999px;
   box-shadow: 0 8px 22px color-mix(in srgb, var(--brand) 22%, transparent);
   transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
 
@@ -340,13 +334,18 @@ html[data-contrast='high'] .brand-signal {
     transform: translateY(0);
   }
 
+  &.btn-vault {
+    background: var(--accent);
+    color: var(--on-brand);
+  }
+
   &--ghost {
     background: transparent;
     color: var(--brand);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 25%, transparent);
 
     &:hover {
-      background: transparent;
+      background: color-mix(in srgb, var(--accent) 8%, transparent);
       color: var(--accent);
       box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
     }
@@ -396,14 +395,38 @@ html[data-contrast='high'] .brand-signal {
   }
 }
 
-.hero__visual {
+.hero__stage {
   position: relative;
-  min-height: 12rem;
-  aspect-ratio: 960 / 640;
   z-index: 0;
   max-width: 100%;
   width: min(100%, 26rem);
   justify-self: end;
+
+  @media (max-width: 959px) {
+    order: 0;
+    width: 100%;
+    max-width: 22rem;
+    justify-self: start;
+    margin-top: 0.5rem;
+  }
+}
+
+.hero__horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1.5rem;
+  z-index: 0;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.hero__visual {
+  position: relative;
+  min-height: 12rem;
+  aspect-ratio: 960 / 640;
+  z-index: 1;
+  width: 100%;
   opacity: 1;
   transition: opacity 220ms ease, transform 280ms ease;
 
@@ -439,14 +462,8 @@ html[data-contrast='high'] .brand-signal {
     );
   }
 
-  /* Brand + CTAs first on small screens — diagram supports, doesn't lead */
   @media (max-width: 959px) {
-    order: 0;
-    width: 100%;
-    max-width: 22rem;
-    justify-self: start;
     opacity: 0.9;
-    margin-top: 0.5rem;
   }
 }
 
@@ -631,20 +648,28 @@ html[data-contrast='high'] .tags li {
   gap: var(--space-md);
   padding: var(--space-lg);
   margin-inline: 0;
-  border-radius: 14px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  isolation: isolate;
   transition:
-    transform 300ms ease,
     box-shadow 300ms ease,
     border-color 300ms ease,
     background 300ms ease;
 
+  &.card-surface {
+    border-color: transparent;
+  }
+
   &:hover,
   &:focus-within {
     border-color: color-mix(in srgb, var(--accent) 40%, transparent);
-    box-shadow: var(--shadow-soft);
-    transform: translateY(-4px);
+    box-shadow: var(--shadow-soft), var(--glow);
+  }
+
+  &.vx-tilt--enabled:hover,
+  &.vx-tilt--enabled:focus-within {
+    border-color: transparent;
   }
 
   &.feature--lead {

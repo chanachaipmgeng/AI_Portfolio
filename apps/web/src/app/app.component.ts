@@ -15,6 +15,7 @@ import { AppearancePanelComponent } from './shared/appearance-panel.component';
 import { CommandPaletteComponent } from './shared/command-palette.component';
 import { focusableWithin, trapTab } from './shared/focus-trap';
 import { SHELL_ICONS } from './shared/icons';
+import { MouseGlowComponent } from './shared/mouse-glow.component';
 import { ToastHostComponent } from './shared/toast-host.component';
 
 @Component({
@@ -29,6 +30,7 @@ import { ToastHostComponent } from './shared/toast-host.component';
     AppearancePanelComponent,
     ToastHostComponent,
     AskDockComponent,
+    MouseGlowComponent,
     ...SHELL_ICONS,
   ],
   templateUrl: './app.component.html',

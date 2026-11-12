@@ -35,16 +35,31 @@
   &::after {
     content: '';
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
+    left: 50%;
+    bottom: -1px;
+    width: 45%;
     height: 1px;
-    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent-ice, var(--accent)) 50%, transparent), transparent);
+    translate: -50% 0;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--accent) 70%, transparent),
+      transparent
+    );
+    box-shadow: 0 2px 25px 2px color-mix(in srgb, var(--accent) 45%, transparent);
   }
   /* Keep drawer + toggle above the dim backdrop (sibling of header). */
   &--nav-open {
     z-index: 50;
   }
+}
+
+html[data-style='simple'] .site-header::after,
+html[data-contrast='high'] .site-header::after {
+  box-shadow: none;
+  width: 100%;
+  background: var(--line);
 }
 
 .site-header__inner {
@@ -92,12 +107,12 @@
 
 .brand__name {
   font-family: theme('fontFamily.display');
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1.25rem;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  text-transform: none;
   color: var(--brand);
-  text-shadow: 0 0 16px color-mix(in srgb, var(--brand) 30%, transparent);
+  text-shadow: 0 0 16px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .nav-toggle {

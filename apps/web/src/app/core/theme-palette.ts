@@ -6,7 +6,7 @@ export const STYLE_KEY = 'ai-portfolio-style';
 export const ACCENT_KEY = 'ai-portfolio-accent';
 
 export const DEFAULT_ACCENTS: Record<AppearanceStyle, { light: string; dark: string }> = {
-  modern: { light: '#1a3cff', dark: '#5b8cff' },
+  modern: { light: '#4f5ef7', dark: '#4f5ef7' },
   simple: { light: '#2563eb', dark: '#60a5fa' },
   luxe: { light: '#1a3cff', dark: '#5b8cff' },
 };
@@ -118,7 +118,7 @@ export function derivePalette(seedHex: string, mode: 'light' | 'dark'): DerivedP
   const softAlpha = mode === 'light' ? 0.12 : 0.18;
   const accentSoft = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${softAlpha})`;
   const tintAlpha = mode === 'light' ? 0.14 : 0.2;
-  const bg1Tint = `color-mix(in srgb, ${accent} ${Math.round(tintAlpha * 100)}%, ${mode === 'light' ? '#f3f7ff' : '#030a24'})`;
+  const bg1Tint = `color-mix(in srgb, ${accent} ${Math.round(tintAlpha * 100)}%, ${mode === 'light' ? '#eef1ff' : '#020308'})`;
   const glow = `0 0 ${mode === 'light' ? 32 : 42}px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${mode === 'light' ? 0.12 : 0.2})`;
   return { accent, accentDeep, accentIce, accentSoft, bg1Tint, glow };
 }

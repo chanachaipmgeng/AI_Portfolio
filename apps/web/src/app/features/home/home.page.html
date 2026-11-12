@@ -60,32 +60,35 @@
     </div>
 
     <div class="cta-row animate-rise-late">
-      <a class="cta" routerLink="/work" appMagnetic>{{ 'home.viewProjects' | translate:locale.locale() }}</a>
-      <a class="cta" href="#" (click)="openDock($event)" appMagnetic>{{ 'home.askMyAi' | translate:locale.locale() }}</a>
+      <a class="cta btn-vault" routerLink="/work" appMagnetic>{{ 'home.viewProjects' | translate:locale.locale() }}</a>
+      <a class="cta cta--ghost" href="#" (click)="openDock($event)" appMagnetic>{{ 'home.askMyAi' | translate:locale.locale() }}</a>
     </div>
   </div>
 
-  <a
-    class="hero__visual hero-diagram animate-drift"
-    routerLink="/graph"
-    appSpotlight
-    [attr.aria-label]="'home.openGraphDiagram' | translate:locale.locale()"
-  >
-    @defer (on idle) {
-      <app-constellation />
-    }
-    <img
-      class="diagram-frame"
-      [ngSrc]="heroDiagram"
-      priority
-      alt=""
-      width="960"
-      height="640"
-      decoding="async"
-      (error)="onDiagramError($event)"
-    />
-    <span class="hero-diagram__caption">{{ 'home.openGraphDiagram' | translate:locale.locale() }}</span>
-  </a>
+  <div class="hero__stage vx-fold">
+    <app-horizon-glow class="hero__horizon" [count]="40" />
+    <a
+      class="hero__visual hero-diagram animate-drift"
+      routerLink="/graph"
+      appSpotlight
+      [attr.aria-label]="'home.openGraphDiagram' | translate:locale.locale()"
+    >
+      @defer (on idle) {
+        <app-constellation />
+      }
+      <img
+        class="diagram-frame"
+        [ngSrc]="heroDiagram"
+        priority
+        alt=""
+        width="960"
+        height="640"
+        decoding="async"
+        (error)="onDiagramError($event)"
+      />
+      <span class="hero-diagram__caption">{{ 'home.openGraphDiagram' | translate:locale.locale() }}</span>
+    </a>
+  </div>
 </section>
 
 @if (!loading()) {
@@ -208,11 +211,12 @@
       @for (project of projects(); track project.id; let i = $index) {
 
         <article
-          class="feature"
+          class="feature card-surface"
           [class.feature--lead]="i === 0"
           appReveal
           [appRevealDelay]="i * 40"
           [appRevealVariant]="i === 0 ? 'up' : i % 2 === 1 ? 'slide-right' : 'slide-left'"
+          appCardTilt
         >
 
           <div class="feature__visual" aria-hidden="true" appSpotlight>

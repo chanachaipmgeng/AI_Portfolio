@@ -8,6 +8,7 @@ import { ProjectsApi } from '../../core/projects.api';
 import { SeoService } from '../../core/seo.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { ProjectFacets, ProjectSummary, SkillFacet } from '../../data/project.models';
+import { CardTiltDirective } from '../../shared/card-tilt.directive';
 import { WORK_ICONS } from '../../shared/icons';
 import { mediaUrl } from '../../shared/media-url';
 import { RevealDirective } from '../../shared/reveal.directive';
@@ -48,6 +49,7 @@ function impactScore(project: ProjectSummary): number {
     TranslatePipe,
     RevealDirective,
     SpotlightDirective,
+    CardTiltDirective,
     ...WORK_ICONS,
   ],
   templateUrl: './work.page.html',

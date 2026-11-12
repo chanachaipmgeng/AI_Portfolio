@@ -20,8 +20,8 @@ module.exports = {
         chalk: '#f7f4ef',
       },
       fontFamily: {
-        display: ['"Fraunces"', 'Georgia', 'serif'],
-        sans: ['"Sora"', '"Noto Sans Thai"', 'ui-sans-serif', 'sans-serif'],
+        display: ['"Outfit"', '"Fraunces"', 'Georgia', 'serif'],
+        sans: ['"Inter"', '"Sora"', '"Noto Sans Thai"', 'ui-sans-serif', 'sans-serif'],
       },
       keyframes: {
         rise: {

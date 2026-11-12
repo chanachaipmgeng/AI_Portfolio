@@ -1,6 +1,7 @@
 <a class="skip-link" href="#main">{{ 'nav.skip' | translate:locale.locale() }}</a>
 
 @if (showPublicChrome()) {
+  <app-mouse-glow />
   <header class="site-header" [class.site-header--nav-open]="navOpen()">
     <div class="site-header__inner">
       <a routerLink="/" class="brand" [attr.aria-label]="'nav.homeAria' | translate:locale.locale()">

@@ -324,18 +324,27 @@ h1 {
 .project-card {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  background: var(--surface);
+  background: var(--panel);
   box-shadow: none;
+  isolation: isolate;
   transition:
     border-color 200ms ease,
-    transform 220ms ease;
+    box-shadow 220ms ease;
+
+  &.card-surface {
+    border-color: transparent;
+  }
 
   &:hover {
     border-color: color-mix(in srgb, var(--accent) 40%, transparent);
-    transform: translateY(-2px);
+    box-shadow: var(--shadow-soft);
+  }
+
+  &.vx-tilt--enabled:hover {
+    border-color: transparent;
   }
 
   &--skeleton {
@@ -346,7 +355,7 @@ h1 {
 
 @media (prefers-reduced-motion: reduce) {
   .project-card:hover {
-    transform: none;
+    box-shadow: none;
   }
 }
 

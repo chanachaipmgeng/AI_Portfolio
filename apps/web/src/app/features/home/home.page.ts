@@ -13,9 +13,11 @@ import { TranslatePipe } from '../../core/translate.pipe';
 import { PROFILE_FALLBACK, Profile, localizeProfile } from '../../data/profile';
 import { ProjectFacets, ProjectSummary } from '../../data/project.models';
 import { SiteContentService } from '../../core/site-content.service';
+import { CardTiltDirective } from '../../shared/card-tilt.directive';
 import { ConstellationComponent } from '../../shared/constellation.component';
 import { CountUpDirective } from '../../shared/count-up.directive';
 import { HOME_ICONS } from '../../shared/icons';
+import { HorizonGlowComponent } from '../../shared/horizon-glow.component';
 import { MagneticDirective } from '../../shared/magnetic.directive';
 import { RevealDirective } from '../../shared/reveal.directive';
 import { SpotlightDirective } from '../../shared/spotlight.directive';
@@ -28,10 +30,12 @@ import { mediaUrl } from '../../shared/media-url';
     RouterLink,
     TranslatePipe,
     ConstellationComponent,
+    HorizonGlowComponent,
     RevealDirective,
     CountUpDirective,
     SpotlightDirective,
     MagneticDirective,
+    CardTiltDirective,
     ...HOME_ICONS,
     AuraOrbComponent,
   ],

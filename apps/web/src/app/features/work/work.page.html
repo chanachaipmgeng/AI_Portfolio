@@ -236,10 +236,11 @@
         <ul class="project-grid" [class.project-grid--list]="layout() === 'list'">
           @for (project of visibleProjects(); track project.id; let i = $index) {
             <li
-              class="project-card"
+              class="project-card card-surface"
               appReveal
               [appRevealDelay]="i * 50"
               appSpotlight
+              appCardTilt
               [style.view-transition-name]="'card-' + project.slug"
             >
               <div class="project-card__media" aria-hidden="true">

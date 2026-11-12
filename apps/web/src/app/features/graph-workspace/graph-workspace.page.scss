@@ -25,7 +25,7 @@
 
 .graph__intro h1 {
   margin: 0.3rem 0 0.4rem;
-  font-family: "Fraunces", Georgia, serif;
+  font-family: theme('fontFamily.display');
   font-size: clamp(1.65rem, 3.4vw, 2.35rem);
   letter-spacing: -0.03em;
   line-height: 1.15;
@@ -55,7 +55,7 @@
 
   dd {
     margin: 0.15rem 0 0;
-    font-family: "Fraunces", Georgia, serif;
+    font-family: theme('fontFamily.display');
     font-size: 1.75rem;
     font-weight: 700;
     line-height: 1;
@@ -459,7 +459,7 @@
 
   h2 {
     margin: 0 0 0.55rem;
-    font-family: "Fraunces", Georgia, serif;
+    font-family: theme('fontFamily.display');
     font-size: 0.98rem;
     letter-spacing: -0.01em;
   }
@@ -526,7 +526,7 @@
 
   h3 {
     margin: 0.25rem 0 0.35rem;
-    font-family: "Fraunces", Georgia, serif;
+    font-family: theme('fontFamily.display');
     font-size: 1.2rem;
     line-height: 1.25;
   }
@@ -666,13 +666,13 @@
   align-items: center;
   gap: 0.4rem;
   margin: 0 0 0.55rem;
-  font-family: "Fraunces", Georgia, serif;
+  font-family: theme('fontFamily.display');
   font-size: 0.92rem;
   letter-spacing: -0.01em;
 }
 
 .graph__list-count {
-  font-family: Sora, system-ui, sans-serif;
+  font-family: theme('fontFamily.sans');
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--ink-muted);

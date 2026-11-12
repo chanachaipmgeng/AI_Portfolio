@@ -31,7 +31,7 @@
 }
 
 .avatar__monogram {
-  font-family: "Fraunces", Georgia, serif;
+  font-family: theme('fontFamily.display');
   font-size: 3.2rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -54,7 +54,7 @@
 
 h1 {
   margin: 0.35rem 0 0.4rem;
-  font-family: "Fraunces", Georgia, serif;
+  font-family: theme('fontFamily.display');
   font-size: clamp(1.9rem, 4.5vw, 2.8rem);
   letter-spacing: -0.03em;
 }
@@ -142,7 +142,7 @@ h1 {
   .profile__stat-value {
     display: block;
     margin: 0 0 0.15rem;
-    font-family: "Fraunces", Georgia, serif;
+    font-family: theme('fontFamily.display');
     font-size: clamp(1.45rem, 2.4vw, 1.9rem);
     font-weight: 700;
     letter-spacing: -0.03em;
@@ -160,7 +160,7 @@ a.profile__stat:focus-visible {
 
   h2 {
     margin: 0 0 var(--space-xs);
-    font-family: "Fraunces", Georgia, serif;
+    font-family: theme('fontFamily.display');
     font-size: clamp(1.25rem, 2.6vw, 1.6rem);
   }
 }
@@ -348,7 +348,7 @@ a.profile__stat:focus-visible {
 
   h3 {
     margin: 0;
-    font-family: "Fraunces", Georgia, serif;
+    font-family: theme('fontFamily.display');
     font-size: 1.1rem;
   }
 }
@@ -421,7 +421,7 @@ a.profile__stat:focus-visible {
 
   h4 {
     margin: 0;
-    font-family: "Fraunces", Georgia, serif;
+    font-family: theme('fontFamily.display');
     font-size: 1.02rem;
   }
 
