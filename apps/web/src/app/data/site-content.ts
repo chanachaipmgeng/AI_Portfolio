@@ -81,6 +81,7 @@ export const PROJECT_DIAGRAMS: Readonly<Record<string, string>> = {
   'planetarium-eticket-booking': '/assets/architecture-eticket.svg',
   'myhrplus-v4-migration': '/assets/architecture-myhrplus-v4.svg',
   'smartasset-analytics': '/assets/architecture-smartasset.svg',
+  'sentinelvision-attendance': '/assets/architecture-sentinelvision.svg',
 };
 
 /** Profile competency matrix columns (DB category → display bucket). */
