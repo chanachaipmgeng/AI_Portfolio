@@ -159,7 +159,7 @@ async def gemini_complete(
     """One non-streaming Gemini call. None when unkeyed or every model fails.
 
     `light=True` (default) walks the lite cascade — right for rewrite / rerank / chips.
-    When AI_CORE_URL + AI_CORE_API_KEY are set, routes through ai-core-service.
+    When AI_CORE_URL (or AI_CORE_MGMT_URL) + AI_CORE_API_KEY are set, routes through ai-core-service.
     """
     import httpx
 

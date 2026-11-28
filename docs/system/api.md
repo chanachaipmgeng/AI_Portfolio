@@ -108,7 +108,7 @@ Without `GOOGLE_API_KEY` (and without AI core cutover), the generator streams a 
 
 ### AI core cutover (optional)
 
-When both `AI_CORE_URL` and `AI_CORE_API_KEY` are set, the API routes provider edge calls to the shared **ai-core-service** gateway:
+When `AI_CORE_API_KEY` is set and a gateway base resolves — either explicit `AI_CORE_URL` or derived from `AI_CORE_MGMT_URL` as `{mgmt}/v1/core/gateway` (explicit wins) — the API routes provider edge calls to the shared **ai-core-service** gateway:
 
 | Portfolio path | Core endpoint |
 |---|---|
@@ -118,7 +118,7 @@ When both `AI_CORE_URL` and `AI_CORE_API_KEY` are set, the API routes provider e
 | Side calls (`gemini_complete`) | `POST /v1/llm/generate` |
 | Answer stream (`_stream_gemini`) | `POST /v1/llm/stream` |
 
-GraphRAG retrieve, prompts, semantic cache, and rate limits stay in this API. Leave either env empty to keep the legacy direct Gemini/Whisper/ElevenLabs path.
+GraphRAG retrieve, prompts, semantic cache, and rate limits stay in this API. Leave the API key empty or omit both URL envs to keep the legacy direct Gemini/Whisper/ElevenLabs path.
 
 Retrieval context includes Project Six-Beat fields (`contextText` / methodology / quantified / evidence) and a prepended Person profile hit when available. Hybrid fused top-k defaults to **8**; Gemini `maxOutputTokens` is **900** for a finished conversational turn (`PROMPT_VERSION` `v4` — about 4–8 spoken-style sentences; Thai cites use `(โปรเจกต์: …)`). Transient Gemini failures (429/5xx/404) try the next model in the cascade before grounded fallback. Semantic cache keys include `promptVersion` so a reply-policy bump does not replay older essays.
 

@@ -43,9 +43,12 @@ class Settings(BaseSettings):
     rag_rerank: bool = False
 
     google_api_key: str = ""
-    # Shared ai-core-service cutover (Phase 1). Both must be set to enable.
+    # Shared ai-core-service cutover (Phase 1). Resolved URL + API key must both be set.
+    # Prefer explicit AI_CORE_URL; else AI_CORE_MGMT_URL → {mgmt}/v1/core/gateway.
     ai_core_url: str = ""
+    ai_core_mgmt_url: str = ""
     ai_core_api_key: str = ""
+
     # Free AI Studio keys have no Pro quota; 3.6 Flash streams the first token in ~1.5 s.
     gemini_model: str = "gemini-3.6-flash"
     # Query rewrite / rerank / follow-up chips: ~1 s, separate per-model RPM bucket.
