@@ -159,10 +159,30 @@ async def gemini_complete(
     """One non-streaming Gemini call. None when unkeyed or every model fails.
 
     `light=True` (default) walks the lite cascade — right for rewrite / rerank / chips.
+    When AI_CORE_URL + AI_CORE_API_KEY are set, routes through ai-core-service.
     """
     import httpx
 
+    from app.services.ai_core.flags import ai_core_enabled
+
     settings = get_settings()
+    if ai_core_enabled():
+        try:
+            from app.services.ai_core.client import get_ai_core_client
+
+            data = await get_ai_core_client().generate(
+                [{"role": "user", "content": prompt}],
+                mode="light" if light else "answer",
+                temperature=temperature,
+                max_output_tokens=max_output_tokens,
+                timeout=timeout,
+            )
+            cleaned = str(data.get("text") or "").strip()
+            return cleaned or None
+        except Exception:
+            logger.warning("AI core generate failed", exc_info=True)
+            return None
+
     if not settings.google_api_key:
         return None
     body: dict[str, Any] = {

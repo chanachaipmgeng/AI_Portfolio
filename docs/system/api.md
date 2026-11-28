@@ -104,7 +104,21 @@ Successful streams include `X-RateLimit-Remaining`.
 
 Semantic cache: list key `semcache:chat:entries` plus exact hash index `semcache:chat:index` (max 100, TTL 24h, both deleted on invalidate). Hit when the hash matches, or cosine similarity of the **same embedding provider** (Google 768-d or local 64-d) ≥ **0.92** **and** entry `locale` matches the request (`en`|`th`; legacy entries without `locale` count as `en`) **and** entry `provider` matches. Identical questions already in flight share one leader (`begin_singleflight`). Structured logs emit `semcache_hit` / `semcache_miss` and `chat_timings` (`embed_ms`, `retrieve_ms`, `generate_ms`). SSE `done` echoes those durations as `embedMs` / `retrieveMs` / `generateMs`.
 
-Without `GOOGLE_API_KEY`, the generator streams a grounded template from retrieved graph hits (no Gemini call).
+Without `GOOGLE_API_KEY` (and without AI core cutover), the generator streams a grounded template from retrieved graph hits (no Gemini call).
+
+### AI core cutover (optional)
+
+When both `AI_CORE_URL` and `AI_CORE_API_KEY` are set, the API routes provider edge calls to the shared **ai-core-service** gateway:
+
+| Portfolio path | Core endpoint |
+|---|---|
+| Embeddings (`embed_texts`) | `POST /v1/embeddings` |
+| `POST /chat/transcribe` | `POST /v1/stt` |
+| `POST /chat/tts` | `POST /v1/tts` |
+| Side calls (`gemini_complete`) | `POST /v1/llm/generate` |
+| Answer stream (`_stream_gemini`) | `POST /v1/llm/stream` |
+
+GraphRAG retrieve, prompts, semantic cache, and rate limits stay in this API. Leave either env empty to keep the legacy direct Gemini/Whisper/ElevenLabs path.
 
 Retrieval context includes Project Six-Beat fields (`contextText` / methodology / quantified / evidence) and a prepended Person profile hit when available. Hybrid fused top-k defaults to **8**; Gemini `maxOutputTokens` is **900** for a finished conversational turn (`PROMPT_VERSION` `v4` — about 4–8 spoken-style sentences; Thai cites use `(โปรเจกต์: …)`). Transient Gemini failures (429/5xx/404) try the next model in the cascade before grounded fallback. Semantic cache keys include `promptVersion` so a reply-policy bump does not replay older essays.
 

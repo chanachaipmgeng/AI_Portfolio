@@ -1,0 +1,179 @@
+"""AI core cutover flag-on paths (mocked gateway)."""
+
+from __future__ import annotations
+
+import asyncio
+from typing import Any
+from unittest.mock import AsyncMock, MagicMock
+
+import pytest
+
+from app.core.settings import get_settings
+from app.services.ai_core.client import reset_ai_core_client
+from app.services.ai_core.flags import ai_core_enabled
+from app.services.embeddings.service import embed_texts
+from app.services.gemini_models import gemini_complete
+
+
+@pytest.fixture(autouse=True)
+def _clear_settings_and_client():
+    get_settings.cache_clear()
+    reset_ai_core_client()
+    yield
+    get_settings.cache_clear()
+    reset_ai_core_client()
+
+
+def test_ai_core_disabled_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("AI_CORE_URL", raising=False)
+    monkeypatch.delenv("AI_CORE_API_KEY", raising=False)
+    get_settings.cache_clear()
+    assert ai_core_enabled() is False
+
+
+def test_ai_core_requires_both(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AI_CORE_URL", "http://127.0.0.1:8088")
+    monkeypatch.delenv("AI_CORE_API_KEY", raising=False)
+    get_settings.cache_clear()
+    assert ai_core_enabled() is False
+
+    monkeypatch.setenv("AI_CORE_API_KEY", "dev-key")
+    get_settings.cache_clear()
+    assert ai_core_enabled() is True
+
+
+def test_embed_via_core(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AI_CORE_URL", "http://127.0.0.1:8088")
+    monkeypatch.setenv("AI_CORE_API_KEY", "dev-key")
+    monkeypatch.setenv("EMBEDDING_PROVIDER", "google")
+    get_settings.cache_clear()
+
+    fake = MagicMock()
+    fake.embed = AsyncMock(
+        return_value={
+            "vectors": [[0.1] * 768],
+            "dims": 768,
+            "model": "gemini-embedding-001",
+            "provider": "google",
+        }
+    )
+    monkeypatch.setattr("app.services.ai_core.client.get_ai_core_client", lambda: fake)
+
+    vectors = asyncio.run(embed_texts(["hello"], task_type="RETRIEVAL_QUERY"))
+    assert len(vectors) == 1
+    assert len(vectors[0]) == 768
+    fake.embed.assert_awaited_once()
+
+
+def test_embed_via_core_refuses_local_when_google(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AI_CORE_URL", "http://127.0.0.1:8088")
+    monkeypatch.setenv("AI_CORE_API_KEY", "dev-key")
+    monkeypatch.setenv("EMBEDDING_PROVIDER", "google")
+    get_settings.cache_clear()
+
+    fake = MagicMock()
+    fake.embed = AsyncMock(
+        return_value={
+            "vectors": [[0.1] * 64],
+            "dims": 64,
+            "model": "local-hash-64",
+            "provider": "local",
+        }
+    )
+    monkeypatch.setattr("app.services.ai_core.client.get_ai_core_client", lambda: fake)
+
+    with pytest.raises(RuntimeError, match="refusing local"):
+        asyncio.run(embed_texts(["hello"]))
+
+
+@pytest.mark.asyncio
+async def test_stt_tts_via_core_client_shape(monkeypatch: pytest.MonkeyPatch) -> None:
+    import httpx
+
+    from app.services.ai_core.client import AsyncAiCoreClient
+
+    stt_transport = httpx.MockTransport(
+        lambda request: httpx.Response(200, json={"text": "hi", "provider": "gemini"})
+    )
+    client = AsyncAiCoreClient("http://example.invalid", "dev-key")
+    await client.aclose()
+    client._client = httpx.AsyncClient(transport=stt_transport, headers={"X-API-Key": "dev-key"})
+    data = await client.stt(b"abc", filename="a.webm")
+    assert data["text"] == "hi"
+    await client.aclose()
+
+    tts_transport = httpx.MockTransport(
+        lambda request: httpx.Response(
+            200,
+            content=b"RIFFDATA",
+            headers={"content-type": "audio/wav", "X-TTS-Provider": "gemini"},
+        )
+    )
+    client = AsyncAiCoreClient("http://example.invalid", "dev-key")
+    await client.aclose()
+    client._client = httpx.AsyncClient(transport=tts_transport, headers={"X-API-Key": "dev-key"})
+    audio, mime, provider = await client.tts("Hello", locale="en", provider="gemini")
+    assert audio == b"RIFFDATA"
+    assert provider == "gemini"
+    assert "audio" in mime
+    await client.aclose()
+
+
+def test_gemini_complete_via_core(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AI_CORE_URL", "http://127.0.0.1:8088")
+    monkeypatch.setenv("AI_CORE_API_KEY", "dev-key")
+    get_settings.cache_clear()
+
+    fake = MagicMock()
+    fake.generate = AsyncMock(return_value={"text": "rewritten", "model": "lite", "provider": "gemini"})
+    monkeypatch.setattr("app.services.ai_core.client.get_ai_core_client", lambda: fake)
+
+    text = asyncio.run(gemini_complete("rewrite this"))
+    assert text == "rewritten"
+    fake.generate.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_stream_gemini_via_core(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AI_CORE_URL", "http://127.0.0.1:8088")
+    monkeypatch.setenv("AI_CORE_API_KEY", "dev-key")
+    get_settings.cache_clear()
+
+    async def fake_stream(*_args: Any, **_kwargs: Any):
+        yield {"event": "token", "data": {"text": "Hello "}}
+        yield {"event": "token", "data": {"text": "world"}}
+        yield {"event": "done", "data": {"model": "gemini-3.6-flash", "provider": "gemini"}}
+
+    fake = MagicMock()
+    fake.stream = fake_stream
+    monkeypatch.setattr("app.services.ai_core.client.get_ai_core_client", lambda: fake)
+    monkeypatch.setattr(
+        "app.services.rag.generator.suggest_followups",
+        AsyncMock(return_value=["More?"]),
+    )
+
+    from app.services.rag.generator import _stream_gemini_via_core
+    from app.services.rag.hybrid import RetrievalHit
+
+    hit = RetrievalHit(
+        id="p1",
+        label="Demo",
+        kind="Project",
+        text="A demo project",
+        score=1.0,
+        channel="dense",
+    )
+    events = [
+        e
+        async for e in _stream_gemini_via_core(
+            "What is Demo?",
+            [hit],
+            "gemini-3.6-flash",
+            "en",
+            None,
+        )
+    ]
+    tokens = [e["text"] for e in events if e.get("type") == "token"]
+    assert "".join(tokens) == "Hello world"
+    assert any(e.get("type") == "done" for e in events)
+    assert any(e.get("type") == "suggestions" for e in events)

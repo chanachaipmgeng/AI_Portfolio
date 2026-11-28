@@ -408,7 +408,9 @@ async def stream_answer(
     yield {"type": "meta", "cached": False, "sources": sources, "promptVersion": PROMPT_VERSION}
 
     settings = get_settings()
-    if settings.google_api_key:
+    from app.services.ai_core.flags import ai_core_enabled
+
+    if ai_core_enabled() or settings.google_api_key:
         async for event in _stream_gemini(
             question,
             hits,
@@ -431,6 +433,93 @@ async def stream_answer(
         yield {"type": "suggestions", "items": suggestions}
 
 
+def _contents_to_messages(contents: list[dict[str, Any]]) -> list[dict[str, str]]:
+    """Flatten Gemini contents parts into ai-core message objects."""
+    messages: list[dict[str, str]] = []
+    for item in contents:
+        role = "assistant" if item.get("role") == "model" else "user"
+        texts = [
+            str(part.get("text") or "")
+            for part in (item.get("parts") or [])
+            if part.get("text")
+        ]
+        text = "".join(texts).strip()
+        if text:
+            messages.append({"role": role, "content": text})
+    return messages
+
+
+async def _stream_gemini_via_core(
+    question: str,
+    hits: list[RetrievalHit],
+    model: str,
+    locale: ChatLocale,
+    history: list[HistoryTurn] | None,
+) -> AsyncIterator[dict[str, Any]]:
+    from app.services.ai_core.client import get_ai_core_client
+
+    system = _system_instruction(locale)
+    messages = _contents_to_messages(_build_contents(question, hits, history or [], locale))
+    answer_parts: list[str] = []
+    completed = False
+    try:
+        async for evt in get_ai_core_client().stream(
+            messages,
+            system=system,
+            mode="answer",
+            temperature=0.35,
+            max_output_tokens=ANSWER_MAX_OUTPUT_TOKENS,
+            model=model or None,
+        ):
+            name = evt.get("event")
+            data = evt.get("data") or {}
+            if name == "token":
+                text = str(data.get("text") or "")
+                if text:
+                    answer_parts.append(text)
+                    yield {"type": "token", "text": text}
+            elif name == "done":
+                completed = True
+            elif name == "error":
+                logger.warning("AI core stream error: %s", data)
+                break
+    except Exception:
+        logger.warning("AI core stream failed", exc_info=True)
+
+    if completed or answer_parts:
+        answer = "".join(answer_parts).strip() or build_grounded_fallback(question, hits, locale)
+        yield {
+            "type": "done",
+            "answer": answer,
+            "cached": False,
+            "sources": _sources_payload(hits),
+        }
+        try:
+            suggestions = await asyncio.wait_for(
+                suggest_followups(question, answer, hits, locale),
+                timeout=3.5,
+            )
+        except TimeoutError:
+            suggestions = _fallback_suggestions(hits, locale)
+        if suggestions:
+            yield {"type": "suggestions", "items": suggestions}
+        return
+
+    fallback = build_grounded_fallback(question, hits, locale)
+    for i in range(0, len(fallback), 24):
+        yield {"type": "token", "text": fallback[i : i + 24]}
+        await asyncio.sleep(0.012)
+    yield {
+        "type": "done",
+        "answer": fallback,
+        "cached": False,
+        "sources": _sources_payload(hits),
+    }
+    suggestions = _fallback_suggestions(hits, locale)
+    if suggestions:
+        yield {"type": "suggestions", "items": suggestions}
+
+
 async def _stream_gemini(
     question: str,
     hits: list[RetrievalHit],
@@ -439,6 +528,13 @@ async def _stream_gemini(
     locale: ChatLocale = "en",
     history: list[HistoryTurn] | None = None,
 ) -> AsyncIterator[dict[str, Any]]:
+    from app.services.ai_core.flags import ai_core_enabled
+
+    if ai_core_enabled():
+        async for event in _stream_gemini_via_core(question, hits, model, locale, history):
+            yield event
+        return
+
     # Minimal thinking: grounded QA gains nothing from deliberation and loses ~2.3 s of
     # time-to-first-token on gemini-3.6-flash (measured 4.0 s → 1.7 s).
     body = {
