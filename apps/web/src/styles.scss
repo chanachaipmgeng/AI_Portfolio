@@ -195,7 +195,8 @@ html[data-contrast='high'] {
 
   .spotlight-host::after,
   .scroll-progress,
-  app-constellation {
+  app-constellation,
+  app-mesh-field {
     display: none !important;
   }
 }
@@ -242,8 +243,8 @@ body {
   color: var(--brand);
   background-color: var(--surface);
   background-image:
-    radial-gradient(ellipse 90% 55% at 50% -18%, color-mix(in srgb, var(--accent-deep) 45%, transparent), transparent 58%),
-    radial-gradient(ellipse 45% 35% at 85% 8%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 52%),
+    radial-gradient(ellipse 90% 55% at 50% -18%, color-mix(in srgb, var(--accent-deep) 16%, transparent), transparent 58%),
+    radial-gradient(ellipse 45% 35% at 85% 8%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 52%),
     linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 48%, var(--bg-0) 100%);
   background-attachment: fixed;
   transition: background-color 280ms ease, color 280ms ease;

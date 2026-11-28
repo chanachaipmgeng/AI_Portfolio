@@ -12,6 +12,7 @@ import { TranslatePipe } from '../../core/translate.pipe';
 import { PROFILE_FALLBACK, Profile, ProfileExperience, localizeProfile } from '../../data/profile';
 import { ProjectSummary, SkillFacet } from '../../data/project.models';
 import { CountUpDirective } from '../../shared/count-up.directive';
+import { EditorialSectionComponent } from '../../shared/editorial-section.component';
 import { PROFILE_ICONS } from '../../shared/icons';
 import { MagneticDirective } from '../../shared/magnetic.directive';
 import { RevealDirective } from '../../shared/reveal.directive';
@@ -39,6 +40,7 @@ interface EmployerGroup {
     RouterLink,
     TranslatePipe,
     RevealDirective,
+    EditorialSectionComponent,
     CountUpDirective,
     MagneticDirective,
     SkillRadarComponent,

@@ -18,8 +18,8 @@
     <p class="status status--error" role="alert">{{ error() }}</p>
   } @else {
     @if (displayProject(); as current) {
-      <header class="case-hero" appReveal itemscope itemtype="https://schema.org/CreativeWork">
-        <p class="case-hero__meta">
+      <header class="case-hero" appEditorialSection appEditorialPage itemscope itemtype="https://schema.org/CreativeWork">
+        <p editorialKicker class="case-hero__meta">
           @if (current.category) {
             <span class="badge icon-inline">
               <svg lucideLayers [size]="13" aria-hidden="true"></svg>
@@ -39,12 +39,14 @@
             </span>
           }
         </p>
-        <h1 class="case-hero__title" itemprop="name">{{ current.title }}</h1>
-        @if (locale.locale() === 'th' && !thOverlayActive()) {
-          <p class="case-hero__lang-hint">{{ 'common.contentInEnglish' | translate:locale.locale() }}</p>
-        }
+        <div editorialHeading>
+          <h1 class="case-hero__title" itemprop="name">{{ current.title }}</h1>
+          @if (locale.locale() === 'th' && !thOverlayActive()) {
+            <p class="case-hero__lang-hint">{{ 'common.contentInEnglish' | translate:locale.locale() }}</p>
+          }
+        </div>
         @if (current.businessImpact) {
-          <p class="case-hero__impact icon-inline">
+          <p editorialLede class="case-hero__impact icon-inline">
             <svg lucideTrendingUp [size]="15" aria-hidden="true"></svg>
             <span>{{ current.businessImpact }}</span>
           </p>
@@ -55,7 +57,7 @@
             [attr.aria-label]="'sixBeat.resultsAria' | translate:locale.locale()"
           >
             @for (result of current.quantifiedResults.slice(0, 3); track result.label) {
-              <li class="case-metrics__card">
+              <li class="case-metrics__card editorial-card">
                 <data class="case-metrics__value" [value]="result.value" appCountUp>{{ result.value }}</data>
                 @if (result.unit) {
                   <span class="case-metrics__unit">{{ result.unit }}</span>
@@ -127,7 +129,7 @@
           @if (prevProject() || nextProject()) {
             <nav class="case-nav" [attr.aria-label]="'caseStudy.moreWork' | translate:locale.locale()">
               @if (prevProject(); as prev) {
-                <a class="case-nav__card" [routerLink]="['/work', prev.slug]">
+                <a class="case-nav__card editorial-card" [routerLink]="['/work', prev.slug]">
                   <span class="icon-inline">
                     <svg lucideChevronLeft [size]="14" aria-hidden="true"></svg>
                     {{ 'caseStudy.prev' | translate:locale.locale() }}
@@ -139,7 +141,7 @@
                 </a>
               }
               @if (nextProject(); as next) {
-                <a class="case-nav__card case-nav__card--next" [routerLink]="['/work', next.slug]">
+                <a class="case-nav__card case-nav__card--next editorial-card" [routerLink]="['/work', next.slug]">
                   <span class="icon-inline">
                     {{ 'caseStudy.next' | translate:locale.locale() }}
                     <svg lucideChevronRight [size]="14" aria-hidden="true"></svg>

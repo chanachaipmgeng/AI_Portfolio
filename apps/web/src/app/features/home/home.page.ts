@@ -16,6 +16,7 @@ import { SiteContentService } from '../../core/site-content.service';
 import { CardTiltDirective } from '../../shared/card-tilt.directive';
 import { ConstellationComponent } from '../../shared/constellation.component';
 import { CountUpDirective } from '../../shared/count-up.directive';
+import { EditorialSectionComponent } from '../../shared/editorial-section.component';
 import { HOME_ICONS } from '../../shared/icons';
 import { HorizonGlowComponent } from '../../shared/horizon-glow.component';
 import { MagneticDirective } from '../../shared/magnetic.directive';
@@ -32,6 +33,7 @@ import { mediaUrl } from '../../shared/media-url';
     ConstellationComponent,
     HorizonGlowComponent,
     RevealDirective,
+    EditorialSectionComponent,
     CountUpDirective,
     SpotlightDirective,
     MagneticDirective,

@@ -11,6 +11,7 @@ import { ProjectFacets, ProjectSummary, SkillFacet } from '../../data/project.mo
 import { CardTiltDirective } from '../../shared/card-tilt.directive';
 import { WORK_ICONS } from '../../shared/icons';
 import { mediaUrl } from '../../shared/media-url';
+import { EditorialSectionComponent } from '../../shared/editorial-section.component';
 import { RevealDirective } from '../../shared/reveal.directive';
 import { SpotlightDirective } from '../../shared/spotlight.directive';
 import { withViewTransition } from '../../shared/view-transition';
@@ -48,6 +49,7 @@ function impactScore(project: ProjectSummary): number {
     RouterLink,
     TranslatePipe,
     RevealDirective,
+    EditorialSectionComponent,
     SpotlightDirective,
     CardTiltDirective,
     ...WORK_ICONS,

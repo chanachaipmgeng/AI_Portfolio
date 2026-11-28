@@ -1,6 +1,7 @@
 <a class="skip-link" href="#main">{{ 'nav.skip' | translate:locale.locale() }}</a>
 
 @if (showPublicChrome()) {
+  <app-mesh-field />
   <app-mouse-glow />
   <header class="site-header" [class.site-header--nav-open]="navOpen()">
     <div class="site-header__inner">
@@ -30,27 +31,34 @@
         (keydown)="onDrawerKey($event)"
       >
         <a
+          class="icon-inline"
           routerLink="/work"
           routerLinkActive="is-active"
           [routerLinkActiveOptions]="{ exact: true }"
           (click)="closeNav()"
-          >{{ 'nav.work' | translate:locale.locale() }}</a
         >
-        <a routerLink="/profile" routerLinkActive="is-active" (click)="closeNav()">{{
-          'nav.profile' | translate:locale.locale()
-        }}</a>
-        <a routerLink="/graph" routerLinkActive="is-active" (click)="closeNav()">{{
-          'nav.graph' | translate:locale.locale()
-        }}</a>
+          <svg lucideFolderKanban [size]="16" aria-hidden="true"></svg>
+          {{ 'nav.work' | translate:locale.locale() }}
+        </a>
+        <a class="icon-inline" routerLink="/profile" routerLinkActive="is-active" (click)="closeNav()">
+          <svg lucideUser [size]="16" aria-hidden="true"></svg>
+          {{ 'nav.profile' | translate:locale.locale() }}
+        </a>
+        <a class="icon-inline" routerLink="/graph" routerLinkActive="is-active" (click)="closeNav()">
+          <svg lucideWaypoints [size]="16" aria-hidden="true"></svg>
+          {{ 'nav.graph' | translate:locale.locale() }}
+        </a>
         <details class="nav-explore" (toggle)="onExploreToggle($event)">
           <summary>{{ 'nav.more' | translate:locale.locale() }}</summary>
           <div class="nav-explore__menu" role="group">
-            <a routerLink="/vision" routerLinkActive="is-active" (click)="closeNav()">{{
-              'nav.vision' | translate:locale.locale()
-            }}</a>
-            <a routerLink="/" fragment="contact" (click)="closeNav()">{{
-              'nav.contact' | translate:locale.locale()
-            }}</a>
+            <a class="icon-inline" routerLink="/vision" routerLinkActive="is-active" (click)="closeNav()">
+              <svg lucideCamera [size]="16" aria-hidden="true"></svg>
+              {{ 'nav.vision' | translate:locale.locale() }}
+            </a>
+            <a class="icon-inline" routerLink="/" fragment="contact" (click)="closeNav()">
+              <svg lucideMail [size]="16" aria-hidden="true"></svg>
+              {{ 'nav.contact' | translate:locale.locale() }}
+            </a>
           </div>
         </details>
 

@@ -1,11 +1,11 @@
 <section class="work-index page-shell page-enter" aria-labelledby="work-index-title">
-  <header class="work-index__header" appReveal>
-    <p class="eyebrow icon-inline">
+  <header appEditorialSection appEditorialPage class="work-index__header">
+    <p editorialKicker class="eyebrow icon-inline">
       <svg lucideFolderKanban [size]="16" aria-hidden="true"></svg>
       {{ 'work.eyebrow' | translate:locale.locale() }}
     </p>
-    <h1 id="work-index-title">{{ 'work.title' | translate:locale.locale() }}</h1>
-    <p class="lede">{{ 'work.lede' | translate:locale.locale() }}</p>
+    <h1 editorialHeading id="work-index-title">{{ 'work.title' | translate:locale.locale() }}</h1>
+    <p editorialLede class="lede">{{ 'work.lede' | translate:locale.locale() }}</p>
   </header>
 
   <div class="work-layout">
@@ -236,7 +236,7 @@
         <ul class="project-grid" [class.project-grid--list]="layout() === 'list'">
           @for (project of visibleProjects(); track project.id; let i = $index) {
             <li
-              class="project-card card-surface"
+              class="project-card card-surface editorial-card"
               appReveal
               [appRevealDelay]="i * 50"
               appSpotlight

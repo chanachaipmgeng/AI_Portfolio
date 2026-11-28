@@ -154,13 +154,13 @@
   </ul>
 </nav>
 
-<section id="work" class="section work" aria-labelledby="work-heading" appReveal>
+<section appEditorialSection id="work" class="section work" aria-labelledby="work-heading">
 
-  <h2 id="work-heading">{{ 'home.workHeading' | translate:locale.locale() }}</h2>
+  <h2 editorialHeading id="work-heading">{{ 'home.workHeading' | translate:locale.locale() }}</h2>
 
-  <p class="section-lede">{{ 'home.workLede' | translate:locale.locale() }}</p>
+  <p editorialLede class="section-lede">{{ 'home.workLede' | translate:locale.locale() }}</p>
 
-  <p class="section-action">
+  <p editorialAction class="section-action">
 
     <a class="text-link icon-inline" routerLink="/work">
 
@@ -211,7 +211,7 @@
       @for (project of projects(); track project.id; let i = $index) {
 
         <article
-          class="feature card-surface"
+          class="feature card-surface editorial-card"
           [class.feature--lead]="i === 0"
           appReveal
           [appRevealDelay]="i * 40"
@@ -355,11 +355,11 @@
 
 
 
-<section id="architecture" class="section competencies" aria-labelledby="competencies-heading" appReveal>
+<section appEditorialSection id="architecture" class="section competencies" aria-labelledby="competencies-heading">
 
-  <h2 id="competencies-heading">{{ 'home.competenciesHeading' | translate:locale.locale() }}</h2>
+  <h2 editorialHeading id="competencies-heading">{{ 'home.competenciesHeading' | translate:locale.locale() }}</h2>
 
-  <p class="section-lede">
+  <p editorialLede class="section-lede">
 
     {{ 'home.competenciesLede' | translate:locale.locale():{ company: displayProfile().company } }}
 
@@ -373,7 +373,7 @@
 
       <li appReveal [appRevealDelay]="i * 60">
 
-        <a class="competency" [routerLink]="item.link" appSpotlight>
+        <a class="competency editorial-card" [routerLink]="item.link" appSpotlight>
 
           <span class="competency__icon" aria-hidden="true">
 
@@ -429,17 +429,17 @@
 
 
 
-<section id="profile" class="section profile-teaser" aria-labelledby="profile-teaser-heading" appReveal>
+<section appEditorialSection id="profile" class="section profile-teaser" aria-labelledby="profile-teaser-heading">
 
-  <h2 id="profile-teaser-heading">{{ 'home.profileHeading' | translate:locale.locale() }}</h2>
+  <h2 editorialHeading id="profile-teaser-heading">{{ 'home.profileHeading' | translate:locale.locale() }}</h2>
 
-  <p class="section-lede">
+  <p editorialLede class="section-lede">
 
     {{ 'home.profileLede' | translate:locale.locale():{ location: displayProfile().location } }}
 
   </p>
 
-  <p class="profile-teaser__action">
+  <p editorialAction class="profile-teaser__action">
     <a class="text-link icon-inline" routerLink="/profile">
       {{ 'home.openProfile' | translate:locale.locale() }}
       <svg lucideArrowUpRight [size]="14" aria-hidden="true"></svg>

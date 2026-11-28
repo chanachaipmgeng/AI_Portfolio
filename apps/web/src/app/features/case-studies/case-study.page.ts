@@ -12,7 +12,7 @@ import { CASE_STUDY_ICONS } from '../../shared/icons';
 import { CountUpDirective } from '../../shared/count-up.directive';
 import { LightboxComponent } from '../../shared/lightbox.component';
 import { ProjectGalleryComponent } from '../../shared/project-gallery.component';
-import { RevealDirective } from '../../shared/reveal.directive';
+import { EditorialSectionComponent } from '../../shared/editorial-section.component';
 import { SixBeatComponent } from '../../shared/six-beat.component';
 import { ToastService } from '../../shared/toast.service';
 
@@ -22,7 +22,7 @@ import { ToastService } from '../../shared/toast.service';
   imports: [
     SixBeatComponent,
     ProjectGalleryComponent,
-    RevealDirective,
+    EditorialSectionComponent,
     RouterLink,
     TranslatePipe,
     LightboxComponent,

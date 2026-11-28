@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, HostListener, OnInit, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { DOCUMENT } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -15,6 +15,7 @@ import { AppearancePanelComponent } from './shared/appearance-panel.component';
 import { CommandPaletteComponent } from './shared/command-palette.component';
 import { focusableWithin, trapTab } from './shared/focus-trap';
 import { SHELL_ICONS } from './shared/icons';
+import { MeshFieldComponent } from './shared/mesh-field.component';
 import { MouseGlowComponent } from './shared/mouse-glow.component';
 import { ToastHostComponent } from './shared/toast-host.component';
 
@@ -30,6 +31,7 @@ import { ToastHostComponent } from './shared/toast-host.component';
     AppearancePanelComponent,
     ToastHostComponent,
     AskDockComponent,
+    MeshFieldComponent,
     MouseGlowComponent,
     ...SHELL_ICONS,
   ],
@@ -115,6 +117,13 @@ export class AppComponent implements OnInit {
     this.syncDrawer(false, restore);
   }
 
+  @HostListener('document:keydown.escape')
+  onDocumentEscape(): void {
+    if (this.navOpen() && this.isMobile()) {
+      this.closeNav(true);
+    }
+  }
+
   onDrawerKey(event: KeyboardEvent): void {
     if (!this.navOpen() || !this.isMobile()) {
       return;
@@ -182,11 +191,10 @@ export class AppComponent implements OnInit {
     const lock = open && this.isMobile();
     this.document.body.style.overflow = lock ? 'hidden' : '';
     if (lock) {
-      queueMicrotask(() => {
+      requestAnimationFrame(() => {
         const nav = this.document.getElementById('primary-nav');
-        if (nav) {
-          focusableWithin(nav)[0]?.focus();
-        }
+        const first = nav ? focusableWithin(nav)[0] : undefined;
+        first?.focus();
       });
       return;
     }

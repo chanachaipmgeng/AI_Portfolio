@@ -20,13 +20,13 @@
       }
     </div>
 
-    <div class="profile__intro">
-      <p class="eyebrow icon-inline">
+    <div class="profile__intro" appEditorialSection appEditorialPage appEditorialBare>
+      <p editorialKicker class="eyebrow icon-inline">
         <svg lucideUser [size]="16" aria-hidden="true"></svg>
         {{ 'profile.eyebrow' | translate:locale.locale() }}
       </p>
-      <h1 id="profile-title">{{ displayProfile().name }}</h1>
-      <p class="profile__headline">{{ displayProfile().headline }}</p>
+      <h1 editorialHeading id="profile-title">{{ displayProfile().name }}</h1>
+      <p editorialLede class="profile__headline">{{ displayProfile().headline }}</p>
       @if (locale.locale() === 'th') {
         <p class="profile__lang-hint">{{ 'profile.contentInEnglish' | translate:locale.locale() }}</p>
       }
@@ -94,28 +94,28 @@
 
   <div class="profile__stats" appReveal>
     @if (yearsExperience()) {
-      <div class="profile__stat">
+      <div class="profile__stat editorial-card">
         <span class="profile__stat-value"><data appCountUp>{{ yearsExperience() }}+</data></span>
         <span class="profile__stat-label">{{ 'profile.statYears' | translate:locale.locale() }}</span>
       </div>
     }
-    <a class="profile__stat" routerLink="/work">
+    <a class="profile__stat editorial-card" routerLink="/work">
       <span class="profile__stat-value"><data appCountUp>{{ projectCount() }}</data></span>
       <span class="profile__stat-label">{{ 'profile.statProjects' | translate:locale.locale() }}</span>
     </a>
-    <a class="profile__stat" href="#skills-heading">
+    <a class="profile__stat editorial-card" href="#skills-heading">
       <span class="profile__stat-value"><data appCountUp>{{ skills().length }}</data></span>
       <span class="profile__stat-label">{{ 'profile.statSkills' | translate:locale.locale() }}</span>
     </a>
   </div>
 
   @if (skillGroups().length) {
-    <section class="section" aria-labelledby="skills-heading" appReveal>
-      <h2 id="skills-heading" class="icon-inline">
+    <section appEditorialSection class="section" aria-labelledby="skills-heading">
+      <h2 editorialHeading id="skills-heading" class="icon-inline">
         <svg lucideTags [size]="18" aria-hidden="true"></svg>
         {{ 'profile.skillsHeading' | translate:locale.locale() }}
       </h2>
-      <p class="section-lede">{{ 'profile.skillsLede' | translate:locale.locale() }}</p>
+      <p editorialLede class="section-lede">{{ 'profile.skillsLede' | translate:locale.locale() }}</p>
       <div class="skills-layout" [class.skills-layout--with-radar]="radarAxes().length >= 3">
         @if (radarAxes().length >= 3) {
           <div class="skills-layout__radar">
@@ -151,8 +151,8 @@
     </section>
   }
 
-  <section class="section" aria-labelledby="experience-heading" appReveal>
-    <h2 id="experience-heading" class="icon-inline">
+  <section appEditorialSection class="section" aria-labelledby="experience-heading">
+    <h2 editorialHeading id="experience-heading" class="icon-inline">
       <svg lucideBriefcase [size]="18" aria-hidden="true"></svg>
       {{ 'profile.experienceHeading' | translate:locale.locale() }}
     </h2>
@@ -235,15 +235,15 @@
     </ol>
   </section>
 
-  <section class="section" aria-labelledby="about-heading" appReveal>
-    <h2 id="about-heading">{{ 'profile.aboutHeading' | translate:locale.locale() }}</h2>
+  <section appEditorialSection class="section" aria-labelledby="about-heading">
+    <h2 editorialHeading id="about-heading">{{ 'profile.aboutHeading' | translate:locale.locale() }}</h2>
     @for (paragraph of displayProfile().about; track paragraph) {
       <p class="body-text">{{ paragraph }}</p>
     }
   </section>
 
-  <section class="section" aria-labelledby="education-heading" appReveal>
-    <h2 id="education-heading" class="icon-inline">
+  <section appEditorialSection class="section" aria-labelledby="education-heading">
+    <h2 editorialHeading id="education-heading" class="icon-inline">
       <svg lucideGraduationCap [size]="18" aria-hidden="true"></svg>
       {{ 'profile.educationHeading' | translate:locale.locale() }}
     </h2>
@@ -272,8 +272,8 @@
   </section>
 
   @if (displayProfile().certifications.length) {
-    <section class="section" aria-labelledby="certs-heading" appReveal>
-      <h2 id="certs-heading" class="icon-inline">
+    <section appEditorialSection class="section" aria-labelledby="certs-heading">
+      <h2 editorialHeading id="certs-heading" class="icon-inline">
         <svg lucideAward [size]="18" aria-hidden="true"></svg>
         {{ 'profile.certificationsHeading' | translate:locale.locale() }}
       </h2>
