@@ -26,6 +26,7 @@ def _clear_settings_and_client():
 
 def test_ai_core_disabled_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("AI_CORE_URL", raising=False)
+    monkeypatch.delenv("AI_CORE_MGMT_URL", raising=False)
     monkeypatch.delenv("AI_CORE_API_KEY", raising=False)
     get_settings.cache_clear()
     assert ai_core_enabled() is False
@@ -33,6 +34,7 @@ def test_ai_core_disabled_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_ai_core_requires_both(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("AI_CORE_URL", "http://127.0.0.1:8088")
+    monkeypatch.delenv("AI_CORE_MGMT_URL", raising=False)
     monkeypatch.delenv("AI_CORE_API_KEY", raising=False)
     get_settings.cache_clear()
     assert ai_core_enabled() is False

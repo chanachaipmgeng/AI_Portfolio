@@ -4,9 +4,12 @@
 Usage:
   AI_CORE_URL=http://127.0.0.1:8088 AI_CORE_API_KEY=dev-key \\
     python scripts/smoke_ai_core_cutover.py
+  # or via management BFF:
+  AI_CORE_MGMT_URL=http://127.0.0.1:8093 AI_CORE_API_KEY=dev-key \\
+    python scripts/smoke_ai_core_cutover.py
 
 Exits 0 when:
-  - AI_CORE_* unset (skipped with message), or
+  - AI_CORE_* unresolved (skipped with message), or
   - core /health OK and Portfolio embed_texts + gemini_complete succeed via core
     (gemini_complete may return None without a live GOOGLE_API_KEY on core — that is OK).
 """
@@ -25,12 +28,19 @@ sys.path.insert(0, str(API))
 
 async def main() -> int:
     url = (os.environ.get("AI_CORE_URL") or "").strip()
+    mgmt = (os.environ.get("AI_CORE_MGMT_URL") or "").strip()
     key = (os.environ.get("AI_CORE_API_KEY") or "").strip()
-    if not url or not key:
-        print("smoke_ai_core_cutover: SKIP (AI_CORE_URL / AI_CORE_API_KEY not both set)")
+    if not key or (not url and not mgmt):
+        print(
+            "smoke_ai_core_cutover: SKIP "
+            "(need AI_CORE_API_KEY and AI_CORE_URL or AI_CORE_MGMT_URL)"
+        )
         return 0
 
-    os.environ["AI_CORE_URL"] = url
+    if url:
+        os.environ["AI_CORE_URL"] = url
+    if mgmt:
+        os.environ["AI_CORE_MGMT_URL"] = mgmt
     os.environ["AI_CORE_API_KEY"] = key
     # Prefer local embeddings on core when no Google key — still exercises the flag path.
     os.environ.setdefault("EMBEDDING_PROVIDER", "auto")
@@ -46,9 +56,12 @@ async def main() -> int:
     assert ai_core_enabled(), "expected ai_core_enabled() after env set"
 
     client = get_ai_core_client()
+    # Direct gateway exposes /health; mgmt-proxied base may 404 — probe root then gateway.
     health = await client._client.get(f"{client.base_url}/health")
+    if health.status_code == 404 and mgmt and not url:
+        health = await client._client.get(f"{mgmt.rstrip('/')}/health")
     health.raise_for_status()
-    print(f"core health: {health.json()}")
+    print(f"core health ({client.base_url}): {health.json()}")
 
     vectors = await embed_texts(["ai core cutover smoke"], task_type="RETRIEVAL_QUERY")
     assert vectors and len(vectors[0]) in (64, 768), f"unexpected dims {len(vectors[0]) if vectors else 0}"
