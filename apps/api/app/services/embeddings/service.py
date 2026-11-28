@@ -18,12 +18,15 @@ LOCAL_EMBEDDING_DIM = 64
 def embedding_provider() -> str:
     settings = get_settings()
     provider = (settings.embedding_provider or "auto").strip().lower()
-    if provider == "google":
-        return "google" if settings.google_api_key else "local"
     if provider == "local":
         return "local"
+    from app.services.ai_core.flags import ai_core_enabled
+
+    has_google_path = bool(settings.google_api_key) or ai_core_enabled()
+    if provider == "google":
+        return "google" if has_google_path else "local"
     # auto
-    return "google" if settings.google_api_key else "local"
+    return "google" if has_google_path else "local"
 
 
 def embedding_dimensions() -> int:
@@ -48,6 +51,11 @@ async def embed_texts(
 ) -> list[list[float]]:
     if not texts:
         return []
+    from app.services.ai_core.flags import ai_core_enabled
+
+    if ai_core_enabled():
+        return await _embed_via_core(texts, task_type=task_type)
+
     provider = embedding_provider()
     if provider == "google":
         try:
@@ -59,6 +67,36 @@ async def embed_texts(
                 "Google embeddings failed; refusing local 64-d fallback while provider is google"
             ) from exc
     return [embed_text_local(t) for t in texts]
+
+
+async def _embed_via_core(
+    texts: list[str],
+    *,
+    task_type: str = "RETRIEVAL_DOCUMENT",
+) -> list[list[float]]:
+    from app.services.ai_core.client import get_ai_core_client
+
+    settings = get_settings()
+    want_google = embedding_provider() == "google"
+    try:
+        data = await get_ai_core_client().embed(texts, task_type=task_type)
+    except Exception as exc:  # noqa: BLE001
+        if want_google or (settings.embedding_provider or "").strip().lower() == "google":
+            logger.exception("AI core embeddings failed; refusing local fallback for google provider")
+            raise RuntimeError(
+                "Google embeddings failed; refusing local 64-d fallback while provider is google"
+            ) from exc
+        raise
+    provider = str(data.get("provider") or "")
+    dims = int(data.get("dims") or 0)
+    vectors = data.get("vectors") or []
+    if want_google and (provider == "local" or dims == LOCAL_EMBEDDING_DIM):
+        raise RuntimeError(
+            "Google embeddings failed; refusing local 64-d fallback while provider is google"
+        )
+    if len(vectors) != len(texts):
+        raise RuntimeError(f"Expected {len(texts)} embeddings, got {len(vectors)}")
+    return [[float(v) for v in row] for row in vectors]
 
 
 async def _embed_google(

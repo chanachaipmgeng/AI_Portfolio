@@ -4,6 +4,7 @@ import hashlib
 import json
 import logging
 from collections.abc import AsyncIterator
+from typing import Literal
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.responses import Response, StreamingResponse
@@ -38,6 +39,7 @@ from app.schemas.chat import (
     TtsStatusOut,
     TtsVoiceOut,
 )
+from app.services.ai_core.flags import ai_core_enabled
 from app.services.chat.stream import iter_chat_events
 from app.services.stt.gemini import GeminiSttError, gemini_stt_available, transcribe_gemini
 from app.services.stt.whisper import whisper_available, transcribe_whisper
@@ -70,6 +72,9 @@ def _sse(data: dict) -> str:
 
 
 def _resolve_stt_provider() -> SttProvider:
+    if ai_core_enabled():
+        # Core prefers Gemini then Whisper; surface as gemini for status chrome.
+        return "gemini"
     if gemini_stt_available():
         return "gemini"
     if whisper_available():
@@ -98,7 +103,7 @@ async def chat_transcribe(
     if provider == "none":
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Speech-to-text is not configured (set GOOGLE_API_KEY or OPENAI_API_KEY)",
+            detail="Speech-to-text is not configured (set GOOGLE_API_KEY, OPENAI_API_KEY, or AI_CORE_*)",
         )
 
     ip = _client_ip(request)
@@ -126,6 +131,30 @@ async def chat_transcribe(
         )
 
     filename = file.filename or "audio.webm"
+    if ai_core_enabled():
+        try:
+            from app.services.ai_core.client import get_ai_core_client
+
+            data = await get_ai_core_client().stt(
+                audio,
+                filename=filename,
+                content_type=file.content_type or "audio/webm",
+                language=locale,
+                provider="auto",
+            )
+            used: SttProvider = "whisper" if data.get("provider") == "whisper" else "gemini"
+            inc_stt(provider=used, status="ok")
+            return SttTranscriptOut(text=str(data.get("text") or ""), provider=used, language=locale)
+        except Exception as exc:  # noqa: BLE001
+            logger.exception(
+                "Chat STT via AI core failed",
+                extra={"request_id": request_id, "client_ip": ip, "event": "chat_stt_error"},
+            )
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="Speech transcription failed",
+            ) from exc
+
     try:
         if provider == "gemini":
             text = await transcribe_gemini(
@@ -321,6 +350,24 @@ async def _synthesize_tts(
     prefer: str | None = None,
 ) -> tuple[bytes | None, str, str]:
     """Resolve TTS bytes, media type, and provider label (gemini | elevenlabs)."""
+    if ai_core_enabled():
+        try:
+            from app.services.ai_core.client import get_ai_core_client
+
+            sticky = (prefer or "").strip().lower() or None
+            if sticky not in ("gemini", "elevenlabs"):
+                sticky = None
+            audio, mime, provider = await get_ai_core_client().tts(
+                text,
+                locale=locale,
+                provider=sticky,
+                voice_id=voice_id,
+            )
+            return audio, mime, provider or "gemini"
+        except Exception:
+            logger.warning("AI core TTS failed", exc_info=True)
+            return None, "audio/wav", "gemini"
+
     settings = get_settings()
     mode = (settings.tts_provider or "auto").strip().lower()
     sticky = (prefer or "").strip().lower()
@@ -364,10 +411,14 @@ async def chat_tts_status() -> TtsStatusOut:
     """Which TTS providers are configured and curated ElevenLabs voices."""
     settings = get_settings()
     providers: list[Literal["gemini", "elevenlabs"]] = []
-    if settings.google_api_key.strip():
+    if settings.google_api_key.strip() or ai_core_enabled():
         providers.append("gemini")
-    if elevenlabs_available():
-        providers.append("elevenlabs")
+    if elevenlabs_available() or ai_core_enabled():
+        # Core may expose ElevenLabs; keep curated list only when local key is set.
+        if elevenlabs_available() and "elevenlabs" not in providers:
+            providers.append("elevenlabs")
+        elif ai_core_enabled() and "elevenlabs" not in providers:
+            providers.append("elevenlabs")
     voices = [TtsVoiceOut(**v) for v in list_curated_voices()] if elevenlabs_available() else []
     return TtsStatusOut(
         providers=providers,
