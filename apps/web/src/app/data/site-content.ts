@@ -81,7 +81,14 @@ export const PROJECT_DIAGRAMS: Readonly<Record<string, string>> = {
   'planetarium-eticket-booking': '/assets/architecture-eticket.svg',
   'myhrplus-v4-migration': '/assets/architecture-myhrplus-v4.svg',
   'smartasset-analytics': '/assets/architecture-smartasset.svg',
+  'ai-core-service-platform': '/assets/architecture-ai-core.svg',
+  'sentinelvision-attendance': '/assets/architecture-sentinelvision.svg',
+  'manday-scorecard': '/assets/architecture-mytask.svg',
+  'enterprise-multi-agent-workspace': '/assets/architecture-multi-agent.svg',
 };
+
+/** Case studies that render the live ai-core-service status panel. */
+export const AI_CORE_STATUS_SLUGS: readonly string[] = ['ai-core-service-platform'];
 
 /** Profile competency matrix columns (DB category → display bucket). */
 export const MATRIX_BUCKETS: readonly { key: string; sources: readonly string[] }[] = [

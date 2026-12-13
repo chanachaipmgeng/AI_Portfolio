@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-labelledby="title desc">
+  <title id="title">ai-core-service architecture</title>
+  <desc id="desc">Product backends call one management BFF with a per-project key. The BFF meters, scopes, and audits each call, then proxies to the gateway, face, vision, and registry processes.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e4eef5"/>
+      <stop offset="100%" stop-color="#d5e8df"/>
+    </linearGradient>
+    <filter id="soft" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#15202b" flood-opacity="0.12"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#15202b"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" fill="url(#bg)"/>
+  <g filter="url(#soft)">
+    <rect x="40" y="30" width="200" height="92" rx="6" fill="#f7faf8" stroke="#15202b" stroke-width="2.5"/>
+    <rect x="270" y="30" width="200" height="92" rx="6" fill="#f7faf8" stroke="#15202b" stroke-width="2.5"/>
+    <rect x="500" y="30" width="200" height="92" rx="6" fill="#f7faf8" stroke="#15202b" stroke-width="2.5"/>
+    <rect x="730" y="30" width="190" height="92" rx="6" fill="#f7faf8" stroke="#15202b" stroke-width="2.5"/>
+    <rect x="120" y="190" width="720" height="130" rx="6" fill="#f7faf8" stroke="#1f6b5c" stroke-width="2.5"/>
+    <rect x="40" y="400" width="200" height="92" rx="6" fill="#f7faf8" stroke="#3a6ea5" stroke-width="2.5"/>
+    <rect x="270" y="400" width="200" height="92" rx="6" fill="#f7faf8" stroke="#3a6ea5" stroke-width="2.5"/>
+    <rect x="500" y="400" width="200" height="92" rx="6" fill="#f7faf8" stroke="#3a6ea5" stroke-width="2.5"/>
+    <rect x="730" y="400" width="190" height="92" rx="6" fill="#f7faf8" stroke="#3a6ea5" stroke-width="2.5"/>
+    <rect x="40" y="540" width="880" height="72" rx="6" fill="#f7faf8" stroke="#b35c2a" stroke-width="2.5"/>
+  </g>
+  <g fill="none" stroke="#15202b" stroke-width="2.5" stroke-linecap="round">
+    <path d="M140 122v66" marker-end="url(#arrow)"/>
+    <path d="M370 122v66" marker-end="url(#arrow)"/>
+    <path d="M600 122v66" marker-end="url(#arrow)"/>
+    <path d="M825 122v66" marker-end="url(#arrow)"/>
+    <path d="M140 320v78" marker-end="url(#arrow)"/>
+    <path d="M370 320v78" marker-end="url(#arrow)"/>
+    <path d="M600 320v78" marker-end="url(#arrow)"/>
+    <path d="M825 320v78" marker-end="url(#arrow)"/>
+  </g>
+  <g font-family="Sora, system-ui, sans-serif" fill="#15202b">
+    <text x="140" y="64" font-size="17" font-weight="700" text-anchor="middle">AI Portfolio</text>
+    <text x="140" y="90" font-size="13" fill="#243447" text-anchor="middle">GraphRAG chat · voice</text>
+    <text x="370" y="64" font-size="17" font-weight="700" text-anchor="middle">SentinelVision</text>
+    <text x="370" y="90" font-size="13" fill="#243447" text-anchor="middle">face · people YOLO</text>
+    <text x="600" y="64" font-size="17" font-weight="700" text-anchor="middle">IVAP</text>
+    <text x="600" y="90" font-size="13" fill="#243447" text-anchor="middle">vision · registry</text>
+    <text x="825" y="64" font-size="17" font-weight="700" text-anchor="middle">myTask</text>
+    <text x="825" y="90" font-size="13" fill="#243447" text-anchor="middle">copilot · OCR</text>
+    <text x="142" y="224" font-size="20" font-weight="700">Management BFF :8093</text>
+    <text x="142" y="250" font-size="13" fill="#243447">X-API-Key → project_id · scopes · rate limit · token quota · circuit breaker</text>
+    <text x="142" y="272" font-size="13" fill="#243447">async jobs (retry, dead letter) · OCR · RAG · guardrails · usage + audit</text>
+    <text x="140" y="434" font-size="17" font-weight="700" text-anchor="middle">Gateway :8088</text>
+    <text x="140" y="460" font-size="13" fill="#243447" text-anchor="middle">LLM · STT · TTS</text>
+    <text x="140" y="482" font-size="13" fill="#243447" text-anchor="middle">embeddings</text>
+    <text x="370" y="434" font-size="17" font-weight="700" text-anchor="middle">Face :8089</text>
+    <text x="370" y="460" font-size="13" fill="#243447" text-anchor="middle">detect · embed</text>
+    <text x="370" y="482" font-size="13" fill="#243447" text-anchor="middle">liveness · compare</text>
+    <text x="600" y="434" font-size="17" font-weight="700" text-anchor="middle">Vision :8090</text>
+    <text x="600" y="460" font-size="13" fill="#243447" text-anchor="middle">YOLO detect</text>
+    <text x="600" y="482" font-size="13" fill="#243447" text-anchor="middle">batch · models</text>
+    <text x="825" y="434" font-size="17" font-weight="700" text-anchor="middle">Registry :8091</text>
+    <text x="825" y="460" font-size="13" fill="#243447" text-anchor="middle">models · train</text>
+    <text x="825" y="482" font-size="13" fill="#243447" text-anchor="middle">rollback</text>
+    <text x="480" y="582.0" font-size="16" font-weight="700" text-anchor="middle">Ops store: PostgreSQL + pgvector · Redis jobs/controls · MinIO / S3 · Ops Console :8092</text>
+  </g>
+</svg>

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.domain.enums import ArtifactKind
+from app.persistence.postgres.seed_catalog.projects_ecosystem import ECOSYSTEM_PROJECT_SPECS
 
 PROJECT_SPECS: list[dict[str, Any]] = [
     {
@@ -48,7 +49,7 @@ PROJECT_SPECS: list[dict[str, Any]] = [
         "cover_image_url": "/assets/architecture-hr.svg",
         "preview_video_url": "/assets/previews/feature-loop.webm",
         "featured": True,
-        "featured_rank": 1,
+        "featured_rank": 4,
         "category": "Enterprise Platform",
         "client": "myHR Corporation Limited",
         "period": "2018 – Present",
@@ -184,7 +185,9 @@ PROJECT_SPECS: list[dict[str, Any]] = [
             "datasets, and YOLO training workers. Frontend is Angular 21 zoneless + Signals, NgRx "
             "SignalStore, Tailwind/M3 shell, HLS.js / WebSocket JPEG / optional MediaMTX WHEP, ECharts, "
             "and ngx-translate. Docker Compose ships api, workers, PgBouncer, Redis, MediaMTX, Prom/"
-            "Grafana; Kafka KRaft and ClickHouse stay feature-flagged for durable broker / OLAP.",
+            "Grafana; Kafka KRaft and ClickHouse stay feature-flagged for durable broker / OLAP. "
+            "The API and workers can opt in to the shared ai-core-service (face, vision, registry, "
+            "stream, and guardrail scopes) through AI_CORE_MGMT_URL, keeping local engines as fallback.",
         "lessons_learned": "Result: A production path from camera to GPU worker to events to ops dashboard, with "
             "worker start/stop ack lifecycles and separate stream vs AI FPS to protect GPUs. The "
             "detection work is reproduced on this site at /vision, where object, pose, and face "
@@ -208,12 +211,13 @@ PROJECT_SPECS: list[dict[str, Any]] = [
             "echarts",
             "docker",
             "edge-ai-hw",
+            "ai-core",
             "solution-architecture",
         ],
         "cover_image_url": "/assets/architecture-vision.svg",
         "preview_video_url": "/assets/previews/feature-loop.webm",
         "featured": True,
-        "featured_rank": 2,
+        "featured_rank": 3,
         "category": "AI & Computer Vision",
         "client": "myHR Corporation Limited",
         "period": "2023 – Present",
@@ -283,7 +287,7 @@ PROJECT_SPECS: list[dict[str, Any]] = [
             "orchestration, PostgreSQL CMS as source of truth, Neo4j derived graph + vector indexes, "
             "Redis cache/rate limits, Compose/Nginx edge, and agent docs/skills for durable delivery.",
         "quantified_results": [
-            {"label": "Projects in knowledge graph", "value": "8", "unit": "synced from CMS"},
+            {"label": "Projects in knowledge graph", "value": "14", "unit": "synced from CMS"},
             {"label": "Ask retrieval", "value": "hybrid", "unit": "ANN + sparse + multi-hop"},
             {"label": "Public answers", "value": "cited", "unit": "grounded in case studies"},
             {"label": "Dense retrieve", "value": "768-d", "unit": "Neo4j · gemini-embedding-001"},
@@ -294,7 +298,10 @@ PROJECT_SPECS: list[dict[str, Any]] = [
             "contextText packs Browse meta, Six-Beat, gallery, and Skills (Grounding v2). CMS "
             "writes commit to PostgreSQL; BackgroundTasks sync Neo4j (centrality, Leiden, layout) "
             "and flush Redis cache; startup re-embeds on embeddingDim / grounding-version drift. "
-            "`/graph` is ECharts 2D with Project slug → case study; `/vision` stays on-device YOLO + face-api.",
+            "`/graph` is ECharts 2D with Project slug → case study; `/vision` stays on-device YOLO + face-api. "
+            "With AI_CORE_API_KEY set, embeddings, STT, TTS, and answer streaming route through the shared "
+            "ai-core-service BFF (GraphRAG prompts and retrieval stay local), and the ai-core case study "
+            "shows live process health.",
         "lessons_learned": "Result: Answers stay retrieved from published case studies with citations. Lean "
             "BackgroundTasks beat Kafka at this scale; Neo4j vectors stay behind the API (no "
             "pgvector migration); Google embed failures fail closed instead of writing 64-d into "
@@ -345,12 +352,13 @@ PROJECT_SPECS: list[dict[str, Any]] = [
             "echarts",
             "docker",
             "playwright",
+            "ai-core",
             "solution-architecture",
         ],
         "cover_image_url": "/assets/architecture-overview.svg",
         "preview_video_url": "/assets/previews/feature-loop.webm",
         "featured": True,
-        "featured_rank": 3,
+        "featured_rank": 5,
         "category": "Applied AI & Knowledge Graph",
         "client": "Independent R&D",
         "period": "2025 – Present",
@@ -565,8 +573,8 @@ PROJECT_SPECS: list[dict[str, Any]] = [
         ],
         "cover_image_url": "/assets/architecture-eticket.svg",
         "preview_video_url": "/assets/previews/feature-loop.webm",
-        "featured": True,
-        "featured_rank": 5,
+        "featured": False,
+        "featured_rank": None,
         "category": "Booking & Payments",
         "client": "Planetarium venue operator",
         "period": "2024 – 2025",
@@ -651,8 +659,8 @@ PROJECT_SPECS: list[dict[str, Any]] = [
             "jwt-rbac",
         ],
         "cover_image_url": "/assets/architecture-myskillx.svg",
-        "featured": True,
-        "featured_rank": 4,
+        "featured": False,
+        "featured_rank": None,
         "category": "Enterprise Platform",
         "client": "myHR Corporation Limited",
         "period": "2025 – Present",
@@ -883,4 +891,5 @@ PROJECT_SPECS: list[dict[str, Any]] = [
             },
         ],
     },
+    *ECOSYSTEM_PROJECT_SPECS,
 ]

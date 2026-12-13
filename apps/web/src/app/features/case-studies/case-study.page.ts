@@ -8,6 +8,8 @@ import { ProjectsApi } from '../../core/projects.api';
 import { SeoService } from '../../core/seo.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { GalleryImage, ProjectDetail, ProjectSummary } from '../../data/project.models';
+import { AI_CORE_STATUS_SLUGS } from '../../data/site-content';
+import { AiCoreStatusComponent } from '../../shared/ai-core-status.component';
 import { CASE_STUDY_ICONS } from '../../shared/icons';
 import { CountUpDirective } from '../../shared/count-up.directive';
 import { LightboxComponent } from '../../shared/lightbox.component';
@@ -27,6 +29,7 @@ import { ToastService } from '../../shared/toast.service';
     TranslatePipe,
     LightboxComponent,
     CountUpDirective,
+    AiCoreStatusComponent,
     ...CASE_STUDY_ICONS,
   ],
   templateUrl: './case-study.page.html',
@@ -71,6 +74,11 @@ export class CaseStudyPage implements OnInit, OnDestroy {
       lessonsLearned: th.lessonsLearned ?? raw.lessonsLearned,
     };
   });
+
+  /** Shared-platform case studies show live ai-core health under the hero. */
+  readonly showAiCoreStatus = computed(() =>
+    AI_CORE_STATUS_SLUGS.includes(this.project()?.slug ?? ''),
+  );
 
   readonly thOverlayActive = computed(() => {
     const raw = this.project();

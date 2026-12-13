@@ -766,5 +766,20 @@
     "crumbNew": "New",
     "crumbEdit": "Edit",
     "skillsLegend": "Skills"
+  },
+  "ecosystem": {
+    "title": "Live ai-core status",
+    "refresh": "Refresh status",
+    "loading": "Checking ai-core…",
+    "off": "This site is running on direct provider calls right now; the ai-core cutover is off.",
+    "connected": "This site is connected to ai-core-service.",
+    "degraded": "ai-core-service is not answering; chat falls back to direct provider calls.",
+    "unavailable": "Status is unavailable right now.",
+    "routed": "Routed through ai-core:",
+    "state": {
+      "up": "Up",
+      "down": "Down",
+      "no-access": "Up · outside this site's scopes"
+    }
   }
 }

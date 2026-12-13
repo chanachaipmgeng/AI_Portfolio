@@ -71,6 +71,7 @@ def test_embed_via_core_refuses_local_when_google(monkeypatch: pytest.MonkeyPatc
     monkeypatch.setenv("AI_CORE_URL", "http://127.0.0.1:8088")
     monkeypatch.setenv("AI_CORE_API_KEY", "dev-key")
     monkeypatch.setenv("EMBEDDING_PROVIDER", "google")
+    monkeypatch.setenv("GOOGLE_API_KEY", "")
     get_settings.cache_clear()
 
     fake = MagicMock()
@@ -179,3 +180,116 @@ async def test_stream_gemini_via_core(monkeypatch: pytest.MonkeyPatch) -> None:
     assert "".join(tokens) == "Hello world"
     assert any(e.get("type") == "done" for e in events)
     assert any(e.get("type") == "suggestions" for e in events)
+
+
+def _core_without_google(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
+    """Core answers with local-hash embeddings and a 503 for text, like an unkeyed gateway."""
+    monkeypatch.setenv("AI_CORE_URL", "http://127.0.0.1:8088")
+    monkeypatch.setenv("AI_CORE_API_KEY", "dev-key")
+    monkeypatch.setenv("EMBEDDING_PROVIDER", "google")
+    monkeypatch.setenv("GOOGLE_API_KEY", "local-key")
+    get_settings.cache_clear()
+
+    async def failing_stream(*_args: Any, **_kwargs: Any):
+        yield {"event": "error", "data": {"code": "unconfigured"}}
+
+    fake = MagicMock()
+    fake.embed = AsyncMock(
+        return_value={"vectors": [[0.1] * 64], "dims": 64, "model": "local-hash-64", "provider": "local"}
+    )
+    fake.generate = AsyncMock(side_effect=RuntimeError("503 unconfigured"))
+    fake.stream = failing_stream
+    monkeypatch.setattr("app.services.ai_core.client.get_ai_core_client", lambda: fake)
+    return fake
+
+
+def test_embed_falls_back_to_direct_google(monkeypatch: pytest.MonkeyPatch) -> None:
+    _core_without_google(monkeypatch)
+    direct = AsyncMock(return_value=[[0.2] * 768])
+    monkeypatch.setattr("app.services.embeddings.service._embed_google", direct)
+
+    vectors = asyncio.run(embed_texts(["hello"]))
+    assert len(vectors[0]) == 768
+    direct.assert_awaited_once()
+
+
+def test_embed_fallback_can_be_disabled(monkeypatch: pytest.MonkeyPatch) -> None:
+    _core_without_google(monkeypatch)
+    monkeypatch.setenv("AI_CORE_DIRECT_FALLBACK", "false")
+    get_settings.cache_clear()
+    direct = AsyncMock(return_value=[[0.2] * 768])
+    monkeypatch.setattr("app.services.embeddings.service._embed_google", direct)
+
+    with pytest.raises(RuntimeError, match="refusing local"):
+        asyncio.run(embed_texts(["hello"]))
+    direct.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_stream_falls_back_to_direct_gemini(monkeypatch: pytest.MonkeyPatch) -> None:
+    _core_without_google(monkeypatch)
+
+    from app.services.rag import generator
+    from app.services.rag.hybrid import RetrievalHit
+
+    calls: list[str] = []
+
+    # Direct path: one model candidate whose stream yields a token and finishes.
+    class _Resp:
+        status_code = 200
+
+        def raise_for_status(self) -> None:
+            return None
+
+        async def aiter_lines(self):
+            yield 'data: {"candidates":[{"content":{"parts":[{"text":"direct answer"}]}}]}'
+
+    class _Ctx:
+        async def __aenter__(self):
+            return _Resp()
+
+        async def __aexit__(self, *_exc: Any) -> None:
+            return None
+
+    class _Client:
+        def stream(self, *_args: Any, **_kwargs: Any) -> _Ctx:
+            calls.append("direct")
+            return _Ctx()
+
+    monkeypatch.setattr(generator, "get_http_client", lambda: _Client())
+    monkeypatch.setattr(generator, "gemini_model_cascade", lambda model: [model])
+    monkeypatch.setattr(generator, "suggest_followups", AsyncMock(return_value=[]))
+
+    hit = RetrievalHit(id="p1", label="Demo", kind="Project", text="A demo project", score=1.0, channel="dense")
+    events = [
+        e
+        async for e in generator._stream_gemini(
+            "What is Demo?", [hit], "local-key", "gemini-3.6-flash", "en", None
+        )
+    ]
+    assert "direct" in calls
+    assert not any(e.get("type") == "core_unavailable" for e in events)
+    tokens = "".join(e["text"] for e in events if e.get("type") == "token")
+    assert "direct answer" in tokens
+
+
+def test_gemini_complete_falls_back_to_direct(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = _core_without_google(monkeypatch)
+
+    class _Resp:
+        status_code = 200
+
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict[str, Any]:
+            return {"candidates": [{"content": {"parts": [{"text": "direct"}]}}]}
+
+    class _Client:
+        async def post(self, *_args: Any, **_kwargs: Any) -> _Resp:
+            return _Resp()
+
+    monkeypatch.setattr("app.services.gemini_models.get_http_client", lambda: _Client())
+    text = asyncio.run(gemini_complete("rewrite this"))
+    assert text == "direct"
+    fake.generate.assert_awaited_once()

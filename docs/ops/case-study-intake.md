@@ -100,10 +100,20 @@ Do **not** paste production `.env`, payment keys, or customer data into seed or 
 | Testing / CI-CD automation case | `testing-cicd-automation` | `/work` only |
 | myHRPLUS v4 team-training manual (ESS Angular 22 + Spring API PLUS + JBoss backoffice) | `myhrplus-v4-migration` | `/work` only |
 | `D:\Project\myProject\myAssets-office` (SmartAsset — Angular 22 + FastAPI + PostGIS RLS) | `smartasset-analytics` | `/work` only |
+| `D:\Project\myProject\ai-core-service` (shared AI backend — gateway, face, vision, registry, mgmt BFF) | `ai-core-service-platform` | Yes (1) |
+| `D:\Project\myProject\SentinelVision` (face attendance and access — Angular 20 + FastAPI + pgvector; **Admin CMS**, not seeded) | `sentinelvision-attendance` | Yes (2) |
+| `D:\Project\myProject\myTask` (Man-day Scorecard — Angular 22 + NestJS + PostgreSQL) | `manday-scorecard` | `/work` only |
+| `D:\Project\myProject\multi-agent` (Hermes multi-agent delivery workspace) | `enterprise-multi-agent-workspace` | `/work` only |
 
 Home featured is capped at **5**. Profile experience SoT (bullets + `logoUrl`) lives in seed catalog `PROFILE_PAYLOAD` and must stay aligned with `apps/web/src/app/data/profile.ts` and `apps/web/public/resume.html` fallback; employer marks use `/assets/employers/*.svg` (or Admin-uploaded media).
 
 See seed entries and covers `architecture-overview.svg` / `architecture-eticket.svg` / `architecture-vision.svg` / `architecture-dgf.svg` / `architecture-myskillx.svg` / `architecture-zeemeplus.svg` / `architecture-myhrplus-v4.svg` / `architecture-smartasset.svg`. Portfolio `/vision` is the on-device YOLO + face-api companion for the IVAP story; Admin Face Login stores a face-api descriptor as JSONB (not InsightFace/pgvector).
+
+## ai-core ecosystem notes
+
+Three ecosystem case studies (ai-core, myTask, multi-agent) live in `seed_catalog/projects_ecosystem.py` (merged into `PROJECT_SPECS`). SentinelVision is the CMS-authored `sentinelvision-attendance` (featured rank 2 and the `ai-core` skill set in the CMS, not in the seed). Home featured is now ai-core (1), SentinelVision (2), IVAP (3), myHRPLUS dashboard (4), portfolio (5); eTicket and mySkill-X moved to `/work` only. The shared skill node `ai-core` links every product that calls the core, so `/graph` shows the ecosystem. Covers: `architecture-ai-core.svg`, `architecture-ecosystem.svg`, `architecture-sentinelvision.svg`, `architecture-mytask.svg`, `architecture-multi-agent.svg` (generated, UTF-8).
+
+Client labels stay generic on purpose (no site names, IPs, internal tracker or Git host names, or people data). Do not copy server addresses from the SentinelVision load-test reports.
 
 ## IVAP / AI_VISION notes
 

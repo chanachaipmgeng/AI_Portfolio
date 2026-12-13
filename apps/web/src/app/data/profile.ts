@@ -162,6 +162,7 @@ export const PROFILE_FALLBACK: Profile = {
         'Research and incubate new products while hardening existing platforms for performance and reliability.',
         'Delivered Planetarium eTicket (Angular + FastAPI + SQL Server) with seat-hold, QR payment, and admin recover flows.',
         'Built IVAP multi-tenant video analytics (Angular zoneless + FastAPI + GPU workers) with YOLO/InsightFace pipelines and ops SLOs.',
+        'Built ai-core-service, a shared AI backend (LLM, speech, face, YOLO, model registry) behind a metered per-project BFF, and moved SentinelVision, IVAP, myTask, and this portfolio onto it.',
         'Led DGF/YNEX enterprise Angular frontend across 7 business modules with JWT RBAC and four backend microservice APIs.',
         'Coach the team: assign work, unblock delivery, and raise Front-End engineering quality.',
         'Led mySkill-X (synto) HRD Angular 21 Nx SPA — zoneless/signals, Syncfusion, six HRD feature libs, and GitLab CI with Playwright/Vitest gates.',

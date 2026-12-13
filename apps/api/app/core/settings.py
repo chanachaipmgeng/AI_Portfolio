@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     ai_core_url: str = ""
     ai_core_mgmt_url: str = ""
     ai_core_api_key: str = ""
+    # When ai-core cannot serve a call (unreachable, 5xx, unconfigured provider, local-hash
+    # embeddings) fall back to this API's own provider keys for that call only.
+    ai_core_direct_fallback: bool = True
 
     # Free AI Studio keys have no Pro quota; 3.6 Flash streams the first token in ~1.5 s.
     gemini_model: str = "gemini-3.6-flash"

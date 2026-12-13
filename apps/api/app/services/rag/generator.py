@@ -455,7 +455,11 @@ async def _stream_gemini_via_core(
     model: str,
     locale: ChatLocale,
     history: list[HistoryTurn] | None,
+    *,
+    allow_direct: bool = False,
 ) -> AsyncIterator[dict[str, Any]]:
+    """Stream through ai-core. With ``allow_direct``, a core that produced no tokens yields
+    ``{"type": "core_unavailable"}`` so the caller can stream from Gemini directly instead."""
     from app.services.ai_core.client import get_ai_core_client
 
     system = _system_instruction(locale)
@@ -505,6 +509,10 @@ async def _stream_gemini_via_core(
             yield {"type": "suggestions", "items": suggestions}
         return
 
+    if allow_direct:
+        yield {"type": "core_unavailable"}
+        return
+
     fallback = build_grounded_fallback(question, hits, locale)
     for i in range(0, len(fallback), 24):
         yield {"type": "token", "text": fallback[i : i + 24]}
@@ -528,12 +536,21 @@ async def _stream_gemini(
     locale: ChatLocale = "en",
     history: list[HistoryTurn] | None = None,
 ) -> AsyncIterator[dict[str, Any]]:
-    from app.services.ai_core.flags import ai_core_enabled
+    from app.services.ai_core.flags import ai_core_direct_fallback, ai_core_enabled
 
     if ai_core_enabled():
-        async for event in _stream_gemini_via_core(question, hits, model, locale, history):
+        allow_direct = ai_core_direct_fallback() and bool(api_key)
+        core_down = False
+        async for event in _stream_gemini_via_core(
+            question, hits, model, locale, history, allow_direct=allow_direct
+        ):
+            if event.get("type") == "core_unavailable":
+                core_down = True
+                break
             yield event
-        return
+        if not core_down:
+            return
+        logger.warning("AI core answer stream unavailable; streaming from Gemini directly")
 
     # Minimal thinking: grounded QA gains nothing from deliberation and loses ~2.3 s of
     # time-to-first-token on gemini-3.6-flash (measured 4.0 s → 1.7 s).
