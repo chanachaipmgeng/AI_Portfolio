@@ -1,4 +1,5 @@
 .env
+.env.ai-core
 .venv/
 venv/
 __pycache__/
