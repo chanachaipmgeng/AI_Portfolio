@@ -120,9 +120,9 @@ When `AI_CORE_API_KEY` is set and a gateway base resolves — either explicit `A
 
 GraphRAG retrieve, prompts, semantic cache, and rate limits stay in this API. Leave the API key empty or omit both URL envs to keep the legacy direct Gemini/Whisper/ElevenLabs path.
 
-**Per-call direct fallback** (`AI_CORE_DIRECT_FALLBACK`, default `true`): when the core cannot serve one call — unreachable, 5xx, an `error` SSE event with no tokens, or local-hash embeddings while `EMBEDDING_PROVIDER` resolves to `google` — that call uses this API's own `GOOGLE_API_KEY` (or Whisper for STT) instead. The Google path keeps `gemini-embedding-001` at 768-d, so the Neo4j index stays valid. Set it to `false` to fail closed (embeddings raise, answers stream the grounded template, STT returns 502).
+**Per-call direct fallback** (`AI_CORE_DIRECT_FALLBACK`, default `false`): when core is enabled, a call the core cannot serve fails closed (embeddings raise, answers stream the grounded template, STT returns 502). Set the flag to `true` only for local-dev so that unreachable/5xx/unconfigured/local-hash calls use this API's own `GOOGLE_API_KEY` (or Whisper for STT). The Google path keeps `gemini-embedding-001` at 768-d, so the Neo4j index stays valid.
 
-**Local stack on the shared network:** `docker compose -f docker-compose.yml -f docker-compose.ai-core.yml up -d --build`. The overlay joins `api` to the external `ai-core-net` network and reads the untracked `.env.ai-core` that `ai-core-service/scripts/bootstrap-projects.ps1` writes (project id `ai-portfolio`, scopes `gateway` + `rag`). For live Gemini through the core, the ai-core gateway needs its own `GOOGLE_API_KEY`; without it the fallback above keeps chat on direct calls.
+**Local stack on the shared network:** `docker compose -f docker-compose.yml -f docker-compose.ai-core.yml up -d --build`. The overlay joins `api` to the external `ai-core-net` network and reads the untracked `.env.ai-core` that `ai-core-service/scripts/bootstrap-projects.ps1` writes (project id `ai-portfolio`, scopes `gateway` + `rag`). For live Gemini through the core, the ai-core gateway needs its own `GOOGLE_API_KEY`; without it chat fails closed unless `AI_CORE_DIRECT_FALLBACK=true`.
 
 ### Ecosystem status (public)
 

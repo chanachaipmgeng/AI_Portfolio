@@ -5,6 +5,7 @@ services:
         required: false
     environment:
       AI_CORE_MGMT_URL: ${AI_CORE_MGMT_URL:-http://ai-core-mgmt:8093}
+      AI_CORE_DIRECT_FALLBACK: ${AI_CORE_DIRECT_FALLBACK:-false}
     networks:
       - edge
       - data

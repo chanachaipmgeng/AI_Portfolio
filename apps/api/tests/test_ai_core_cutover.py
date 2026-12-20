@@ -203,8 +203,20 @@ def _core_without_google(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     return fake
 
 
+def test_ai_core_direct_fallback_defaults_off(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AI_CORE_URL", "http://127.0.0.1:8088")
+    monkeypatch.setenv("AI_CORE_API_KEY", "dev-key")
+    monkeypatch.delenv("AI_CORE_DIRECT_FALLBACK", raising=False)
+    get_settings.cache_clear()
+    from app.services.ai_core.flags import ai_core_direct_fallback
+
+    assert ai_core_direct_fallback() is False
+
+
 def test_embed_falls_back_to_direct_google(monkeypatch: pytest.MonkeyPatch) -> None:
     _core_without_google(monkeypatch)
+    monkeypatch.setenv("AI_CORE_DIRECT_FALLBACK", "true")
+    get_settings.cache_clear()
     direct = AsyncMock(return_value=[[0.2] * 768])
     monkeypatch.setattr("app.services.embeddings.service._embed_google", direct)
 
@@ -228,6 +240,8 @@ def test_embed_fallback_can_be_disabled(monkeypatch: pytest.MonkeyPatch) -> None
 @pytest.mark.asyncio
 async def test_stream_falls_back_to_direct_gemini(monkeypatch: pytest.MonkeyPatch) -> None:
     _core_without_google(monkeypatch)
+    monkeypatch.setenv("AI_CORE_DIRECT_FALLBACK", "true")
+    get_settings.cache_clear()
 
     from app.services.rag import generator
     from app.services.rag.hybrid import RetrievalHit
@@ -273,8 +287,58 @@ async def test_stream_falls_back_to_direct_gemini(monkeypatch: pytest.MonkeyPatc
     assert "direct answer" in tokens
 
 
+@pytest.mark.asyncio
+async def test_suggest_followups_via_core(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AI_CORE_URL", "http://127.0.0.1:8088")
+    monkeypatch.setenv("AI_CORE_API_KEY", "dev-key")
+    monkeypatch.setenv("GOOGLE_API_KEY", "")
+    get_settings.cache_clear()
+
+    fake = MagicMock()
+    fake.generate = AsyncMock(
+        return_value={
+            "text": '["What architecture trade-offs matter most?", "Where was Angular applied?", "How is GraphRAG retrieved?"]',
+            "model": "lite",
+            "provider": "gemini",
+        }
+    )
+    monkeypatch.setattr("app.services.ai_core.client.get_ai_core_client", lambda: fake)
+
+    from app.services.rag.generator import suggest_followups
+    from app.services.rag.hybrid import RetrievalHit
+
+    hit = RetrievalHit(id="p1", label="Demo", kind="Project", text="A demo", score=1.0, channel="dense")
+    items = await suggest_followups("What is Demo?", "Demo is a project.", [hit], "en")
+    assert len(items) == 3
+    fake.generate.assert_awaited()
+
+
+@pytest.mark.asyncio
+async def test_rerank_runs_when_only_ai_core_is_configured(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AI_CORE_URL", "http://127.0.0.1:8088")
+    monkeypatch.setenv("AI_CORE_API_KEY", "dev-key")
+    monkeypatch.setenv("GOOGLE_API_KEY", "")
+    monkeypatch.setenv("RAG_RERANK", "1")
+    get_settings.cache_clear()
+
+    from app.services.rag.hybrid import RetrievalHit, rerank_hits
+
+    hits = [
+        RetrievalHit(id="a", label="A", kind="Project", text="alpha", score=0.9, channel="dense"),
+        RetrievalHit(id="b", label="B", kind="Project", text="beta", score=0.8, channel="dense"),
+    ]
+    monkeypatch.setattr(
+        "app.services.gemini_models.gemini_complete",
+        AsyncMock(return_value='["b", "a"]'),
+    )
+    ordered = await rerank_hits("query", hits)
+    assert [hit.id for hit in ordered] == ["b", "a"]
+
+
 def test_gemini_complete_falls_back_to_direct(monkeypatch: pytest.MonkeyPatch) -> None:
     fake = _core_without_google(monkeypatch)
+    monkeypatch.setenv("AI_CORE_DIRECT_FALLBACK", "true")
+    get_settings.cache_clear()
 
     class _Resp:
         status_code = 200
