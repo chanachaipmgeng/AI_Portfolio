@@ -92,6 +92,17 @@ jobs:
           NEO4J_PASSWORD: change-me-neo4j
         run: python scripts/verify_all.py
 
+      - name: Relax public API rate limit for e2e
+        # Every Playwright request comes from the runner's single IP; the
+        # production 60 r/m api_limit starves later specs of data (429s).
+        # Chat/auth/TTS zones stay as-is (verify_hardening already ran).
+        run: |
+          # Rewrite in place (cat >) so the single-file bind mount keeps its inode.
+          sed 's/zone=api_limit:10m rate=60r\/m/zone=api_limit:10m rate=1200r\/m/' infra/nginx/nginx.conf > /tmp/nginx.conf
+          cat /tmp/nginx.conf > infra/nginx/nginx.conf
+          docker compose exec -T nginx grep -q 'zone=api_limit:10m rate=1200r/m' /etc/nginx/nginx.conf
+          docker compose exec -T nginx nginx -s reload
+
       - name: Setup Node for Playwright
         uses: actions/setup-node@v4
         with:
