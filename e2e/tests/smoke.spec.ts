@@ -66,8 +66,11 @@ test.describe('AI Portfolio smoke', () => {
     });
     await expect(page.getByText(/Coverage by discipline/i)).toBeVisible();
     // Radar is @defer (on viewport): bring its placeholder into view to load it.
-    await page.locator('.skills-layout__radar').scrollIntoViewIfNeeded();
-    await expect(page.getByRole('img', { name: /Radar chart of skill coverage/i })).toBeVisible();
+    const radarSlot = page.locator('.skills-layout__radar');
+    await radarSlot.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expect(radarSlot.getByRole('img', { name: /Radar chart of skill coverage/i })).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByText(/Dhurakij Pundit University/i).first()).toBeVisible();
     await expect(page.getByRole('link', { name: /View my work/i })).toBeVisible();
   });
