@@ -23,10 +23,10 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.getByRole('link', { name: /View full profile/i })).toBeVisible();
     await expect(page.getByRole('contentinfo')).toContainText(/myHR Corporation Limited/i);
     await expect(page.getByRole('heading', { name: /Ask my AI about my experience/i })).toBeVisible();
-    await expect(page.getByRole('heading', { name: /^Contact$/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: /chanachai\.pmg\.eng@gmail\.com/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Resume \(print/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: /^LinkedIn$/i }).first()).toBeVisible();
+    const footer = page.getByRole('contentinfo');
+    await expect(footer.getByRole('link', { name: /^Email$/i })).toHaveAttribute('href', /^mailto:chanachai\.pmg\.eng@gmail\.com$/);
+    await expect(footer.getByRole('link', { name: /^Resume$/i })).toHaveAttribute('href', '/resume.html');
+    await expect(footer.getByRole('link', { name: /^LinkedIn$/i })).toBeVisible();
   });
 
   test('work index lists all projects and filters by type', async ({ page }) => {
@@ -65,8 +65,12 @@ test.describe('AI Portfolio smoke', () => {
       timeout: 15_000,
     });
     await expect(page.getByText(/Coverage by discipline/i)).toBeVisible();
-    await page.getByText(/Coverage by discipline/i).scrollIntoViewIfNeeded();
-    await expect(page.getByRole('img', { name: /Radar chart of skill coverage/i })).toBeVisible();
+    // Radar is @defer (on viewport): bring its placeholder into view to load it.
+    const radarSlot = page.locator('.skills-layout__radar');
+    await radarSlot.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expect(radarSlot.getByRole('img', { name: /Radar chart of skill coverage/i })).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByText(/Dhurakij Pundit University/i).first()).toBeVisible();
     await expect(page.getByRole('link', { name: /View my work/i })).toBeVisible();
   });
@@ -133,6 +137,8 @@ test.describe('AI Portfolio smoke', () => {
       timeout: 15_000,
     });
     await expect(page.getByText('Nodes', { exact: true })).toBeVisible();
+    // Layout tools sit in the collapsed "More controls" disclosure.
+    await page.locator('details.graph__controls > summary').click();
     await expect(page.getByRole('button', { name: /Lengthen edges/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Jump to project/i })).toBeVisible();
     await expect(page.getByRole('button', { name: /By type|Labels/i }).first()).toBeVisible();
@@ -215,7 +221,7 @@ test.describe('AI Portfolio smoke', () => {
     await expect(page.getByText(/Front-End Developer Manager/i).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: /Selected impact/i })).toBeVisible();
     await expect(page.locator('#impact li').first()).toBeVisible();
-    await expect(page.getByRole('link', { name: /chanachai\.pmg\.eng@gmail\.com/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Email$/i })).toHaveAttribute('href', /^mailto:chanachai\.pmg\.eng@gmail\.com$/);
   });
 
   test('case study shows on-this-page and copy link', async ({ page }) => {
@@ -245,7 +251,9 @@ test.describe('AI Portfolio smoke', () => {
     const dock = page.getByRole('dialog', { name: /^Ask AI$/i });
     await expect(dock).toBeVisible();
     await expect(dock.getByRole('textbox', { name: /Question/i })).toBeFocused();
+    await dock.locator('.voice-settings > summary').click();
     await expect(dock.getByRole('checkbox', { name: /Send voice questions automatically/i })).toBeVisible();
+    await dock.getByRole('textbox', { name: /Question/i }).focus();
     await expect(page.locator('.ask-ai-launch')).toBeHidden();
     await page.keyboard.press('Escape');
     await expect(dock).toBeHidden();

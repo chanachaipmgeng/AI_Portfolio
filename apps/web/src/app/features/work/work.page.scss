@@ -365,9 +365,6 @@ h1 {
   }
 }
 
-.project-grid--list .project-card__plate {
-  justify-content: center;
-}
 
 .project-card__cover {
   position: absolute;
@@ -378,43 +375,8 @@ h1 {
   object-fit: cover;
 }
 
-.project-card__plate {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 0.3rem;
-  padding: 0.9rem 1rem;
-  background:
-    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 58%),
-    linear-gradient(165deg, color-mix(in srgb, var(--brand) 10%, var(--panel)), var(--surface));
 
-  &[data-tone='ai'] {
-    background:
-      radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--accent) 36%, transparent), transparent 55%),
-      linear-gradient(165deg, color-mix(in srgb, var(--accent) 14%, var(--panel)), var(--surface));
-  }
-}
 
-.project-card__plate-kicker {
-  margin: 0;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
-.project-card__plate-client {
-  margin: 0;
-  max-width: 16ch;
-  font-family: theme('fontFamily.display');
-  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-  color: var(--brand);
-}
 
 .project-card__body {
   display: flex;

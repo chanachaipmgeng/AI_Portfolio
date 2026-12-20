@@ -29,19 +29,19 @@
   </g>
   <g font-family="Sora, system-ui, sans-serif" fill="#15202b">
     <text x="480" y="72" font-size="22" font-weight="700" text-anchor="middle">nginx</text>
-    <text x="480" y="100" font-size="14" fill="#243447" text-anchor="middle">single entry · /api · static web</text>
+    <text x="480" y="100" font-size="14" fill="#243447" text-anchor="middle">single entry Â· /api Â· static web</text>
     <text x="84" y="232" font-size="22" font-weight="700">Angular 22</text>
-    <text x="84" y="262" font-size="14" fill="#243447">zoneless · signals · Syncfusion</text>
-    <text x="84" y="286" font-size="14" fill="#243447">grids · map · scan station</text>
+    <text x="84" y="262" font-size="14" fill="#243447">zoneless Â· signals Â· Syncfusion</text>
+    <text x="84" y="286" font-size="14" fill="#243447">grids Â· map Â· scan station</text>
     <text x="524" y="232" font-size="22" font-weight="700">FastAPI</text>
-    <text x="524" y="262" font-size="14" fill="#243447">lifecycle · imports · repairs</text>
-    <text x="524" y="286" font-size="14" fill="#243447">JWT roles · same-transaction ledger</text>
+    <text x="524" y="262" font-size="14" fill="#243447">lifecycle Â· imports Â· repairs</text>
+    <text x="524" y="286" font-size="14" fill="#243447">JWT roles Â· same-transaction ledger</text>
     <text x="204" y="428" font-size="20" font-weight="700">Device lifecycle</text>
-    <text x="204" y="456" font-size="14" fill="#243447">in stock · transferred · checked out · installed · in repair · QC fail · retired</text>
+    <text x="204" y="456" font-size="14" fill="#243447">in stock Â· transferred Â· checked out Â· installed Â· in repair Â· QC fail Â· retired</text>
     <text x="100" y="558" font-size="17" font-weight="700">PostgreSQL 16</text>
-    <text x="100" y="584" font-size="13" fill="#243447">devices · transactions · RLS</text>
+    <text x="100" y="584" font-size="13" fill="#243447">devices Â· transactions Â· RLS</text>
     <text x="375" y="558" font-size="17" font-weight="700">PostGIS</text>
-    <text x="375" y="584" font-size="13" fill="#243447">install points · radius search</text>
+    <text x="375" y="584" font-size="13" fill="#243447">install points Â· radius search</text>
     <text x="650" y="558" font-size="17" font-weight="700">Repair orders</text>
     <text x="650" y="584" font-size="13" fill="#243447">opened on send / QC fail</text>
   </g>
