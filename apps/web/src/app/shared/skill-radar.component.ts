@@ -23,7 +23,7 @@ interface RadarPoint {
         <div class="radar__sweep" aria-hidden="true"></div>
         <svg
           class="radar__svg"
-          viewBox="0 0 240 240"
+          viewBox="-36 0 312 240"
           role="img"
           [attr.aria-label]="ariaLabel()"
         >
@@ -88,7 +88,7 @@ interface RadarPoint {
     .radar {
       position: relative;
       margin: 0;
-      max-width: 18rem;
+      max-width: 20rem;
     }
 
     
@@ -96,7 +96,8 @@ interface RadarPoint {
         position: absolute;
         top: 50%;
         left: 50%;
-        width: 65%;
+        /* 65% of the 240-unit plot, rescaled for the 312-unit label-safe viewBox */
+        width: 50%;
         aspect-ratio: 1;
         border-radius: 50%;
         background: conic-gradient(from 0deg, transparent 55%, color-mix(in srgb, var(--accent) 45%, transparent) 100%);

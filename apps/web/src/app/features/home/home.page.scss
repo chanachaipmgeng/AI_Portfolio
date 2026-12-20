@@ -735,7 +735,8 @@ html[data-contrast='high'] .tags li {
 .feature__preview-badge {
   position: absolute;
   right: 0.65rem;
-  bottom: 0.65rem;
+  /* top-right: the cover plate's kicker + client line sits along the bottom */
+  top: 0.65rem;
   z-index: 2;
   display: inline-flex;
   align-items: center;

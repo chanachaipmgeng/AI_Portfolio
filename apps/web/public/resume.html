@@ -312,7 +312,8 @@
         font-size: 0.82rem;
         color: var(--ink-muted);
       }
-      .certs-more a {
+      .certs-more a,
+      #certifications a {
         color: var(--accent);
         font-weight: 600;
         text-decoration: none;
@@ -505,12 +506,18 @@
 
       .resume-grid {
         display: grid;
-        grid-template-columns: 1fr;
+        /* minmax(0, …) so long unbroken tokens (A/B/C/D lists) cannot widen the
+           column past a phone viewport. */
+        grid-template-columns: minmax(0, 1fr);
         gap: 1.5rem;
+      }
+      .resume-grid > * {
+        min-width: 0;
+        overflow-wrap: anywhere;
       }
       @media (min-width: 768px) {
         .resume-grid {
-          grid-template-columns: 240px 1fr;
+          grid-template-columns: 240px minmax(0, 1fr);
           gap: 2rem;
         }
       }
