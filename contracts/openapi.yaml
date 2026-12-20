@@ -20,6 +20,7 @@ servers:
 
 tags:
   - name: health
+  - name: ecosystem
   - name: projects
   - name: profile
   - name: graph
@@ -39,6 +40,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthResponse"
+
+  /ecosystem/ai-core:
+    get:
+      tags: [ecosystem]
+      operationId: getAiCoreEcosystemStatus
+      summary: Health of the shared ai-core-service as this API sees it
+      description: |
+        Public and cached for 30 s (`Cache-Control: public, max-age=30`). With `AI_CORE_MGMT_URL`
+        the API asks the BFF `/v1/mgmt/status`; a scoped project key falls back to `/health` plus
+        `/v1/core/{process}/health`, where 401/403 reports `no-access`. URLs, keys, and upstream
+        error text are never returned. `enabled: false` / `mode: off` when the cutover is not set.
+      responses:
+        "200":
+          description: Snapshot of ai-core processes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiCoreStatusResponse"
 
   /projects:
     get:
@@ -1148,6 +1167,44 @@ components:
             $ref: "#/components/schemas/ErrorResponse"
 
   schemas:
+    AiCoreProcessStatus:
+      type: object
+      required: [id, state]
+      properties:
+        id:
+          type: string
+          description: mgmt | gateway | face | vision | registry
+        state:
+          type: string
+          enum: [up, down, no-access]
+        latencyMs:
+          type: [integer, "null"]
+
+    AiCoreStatusResponse:
+      type: object
+      required: [enabled, mode, ok, checkedAt]
+      properties:
+        enabled:
+          type: boolean
+        mode:
+          type: string
+          enum: ["off", mgmt, gateway]
+        ok:
+          type: boolean
+          description: True when the gateway process answers
+        checkedAt:
+          type: string
+          format: date-time
+        processes:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiCoreProcessStatus"
+        routed:
+          type: array
+          description: Portfolio calls that go through ai-core while enabled
+          items:
+            type: string
+
     HealthResponse:
       type: object
       required: [status, postgres, neo4j, redis]

@@ -100,10 +100,20 @@ Do **not** paste production `.env`, payment keys, or customer data into seed or 
 | Testing / CI-CD automation case | `testing-cicd-automation` | `/work` only |
 | myHRPLUS v4 team-training manual (ESS Angular 22 + Spring API PLUS + JBoss backoffice) | `myhrplus-v4-migration` | `/work` only |
 | `D:\Project\myProject\myAssets-office` (SmartAsset — Angular 22 + FastAPI + PostGIS RLS) | `smartasset-analytics` | `/work` only |
+| `D:\Project\myProject\ai-core-service` (shared AI backend — gateway, face, vision, registry, mgmt BFF) | `ai-core-service-platform` | Yes (1) |
+| `D:\Project\myProject\SentinelVision` (face attendance, watchlist, and access — Angular 20 + FastAPI + InsightFace/pgvector) | `sentinelvision-attendance` | Yes (2) |
+| `D:\Project\myProject\myTask` (Man-day Scorecard — Angular 22 + NestJS + PostgreSQL) | `manday-scorecard` | `/work` only |
+| `D:\Project\myProject\multi-agent` (Hermes multi-agent delivery workspace) | `enterprise-multi-agent-workspace` | `/work` only |
 
 Home featured is capped at **5**. Profile experience SoT (bullets + `logoUrl`) lives in seed catalog `PROFILE_PAYLOAD` and must stay aligned with `apps/web/src/app/data/profile.ts` and `apps/web/public/resume.html` fallback; employer marks use `/assets/employers/*.svg` (or Admin-uploaded media).
 
-See seed entries and covers `architecture-overview.svg` / `architecture-eticket.svg` / `architecture-vision.svg` / `architecture-dgf.svg` / `architecture-myskillx.svg` / `architecture-zeemeplus.svg` / `architecture-myhrplus-v4.svg` / `architecture-smartasset.svg`. Portfolio `/vision` is the on-device YOLO + face-api companion for the IVAP story; Admin Face Login stores a face-api descriptor as JSONB (not InsightFace/pgvector).
+See seed entries and covers `architecture-overview.svg` / `architecture-eticket.svg` / `architecture-vision.svg` / `architecture-dgf.svg` / `architecture-myskillx.svg` / `architecture-zeemeplus.svg` / `architecture-myhrplus-v4.svg` / `architecture-smartasset.svg` / `architecture-sentinelvision.svg`. Portfolio `/vision` is the on-device YOLO + face-api companion for the IVAP story; Admin Face Login stores a face-api descriptor as JSONB (not InsightFace/pgvector).
+
+## ai-core ecosystem notes
+
+Three ecosystem case studies (ai-core, myTask, multi-agent) live in `seed_catalog/projects_ecosystem.py` (merged into `PROJECT_SPECS`). SentinelVision stays the existing `sentinelvision-attendance` seed in `projects.py` (now featured rank 2 with the `ai-core` skill). Home featured is now ai-core (1), SentinelVision (2), IVAP (3), myHRPLUS dashboard (4), portfolio (5); eTicket and mySkill-X moved to `/work` only. The shared skill node `ai-core` links every product that calls the core, so `/graph` shows the ecosystem. Covers: `architecture-ai-core.svg`, `architecture-ecosystem.svg`, `architecture-mytask.svg`, `architecture-multi-agent.svg` (generated, UTF-8).
+
+New client labels stay generic on purpose (no site names, IPs, internal tracker or Git host names, or people data). Do not copy server addresses from the SentinelVision load-test reports.
 
 ## IVAP / AI_VISION notes
 
@@ -128,3 +138,13 @@ Public numbers already in the seed: 7 device statuses, 4 roles, 4 Compose servic
 Gallery screens under `apps/web/public/assets/smartasset/` are sample-data captures from the operator guide. The full 58-screen set stays in the product repo.
 
 Do **not** copy hostnames, IP addresses, `/opt` deploy paths, `.env`, live customer counts, or production screenshots into the seed, diagrams, or profile bullets. Cover fallback: `apps/web/public/assets/architecture-smartasset.svg` and `PROJECT_DIAGRAMS` in `site-content.ts`.
+
+## SentinelVision notes
+
+Source is `D:\Project\myProject\SentinelVision` (`docs/ARCHITECTURE.md`, `docs/KIOSK-CAPACITY-GUIDE.md`). Seed slug `sentinelvision-attendance` stays **off** the home featured set (cap is 5).
+
+Public numbers already in the seed: quad production layout (4 API processes, 3 GPU workers each) holds **24** dense rush-hour kiosks and **32** one-person kiosks inside a 550 ms p95 / 5% drop SLO; about **18,000** identifies in 20 minutes at 24 kiosks; gallery to about **35,000** faces per company still inside SLO at 16 kiosks. New skill slug linked on this project: `pgvector`.
+
+Gallery screens under `apps/web/public/assets/sentinelvision/` are demo-seed captures from the local console (dashboard, security center, punch history, employee registry). The kiosk camera frame stays out of the gallery.
+
+Do **not** copy hostnames, IP addresses, `.env`, face embeddings, webcam frames, or production screenshots into the seed, diagrams, or profile bullets. Cover fallback: `apps/web/public/assets/architecture-sentinelvision.svg` and `PROJECT_DIAGRAMS` in `site-content.ts`.

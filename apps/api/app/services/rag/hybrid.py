@@ -569,7 +569,11 @@ async def rerank_hits(question: str, hits: list[RetrievalHit]) -> list[Retrieval
     if len(hits) < 2:
         return hits
     settings = get_settings()
-    if not settings.rag_rerank or not settings.google_api_key:
+    from app.services.ai_core.flags import ai_core_enabled
+
+    if not settings.rag_rerank:
+        return hits
+    if not settings.google_api_key and not ai_core_enabled():
         return hits
     prompt = rerank_user_prompt(
         question,

@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     ai_core_url: str = ""
     ai_core_mgmt_url: str = ""
     ai_core_api_key: str = ""
+    # When ai-core is enabled, fail closed by default. Set AI_CORE_DIRECT_FALLBACK=true
+    # only for local-dev recovery onto this API's own provider keys.
+    ai_core_direct_fallback: bool = False
 
     # Free AI Studio keys have no Pro quota; 3.6 Flash streams the first token in ~1.5 s.
     gemini_model: str = "gemini-3.6-flash"

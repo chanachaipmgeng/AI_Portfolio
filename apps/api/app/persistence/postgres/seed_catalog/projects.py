@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.domain.enums import ArtifactKind
+from app.persistence.postgres.seed_catalog.projects_ecosystem import ECOSYSTEM_PROJECT_SPECS
 
 PROJECT_SPECS: list[dict[str, Any]] = [
     {
@@ -48,7 +49,7 @@ PROJECT_SPECS: list[dict[str, Any]] = [
         "cover_image_url": "/assets/architecture-hr.svg",
         "preview_video_url": "/assets/previews/feature-loop.webm",
         "featured": True,
-        "featured_rank": 1,
+        "featured_rank": 4,
         "category": "Enterprise Platform",
         "client": "myHR Corporation Limited",
         "period": "2018 – Present",
@@ -184,7 +185,9 @@ PROJECT_SPECS: list[dict[str, Any]] = [
             "datasets, and YOLO training workers. Frontend is Angular 21 zoneless + Signals, NgRx "
             "SignalStore, Tailwind/M3 shell, HLS.js / WebSocket JPEG / optional MediaMTX WHEP, ECharts, "
             "and ngx-translate. Docker Compose ships api, workers, PgBouncer, Redis, MediaMTX, Prom/"
-            "Grafana; Kafka KRaft and ClickHouse stay feature-flagged for durable broker / OLAP.",
+            "Grafana; Kafka KRaft and ClickHouse stay feature-flagged for durable broker / OLAP. "
+            "The API and workers can opt in to the shared ai-core-service (face, vision, registry, "
+            "stream, and guardrail scopes) through AI_CORE_MGMT_URL, keeping local engines as fallback.",
         "lessons_learned": "Result: A production path from camera to GPU worker to events to ops dashboard, with "
             "worker start/stop ack lifecycles and separate stream vs AI FPS to protect GPUs. The "
             "detection work is reproduced on this site at /vision, where object, pose, and face "
@@ -208,12 +211,13 @@ PROJECT_SPECS: list[dict[str, Any]] = [
             "echarts",
             "docker",
             "edge-ai-hw",
+            "ai-core",
             "solution-architecture",
         ],
         "cover_image_url": "/assets/architecture-vision.svg",
         "preview_video_url": "/assets/previews/feature-loop.webm",
         "featured": True,
-        "featured_rank": 2,
+        "featured_rank": 3,
         "category": "AI & Computer Vision",
         "client": "myHR Corporation Limited",
         "period": "2023 – Present",
@@ -283,7 +287,7 @@ PROJECT_SPECS: list[dict[str, Any]] = [
             "orchestration, PostgreSQL CMS as source of truth, Neo4j derived graph + vector indexes, "
             "Redis cache/rate limits, Compose/Nginx edge, and agent docs/skills for durable delivery.",
         "quantified_results": [
-            {"label": "Projects in knowledge graph", "value": "8", "unit": "synced from CMS"},
+            {"label": "Projects in knowledge graph", "value": "14", "unit": "synced from CMS"},
             {"label": "Ask retrieval", "value": "hybrid", "unit": "ANN + sparse + multi-hop"},
             {"label": "Public answers", "value": "cited", "unit": "grounded in case studies"},
             {"label": "Dense retrieve", "value": "768-d", "unit": "Neo4j · gemini-embedding-001"},
@@ -294,7 +298,10 @@ PROJECT_SPECS: list[dict[str, Any]] = [
             "contextText packs Browse meta, Six-Beat, gallery, and Skills (Grounding v2). CMS "
             "writes commit to PostgreSQL; BackgroundTasks sync Neo4j (centrality, Leiden, layout) "
             "and flush Redis cache; startup re-embeds on embeddingDim / grounding-version drift. "
-            "`/graph` is ECharts 2D with Project slug → case study; `/vision` stays on-device YOLO + face-api.",
+            "`/graph` is ECharts 2D with Project slug → case study; `/vision` stays on-device YOLO + face-api. "
+            "With AI_CORE_API_KEY set, embeddings, STT, TTS, and answer streaming route through the shared "
+            "ai-core-service BFF (GraphRAG prompts and retrieval stay local), and the ai-core case study "
+            "shows live process health.",
         "lessons_learned": "Result: Answers stay retrieved from published case studies with citations. Lean "
             "BackgroundTasks beat Kafka at this scale; Neo4j vectors stay behind the API (no "
             "pgvector migration); Google embed failures fail closed instead of writing 64-d into "
@@ -345,12 +352,13 @@ PROJECT_SPECS: list[dict[str, Any]] = [
             "echarts",
             "docker",
             "playwright",
+            "ai-core",
             "solution-architecture",
         ],
         "cover_image_url": "/assets/architecture-overview.svg",
         "preview_video_url": "/assets/previews/feature-loop.webm",
         "featured": True,
-        "featured_rank": 3,
+        "featured_rank": 5,
         "category": "Applied AI & Knowledge Graph",
         "client": "Independent R&D",
         "period": "2025 – Present",
@@ -565,8 +573,8 @@ PROJECT_SPECS: list[dict[str, Any]] = [
         ],
         "cover_image_url": "/assets/architecture-eticket.svg",
         "preview_video_url": "/assets/previews/feature-loop.webm",
-        "featured": True,
-        "featured_rank": 5,
+        "featured": False,
+        "featured_rank": None,
         "category": "Booking & Payments",
         "client": "Planetarium venue operator",
         "period": "2024 – 2025",
@@ -651,8 +659,8 @@ PROJECT_SPECS: list[dict[str, Any]] = [
             "jwt-rbac",
         ],
         "cover_image_url": "/assets/architecture-myskillx.svg",
-        "featured": True,
-        "featured_rank": 4,
+        "featured": False,
+        "featured_rank": None,
         "category": "Enterprise Platform",
         "client": "myHR Corporation Limited",
         "period": "2025 – Present",
@@ -883,4 +891,121 @@ PROJECT_SPECS: list[dict[str, Any]] = [
             },
         ],
     },
+    {
+        "slug": "sentinelvision-attendance",
+        "title": "SentinelVision (Face Attendance & Access)",
+        "summary": "Multi-tenant walk-up attendance, watchlist, and access-control platform. "
+            "Kiosks match InsightFace embeddings in pgvector, then apply shift, door, visitor, "
+            "and event rules on one FastAPI service.",
+        "problem_context": "Situation: A workforce site needed one walk-up flow for employees, visitors, "
+            "and event guests, plus watchlist alerts and door rules, without a separate face stack "
+            "per use case. Several kiosks had to share one GPU host and stay inside a 550 ms p95 "
+            "identify budget with frame drop at or below 5%.",
+        "role_scope": "Task: Full-stack owner of SentinelVision — the Angular console and realtime kiosk, "
+            "the FastAPI attendance and access rules, InsightFace matching, and the measured GPU "
+            "process layout.",
+        "quantified_results": [
+            {"label": "Dense rush-hour kiosks", "value": "24", "unit": "screens, quad, inside SLO"},
+            {"label": "One person per kiosk", "value": "32", "unit": "screens, quad, inside SLO"},
+            {"label": "Morning identifies", "value": "~18,000", "unit": "in 20 min at 24 kiosks"},
+            {"label": "Gallery still inside SLO", "value": "~35,000", "unit": "faces/company at 16 kiosks"},
+        ],
+        "methodology": "Action: nginx fronts an Angular 20 console (kiosk, HR and PDPA, security center) "
+            "and FastAPI. InsightFace buffalo_l embeddings (512-d) are searched with two pgvector HNSW "
+            "cosine indexes: active employees, and watchlist, VIP, visitor, and event identities inside "
+            "their valid window. Match priority is a watchlist alarm, then door-zone rules with an async "
+            "relay webhook, then an event welcome, a visitor pass, or shift late and overtime. Kiosks "
+            "stream over a device-token WebSocket. An hourly sweep expires visitor biometrics and nulls "
+            "the embedding. On the measured two-GPU host, production attendance is four API processes "
+            "(two per GPU) with three GPU workers each. A separate Face Core path was load-tested and "
+            "left off that host because it did not raise the kiosk ceiling. Face and people YOLO can "
+            "move to the shared ai-core-service when AI_CORE_MGMT_URL is set, with the local engine as "
+            "fallback, and the Ask AI copilot streams through its gateway. Hostnames and addresses "
+            "stay off this page.",
+        "lessons_learned": "Result: On the same two-GPU host, the attendance ceiling moved from about "
+            "4–5 kiosks on the early single-process setup to 24 dense rush-hour screens and 32 "
+            "one-person screens under the SLO, without a hardware purchase. The limiter was CPU and "
+            "the GIL per process, not a saturated GPU. A six-process layout helped identify-only runs "
+            "and hurt check-in, so production stayed at four processes. Gallery size to about 35,000 "
+            "faces, check-in dedupe, and splitting the same screen count across companies were not the "
+            "ceiling — concurrent kiosks were.",
+        "business_impact": "Walk-up face attendance and access for a multi-tenant workforce, with a "
+            "measured rush-hour ceiling of 24 kiosks on one two-GPU host.",
+        "skill_slugs": [
+            "angular",
+            "typescript",
+            "tailwind",
+            "ngx-translate",
+            "echarts",
+            "fastapi",
+            "postgresql",
+            "pgvector",
+            "insightface",
+            "docker",
+            "websocket",
+            "jwt-rbac",
+            "ai-core",
+            "solution-architecture",
+        ],
+        "cover_image_url": "/assets/architecture-sentinelvision.svg",
+        "featured": True,
+        "featured_rank": 2,
+        "category": "Workforce Biometrics",
+        "client": "Dhurakij Pundit University (DPU)",
+        "period": "2023 – 2026",
+        "gallery": [
+            {
+                "url": "/assets/sentinelvision/dashboard.png",
+                "altText": "Attendance dashboard with a seven-day trend, today's mix, and live punch counts.",
+                "caption": "Attendance dashboard",
+            },
+            {
+                "url": "/assets/sentinelvision/sentinel-center.png",
+                "altText": "Security center with watchlist, door zones, visitor passes, and a live access feed.",
+                "caption": "Security and access center",
+            },
+            {
+                "url": "/assets/sentinelvision/attendance-log.png",
+                "altText": "Punch history cards with check-in, check-out, and approval status.",
+                "caption": "Punch history",
+            },
+            {
+                "url": "/assets/sentinelvision/employees.png",
+                "altText": "Employee cards with department, role, and face-enrollment actions.",
+                "caption": "Employee and face registry",
+            },
+            {
+                "url": "/assets/architecture-sentinelvision.svg",
+                "altText": "Nginx in front of an Angular kiosk console and FastAPI, with InsightFace on GPU and PostgreSQL pgvector.",
+                "caption": "SentinelVision kiosk runtime",
+            },
+        ],
+        "artifacts": [
+            {
+                "title": "Operator console",
+                "kind": ArtifactKind.IMAGE.value,
+                "url": "/assets/sentinelvision/dashboard.png",
+                "alt_text": "Attendance dashboard captured from demo seed data.",
+                "caption": "Demo-seed screens from the operator console. Live biometric rows are not published.",
+            },
+            {
+                "title": "SentinelVision kiosk runtime",
+                "kind": ArtifactKind.DIAGRAM.value,
+                "url": "/assets/architecture-sentinelvision.svg",
+                "alt_text": (
+                    "Public diagram of nginx, the Angular console, FastAPI, InsightFace on a "
+                    "two-GPU host, and PostgreSQL with two pgvector HNSW indexes."
+                ),
+                "caption": "Public architecture only — hostnames, addresses, and biometric data stay private.",
+            },
+            {
+                "title": "Case study page",
+                "kind": ArtifactKind.LINK.value,
+                "url": "/work/sentinelvision-attendance",
+                "alt_text": "Six-Beat case study for SentinelVision face attendance and access.",
+                "caption": "Narrative distilled from the product architecture and kiosk capacity guide.",
+            },
+        ],
+    },
+    *ECOSYSTEM_PROJECT_SPECS,
 ]

@@ -1,0 +1,21 @@
+services:
+  api:
+    env_file:
+      - path: ./.env.ai-core
+        required: false
+    environment:
+      AI_CORE_MGMT_URL: ${AI_CORE_MGMT_URL:-http://ai-core-mgmt:8093}
+      AI_CORE_DIRECT_FALLBACK: ${AI_CORE_DIRECT_FALLBACK:-false}
+    networks:
+      - edge
+      - data
+      - ai-core-net
+
+  nginx:
+    ports: !override
+      - "${NGINX_PORT:-18080}:80"
+
+networks:
+  ai-core-net:
+    external: true
+    name: ai-core-net

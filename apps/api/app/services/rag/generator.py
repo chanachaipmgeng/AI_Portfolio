@@ -16,9 +16,7 @@ from app.services.gemini_models import (
     COOLDOWN_SERVER_ERROR_S,
     COOLDOWN_STALLED_S,
     gemini_complete,
-    gemini_light_cascade,
     gemini_model_cascade,
-    gemini_text,
     generation_config,
     mark_unavailable,
     without_thinking,
@@ -274,7 +272,9 @@ async def suggest_followups(
 ) -> list[str]:
     lang = _normalize_locale(locale)
     settings = get_settings()
-    if not settings.google_api_key:
+    from app.services.ai_core.flags import ai_core_enabled
+
+    if not settings.google_api_key and not ai_core_enabled():
         return _fallback_suggestions(hits, lang)
 
     labels = ", ".join(f"{h.kind}:{h.label}" for h in hits[:6]) or "portfolio"
@@ -287,47 +287,17 @@ async def suggest_followups(
         f"Q: {question[:400]}\n"
         f"A: {answer[:400]}"
     )
-    body = {
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": generation_config(temperature=0.4, maxOutputTokens=220),
-    }
-    client = get_http_client()
-    # Chips are a side call: lite cascade keeps them off the answer model's RPM bucket.
-    for candidate in gemini_light_cascade():
-        url = (
-            f"https://generativelanguage.googleapis.com/v1beta/models/{candidate}"
-            f":generateContent"
-        )
-        payload = body
-        for _attempt in range(2):
-            try:
-                response = await client.post(
-                    url,
-                    json=payload,
-                    headers={"x-goog-api-key": settings.google_api_key},
-                    timeout=20.0,
-                )
-            except httpx.HTTPError:
-                break
-            if response.status_code == 400 and (plain := without_thinking(payload)) is not None:
-                payload = plain
-                continue
-            if response.status_code == 429:
-                mark_unavailable(candidate, COOLDOWN_RATE_LIMITED_S, reason="429")
-                break
-            if response.status_code >= 500:
-                mark_unavailable(candidate, COOLDOWN_SERVER_ERROR_S, reason=str(response.status_code))
-                break
-            if response.status_code >= 400:
-                break
-            try:
-                data = response.json()
-            except json.JSONDecodeError:
-                break
-            suggestions = _parse_suggestions(gemini_text(data))
-            if suggestions:
-                return suggestions
-            break
+    # Side call: gemini_complete uses the lite cascade, or ai-core generate when cutover is on.
+    raw = await gemini_complete(
+        prompt,
+        max_output_tokens=220,
+        temperature=0.4,
+        light=True,
+        timeout=20.0,
+    )
+    suggestions = _parse_suggestions(raw or "")
+    if suggestions:
+        return suggestions
     return _fallback_suggestions(hits, lang)
 
 
@@ -455,7 +425,11 @@ async def _stream_gemini_via_core(
     model: str,
     locale: ChatLocale,
     history: list[HistoryTurn] | None,
+    *,
+    allow_direct: bool = False,
 ) -> AsyncIterator[dict[str, Any]]:
+    """Stream through ai-core. With ``allow_direct``, a core that produced no tokens yields
+    ``{"type": "core_unavailable"}`` so the caller can stream from Gemini directly instead."""
     from app.services.ai_core.client import get_ai_core_client
 
     system = _system_instruction(locale)
@@ -505,6 +479,10 @@ async def _stream_gemini_via_core(
             yield {"type": "suggestions", "items": suggestions}
         return
 
+    if allow_direct:
+        yield {"type": "core_unavailable"}
+        return
+
     fallback = build_grounded_fallback(question, hits, locale)
     for i in range(0, len(fallback), 24):
         yield {"type": "token", "text": fallback[i : i + 24]}
@@ -528,12 +506,21 @@ async def _stream_gemini(
     locale: ChatLocale = "en",
     history: list[HistoryTurn] | None = None,
 ) -> AsyncIterator[dict[str, Any]]:
-    from app.services.ai_core.flags import ai_core_enabled
+    from app.services.ai_core.flags import ai_core_direct_fallback, ai_core_enabled
 
     if ai_core_enabled():
-        async for event in _stream_gemini_via_core(question, hits, model, locale, history):
+        allow_direct = ai_core_direct_fallback() and bool(api_key)
+        core_down = False
+        async for event in _stream_gemini_via_core(
+            question, hits, model, locale, history, allow_direct=allow_direct
+        ):
+            if event.get("type") == "core_unavailable":
+                core_down = True
+                break
             yield event
-        return
+        if not core_down:
+            return
+        logger.warning("AI core answer stream unavailable; streaming from Gemini directly")
 
     # Minimal thinking: grounded QA gains nothing from deliberation and loses ~2.3 s of
     # time-to-first-token on gemini-3.6-flash (measured 4.0 s → 1.7 s).

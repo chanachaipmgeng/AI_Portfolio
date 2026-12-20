@@ -728,10 +728,12 @@
                 'Oversee Front-End R&D: requirements, UX/UI prototypes, and enterprise web delivery.',
                 'Delivered Planetarium eTicket (Angular + FastAPI) with seat-hold, QR payment, and admin recover flows.',
                 'Built IVAP multi-tenant video analytics with YOLO/InsightFace pipelines and ops SLOs.',
+                'Built ai-core-service, a shared AI backend behind a metered per-project BFF, and moved SentinelVision, IVAP, and myTask onto it.',
                 'Led DGF/YNEX Angular frontend across 7 modules with JWT RBAC and four microservice APIs.',
                 'Led mySkill-X HRD Angular Nx SPA — zoneless/signals, Syncfusion, and GitLab CI quality gates.',
                 'Supported a third-round gray-box penetration test of the Khon Kaen University HR web application (August 2026).',
                 'Trained the team and led the myHRPLUS v4 migration from Angular 14 to 22 across ESS, Spring API, and JBoss.',
+                'Built SentinelVision walk-up face attendance and access (Angular + FastAPI + InsightFace/pgvector); measured rush-hour ceiling of 24 kiosks on one two-GPU host.',
               ],
             },
             {
@@ -811,6 +813,16 @@
 
         var IMPACT_FALLBACK = [
           {
+            title: 'ai-core-service — Shared AI Platform',
+            metrics: '6 processes · 4 consumer products · per-project keys, quotas, audit',
+            slug: 'ai-core-service-platform',
+          },
+          {
+            title: 'SentinelVision (Face Attendance & Access)',
+            metrics: '24 dense rush-hour kiosks · 32 one-person kiosks · 512-d pgvector HNSW',
+            slug: 'sentinelvision-attendance',
+          },
+          {
             title: 'Intelligent Video Analytics Platform (IVAP)',
             metrics: 'API latency SLO 95% ≤ 500ms · Event e2e p95 < 5s',
             slug: 'ai-vision-detection-pipelines',
@@ -822,7 +834,7 @@
           },
           {
             title: 'AI Portfolio GraphRAG Platform',
-            metrics: '8 projects in graph · Hybrid ANN + sparse retrieve · Cited answers',
+            metrics: '14 projects in graph · Hybrid ANN + sparse retrieve · Cited answers',
             slug: 'graph-rag-portfolio-platform',
           },
           {
@@ -838,11 +850,11 @@
         ];
 
         var IMPACT_PRIORITY = [
+          'ai-core-service-platform',
           'ai-vision-detection-pipelines',
+          'sentinelvision-attendance',
           'enterprise-hr-dashboard',
           'graph-rag-portfolio-platform',
-          'planetarium-eticket-booking',
-          'testing-cicd-automation',
         ];
 
         var CERT_PRIORITY = [/ITPE/i, /Gemini Certified/i, /NVIDIA/i, /Samsung.*Python/i, /OIC InsurTech/i];

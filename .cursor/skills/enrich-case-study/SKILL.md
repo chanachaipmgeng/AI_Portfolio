@@ -95,3 +95,19 @@ Source: team-training manual (September 2026), not a second home feature. Slug *
 | `architecture-myhrplus-v4.svg` | cover |
 
 **Do not seed:** lab hostnames, IP addresses, `/opt` paths, GitLab CI variable names, JDBC / `*service.xml`, or secrets.
+
+## SentinelVision quick map (`D:\Project\myProject\SentinelVision`)
+
+Slug **`sentinelvision-attendance`** (`featured: false`). Home featured stays capped at 5.
+
+| Source signal | Portfolio field |
+|---|---|
+| Walk-up face attendance, watchlist, door zones, visitors, events | title / summary |
+| Angular 20 console + FastAPI + InsightFace `buffalo_l` 512-d + dual pgvector HNSW | methodology |
+| Production on the measured two-GPU host: quad, 3 GPU workers/process; Face Core measured and not used there | methodology / lessons |
+| Dense rush 24 kiosks; one person/kiosk 32; ~18,000 identifies / 20 min at 24; ~35k faces/company still inside SLO at 16 kiosks | quantifiedResults |
+| Dhurakij Pundit University (DPU) | client |
+| Workforce Biometrics | category |
+| `architecture-sentinelvision.svg` | cover |
+
+**Do not seed:** hostnames, IP addresses, `.env`, embeddings, or production screenshots.

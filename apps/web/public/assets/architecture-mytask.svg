@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-labelledby="title desc">
+  <title id="title">Man-day Scorecard architecture</title>
+  <desc id="desc">OpenProject tickets, GitLab branches and merge requests, and the HR leave calendar sync into a NestJS API. A shared pure-TypeScript domain scores tickets for both the Angular web app and the API. PostgreSQL stores scores and KPI snapshots; Microsoft Teams gets alerts through an outbox.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e4eef5"/>
+      <stop offset="100%" stop-color="#d5e8df"/>
+    </linearGradient>
+    <filter id="soft" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#15202b" flood-opacity="0.12"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#15202b"/>
+    </marker>
+  </defs>
+  <rect width="960" height="640" fill="url(#bg)"/>
+  <g filter="url(#soft)">
+    <rect x="40" y="30" width="260" height="92" rx="6" fill="#f7faf8" stroke="#15202b" stroke-width="2.5"/>
+    <rect x="350" y="30" width="260" height="92" rx="6" fill="#f7faf8" stroke="#15202b" stroke-width="2.5"/>
+    <rect x="660" y="30" width="260" height="92" rx="6" fill="#f7faf8" stroke="#15202b" stroke-width="2.5"/>
+    <rect x="40" y="190" width="420" height="130" rx="6" fill="#f7faf8" stroke="#1f6b5c" stroke-width="2.5"/>
+    <rect x="500" y="190" width="420" height="130" rx="6" fill="#f7faf8" stroke="#b35c2a" stroke-width="2.5"/>
+    <rect x="40" y="390" width="420" height="110" rx="6" fill="#f7faf8" stroke="#3a6ea5" stroke-width="2.5"/>
+    <rect x="500" y="390" width="420" height="110" rx="6" fill="#f7faf8" stroke="#6b4fa3" stroke-width="2.5"/>
+    <rect x="40" y="548" width="420" height="64" rx="6" fill="#f7faf8" stroke="#15202b" stroke-width="2.5"/>
+    <rect x="500" y="548" width="420" height="64" rx="6" fill="#f7faf8" stroke="#15202b" stroke-width="2.5"/>
+  </g>
+  <g fill="none" stroke="#15202b" stroke-width="2.5" stroke-linecap="round">
+    <path d="M170 122v66" marker-end="url(#arrow)"/>
+    <path d="M400 122v66" marker-end="url(#arrow)"/>
+    <path d="M790 122v66" marker-end="url(#arrow)"/>
+    <path d="M460 255h38" marker-end="url(#arrow)"/>
+    <path d="M250 320v68" marker-end="url(#arrow)"/>
+    <path d="M710 320v68" marker-end="url(#arrow)"/>
+    <path d="M250 500v46" marker-end="url(#arrow)"/>
+    <path d="M710 500v46" marker-end="url(#arrow)"/>
+  </g>
+  <g font-family="Sora, system-ui, sans-serif" fill="#15202b">
+    <text x="170" y="64" font-size="17" font-weight="700" text-anchor="middle">OpenProject</text>
+    <text x="170" y="90" font-size="13" fill="#243447" text-anchor="middle">tickets · size · time · dates</text>
+    <text x="480" y="64" font-size="17" font-weight="700" text-anchor="middle">GitLab</text>
+    <text x="480" y="90" font-size="13" fill="#243447" text-anchor="middle">branches · MRs · reviews · CI</text>
+    <text x="790" y="64" font-size="17" font-weight="700" text-anchor="middle">HR calendar</text>
+    <text x="790" y="90" font-size="13" fill="#243447" text-anchor="middle">holidays · leave</text>
+    <text x="62" y="224" font-size="20" font-weight="700">NestJS API</text>
+    <text x="62" y="250" font-size="13" fill="#243447">sync cron every 15 min · webhooks</text>
+    <text x="62" y="272" font-size="13" fill="#243447">Entra ID OIDC · 5 roles</text>
+    <text x="62" y="294" font-size="13" fill="#243447">write-back off by default</text>
+    <text x="522" y="224" font-size="20" font-weight="700">shared/domain (pure TS)</text>
+    <text x="522" y="250" font-size="13" fill="#243447">scoreTicket · scorePerson</text>
+    <text x="522" y="272" font-size="13" fill="#243447">Implement vs R&amp;D indexes</text>
+    <text x="522" y="294" font-size="13" fill="#243447">same rules in web and API</text>
+    <text x="62" y="424" font-size="20" font-weight="700">Angular 22 web</text>
+    <text x="62" y="450" font-size="13" fill="#243447">8 hubs · signals · OnPush</text>
+    <text x="62" y="472" font-size="13" fill="#243447">24 Syncfusion wrappers</text>
+    <text x="522" y="424" font-size="20" font-weight="700">AI coach · copilot</text>
+    <text x="522" y="450" font-size="13" fill="#243447">ai-core gateway, rule-based</text>
+    <text x="522" y="472" font-size="13" fill="#243447">Thai fallback without a key</text>
+    <text x="250" y="586.0" font-size="16" font-weight="700" text-anchor="middle">PostgreSQL 16 · scores · KPI snapshots · audit</text>
+    <text x="710" y="586.0" font-size="16" font-weight="700" text-anchor="middle">Teams outbox · retry 1/5/15/60/360 min</text>
+  </g>
+</svg>

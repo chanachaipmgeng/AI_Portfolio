@@ -39,7 +39,7 @@ from app.schemas.chat import (
     TtsStatusOut,
     TtsVoiceOut,
 )
-from app.services.ai_core.flags import ai_core_enabled
+from app.services.ai_core.flags import ai_core_direct_fallback, ai_core_enabled
 from app.services.chat.stream import iter_chat_events
 from app.services.stt.gemini import GeminiSttError, gemini_stt_available, transcribe_gemini
 from app.services.stt.whisper import whisper_available, transcribe_whisper
@@ -150,10 +150,18 @@ async def chat_transcribe(
                 "Chat STT via AI core failed",
                 extra={"request_id": request_id, "client_ip": ip, "event": "chat_stt_error"},
             )
-            raise HTTPException(
-                status_code=status.HTTP_502_BAD_GATEWAY,
-                detail="Speech transcription failed",
-            ) from exc
+            direct: SttProvider | None = None
+            if ai_core_direct_fallback():
+                if gemini_stt_available():
+                    direct = "gemini"
+                elif whisper_available():
+                    direct = "whisper"
+            if direct is None:
+                raise HTTPException(
+                    status_code=status.HTTP_502_BAD_GATEWAY,
+                    detail="Speech transcription failed",
+                ) from exc
+            provider = direct
 
     try:
         if provider == "gemini":
@@ -363,9 +371,11 @@ async def _synthesize_tts(
                 provider=sticky,
                 voice_id=voice_id,
             )
-            return audio, mime, provider or "gemini"
+            if audio:
+                return audio, mime, provider or "gemini"
         except Exception:
             logger.warning("AI core TTS failed", exc_info=True)
+        if not ai_core_direct_fallback():
             return None, "audio/wav", "gemini"
 
     settings = get_settings()

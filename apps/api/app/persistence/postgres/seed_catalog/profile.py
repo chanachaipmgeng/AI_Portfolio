@@ -47,11 +47,13 @@ PROFILE_PAYLOAD: dict[str, Any] = {
                 "Research and incubate new products while hardening existing platforms for performance and reliability.",
                 "Delivered Planetarium eTicket (Angular + FastAPI + SQL Server) with seat-hold, QR payment, and admin recover flows.",
                 "Built IVAP multi-tenant video analytics (Angular zoneless + FastAPI + GPU workers) with YOLO/InsightFace pipelines and ops SLOs.",
+                "Built ai-core-service, a shared AI backend (LLM, speech, face, YOLO, model registry) behind a metered per-project BFF, and moved SentinelVision, IVAP, myTask, and this portfolio onto it.",
                 "Led DGF/YNEX enterprise Angular frontend across 7 business modules with JWT RBAC and four backend microservice APIs.",
                 "Coach the team: assign work, unblock delivery, and raise Front-End engineering quality.",
                 "Led mySkill-X (synto) HRD Angular 21 Nx SPA — zoneless/signals, Syncfusion, six HRD feature libs, and GitLab CI with Playwright/Vitest gates.",
                 "Supported a third-round gray-box penetration test of the Khon Kaen University HR web application (August 2026), with remediation checked on revisit under OWASP web-application testing.",
                 "Trained the programmer team and led the myHRPLUS v4 migration from Angular 14 to 22 across the ESS SPA, Spring API, and JBoss backoffice, with GitLab merge-request gates.",
+                "Built SentinelVision walk-up face attendance and access (Angular + FastAPI + InsightFace/pgvector), with a measured rush-hour ceiling of 24 kiosks on one two-GPU host.",
             ],
         },
         {
@@ -176,11 +178,13 @@ PROFILE_PAYLOAD: dict[str, Any] = {
                         "วิจัยและบ่มเพาะผลิตภัณฑ์ใหม่ พร้อมทั้งเสริมความแข็งแกร่งให้แพลตฟอร์มเดิมเพื่อประสิทธิาพและความเสถียร",
                         "ส่งมอบระบบ eTicket ท้องฟ้าจำลอง (Angular + FastAPI + SQL Server) ที่มีระบบล็อกที่นั่ง ชำระเงินผ่าน QR และระบบจัดการสำหรับแอดมิน",
                         "สร้างระบบวิเคราะห์วิดีโอ IVAP แบบ multi-tenant (Angular zoneless + FastAPI + GPU workers) ที่ใช้ไปป์ไลน์ YOLO/InsightFace และ ops SLOs",
+                        "สร้าง ai-core-service ระบบ AI กลาง (LLM, เสียง, ใบหน้า, YOLO, model registry) ที่มี BFF คุมคีย์และโควต้ารายโปรเจกต์ และย้าย SentinelVision, IVAP, myTask และพอร์ตโฟลิโอนี้มาใช้งานร่วมกัน",
                         "นำทีมพัฒนา DGF/YNEX enterprise Angular frontend ครอบคลุม 7 โมดูลธุรกิจ ด้วย JWT RBAC และ backend microservice APIs 4 ตัว",
                         "โค้ชทีม: มอบหมายงาน ช่วยแก้ปัญหา และยกระดับมาตรฐานวิศวกรรม Front-End",
                         "นำทีมพัฒนา mySkill-X (synto) ระบบทรัพยากรบุคคลด้วย Angular 21 Nx SPA — ใช้ zoneless/signals, Syncfusion, ไลบรารี 6 ตัว และ GitLab CI พร้อม Playwright/Vitest",
                         "ร่วมการทดสอบเจาะระบบเว็บแบบกล่องเทา รอบที่ 3 ของระบบ HR มหาวิทยาลัยขอนแก่น (สิงหาคม 2026) โดยตรวจซ้ำหลังแก้ไขตามแนวทาง OWASP",
-                        "เทรนทีมโปรแกรมเมอร์และนำการ migrate myHRPLUS v4 จาก Angular 14 เป็น 22 ครอบคลุม ESS, Spring API และหลังบ้าน JBoss พร้อมเกต Merge Request บน GitLab"
+                        "เทรนทีมโปรแกรมเมอร์และนำการ migrate myHRPLUS v4 จาก Angular 14 เป็น 22 ครอบคลุม ESS, Spring API และหลังบ้าน JBoss พร้อมเกต Merge Request บน GitLab",
+                        "สร้าง SentinelVision ระบบลงเวลาและควบคุมการเข้าออกด้วยใบหน้า (Angular + FastAPI + InsightFace/pgvector) โดยวัดเพดานชั่วโมงเร่งด่วนได้ 24 จอคีออสบนโฮสต์ GPU สองใบ"
                     ]
                 },
                 {

@@ -102,6 +102,9 @@
             }
           </ul>
         }
+        @if (showAiCoreStatus()) {
+          <app-ai-core-status />
+        }
       </header>
 
       <nav class="case-toc case-toc--mobile" [attr.aria-label]="'caseStudy.onThisPage' | translate:locale.locale()">

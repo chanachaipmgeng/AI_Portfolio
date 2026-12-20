@@ -54,7 +54,17 @@ async def embed_texts(
     from app.services.ai_core.flags import ai_core_enabled
 
     if ai_core_enabled():
-        return await _embed_via_core(texts, task_type=task_type)
+        from app.services.ai_core.flags import ai_core_direct_fallback
+
+        try:
+            return await _embed_via_core(texts, task_type=task_type)
+        except Exception:
+            settings = get_settings()
+            if not (ai_core_direct_fallback() and settings.google_api_key):
+                raise
+            # Same model and 768-d as the core's Google path, so the Neo4j index stays valid.
+            logger.warning("AI core embeddings unavailable; using direct Google embeddings")
+            return await _embed_google(texts, task_type=task_type)
 
     provider = embedding_provider()
     if provider == "google":

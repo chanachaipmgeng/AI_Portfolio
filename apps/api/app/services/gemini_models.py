@@ -178,9 +178,13 @@ async def gemini_complete(
                 timeout=timeout,
             )
             cleaned = str(data.get("text") or "").strip()
-            return cleaned or None
+            if cleaned:
+                return cleaned
         except Exception:
             logger.warning("AI core generate failed", exc_info=True)
+        from app.services.ai_core.flags import ai_core_direct_fallback
+
+        if not ai_core_direct_fallback():
             return None
 
     if not settings.google_api_key:

@@ -120,6 +120,14 @@ When `AI_CORE_API_KEY` is set and a gateway base resolves — either explicit `A
 
 GraphRAG retrieve, prompts, semantic cache, and rate limits stay in this API. Leave the API key empty or omit both URL envs to keep the legacy direct Gemini/Whisper/ElevenLabs path.
 
+**Per-call direct fallback** (`AI_CORE_DIRECT_FALLBACK`, default `false`): when core is enabled, a call the core cannot serve fails closed (embeddings raise, answers stream the grounded template, STT returns 502). Set the flag to `true` only for local-dev so that unreachable/5xx/unconfigured/local-hash calls use this API's own `GOOGLE_API_KEY` (or Whisper for STT). The Google path keeps `gemini-embedding-001` at 768-d, so the Neo4j index stays valid.
+
+**Local stack on the shared network:** `docker compose -f docker-compose.yml -f docker-compose.ai-core.yml up -d --build`. The overlay joins `api` to the external `ai-core-net` network and reads the untracked `.env.ai-core` that `ai-core-service/scripts/bootstrap-projects.ps1` writes (project id `ai-portfolio`, scopes `gateway` + `rag`). For live Gemini through the core, the ai-core gateway needs its own `GOOGLE_API_KEY`; without it chat fails closed unless `AI_CORE_DIRECT_FALLBACK=true`.
+
+### Ecosystem status (public)
+
+`GET /ecosystem/ai-core` → `AiCoreStatusResponse` `{enabled, mode: off|mgmt|gateway, ok, checkedAt, processes[{id, state: up|down|no-access, latencyMs}], routed[]}`. Cached 30 s in-process and via `Cache-Control`. With `AI_CORE_MGMT_URL` it asks `/v1/mgmt/status` first; a scoped project key gets 401 there, so it probes `{mgmt}/health` and `{mgmt}/v1/core/{gateway|face|vision|registry}/health` — 401/403 is `no-access` (up, outside this site's scopes). URLs, keys, and upstream error text are never returned. `ok` follows the gateway. The case study `ai-core-service-platform` renders it (`shared/ai-core-status.component`, slugs in `AI_CORE_STATUS_SLUGS`).
+
 Retrieval context includes Project Six-Beat fields (`contextText` / methodology / quantified / evidence) and a prepended Person profile hit when available. Hybrid fused top-k defaults to **8**; Gemini `maxOutputTokens` is **900** for a finished conversational turn (`PROMPT_VERSION` `v4` — about 4–8 spoken-style sentences; Thai cites use `(โปรเจกต์: …)`). Transient Gemini failures (429/5xx/404) try the next model in the cascade before grounded fallback. Semantic cache keys include `promptVersion` so a reply-policy bump does not replay older essays.
 
 ---

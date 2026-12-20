@@ -10,6 +10,13 @@ def ai_core_enabled() -> bool:
     return bool(resolve_ai_core_process_url("gateway") and ai_core_api_key())
 
 
+def ai_core_direct_fallback() -> bool:
+    """Per-call fallback to this API's own provider keys when ai-core cannot serve."""
+    from app.core.settings import get_settings
+
+    return bool(get_settings().ai_core_direct_fallback)
+
+
 def ai_core_mgmt_enabled() -> bool:
     """True when the management BFF base is configured (with API key)."""
     from app.core.settings import get_settings

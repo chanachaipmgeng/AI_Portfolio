@@ -162,11 +162,13 @@ export const PROFILE_FALLBACK: Profile = {
         'Research and incubate new products while hardening existing platforms for performance and reliability.',
         'Delivered Planetarium eTicket (Angular + FastAPI + SQL Server) with seat-hold, QR payment, and admin recover flows.',
         'Built IVAP multi-tenant video analytics (Angular zoneless + FastAPI + GPU workers) with YOLO/InsightFace pipelines and ops SLOs.',
+        'Built ai-core-service, a shared AI backend (LLM, speech, face, YOLO, model registry) behind a metered per-project BFF, and moved SentinelVision, IVAP, myTask, and this portfolio onto it.',
         'Led DGF/YNEX enterprise Angular frontend across 7 business modules with JWT RBAC and four backend microservice APIs.',
         'Coach the team: assign work, unblock delivery, and raise Front-End engineering quality.',
         'Led mySkill-X (synto) HRD Angular 21 Nx SPA — zoneless/signals, Syncfusion, six HRD feature libs, and GitLab CI with Playwright/Vitest gates.',
         'Supported a third-round gray-box penetration test of the Khon Kaen University HR web application (August 2026), with remediation checked on revisit under OWASP web-application testing.',
         'Trained the programmer team and led the myHRPLUS v4 migration from Angular 14 to 22 across the ESS SPA, Spring API, and JBoss backoffice, with GitLab merge-request gates.',
+        'Built SentinelVision walk-up face attendance and access (Angular + FastAPI + InsightFace/pgvector), with a measured rush-hour ceiling of 24 kiosks on one two-GPU host.',
       ],
     },
     {
