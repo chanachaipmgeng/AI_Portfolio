@@ -488,10 +488,13 @@ svg[lucideMoon],
   box-sizing: border-box;
 }
 
+/* Dark: the whole box is inverted, so paint padding/border/shadow in light
+   values — they come out as deep navy instead of a bright halo. */
 html[data-theme='dark']:not([data-contrast='high']) .diagram-frame {
-  filter: invert(0.92) hue-rotate(180deg);
-  background: var(--panel);
-  box-shadow: 0 8px 24px rgba(2, 6, 24, 0.45);
+  filter: invert(0.92) hue-rotate(198deg) saturate(1.2);
+  background: #eef2f6;
+  border-color: rgba(11, 26, 74, 0.16);
+  box-shadow: 0 10px 28px rgba(200, 214, 240, 0.55);
 }
 
 html[data-contrast='high'] .diagram-frame {

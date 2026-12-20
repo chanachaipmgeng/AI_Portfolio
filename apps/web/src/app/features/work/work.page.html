@@ -252,10 +252,12 @@
                     height="640"
                   />
                 } @else {
-                  <div class="project-card__plate" [attr.data-tone]="coverTone(project.category)">
-                    <p class="project-card__plate-kicker">{{ project.category || project.period }}</p>
-                    <p class="project-card__plate-client">{{ project.client || project.title }}</p>
-                  </div>
+                  <app-cover-plate
+                    [category]="project.category"
+                    [kicker]="project.period"
+                    [client]="project.client"
+                    [compact]="true"
+                  />
                 }
               </div>
 

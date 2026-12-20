@@ -230,10 +230,12 @@
                   (error)="onDiagramError($event)"
                 />
               } @else {
-                <div class="feature__plate">
-                  <p class="feature__plate-kicker">{{ project.category || project.period }}</p>
-                  <p class="feature__plate-client">{{ project.client || project.title }}</p>
-                </div>
+                <app-cover-plate
+                  [category]="project.category"
+                  [kicker]="project.category || project.period"
+                  [client]="project.client || project.title"
+                  [compact]="i !== 0"
+                />
               }
 
               @if (project.previewVideoUrl) {

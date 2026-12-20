@@ -1,0 +1,185 @@
+/*
+ * Cover plate: always an ink-dark "blueprint" so it reads as cover art in light
+ * and dark themes alike. Colors derive from accent tokens (follows the
+ * Appearance accent picker). High contrast falls back to a flat panel.
+ */
+:host {
+  --plate-ink: color-mix(in srgb, var(--accent-deep) 18%, #040a22);
+  --plate-ink-2: color-mix(in srgb, var(--accent-deep) 42%, #040a22);
+  --plate-glow: var(--accent-ice);
+  --plate-text: #f3f7ff;
+
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--plate-text);
+  background:
+    radial-gradient(70% 90% at 78% 38%, color-mix(in srgb, var(--plate-glow) 30%, transparent), transparent 62%),
+    radial-gradient(60% 70% at 0% 100%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%),
+    linear-gradient(155deg, var(--plate-ink-2), var(--plate-ink) 70%);
+}
+
+:host([data-icon='vision']),
+:host([data-icon='graph']) {
+  --plate-glow: color-mix(in srgb, var(--accent-ice) 80%, #5eead4);
+}
+
+:host([data-icon='booking']),
+:host([data-icon='field']) {
+  --plate-ink-2: color-mix(in srgb, var(--accent-deep) 30%, #0b1838);
+}
+
+.cover-plate__grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, rgba(243, 247, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(243, 247, 255, 0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
+  mask-image: radial-gradient(80% 90% at 75% 40%, #000 20%, transparent 75%);
+}
+
+.cover-plate__glyph {
+  position: absolute;
+  top: 40%;
+  left: 74%;
+  display: grid;
+  place-items: center;
+  width: 8.5rem;
+  height: 8.5rem;
+  translate: -50% -50%;
+  color: color-mix(in srgb, var(--plate-glow) 85%, #fff);
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--plate-glow) 55%, transparent));
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cover-plate__glyph svg {
+  position: relative;
+  width: 3.4rem;
+  height: 3.4rem;
+}
+
+:host(.cover-plate--compact) .cover-plate__glyph svg {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+
+.cover-plate__ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--plate-glow) 38%, transparent);
+
+  &--outer {
+    inset: -2.2rem;
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--plate-glow) 22%, transparent);
+  }
+
+  &--inner {
+    inset: 0;
+    background: radial-gradient(circle, color-mix(in srgb, var(--plate-glow) 14%, transparent), transparent 70%);
+  }
+}
+
+.cover-plate__text {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.15rem 1.25rem;
+  background: linear-gradient(to top, color-mix(in srgb, var(--plate-ink) 85%, transparent), transparent);
+}
+
+.cover-plate__kicker {
+  width: fit-content;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--plate-glow) 70%, #fff);
+  background: color-mix(in srgb, var(--plate-glow) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--plate-glow) 30%, transparent);
+  border-radius: 999px;
+}
+
+.cover-plate__client {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: theme('fontFamily.display');
+  font-size: clamp(1.05rem, 1.7vw, 1.35rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--plate-text);
+
+  svg {
+    flex: none;
+    opacity: 0.65;
+  }
+}
+
+:host(.cover-plate--compact) {
+  .cover-plate__glyph {
+    width: 6.5rem;
+    height: 6.5rem;
+  }
+
+  .cover-plate__ring--outer {
+    inset: -1.6rem;
+  }
+
+  .cover-plate__text {
+    padding: 0.85rem 1rem;
+  }
+
+  .cover-plate__client {
+    font-size: clamp(0.98rem, 1.4vw, 1.15rem);
+  }
+}
+
+:host-context(.is-spotlight) .cover-plate__glyph,
+:host-context(a:hover) .cover-plate__glyph,
+:host-context(article:hover) .cover-plate__glyph {
+  transform: scale(1.06) rotate(-3deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-plate__glyph {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+:host-context(html[data-contrast='high']) {
+  --plate-text: var(--brand);
+  background: var(--panel);
+
+  .cover-plate__grid,
+  .cover-plate__ring {
+    display: none;
+  }
+
+  .cover-plate__glyph {
+    color: var(--brand);
+    filter: none;
+    transform: none !important;
+  }
+
+  .cover-plate__text {
+    background: none;
+  }
+
+  .cover-plate__kicker {
+    color: var(--brand);
+    background: none;
+    border-color: var(--brand);
+  }
+}

@@ -1,3 +1,4 @@
+import { CoverPlateComponent } from '../../shared/cover-plate.component';
 import { NgOptimizedImage } from '@angular/common';
 import { AuraOrbComponent } from '../chat/aura-orb.component';
 import { Component, OnInit, AfterViewInit, computed, effect, inject, signal } from '@angular/core';
@@ -34,6 +35,7 @@ import { mediaUrl } from '../../shared/media-url';
     MagneticDirective,
     ...HOME_ICONS,
     AuraOrbComponent,
+    CoverPlateComponent,
   ],
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss',

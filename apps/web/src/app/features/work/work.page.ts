@@ -1,3 +1,4 @@
+import { CoverPlateComponent } from '../../shared/cover-plate.component';
 import { NgOptimizedImage } from '@angular/common';
 import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -48,6 +49,7 @@ function impactScore(project: ProjectSummary): number {
     TranslatePipe,
     RevealDirective,
     SpotlightDirective,
+    CoverPlateComponent,
     ...WORK_ICONS,
   ],
   templateUrl: './work.page.html',
@@ -263,17 +265,6 @@ export class WorkPage implements OnInit {
 
   private isArchitectureAsset(url: string): boolean {
     return /\/architecture-[^/?#]+\.svg(?:[?#]|$)/i.test(url);
-  }
-
-  coverTone(category: string | null | undefined): string {
-    const key = (category || '').toLowerCase();
-    if (key.includes('ai') || key.includes('vision') || key.includes('knowledge') || key.includes('graph')) {
-      return 'ai';
-    }
-    if (key.includes('book') || key.includes('pay') || key.includes('commerce')) {
-      return 'pay';
-    }
-    return 'enterprise';
   }
 
   private refresh(): void {
