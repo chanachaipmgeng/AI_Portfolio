@@ -70,6 +70,54 @@
     }
   }
 
+  /* Phones: beats are collapsible — show a chevron so a closed beat reads as
+     a control, not an empty heading. Desktop keeps beats open (no chevron). */
+  @media (max-width: 719px) {
+    summary {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-radius: 6px;
+
+      &::after {
+        content: '';
+        flex: none;
+        width: 0.55rem;
+        height: 0.55rem;
+        margin: 0.55rem 0.35rem 0 0;
+        border-right: 2px solid var(--accent);
+        border-bottom: 2px solid var(--accent);
+        transform: rotate(45deg);
+        transition: transform 200ms ease;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+      }
+    }
+
+    &:not([open]) {
+      padding: var(--space-md) 0;
+
+      h2 {
+        margin-bottom: 0;
+      }
+    }
+
+    &[open] summary::after {
+      transform: rotate(-135deg);
+      margin-top: 0.8rem;
+    }
+  }
+
+  @media (max-width: 719px) and (prefers-reduced-motion: reduce) {
+    summary::after {
+      transition: none;
+    }
+  }
+
   h2 {
     font-family: theme('fontFamily.display');
     font-size: 1.35rem;

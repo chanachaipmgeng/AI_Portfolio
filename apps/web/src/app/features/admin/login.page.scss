@@ -5,6 +5,23 @@
   animation: page-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Desktop: admin chrome hides the public header/footer, so centre the card in
+   the viewport instead of leaving it pinned to the top of an empty page. */
+@media (min-width: 960px) {
+  .login {
+    max-width: 28rem;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 2.5rem;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+}
+
 .login__back {
   margin: 0 0 1rem;
 
